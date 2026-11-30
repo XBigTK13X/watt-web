@@ -1,0 +1,78 @@
+{
+  "palette": {
+    "bg_deep": "#12100e",
+    "bg_panel": "#1b1815",
+    "bg_panel_alt": "#24201b",
+    "bg_button_normal": "#2b2620",
+    "bg_button_hover": "#3a332a",
+    "bg_button_pressed": "#1a1713",
+    "bg_button_disabled": "#1e1c19",
+    "border_brass": "#c29948",
+    "border_brass_bright": "#ecc76b",
+    "border_brass_dark": "#6e5320",
+    "border_steel": "#7c8794",
+    "border_muted": "#524c44",
+    "text_primary": "#f2ead8",
+    "text_secondary": "#bfb59e",
+    "text_accent": "#f0cc6e",
+    "text_dark": "#181510",
+    "card_bg": "#1a1f28",
+    "card_step3_bg": "#322616",
+    "parchment_light": "#dfd2b5",
+    "parchment_mid": "#cbb994",
+    "parchment_dark": "#a6926c",
+    "ink_dark": "#231c14",
+    "map_ocean": "#101e2b",
+    "map_ocean_deep": "#09121a",
+    "map_ocean_shallow": "#1d3548",
+    "map_grid": "#24394d",
+    "map_edge_casing": "#1a1510",
+    "map_edge_line": "#d6be8a"
+  },
+  "strokes": {
+    "thin": 1.5,
+    "normal": 2.5,
+    "thick": 3.5,
+    "card_border": 3.0,
+    "focus_ring": 4.0
+  },
+  "radii": {
+    "small": 4,
+    "medium": 6,
+    "large": 10,
+    "card": 10
+  },
+  "layout": {
+    "safe_margin": 12,
+    "inner_gutter": 6,
+    "card_header_height": 30,
+    "card_illustration_height": 62,
+    "card_border_width": 2.4,
+    "card_inner_stroke": 1.0
+  },
+  "filters": {
+    "parchment_freq": 0.045,
+    "parchment_octaves": 3,
+    "parchment_opacity": 0.11,
+    "stone_freq": 0.06,
+    "stone_octaves": 3,
+    "stone_opacity": 0.10
+  },
+  "shadow": {
+    "dx": 0,
+    "dy": 2,
+    "std_deviation": 2.2,
+    "color": "#000000",
+    "opacity": 0.52
+  },
+  "typography": {
+    "font_family": "DejaVu Serif, Liberation Serif, Georgia, serif",
+    "sans_family": "DejaVu Sans, Liberation Sans, Arial, sans-serif",
+    "mono_family": "DejaVu Sans Mono, Liberation Mono, monospace"
+  },
+  "scales": {
+    "1x": 1.0,
+    "2x": 2.0,
+    "4x": 4.0
+  }
+}

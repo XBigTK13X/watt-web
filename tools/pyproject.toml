@@ -1,0 +1,16 @@
+[project]
+name = "watt-web-tools"
+version = "0.1.0"
+description = "Asset and data generation pipeline for Watt Web"
+requires-python = ">=3.12"
+dependencies = [
+    "mido>=1.3.3",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pyfluidsynth>=1.4.0",
+    "resvg-py>=0.5.0",
+    "scipy>=1.18.1",
+]
+
+[tool.uv]
+package = false

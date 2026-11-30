@@ -1,0 +1,1424 @@
+{
+  "id": "united_states",
+  "display_name": "USA",
+  "start_resources": [
+    1,
+    3,
+    7,
+    14
+  ],
+  "player_count_info": {
+    "2": {
+      "regions": 3,
+      "removed_plants": 8,
+      "max_plants": 4,
+      "step_two_cities": 10,
+      "end_game_cities": 21,
+      "refill": [
+        [
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          4,
+          2,
+          2,
+          1
+        ],
+        [
+          3,
+          4,
+          3,
+          1
+        ]
+      ]
+    },
+    "3": {
+      "regions": 3,
+      "removed_plants": 8,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          4,
+          2,
+          1,
+          1
+        ],
+        [
+          5,
+          3,
+          2,
+          1
+        ],
+        [
+          3,
+          4,
+          3,
+          1
+        ]
+      ]
+    },
+    "4": {
+      "regions": 4,
+      "removed_plants": 4,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          5,
+          3,
+          2,
+          1
+        ],
+        [
+          6,
+          4,
+          3,
+          2
+        ],
+        [
+          4,
+          5,
+          4,
+          2
+        ]
+      ]
+    },
+    "5": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 15,
+      "refill": [
+        [
+          5,
+          4,
+          3,
+          2
+        ],
+        [
+          7,
+          5,
+          3,
+          2
+        ],
+        [
+          5,
+          6,
+          5,
+          3
+        ]
+      ]
+    },
+    "6": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 6,
+      "end_game_cities": 14,
+      "refill": [
+        [
+          7,
+          5,
+          3,
+          2
+        ],
+        [
+          9,
+          6,
+          5,
+          3
+        ],
+        [
+          6,
+          7,
+          6,
+          3
+        ]
+      ]
+    }
+  },
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.05,
+          0.09
+        ],
+        [
+          0.39,
+          0.11
+        ],
+        [
+          0.42,
+          0.29
+        ],
+        [
+          0.53,
+          0.33
+        ],
+        [
+          0.54,
+          0.42
+        ],
+        [
+          0.41,
+          0.54
+        ],
+        [
+          0.3,
+          0.54
+        ],
+        [
+          0.28,
+          0.36
+        ],
+        [
+          0.16,
+          0.36
+        ],
+        [
+          0.04,
+          0.35
+        ]
+      ],
+      "label_pos": [
+        0.18,
+        0.06
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.04,
+          0.35
+        ],
+        [
+          0.16,
+          0.36
+        ],
+        [
+          0.28,
+          0.36
+        ],
+        [
+          0.3,
+          0.54
+        ],
+        [
+          0.41,
+          0.54
+        ],
+        [
+          0.41,
+          0.72
+        ],
+        [
+          0.29,
+          0.79
+        ],
+        [
+          0.14,
+          0.84
+        ],
+        [
+          0.06,
+          0.69
+        ],
+        [
+          0.04,
+          0.48
+        ]
+      ],
+      "label_pos": [
+        0.06,
+        0.84
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.39,
+          0.11
+        ],
+        [
+          0.62,
+          0.08
+        ],
+        [
+          0.67,
+          0.27
+        ],
+        [
+          0.67,
+          0.38
+        ],
+        [
+          0.75,
+          0.46
+        ],
+        [
+          0.75,
+          0.58
+        ],
+        [
+          0.68,
+          0.64
+        ],
+        [
+          0.56,
+          0.55
+        ],
+        [
+          0.54,
+          0.42
+        ],
+        [
+          0.53,
+          0.33
+        ],
+        [
+          0.42,
+          0.29
+        ]
+      ],
+      "label_pos": [
+        0.55,
+        0.05
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.41,
+          0.54
+        ],
+        [
+          0.54,
+          0.42
+        ],
+        [
+          0.56,
+          0.55
+        ],
+        [
+          0.68,
+          0.64
+        ],
+        [
+          0.69,
+          0.75
+        ],
+        [
+          0.65,
+          0.9
+        ],
+        [
+          0.46,
+          0.9
+        ],
+        [
+          0.41,
+          0.72
+        ]
+      ],
+      "label_pos": [
+        0.44,
+        0.94
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.68,
+          0.64
+        ],
+        [
+          0.75,
+          0.58
+        ],
+        [
+          0.75,
+          0.46
+        ],
+        [
+          0.92,
+          0.48
+        ],
+        [
+          0.87,
+          0.72
+        ],
+        [
+          0.87,
+          0.97
+        ],
+        [
+          0.74,
+          0.96
+        ],
+        [
+          0.73,
+          0.81
+        ],
+        [
+          0.69,
+          0.75
+        ]
+      ],
+      "label_pos": [
+        0.91,
+        0.82
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.67,
+          0.27
+        ],
+        [
+          0.81,
+          0.19
+        ],
+        [
+          0.97,
+          0.14
+        ],
+        [
+          0.95,
+          0.34
+        ],
+        [
+          0.92,
+          0.48
+        ],
+        [
+          0.75,
+          0.46
+        ],
+        [
+          0.67,
+          0.38
+        ]
+      ],
+      "label_pos": [
+        0.85,
+        0.09
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "seattle",
+      "name": "Seattle",
+      "region_id": "region_1",
+      "position": [
+        242.0,
+        203.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "portland",
+      "name": "Portland",
+      "region_id": "region_1",
+      "position": [
+        198.0,
+        391.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "boise",
+      "name": "Boise",
+      "region_id": "region_1",
+      "position": [
+        440.0,
+        420.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "billings",
+      "name": "Billings",
+      "region_id": "region_1",
+      "position": [
+        660.0,
+        275.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "cheyenne",
+      "name": "Cheyenne",
+      "region_id": "region_1",
+      "position": [
+        792.0,
+        493.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "denver",
+      "name": "Denver",
+      "region_id": "region_1",
+      "position": [
+        792.0,
+        696.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "omaha",
+      "name": "Omaha",
+      "region_id": "region_1",
+      "position": [
+        1034.0,
+        522.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "san francisco",
+      "name": "San Francisco",
+      "region_id": "region_2",
+      "position": [
+        198.0,
+        710.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "los angeles",
+      "name": "Los Angeles",
+      "region_id": "region_2",
+      "position": [
+        242.0,
+        971.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "san diego",
+      "name": "San Diego",
+      "region_id": "region_2",
+      "position": [
+        352.0,
+        1131.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "region_id": "region_2",
+      "position": [
+        572.0,
+        1044.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "las vegas",
+      "name": "Las Vegas",
+      "region_id": "region_2",
+      "position": [
+        396.0,
+        855.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "salt lake city",
+      "name": "Salt Lake City",
+      "region_id": "region_2",
+      "position": [
+        506.0,
+        638.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "santa fe",
+      "name": "Santa Fe",
+      "region_id": "region_2",
+      "position": [
+        770.0,
+        899.0
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "fargo",
+      "name": "Fargo",
+      "region_id": "region_3",
+      "position": [
+        990.0,
+        217.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "duluth",
+      "name": "Duluth",
+      "region_id": "region_3",
+      "position": [
+        1210.0,
+        188.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "minneapolis",
+      "name": "Minneapolis",
+      "region_id": "region_3",
+      "position": [
+        1144.0,
+        362.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "chicago",
+      "name": "Chicago",
+      "region_id": "region_3",
+      "position": [
+        1364.0,
+        493.0
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "st. louis",
+      "name": "St. Louis",
+      "region_id": "region_3",
+      "position": [
+        1298.0,
+        681.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "knoxville",
+      "name": "Knoxville",
+      "region_id": "region_3",
+      "position": [
+        1518.0,
+        783.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "cincinnati",
+      "name": "Cincinnati",
+      "region_id": "region_3",
+      "position": [
+        1496.0,
+        667.0
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "kansas city",
+      "name": "Kansas City",
+      "region_id": "region_4",
+      "position": [
+        1056.0,
+        754.0
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "oklahoma city",
+      "name": "Oklahoma City",
+      "region_id": "region_4",
+      "position": [
+        1034.0,
+        884.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "dallas",
+      "name": "Dallas",
+      "region_id": "region_4",
+      "position": [
+        1056.0,
+        1058.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "houston",
+      "name": "Houston",
+      "region_id": "region_4",
+      "position": [
+        1100.0,
+        1247.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "new orleans",
+      "name": "New Orleans",
+      "region_id": "region_4",
+      "position": [
+        1342.0,
+        1218.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "memphis",
+      "name": "Memphis",
+      "region_id": "region_4",
+      "position": [
+        1320.0,
+        913.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "birmingham",
+      "name": "Birmingham",
+      "region_id": "region_4",
+      "position": [
+        1386.0,
+        1044.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "miami",
+      "name": "Miami",
+      "region_id": "region_5",
+      "position": [
+        1804.0,
+        1334.0
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "tampa",
+      "name": "Tampa",
+      "region_id": "region_5",
+      "position": [
+        1716.0,
+        1261.5
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "jacksonville",
+      "name": "Jacksonville",
+      "region_id": "region_5",
+      "position": [
+        1760.0,
+        1160.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "savannah",
+      "name": "Savannah",
+      "region_id": "region_5",
+      "position": [
+        1782.0,
+        1029.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "atlanta",
+      "name": "Atlanta",
+      "region_id": "region_5",
+      "position": [
+        1628.0,
+        942.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "raleigh",
+      "name": "Raleigh",
+      "region_id": "region_5",
+      "position": [
+        1826.0,
+        855.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "norfolk",
+      "name": "Norfolk",
+      "region_id": "region_5",
+      "position": [
+        1914.0,
+        812.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "detroit",
+      "name": "Detroit",
+      "region_id": "region_6",
+      "position": [
+        1584.0,
+        464.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "pittsburgh",
+      "name": "Pittsburgh",
+      "region_id": "region_6",
+      "position": [
+        1716.0,
+        565.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "washington dc",
+      "name": "Washington Dc",
+      "region_id": "region_6",
+      "position": [
+        1870.0,
+        580.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "philadelphia",
+      "name": "Philadelphia",
+      "region_id": "region_6",
+      "position": [
+        1936.0,
+        536.5
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "buffalo",
+      "name": "Buffalo",
+      "region_id": "region_6",
+      "position": [
+        1760.0,
+        377.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "new york",
+      "name": "New York",
+      "region_id": "region_6",
+      "position": [
+        1980.0,
+        420.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "boston",
+      "name": "Boston",
+      "region_id": "region_6",
+      "position": [
+        2002.0,
+        304.5
+      ],
+      "max_connections": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "seattle",
+      "direction": "e",
+      "to": "billings",
+      "cost": 9
+    },
+    {
+      "from": "seattle",
+      "direction": "se",
+      "to": "boise",
+      "cost": 12
+    },
+    {
+      "from": "seattle",
+      "direction": "sw",
+      "to": "portland",
+      "cost": 3
+    },
+    {
+      "from": "portland",
+      "direction": "e",
+      "to": "boise",
+      "cost": 13
+    },
+    {
+      "from": "portland",
+      "direction": "s",
+      "to": "san francisco",
+      "cost": 24
+    },
+    {
+      "from": "san francisco",
+      "direction": "ne",
+      "to": "boise",
+      "cost": 23
+    },
+    {
+      "from": "san francisco",
+      "direction": "e",
+      "to": "salt lake city",
+      "cost": 27
+    },
+    {
+      "from": "san francisco",
+      "direction": "se",
+      "to": "las vegas",
+      "cost": 14
+    },
+    {
+      "from": "san francisco",
+      "direction": "s",
+      "to": "los angeles",
+      "cost": 9
+    },
+    {
+      "from": "boise",
+      "direction": "ne",
+      "to": "billings",
+      "cost": 12
+    },
+    {
+      "from": "boise",
+      "direction": "e",
+      "to": "cheyenne",
+      "cost": 24
+    },
+    {
+      "from": "boise",
+      "direction": "se",
+      "to": "salt lake city",
+      "cost": 8
+    },
+    {
+      "from": "las vegas",
+      "direction": "ne",
+      "to": "salt lake city",
+      "cost": 18
+    },
+    {
+      "from": "las vegas",
+      "direction": "sw",
+      "to": "los angeles",
+      "cost": 9
+    },
+    {
+      "from": "las vegas",
+      "direction": "s",
+      "to": "san diego",
+      "cost": 9
+    },
+    {
+      "from": "las vegas",
+      "direction": "se",
+      "to": "phoenix",
+      "cost": 15
+    },
+    {
+      "from": "las vegas",
+      "direction": "e",
+      "to": "santa fe",
+      "cost": 27
+    },
+    {
+      "from": "los angeles",
+      "direction": "se",
+      "to": "san diego",
+      "cost": 3
+    },
+    {
+      "from": "san diego",
+      "direction": "e",
+      "to": "phoenix",
+      "cost": 14
+    },
+    {
+      "from": "salt lake city",
+      "direction": "e",
+      "to": "denver",
+      "cost": 21
+    },
+    {
+      "from": "salt lake city",
+      "direction": "se",
+      "to": "santa fe",
+      "cost": 28
+    },
+    {
+      "from": "phoenix",
+      "direction": "ne",
+      "to": "santa fe",
+      "cost": 18
+    },
+    {
+      "from": "billings",
+      "direction": "ne",
+      "to": "fargo",
+      "cost": 17
+    },
+    {
+      "from": "billings",
+      "direction": "e",
+      "to": "minneapolis",
+      "cost": 18
+    },
+    {
+      "from": "billings",
+      "direction": "se",
+      "to": "cheyenne",
+      "cost": 9
+    },
+    {
+      "from": "cheyenne",
+      "direction": "ne",
+      "to": "minneapolis",
+      "cost": 18
+    },
+    {
+      "from": "cheyenne",
+      "direction": "e",
+      "to": "omaha",
+      "cost": 14
+    },
+    {
+      "from": "cheyenne",
+      "direction": "s",
+      "to": "denver",
+      "cost": 0
+    },
+    {
+      "from": "denver",
+      "direction": "e",
+      "to": "kansas city",
+      "cost": "16"
+    },
+    {
+      "from": "denver",
+      "direction": "s",
+      "to": "santa fe",
+      "cost": 13
+    },
+    {
+      "from": "santa fe",
+      "direction": "ne",
+      "to": "kansas city",
+      "cost": 16
+    },
+    {
+      "from": "santa fe",
+      "direction": "e",
+      "to": "oklahoma city",
+      "cost": 15
+    },
+    {
+      "from": "santa fe",
+      "direction": "se",
+      "to": "dallas",
+      "cost": 16
+    },
+    {
+      "from": "santa fe",
+      "direction": "s",
+      "to": "houston",
+      "cost": 21
+    },
+    {
+      "from": "fargo",
+      "direction": "ne",
+      "to": "duluth",
+      "cost": 6
+    },
+    {
+      "from": "fargo",
+      "direction": "se",
+      "to": "minneapolis",
+      "cost": 6
+    },
+    {
+      "from": "omaha",
+      "direction": "ne",
+      "to": "minneapolis",
+      "cost": 8
+    },
+    {
+      "from": "omaha",
+      "direction": "se",
+      "to": "kansas city",
+      "cost": 5
+    },
+    {
+      "from": "omaha",
+      "direction": "e",
+      "to": "chicago",
+      "cost": 13
+    },
+    {
+      "from": "kansas city",
+      "direction": "ne",
+      "to": "chicago",
+      "cost": 8
+    },
+    {
+      "from": "kansas city",
+      "direction": "e",
+      "to": "st. louis",
+      "cost": 6
+    },
+    {
+      "from": "kansas city",
+      "direction": "se",
+      "to": "memphis",
+      "cost": 12
+    },
+    {
+      "from": "kansas city",
+      "direction": "sw",
+      "to": "oklahoma city",
+      "cost": 8
+    },
+    {
+      "from": "oklahoma city",
+      "direction": "e",
+      "to": "memphis",
+      "cost": 14
+    },
+    {
+      "from": "oklahoma city",
+      "direction": "s",
+      "to": "dallas",
+      "cost": 3
+    },
+    {
+      "from": "dallas",
+      "direction": "ne",
+      "to": "memphis",
+      "cost": 12
+    },
+    {
+      "from": "dallas",
+      "direction": "se",
+      "to": "new orleans",
+      "cost": 12
+    },
+    {
+      "from": "dallas",
+      "direction": "s",
+      "to": "houston",
+      "cost": 5
+    },
+    {
+      "from": "houston",
+      "direction": "e",
+      "to": "new orleans",
+      "cost": 8
+    },
+    {
+      "from": "duluth",
+      "direction": "se",
+      "to": "detroit",
+      "cost": 15
+    },
+    {
+      "from": "duluth",
+      "direction": "s",
+      "to": "chicago",
+      "cost": 12
+    },
+    {
+      "from": "duluth",
+      "direction": "sw",
+      "to": "minneapolis",
+      "cost": 5
+    },
+    {
+      "from": "minneapolis",
+      "direction": "se",
+      "to": "chicago",
+      "cost": 8
+    },
+    {
+      "from": "chicago",
+      "direction": "ne",
+      "to": "detroit",
+      "cost": 7
+    },
+    {
+      "from": "chicago",
+      "direction": "se",
+      "to": "cincinnati",
+      "cost": 7
+    },
+    {
+      "from": "chicago",
+      "direction": "s",
+      "to": "st. louis",
+      "cost": 10
+    },
+    {
+      "from": "st. louis",
+      "direction": "e",
+      "to": "cincinnati",
+      "cost": 12
+    },
+    {
+      "from": "st. louis",
+      "direction": "se",
+      "to": "atlanta",
+      "cost": 12
+    },
+    {
+      "from": "st. louis",
+      "direction": "s",
+      "to": "memphis",
+      "cost": 7
+    },
+    {
+      "from": "memphis",
+      "direction": "se",
+      "to": "birmingham",
+      "cost": 6
+    },
+    {
+      "from": "memphis",
+      "direction": "s",
+      "to": "new orleans",
+      "cost": 7
+    },
+    {
+      "from": "new orleans",
+      "direction": "ne",
+      "to": "birmingham",
+      "cost": 11
+    },
+    {
+      "from": "new orleans",
+      "direction": "e",
+      "to": "jacksonville",
+      "cost": 16
+    },
+    {
+      "from": "birmingham",
+      "direction": "ne",
+      "to": "atlanta",
+      "cost": 3
+    },
+    {
+      "from": "birmingham",
+      "direction": "se",
+      "to": "jacksonville",
+      "cost": 9
+    },
+    {
+      "from": "detroit",
+      "direction": "e",
+      "to": "buffalo",
+      "cost": 7
+    },
+    {
+      "from": "detroit",
+      "direction": "se",
+      "to": "pittsburgh",
+      "cost": 6
+    },
+    {
+      "from": "detroit",
+      "direction": "s",
+      "to": "cincinnati",
+      "cost": 4
+    },
+    {
+      "from": "cincinnati",
+      "direction": "ne",
+      "to": "pittsburgh",
+      "cost": 7
+    },
+    {
+      "from": "cincinnati",
+      "direction": "se",
+      "to": "raleigh",
+      "cost": 15
+    },
+    {
+      "from": "cincinnati",
+      "direction": "s",
+      "to": "knoxville",
+      "cost": 6
+    },
+    {
+      "from": "knoxville",
+      "direction": "s",
+      "to": "atlanta",
+      "cost": 5
+    },
+    {
+      "from": "atlanta",
+      "direction": "ne",
+      "to": "raleigh",
+      "cost": 7
+    },
+    {
+      "from": "atlanta",
+      "direction": "se",
+      "to": "savannah",
+      "cost": 7
+    },
+    {
+      "from": "tampa",
+      "direction": "ne",
+      "to": "jacksonville",
+      "cost": 4
+    },
+    {
+      "from": "tampa",
+      "direction": "se",
+      "to": "miami",
+      "cost": 4
+    },
+    {
+      "from": "buffalo",
+      "direction": "se",
+      "to": "new york",
+      "cost": 8
+    },
+    {
+      "from": "buffalo",
+      "direction": "s",
+      "to": "pittsburgh",
+      "cost": 7
+    },
+    {
+      "from": "pittsburgh",
+      "direction": "se",
+      "to": "washington dc",
+      "cost": 6
+    },
+    {
+      "from": "pittsburgh",
+      "direction": "s",
+      "to": "raleigh",
+      "cost": 7
+    },
+    {
+      "from": "savannah",
+      "direction": "ne",
+      "to": "raleigh",
+      "cost": 7
+    },
+    {
+      "from": "savannah",
+      "direction": "s",
+      "to": "jacksonville",
+      "cost": 0
+    },
+    {
+      "from": "washington dc",
+      "direction": "ne",
+      "to": "philadelphia",
+      "cost": 3
+    },
+    {
+      "from": "washington dc",
+      "direction": "se",
+      "to": "norfolk",
+      "cost": 5
+    },
+    {
+      "from": "raleigh",
+      "direction": "ne",
+      "to": "norfolk",
+      "cost": 3
+    },
+    {
+      "from": "philadelphia",
+      "direction": "ne",
+      "to": "new york",
+      "cost": 0
+    },
+    {
+      "from": "new york",
+      "direction": "ne",
+      "to": "boston",
+      "cost": 3
+    }
+  ],
+  "automa_start_cities": {
+    "e": "san francisco",
+    "w": "norfolk",
+    "n": "houston",
+    "s": "duluth",
+    "ne": "san diego",
+    "sw": "boston",
+    "se": "seattle",
+    "nw": "miami"
+  },
+  "rule_overrides": {},
+  "render_size": [
+    2200,
+    1450
+  ]
+}

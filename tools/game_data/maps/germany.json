@@ -1,0 +1,1384 @@
+{
+  "id": "germany",
+  "display_name": "Germany",
+  "start_resources": [
+    1,
+    3,
+    7,
+    14
+  ],
+  "player_count_info": {
+    "2": {
+      "regions": 3,
+      "removed_plants": 8,
+      "max_plants": 4,
+      "step_two_cities": 10,
+      "end_game_cities": 21,
+      "refill": [
+        [
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          4,
+          2,
+          2,
+          1
+        ],
+        [
+          3,
+          4,
+          3,
+          1
+        ]
+      ]
+    },
+    "3": {
+      "regions": 3,
+      "removed_plants": 8,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          4,
+          2,
+          1,
+          1
+        ],
+        [
+          5,
+          3,
+          2,
+          1
+        ],
+        [
+          3,
+          4,
+          3,
+          1
+        ]
+      ]
+    },
+    "4": {
+      "regions": 4,
+      "removed_plants": 4,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          5,
+          3,
+          2,
+          1
+        ],
+        [
+          6,
+          4,
+          3,
+          2
+        ],
+        [
+          4,
+          5,
+          4,
+          2
+        ]
+      ]
+    },
+    "5": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 7,
+      "end_game_cities": 15,
+      "refill": [
+        [
+          5,
+          4,
+          3,
+          2
+        ],
+        [
+          7,
+          5,
+          3,
+          2
+        ],
+        [
+          5,
+          6,
+          5,
+          3
+        ]
+      ]
+    },
+    "6": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 6,
+      "end_game_cities": 14,
+      "refill": [
+        [
+          7,
+          5,
+          3,
+          2
+        ],
+        [
+          9,
+          6,
+          5,
+          3
+        ],
+        [
+          6,
+          7,
+          6,
+          3
+        ]
+      ]
+    }
+  },
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.33,
+          0.02
+        ],
+        [
+          0.51,
+          0.08
+        ],
+        [
+          0.55,
+          0.12
+        ],
+        [
+          0.55,
+          0.24
+        ],
+        [
+          0.52,
+          0.41
+        ],
+        [
+          0.47,
+          0.43
+        ],
+        [
+          0.35,
+          0.34
+        ],
+        [
+          0.18,
+          0.31
+        ],
+        [
+          0.2,
+          0.19
+        ],
+        [
+          0.3,
+          0.13
+        ]
+      ],
+      "label_pos": [
+        0.18,
+        0.11
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.55,
+          0.12
+        ],
+        [
+          0.72,
+          0.08
+        ],
+        [
+          0.89,
+          0.17
+        ],
+        [
+          0.92,
+          0.41
+        ],
+        [
+          0.74,
+          0.42
+        ],
+        [
+          0.52,
+          0.41
+        ],
+        [
+          0.55,
+          0.24
+        ]
+      ],
+      "label_pos": [
+        0.88,
+        0.13
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.18,
+          0.31
+        ],
+        [
+          0.35,
+          0.34
+        ],
+        [
+          0.47,
+          0.43
+        ],
+        [
+          0.46,
+          0.52
+        ],
+        [
+          0.38,
+          0.58
+        ],
+        [
+          0.25,
+          0.58
+        ],
+        [
+          0.04,
+          0.59
+        ],
+        [
+          0.04,
+          0.43
+        ]
+      ],
+      "label_pos": [
+        0.08,
+        0.39
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.52,
+          0.41
+        ],
+        [
+          0.74,
+          0.42
+        ],
+        [
+          0.9,
+          0.52
+        ],
+        [
+          0.87,
+          0.62
+        ],
+        [
+          0.64,
+          0.77
+        ],
+        [
+          0.41,
+          0.77
+        ],
+        [
+          0.38,
+          0.76
+        ],
+        [
+          0.38,
+          0.58
+        ],
+        [
+          0.46,
+          0.52
+        ],
+        [
+          0.47,
+          0.43
+        ]
+      ],
+      "label_pos": [
+        0.9,
+        0.61
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.04,
+          0.59
+        ],
+        [
+          0.25,
+          0.58
+        ],
+        [
+          0.38,
+          0.58
+        ],
+        [
+          0.38,
+          0.76
+        ],
+        [
+          0.41,
+          0.77
+        ],
+        [
+          0.23,
+          0.83
+        ],
+        [
+          0.1,
+          0.83
+        ],
+        [
+          0.03,
+          0.67
+        ]
+      ],
+      "label_pos": [
+        0.06,
+        0.78
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.23,
+          0.83
+        ],
+        [
+          0.41,
+          0.77
+        ],
+        [
+          0.64,
+          0.77
+        ],
+        [
+          0.86,
+          0.84
+        ],
+        [
+          0.81,
+          0.95
+        ],
+        [
+          0.58,
+          0.98
+        ],
+        [
+          0.2,
+          0.97
+        ]
+      ],
+      "label_pos": [
+        0.78,
+        0.96
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "flensburg",
+      "name": "Flensburg",
+      "region_id": "region_1",
+      "position": [
+        0.39,
+        0.075
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "kiel",
+      "name": "Kiel",
+      "region_id": "region_1",
+      "position": [
+        0.45,
+        0.12
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "lubeck",
+      "name": "Lubeck",
+      "region_id": "region_1",
+      "position": [
+        0.49,
+        0.16
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "rostock",
+      "name": "Rostock",
+      "region_id": "region_2",
+      "position": [
+        0.65,
+        0.16
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "cuxhaven",
+      "name": "Cuxhaven",
+      "region_id": "region_1",
+      "position": [
+        0.33,
+        0.19
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "hamburg",
+      "name": "Hamburg",
+      "region_id": "region_1",
+      "position": [
+        0.45,
+        0.22
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "schwerin",
+      "name": "Schwerin",
+      "region_id": "region_2",
+      "position": [
+        0.6,
+        0.23
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "torgelow",
+      "name": "Torgelow",
+      "region_id": "region_2",
+      "position": [
+        0.81,
+        0.21
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "wilhelmshaven",
+      "name": "Wilhelmshaven",
+      "region_id": "region_1",
+      "position": [
+        0.25,
+        0.24
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "bremen",
+      "name": "Bremen",
+      "region_id": "region_1",
+      "position": [
+        0.33,
+        0.29
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "osnabruck",
+      "name": "Osnabruck",
+      "region_id": "region_3",
+      "position": [
+        0.27,
+        0.38
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "hannover",
+      "name": "Hannover",
+      "region_id": "region_1",
+      "position": [
+        0.42,
+        0.35
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "madgeburg",
+      "name": "Madgeburg",
+      "region_id": "region_2",
+      "position": [
+        0.59,
+        0.37
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "berlin",
+      "name": "Berlin",
+      "region_id": "region_2",
+      "position": [
+        0.76,
+        0.35
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "frankfurt-o",
+      "name": "Frankfurt O",
+      "region_id": "region_2",
+      "position": [
+        0.87,
+        0.37
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "duisburg",
+      "name": "Duisburg",
+      "region_id": "region_3",
+      "position": [
+        0.1,
+        0.48
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "essen",
+      "name": "Essen",
+      "region_id": "region_3",
+      "position": [
+        0.19,
+        0.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "munster",
+      "name": "Munster",
+      "region_id": "region_3",
+      "position": [
+        0.24,
+        0.45
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "dortmund",
+      "name": "Dortmund",
+      "region_id": "region_3",
+      "position": [
+        0.29,
+        0.52
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "kassel",
+      "name": "Kassel",
+      "region_id": "region_3",
+      "position": [
+        0.39,
+        0.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "erfurt",
+      "name": "Erfurt",
+      "region_id": "region_4",
+      "position": [
+        0.56,
+        0.54
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "halle",
+      "name": "Halle",
+      "region_id": "region_4",
+      "position": [
+        0.64,
+        0.47
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "leipzig",
+      "name": "Leipzig",
+      "region_id": "region_4",
+      "position": [
+        0.7,
+        0.51
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "dresden",
+      "name": "Dresden",
+      "region_id": "region_4",
+      "position": [
+        0.84,
+        0.55
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "dusseldorf",
+      "name": "Dusseldorf",
+      "region_id": "region_3",
+      "position": [
+        0.12,
+        0.54
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "aachen",
+      "name": "Aachen",
+      "region_id": "region_5",
+      "position": [
+        0.09,
+        0.65
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "koln",
+      "name": "Koln",
+      "region_id": "region_5",
+      "position": [
+        0.19,
+        0.63
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "fulda",
+      "name": "Fulda",
+      "region_id": "region_4",
+      "position": [
+        0.44,
+        0.61
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "frankfurt-m",
+      "name": "Frankfurt M",
+      "region_id": "region_5",
+      "position": [
+        0.33,
+        0.65
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "wiesbaden",
+      "name": "Wiesbaden",
+      "region_id": "region_5",
+      "position": [
+        0.27,
+        0.67
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "wurzburg",
+      "name": "Wurzburg",
+      "region_id": "region_4",
+      "position": [
+        0.46,
+        0.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "trier",
+      "name": "Trier",
+      "region_id": "region_5",
+      "position": [
+        0.14,
+        0.72
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "nurnberg",
+      "name": "Nurnberg",
+      "region_id": "region_4",
+      "position": [
+        0.57,
+        0.73
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "saarbrucken",
+      "name": "Saarbrucken",
+      "region_id": "region_5",
+      "position": [
+        0.18,
+        0.77
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "mannheim",
+      "name": "Mannheim",
+      "region_id": "region_5",
+      "position": [
+        0.31,
+        0.75
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "stuttgart",
+      "name": "Stuttgart",
+      "region_id": "region_6",
+      "position": [
+        0.37,
+        0.83
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "augsburg",
+      "name": "Augsburg",
+      "region_id": "region_6",
+      "position": [
+        0.53,
+        0.86
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "regensburg",
+      "name": "Regensburg",
+      "region_id": "region_6",
+      "position": [
+        0.64,
+        0.82
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "freiburg",
+      "name": "Freiburg",
+      "region_id": "region_6",
+      "position": [
+        0.27,
+        0.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "konstanz",
+      "name": "Konstanz",
+      "region_id": "region_6",
+      "position": [
+        0.38,
+        0.93
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "munchen",
+      "name": "Munchen",
+      "region_id": "region_6",
+      "position": [
+        0.6,
+        0.92
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "passau",
+      "name": "Passau",
+      "region_id": "region_6",
+      "position": [
+        0.78,
+        0.86
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "flensburg",
+      "direction": "se",
+      "to": "kiel",
+      "cost": 4
+    },
+    {
+      "from": "kiel",
+      "direction": "se",
+      "to": "lubeck",
+      "cost": 4
+    },
+    {
+      "from": "kiel",
+      "direction": "s",
+      "to": "hamburg",
+      "cost": 8
+    },
+    {
+      "from": "hamburg",
+      "direction": "ne",
+      "to": "lubeck",
+      "cost": 6
+    },
+    {
+      "from": "hamburg",
+      "direction": "e",
+      "to": "schwerin",
+      "cost": 8
+    },
+    {
+      "from": "hamburg",
+      "direction": "s",
+      "to": "hannover",
+      "cost": 17
+    },
+    {
+      "from": "hamburg",
+      "direction": "sw",
+      "to": "bremen",
+      "cost": 11
+    },
+    {
+      "from": "hamburg",
+      "direction": "nw",
+      "to": "cuxhaven",
+      "cost": 11
+    },
+    {
+      "from": "hannover",
+      "direction": "ne",
+      "to": "schwerin",
+      "cost": 19
+    },
+    {
+      "from": "hannover",
+      "direction": "e",
+      "to": "madgeburg",
+      "cost": 15
+    },
+    {
+      "from": "hannover",
+      "direction": "se",
+      "to": "erfurt",
+      "cost": 19
+    },
+    {
+      "from": "hannover",
+      "direction": "sw",
+      "to": "kassel",
+      "cost": 15
+    },
+    {
+      "from": "hannover",
+      "direction": "w",
+      "to": "osnabruck",
+      "cost": 16
+    },
+    {
+      "from": "hannover",
+      "direction": "nw",
+      "to": "bremen",
+      "cost": 10
+    },
+    {
+      "from": "cuxhaven",
+      "direction": "s",
+      "to": "bremen",
+      "cost": 8
+    },
+    {
+      "from": "bremen",
+      "direction": "sw",
+      "to": "osnabruck",
+      "cost": 11
+    },
+    {
+      "from": "bremen",
+      "direction": "nw",
+      "to": "wilhelmshaven",
+      "cost": 11
+    },
+    {
+      "from": "wilhelmshaven",
+      "direction": "s",
+      "to": "osnabruck",
+      "cost": 14
+    },
+    {
+      "from": "lubeck",
+      "direction": "se",
+      "to": "schwerin",
+      "cost": 6
+    },
+    {
+      "from": "schwerin",
+      "direction": "ne",
+      "to": "rostock",
+      "cost": 6
+    },
+    {
+      "from": "schwerin",
+      "direction": "e",
+      "to": "torgelow",
+      "cost": 19
+    },
+    {
+      "from": "schwerin",
+      "direction": "se",
+      "to": "berlin",
+      "cost": 18
+    },
+    {
+      "from": "schwerin",
+      "direction": "s",
+      "to": "madgeburg",
+      "cost": 16
+    },
+    {
+      "from": "rostock",
+      "direction": "se",
+      "to": "torgelow",
+      "cost": 19
+    },
+    {
+      "from": "torgelow",
+      "direction": "s",
+      "to": "berlin",
+      "cost": 15
+    },
+    {
+      "from": "madgeburg",
+      "direction": "e",
+      "to": "berlin",
+      "cost": 10
+    },
+    {
+      "from": "madgeburg",
+      "direction": "s",
+      "to": "halle",
+      "cost": 11
+    },
+    {
+      "from": "berlin",
+      "direction": "se",
+      "to": "frankfurt-o",
+      "cost": 6
+    },
+    {
+      "from": "berlin",
+      "direction": "sw",
+      "to": "halle",
+      "cost": "17"
+    },
+    {
+      "from": "frankfurt-o",
+      "direction": "s",
+      "to": "dresden",
+      "cost": 16
+    },
+    {
+      "from": "frankfurt-o",
+      "direction": "sw",
+      "to": "leipzig",
+      "cost": 21
+    },
+    {
+      "from": "osnabruck",
+      "direction": "se",
+      "to": "kassel",
+      "cost": 18
+    },
+    {
+      "from": "osnabruck",
+      "direction": "sw",
+      "to": "munster",
+      "cost": 7
+    },
+    {
+      "from": "munster",
+      "direction": "s",
+      "to": "dortmund",
+      "cost": 2
+    },
+    {
+      "from": "munster",
+      "direction": "se",
+      "to": "essen",
+      "cost": 6
+    },
+    {
+      "from": "essen",
+      "direction": "e",
+      "to": "dortmund",
+      "cost": 4
+    },
+    {
+      "from": "essen",
+      "direction": "sw",
+      "to": "dusseldorf",
+      "cost": 2
+    },
+    {
+      "from": "essen",
+      "direction": "nw",
+      "to": "duisburg",
+      "cost": 0
+    },
+    {
+      "from": "dusseldorf",
+      "direction": "se",
+      "to": "koln",
+      "cost": 4
+    },
+    {
+      "from": "dusseldorf",
+      "direction": "sw",
+      "to": "aachen",
+      "cost": 9
+    },
+    {
+      "from": "dortmund",
+      "direction": "e",
+      "to": "kassel",
+      "cost": 18
+    },
+    {
+      "from": "dortmund",
+      "direction": "se",
+      "to": "frankfurt-m",
+      "cost": 20
+    },
+    {
+      "from": "dortmund",
+      "direction": "sw",
+      "to": "koln",
+      "cost": 10
+    },
+    {
+      "from": "kassel",
+      "direction": "e",
+      "to": "erfurt",
+      "cost": 15
+    },
+    {
+      "from": "kassel",
+      "direction": "se",
+      "to": "fulda",
+      "cost": 8
+    },
+    {
+      "from": "kassel",
+      "direction": "sw",
+      "to": "frankfurt-m",
+      "cost": 13
+    },
+    {
+      "from": "halle",
+      "direction": "se",
+      "to": "leipzig",
+      "cost": 0
+    },
+    {
+      "from": "halle",
+      "direction": "sw",
+      "to": "erfurt",
+      "cost": 6
+    },
+    {
+      "from": "leipzig",
+      "direction": "se",
+      "to": "dresden",
+      "cost": 13
+    },
+    {
+      "from": "dresden",
+      "direction": "w",
+      "to": "erfurt",
+      "cost": 19
+    },
+    {
+      "from": "erfurt",
+      "direction": "s",
+      "to": "nurnberg",
+      "cost": 21
+    },
+    {
+      "from": "erfurt",
+      "direction": "sw",
+      "to": "fulda",
+      "cost": 13
+    },
+    {
+      "from": "fulda",
+      "direction": "s",
+      "to": "wurzburg",
+      "cost": 11
+    },
+    {
+      "from": "fulda",
+      "direction": "sw",
+      "to": "frankfurt-m",
+      "cost": 8
+    },
+    {
+      "from": "wurzburg",
+      "direction": "se",
+      "to": "nurnberg",
+      "cost": 8
+    },
+    {
+      "from": "wurzburg",
+      "direction": "se",
+      "to": "augsburg",
+      "cost": 19
+    },
+    {
+      "from": "wurzburg",
+      "direction": "w",
+      "to": "mannheim",
+      "cost": 10
+    },
+    {
+      "from": "wurzburg",
+      "direction": "sw",
+      "to": "stuttgart",
+      "cost": 12
+    },
+    {
+      "from": "wurzburg",
+      "direction": "nw",
+      "to": "frankfurt-m",
+      "cost": 13
+    },
+    {
+      "from": "nurnberg",
+      "direction": "se",
+      "to": "regensburg",
+      "cost": 12
+    },
+    {
+      "from": "nurnberg",
+      "direction": "sw",
+      "to": "augsburg",
+      "cost": 18
+    },
+    {
+      "from": "koln",
+      "direction": "se",
+      "to": "wiesbaden",
+      "cost": 21
+    },
+    {
+      "from": "koln",
+      "direction": "sw",
+      "to": "trier",
+      "cost": 20
+    },
+    {
+      "from": "koln",
+      "direction": "w",
+      "to": "aachen",
+      "cost": 7
+    },
+    {
+      "from": "aachen",
+      "direction": "s",
+      "to": "trier",
+      "cost": 19
+    },
+    {
+      "from": "trier",
+      "direction": "ne",
+      "to": "wiesbaden",
+      "cost": 18
+    },
+    {
+      "from": "trier",
+      "direction": "se",
+      "to": "saarbrucken",
+      "cost": 11
+    },
+    {
+      "from": "wiesbaden",
+      "direction": "ne",
+      "to": "frankfurt-m",
+      "cost": 0
+    },
+    {
+      "from": "wiesbaden",
+      "direction": "se",
+      "to": "mannheim",
+      "cost": 11
+    },
+    {
+      "from": "wiesbaden",
+      "direction": "sw",
+      "to": "saarbrucken",
+      "cost": 10
+    },
+    {
+      "from": "saarbrucken",
+      "direction": "ne",
+      "to": "mannheim",
+      "cost": 11
+    },
+    {
+      "from": "saarbrucken",
+      "direction": "se",
+      "to": "stuttgart",
+      "cost": 17
+    },
+    {
+      "from": "mannheim",
+      "direction": "s",
+      "to": "stuttgart",
+      "cost": 6
+    },
+    {
+      "from": "stuttgart",
+      "direction": "e",
+      "to": "augsburg",
+      "cost": 15
+    },
+    {
+      "from": "stuttgart",
+      "direction": "s",
+      "to": "konstanz",
+      "cost": 16
+    },
+    {
+      "from": "stuttgart",
+      "direction": "sw",
+      "to": "freiburg",
+      "cost": 16
+    },
+    {
+      "from": "freiburg",
+      "direction": "e",
+      "to": "konstanz",
+      "cost": 14
+    },
+    {
+      "from": "konstanz",
+      "direction": "ne",
+      "to": "augsburg",
+      "cost": 17
+    },
+    {
+      "from": "augsburg",
+      "direction": "ne",
+      "to": "regensburg",
+      "cost": 13
+    },
+    {
+      "from": "augsburg",
+      "direction": "se",
+      "to": "munchen",
+      "cost": 6
+    },
+    {
+      "from": "munchen",
+      "direction": "n",
+      "to": "regensburg",
+      "cost": 10
+    },
+    {
+      "from": "munchen",
+      "direction": "ne",
+      "to": "passau",
+      "cost": 14
+    },
+    {
+      "from": "passau",
+      "direction": "nw",
+      "to": "regensburg",
+      "cost": 12
+    }
+  ],
+  "automa_start_cities": {
+    "e": "aachen",
+    "w": "dresden",
+    "n": "konstanz",
+    "s": "flensburg",
+    "ne": "freiburg",
+    "sw": "torgelow",
+    "se": "osnabruck",
+    "nw": "passau"
+  },
+  "rule_overrides": {},
+  "render_size": [
+    1700,
+    2100
+  ]
+}
