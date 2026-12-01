@@ -53,7 +53,8 @@ func _rebuild_nodes():
 	var step = int(_state_data.get("step", 1))
 	var active_seat_index = GameEngine.active_seat(_state_data)
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
-	var is_local_build = current_phase == 4 and active_player != null and str(active_player.get("control_mode", "local")) == "local"
+	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
+	var is_human_build = current_phase == 4 and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 
 	for city_id in _map_definition.cities.keys():
@@ -67,8 +68,8 @@ func _rebuild_nodes():
 			region_color = Color(0.25, 0.27, 0.30, 0.5)
 
 		var occupants = occupancy.get(city_id, [])
-		var build_cost = MapGraph.city_build_cost(_map_definition, _state_data, active_seat_index, city_id) if is_local_build else -1
-		var is_buildable = is_local_build and build_cost >= 0 and int(active_player.get("elektro", 0)) >= build_cost
+		var build_cost = MapGraph.city_build_cost(_map_definition, _state_data, active_seat_index, city_id) if is_human_build else -1
+		var is_buildable = is_human_build and build_cost >= 0 and int(active_player.get("elektro", 0)) >= build_cost
 		var border_color = Color(0.35, 0.92, 0.45) if is_buildable else region_color
 		var name_color = Color(0.95, 0.92, 0.85) if not is_buildable else Color(0.55, 0.96, 0.62)
 
@@ -77,9 +78,21 @@ func _rebuild_nodes():
 		if is_buildable:
 			hit_button.pressed.connect(func(): city_selected.emit(city_id))
 		hit_button.mouse_entered.connect(_on_city_focused.bind(city_id))
-		hit_button.focus_entered.connect(_on_city_focused.bind(city_id))
+		hit_button.focus_entered.connect(_on_city_focus_entered.bind(city_id))
 
 	_apply_transform()
+
+func _on_city_focus_entered(city_id):
+	_on_city_focused(city_id)
+	if _map_definition == null:
+		return
+	var city = _map_definition.cities.get(city_id, null)
+	if city == null or size.x <= 0 or size.y <= 0:
+		return
+	var screen_pos = city.position * _camera_zoom + _camera_offset
+	if screen_pos.x < 40.0 or screen_pos.x > size.x - 40.0 or screen_pos.y < 40.0 or screen_pos.y > size.y - 40.0:
+		_camera_offset = size * 0.5 - city.position * _camera_zoom
+		_apply_transform()
 
 func _on_city_focused(city_id):
 	if _map_definition == null or _state_data == null:

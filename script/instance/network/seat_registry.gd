@@ -21,15 +21,20 @@ func configure_seats(seat_configs):
 			connected = str(config.get("control_mode", CONTROL_LOCAL)) != CONTROL_REMOTE
 		})
 
+func is_human_mode(control_mode):
+	return str(control_mode) != CONTROL_AUTOMA_FRIDA and str(control_mode) != CONTROL_AUTOMA_ROBOTS
+
 func assign_peer_to_seat(peer_id, device_id, seat_index):
 	if seat_index < 0 or seat_index >= seats.size():
 		return false
-	for seat in seats:
-		if seat.peer_id == peer_id and seat.seat_index != seat_index:
-			seat.peer_id = 0
-			if seat.control_mode == CONTROL_REMOTE:
-				seat.connected = false
+	var existing_seat = get_seat_for_peer(peer_id)
+	if existing_seat != null and existing_seat.seat_index != seat_index:
+		return false
 	var target = seats[seat_index]
+	if not is_human_mode(target.control_mode):
+		return false
+	if target.peer_id != 0 and target.peer_id != int(peer_id):
+		return false
 	target.control_mode = CONTROL_REMOTE
 	target.device_id = str(device_id)
 	target.peer_id = int(peer_id)
@@ -76,6 +81,7 @@ func to_public_list():
 			player_name = seat.player_name,
 			color = seat.color,
 			control_mode = seat.control_mode,
-			connected = seat.connected
+			connected = seat.connected,
+			occupied = seat.peer_id != 0
 		})
 	return output

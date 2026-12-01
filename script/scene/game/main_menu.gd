@@ -11,6 +11,8 @@ var _game_rows = []
 
 func _ready():
 	VW.Database.ensure_loaded()
+	if VW.Network != null and VW.Network.mode != VW.Network.Mode.NONE:
+		VW.Network.stop_network()
 	VW.Audio.set_client_mode(false)
 	VW.Audio.play_menu_music()
 	_build_gui()

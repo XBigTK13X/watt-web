@@ -23,6 +23,7 @@ const MESSAGE_HANDSHAKE_ACK = "handshake_ack"
 const MESSAGE_ACTION_REQUEST = "action_request"
 const MESSAGE_ACTION_RESULT = "action_result"
 const MESSAGE_STATE_SYNC = "state_sync"
+const MESSAGE_SEAT_CLAIM = "seat_claim"
 const MESSAGE_SEAT_ASSIGNED = "seat_assigned"
 
 const ERROR_UNKNOWN_ACTION = "UNKNOWN_ACTION"
@@ -42,12 +43,30 @@ static func build_handshake(device_id, device_name):
 		device_name = str(device_name)
 	}
 
-static func build_action_request(request_id, action_name, parameters = {}):
-	return {
+static func build_action_request(request_id, action_name, parameters = {}, seat_index = -1):
+	var payload = {
 		type = MESSAGE_ACTION_REQUEST,
 		request_id = str(request_id),
 		action = str(action_name),
 		parameters = parameters.duplicate(true)
+	}
+	if int(seat_index) >= 0:
+		payload["seat_index"] = int(seat_index)
+	return payload
+
+static func build_seat_claim(seat_index):
+	return {
+		type = MESSAGE_SEAT_CLAIM,
+		seat_index = int(seat_index)
+	}
+
+static func build_seat_assigned(seat_index, accepted, message = "", seats = []):
+	return {
+		type = MESSAGE_SEAT_ASSIGNED,
+		seat_index = int(seat_index),
+		accepted = bool(accepted),
+		message = str(message),
+		seats = seats.duplicate(true)
 	}
 
 static func build_action_result(request_id, accepted, error_code = "", message = ""):

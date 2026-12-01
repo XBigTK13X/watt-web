@@ -52,9 +52,23 @@ func _ready():
 	_last_step = int(_game_state.get("step", 1))
 	_last_turn_seat = _active_seat()
 	_build_gui()
+	VW.Network.seat_registry.configure_seats(_game_state.get("players", []))
+	if VW.Network.mode != VW.Network.Mode.HOST:
+		VW.Network.start_host(VW.Network.DEFAULT_PORT, str(_game_state.get("title", "Watt Web Match")))
+	VW.Network.set_action_validator(_validate_and_apply_network_action)
+	VW.Network.set_state_provider(_provide_network_state)
 	VW.Network.peer_connected_to_host.connect(_on_peer_connected)
 	VW.Network.peer_disconnected_from_host.connect(_on_peer_disconnected)
 	_refresh_all()
+	VW.Network.broadcast_state()
+
+func _exit_tree():
+	if VW.Network.peer_connected_to_host.is_connected(_on_peer_connected):
+		VW.Network.peer_connected_to_host.disconnect(_on_peer_connected)
+	if VW.Network.peer_disconnected_from_host.is_connected(_on_peer_disconnected):
+		VW.Network.peer_disconnected_from_host.disconnect(_on_peer_disconnected)
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
 
 func _build_gui():
 	VW.Chrome.add_backdrop(self)
@@ -220,6 +234,33 @@ func _unhandled_input(event):
 	elif event.is_action_pressed("previous_panel"):
 		_tab_container.current_tab = (_tab_container.current_tab - 1 + tab_count) % tab_count
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action"):
+		if _confirm_dialog != null and _confirm_dialog.visible:
+			_confirm_dialog.hide()
+			_pending_city_id = ""
+			get_viewport().set_input_as_handled()
+			return
+		var phase = int(_game_state.get("phase", 1))
+		if phase == 2:
+			if bool(_game_state.get("auction", {}).get("active", false)):
+				_on_auction_passed()
+			elif int(_game_state.get("round_number", 1)) > 1:
+				_on_phase_action_pressed()
+			get_viewport().set_input_as_handled()
+		elif phase == 3:
+			_on_resource_pass_requested()
+			get_viewport().set_input_as_handled()
+		elif phase == 4:
+			_on_phase_action_pressed()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("confirm_action"):
+		if _confirm_dialog != null and _confirm_dialog.visible:
+			_confirm_dialog.hide()
+			_on_city_build_confirmed()
+			get_viewport().set_input_as_handled()
+		elif int(_game_state.get("phase", 1)) == 5 and _phase_action_button != null and _phase_action_button.visible:
+			_on_phase_action_pressed()
+			get_viewport().set_input_as_handled()
 
 func _refresh_all():
 	var current_step = int(_game_state.get("step", 1))
@@ -240,7 +281,7 @@ func _refresh_all():
 		_last_turn_seat = current_seat
 		if not transition_played and current_seat >= 0:
 			var players = _game_state.get("players", [])
-			if current_seat < players.size() and str(players[current_seat].get("control_mode", "local")) == "local":
+			if current_seat < players.size() and _is_human_player(players[current_seat]):
 				VW.Audio.play_sound_effect("turn_alert")
 	_map_view.set_state(_map_definition, _game_state)
 	_plant_market_panel.set_state(_game_state)
@@ -306,6 +347,23 @@ func _phase_title(phase):
 		_:
 			return "Game Over"
 
+func _is_human_player(player):
+	if player == null:
+		return false
+	var control_mode = str(player.get("control_mode", "local"))
+	return control_mode != "automa_frida" and control_mode != "automa_robots"
+
+func _seat_role_label(seat_index, active_player):
+	var control_mode = str(active_player.get("control_mode", "local"))
+	if control_mode == "automa_frida" or control_mode == "automa_robots":
+		return "Automa"
+	if control_mode == "remote":
+		var seat_entry = VW.Network.seat_registry.get_seat(seat_index)
+		if seat_entry != null and bool(seat_entry.get("connected", false)):
+			return "Guest Connected - Host Control Available"
+		return "Guest Offline - Host Control"
+	return "Local"
+
 func _update_turn_banner_and_controls():
 	var round_num = int(_game_state.get("round_number", 1))
 	var step_num = int(_game_state.get("step", 1))
@@ -314,7 +372,7 @@ func _update_turn_banner_and_controls():
 	var seat = _active_seat()
 	var players = _game_state.get("players", [])
 	var active_player = players[seat] if seat >= 0 and seat < players.size() else null
-	var is_local = active_player != null and str(active_player.get("control_mode", "local")) == "local"
+	var is_human = _is_human_player(active_player)
 
 	_stage_label.text = "Round " + str(round_num) + " | Step " + str(step_num) + " | Phase " + str(phase) + ": " + _phase_title(phase)
 
@@ -323,10 +381,10 @@ func _update_turn_banner_and_controls():
 		_phase_action_button.visible = false
 		return
 
-	var player_label = str(active_player.player_name) + (" (Local)" if is_local else " (Remote Client)")
+	var player_label = str(active_player.player_name) + " (" + _seat_role_label(seat, active_player) + ")"
 	var instruction = ""
-	if not is_local:
-		instruction = "Waiting for remote player..."
+	if not is_human:
+		instruction = "Automa taking turn..."
 		_phase_action_button.visible = false
 	elif phase == 2:
 		if auction_active:
@@ -385,9 +443,9 @@ func _active_seat():
 func _commit_local_action(action_name, parameters = {}):
 	var seat = _active_seat()
 	var players = _game_state.get("players", [])
-	if seat < 0 or seat >= players.size() or str(players[seat].get("control_mode", "local")) != "local":
+	if seat < 0 or seat >= players.size() or not _is_human_player(players[seat]):
 		VW.Audio.play_sound_effect("action_invalid")
-		return { accepted = false, message = "Waiting for non-local player" }
+		return { accepted = false, message = "Waiting for automa turn" }
 	var result = GameEngine.apply_action(_game_state, seat, action_name, parameters)
 	if result.accepted:
 		VW.GameLibrary.save_active_game()
@@ -398,6 +456,105 @@ func _commit_local_action(action_name, parameters = {}):
 		if _banner_label != null:
 			_banner_label.text = str(result.get("message", "Invalid action"))
 	return result
+
+func _validate_and_apply_network_action(seat_index, action_name, parameters = {}):
+	if _game_state == null:
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No active match" }
+	var result = GameEngine.apply_action(_game_state, int(seat_index), str(action_name), parameters)
+	if bool(result.get("accepted", false)):
+		VW.GameLibrary.save_active_game()
+		call_deferred("_refresh_all")
+	return result
+
+func _provide_network_state(seat_index):
+	if _game_state == null:
+		return {}
+	var players = _game_state.get("players", [])
+	var seats_roster = VW.Network.seat_registry.to_public_list()
+	var public_players = []
+	for index in range(players.size()):
+		var player = players[index]
+		var seat_connected = seats_roster[index].connected if index < seats_roster.size() else true
+		public_players.append({
+			seat_index = int(player.get("seat_index", index)),
+			player_name = str(player.get("player_name", "")),
+			color = str(player.get("color", "red")),
+			control_mode = str(player.get("control_mode", "local")),
+			connected = seat_connected,
+			built_cities = player.get("built_cities", []).duplicate(),
+			city_score = int(player.get("city_score", 0)),
+			plant_count = player.get("plants", []).size()
+		})
+	var history = _game_state.get("history", [])
+	var recent_history = history.slice(max(0, history.size() - 25), history.size())
+	var public_state = {
+		host_title = str(_game_state.get("title", "Watt Web Match")),
+		game_id = str(_game_state.get("game_id", "")),
+		map_id = str(_game_state.get("map_id", "germany")),
+		deck_id = str(_game_state.get("deck_id", "base_game")),
+		round_number = int(_game_state.get("round_number", 1)),
+		step = int(_game_state.get("step", 1)),
+		phase = int(_game_state.get("phase", 1)),
+		active_seat = _active_seat(),
+		turn_order = _game_state.get("turn_order", []).duplicate(),
+		active_regions = _game_state.get("active_regions", []).duplicate(),
+		actual_market = _game_state.get("actual_market", []).duplicate(),
+		futures_market = _game_state.get("futures_market", []).duplicate(),
+		resource_market = _game_state.get("resource_market", {}).duplicate(true),
+		city_occupancy = _game_state.get("city_occupancy", {}).duplicate(true),
+		auction = _game_state.get("auction", {}).duplicate(true),
+		finished = bool(_game_state.get("finished", false)),
+		standings = _game_state.get("standings", []).duplicate(true),
+		history = recent_history,
+		seats = seats_roster,
+		players = public_players
+	}
+	if int(seat_index) < 0 or int(seat_index) >= players.size():
+		return { public_state = public_state }
+	var target_player = players[int(seat_index)]
+	var private_state = {
+		seat_index = int(seat_index),
+		player_name = str(target_player.get("player_name", "")),
+		color = str(target_player.get("color", "red")),
+		control_mode = str(target_player.get("control_mode", "local")),
+		elektro = int(target_player.get("elektro", 0)),
+		plants = target_player.get("plants", []).duplicate(),
+		stored_resources = target_player.get("stored_resources", {}).duplicate(true),
+		built_cities = target_player.get("built_cities", []).duplicate(),
+		legal_actions = _legal_actions_for_seat(int(seat_index))
+	}
+	return {
+		public_state = public_state,
+		private_state = private_state
+	}
+
+func _legal_actions_for_seat(seat_index):
+	if _game_state == null or bool(_game_state.get("finished", false)):
+		return []
+	if seat_index != _active_seat():
+		return []
+	var phase = int(_game_state.get("phase", 1))
+	if phase == 2:
+		var auction = _game_state.get("auction", {})
+		if bool(auction.get("active", false)):
+			var players = _game_state.get("players", [])
+			var elektro = int(players[seat_index].get("elektro", 0)) if seat_index < players.size() else 0
+			var current_bid = int(auction.get("current_bid", 0))
+			var actions = [NetworkProtocol.ACTION_PASS_AUCTION]
+			if elektro >= current_bid + 1:
+				actions.append(NetworkProtocol.ACTION_PLACE_BID)
+			return actions
+		var phase_two_actions = [NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION]
+		if int(_game_state.get("round_number", 1)) > 1:
+			phase_two_actions.append(NetworkProtocol.ACTION_PASS_PHASE)
+		return phase_two_actions
+	if phase == 3:
+		return [NetworkProtocol.ACTION_BUY_RESOURCE, NetworkProtocol.ACTION_PASS_PHASE]
+	if phase == 4:
+		return [NetworkProtocol.ACTION_BUILD_CITY, NetworkProtocol.ACTION_PASS_PHASE]
+	if phase == 5:
+		return [NetworkProtocol.ACTION_POWER_PLANTS]
+	return []
 
 func _on_city_selected(city_id):
 	if int(_game_state.phase) != 4:
@@ -416,12 +573,15 @@ func _on_peer_connected(peer_id, device_info):
 	VW.EventLog.notify(msg)
 	if _banner_label != null:
 		_banner_label.text = msg
+	_update_turn_banner_and_controls()
 
 func _on_peer_disconnected(peer_id, seat_index):
 	var msg = "Client disconnected (peer " + str(peer_id) + ", seat " + str(seat_index) + ") - awaiting reconnect"
 	VW.EventLog.notify(msg)
 	if _banner_label != null:
 		_banner_label.text = msg
+	_update_turn_banner_and_controls()
+	VW.Network.broadcast_state()
 
 func _on_plant_nominated(plant_number):
 	_commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = plant_number })
@@ -452,5 +612,8 @@ func _on_phase_action_pressed():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
 func _on_return_to_menu():
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
 	VW.GameLibrary.suspend_active_game()
 	VW.Scenes.goto(VW.Scenes.MAIN_MENU)

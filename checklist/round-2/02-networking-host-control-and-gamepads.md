@@ -4,18 +4,18 @@ Wire real host/client ENet multiplayer end to end, allow the host to drive every
 
 ---
 
-- [ ] **Wire live Host ENet server, state provider, and action validator into match lifecycle**
+- [x] **Wire live Host ENet server, state provider, and action validator into match lifecycle**
   - *Requirement*: Currently `match_setup.gd` and `host_board.gd` never call `VW.Network.start_host()`, `set_action_validator()`, or `set_state_provider()`, leaving real network multiplayer disconnected from `GameEngine`. Start the authoritative ENet host server when a match starts or resumes, register `GameEngine.apply_action` as the action validator (persisting via `VW.GameLibrary.save_active_game()` and broadcasting updated state + refreshing the host UI on accepted remote actions), and register a real state provider that returns public match state (including active seat, markets, occupancy, auction, turn order, and recent history) plus per-seat private state (Elektro, plants, stored resources, legal actions). Cleanly shut down or reset host networking when returning to the main menu.
   - *Test*: Start a match on Host, connect a second Godot instance in Client mode to `127.0.0.1` (and via LAN scan), and verify the client connects, receives live match state, and its accepted actions mutate the host board immediately.
 
-- [ ] **Implement client seat-selection handshake and strict single-seat enforcement**
+- [x] **Implement client seat-selection handshake and strict single-seat enforcement**
   - *Requirement*: Complete the protocol flow using `MESSAGE_SEAT_ASSIGNED` and seat-claim messages so a connecting client receives the seat roster, selects an available remote/human seat (or automatically rebinds to its previous seat on reconnect via `device_id`), and is locked to that seat. Enforce on both the host (`network.gd` + validator) and client UI (`client_screen.gd` / `client_dashboard_view.gd`) that a client can only inspect private state for and submit actions for its own selected seat, rejecting any attempt to act out of turn or for another seat.
   - *Test*: Connect two clients (Client A and Client B) to a running host, assign Client A to Seat 1 and Client B to Seat 2, confirm each client only sees its own Elektro/actions and can only commit actions on its own turn, and confirm forced out-of-seat requests are rejected with `NOT_YOUR_TURN` or `NO_SEAT_ASSIGNED`.
 
-- [ ] **Enable Host to play as all player seats**
+- [x] **Enable Host to play as all player seats**
   - *Requirement*: Remove the hardcoded seat `0` in `script/singleton/network.gd` (`send_action_request`) and remove the `control_mode == "local"` restriction in `host_board.gd`, `map_board_view.gd`, `plant_market_panel.gd`, and `resource_market_panel.gd` so the host can submit actions for any active human seat (whether configured as Host or Guest/Remote, connected or disconnected). Display a clear indicator in the host turn banner showing whether the active seat is local, guest-connected (with host control still available), or automa, and broadcast state updates to connected clients whenever the host acts on a seat's behalf.
   - *Test*: Start a 3-player match with 1 Host seat and 2 Guest seats (1 connected client, 1 unconnected), verify the host can play turns for all three human seats directly on the host board without stalling, and verify the connected client updates immediately when the host acts for any seat.
 
-- [ ] **Support any number of connected gamepads on Host**
+- [x] **Support any number of connected gamepads on Host**
   - *Requirement*: Fix `script/singleton/settings.gd` (`apply_keybinds` and `_sync_ui_gamepad_action`) so all joypad button and axis events set `device = InputEvent.DEVICE_ID_ALL_DEVICES` (`-1`) instead of defaulting to device `0`, allowing 0, 1, 2, or more simultaneously connected gamepads to drive the host UI. Wire `confirm_action`, `pass_action`, `quick_bid`, panel switching (`next_panel` / `previous_panel`), and map pan/zoom/city focus across `host_board.gd`, `plant_market_panel.gd`, `resource_market_panel.gd`, and the shared map view so an entire round can be played comfortably using any connected gamepad.
   - *Test*: Open `INPUT_TEST` and `HOST_BOARD` with two or more gamepads connected (or simulated via Godot `InputEventJoypadButton` with `device = 0`, `device = 1`, `device = 2`) and verify every gamepad can navigate tabs, nominate/bid/pass plants, buy resources, pan/select cities, and power plants for the active player.

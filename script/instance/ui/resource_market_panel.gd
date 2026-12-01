@@ -117,6 +117,16 @@ func _ready():
 	_warning_label.visible = false
 	cart_box.add_child(_warning_label)
 
+func _unhandled_input(event):
+	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed("quick_bid") and _purchase_button != null and not _purchase_button.disabled:
+		_on_purchase_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action") and _pass_button != null and not _pass_button.disabled:
+		_on_pass_pressed()
+		get_viewport().set_input_as_handled()
+
 func set_state(game_state):
 	_current_game_state = game_state
 	_reset_cart()
@@ -180,7 +190,8 @@ func _on_resource_row_activated(resource_type):
 	var players = _current_game_state.get("players", [])
 	var active_seat_index = GameEngine.active_seat(_current_game_state)
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
-	var is_local_turn = active_player != null and str(active_player.get("control_mode", "local")) == "local"
+	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
+	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	if not is_local_turn:
 		_warning_text = "Cannot add " + resource_type.capitalize() + ": wait for your turn."
 		_refresh_cart_ui()
@@ -247,7 +258,8 @@ func _refresh_cart_ui():
 	var player_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 	var remaining_elektro = player_elektro - max(0, total_cost)
 	var phase = int(_current_game_state.get("phase", 1))
-	var is_local_turn = active_player != null and str(active_player.get("control_mode", "local")) == "local"
+	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
+	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	var badge_texture = VW.Assets.get_ui_texture("elektro_badge")
 
 	if total_count == 0:

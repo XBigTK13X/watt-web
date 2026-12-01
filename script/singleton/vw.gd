@@ -22,7 +22,7 @@ var Scenes
 var Settings
 
 func _ready():
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and OS.has_feature("mobile"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 	if get_tree() != null and get_tree().root != null:
 		if not get_tree().root.size_changed.is_connected(_on_root_size_changed):

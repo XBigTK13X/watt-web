@@ -30,6 +30,8 @@ func _run_all():
 	_test_frida_automa()
 	_test_robots_expansion()
 	_test_networking_and_default_scene()
+	_test_live_host_handshake_and_multi_seat()
+	_test_multi_gamepad_input()
 	_test_audio_music_cycling()
 	_test_orientation_and_responsive_config()
 
@@ -177,6 +179,122 @@ func _test_networking_and_default_scene():
 	registry.unbind_peer(77)
 	_assert_true(registry.rebind_on_reconnect(88, "phone_1") == 1, "Seat hot-swap reconnects to seat 1")
 	_assert_true(VW.Scenes.FIRST_SCENE == VW.Scenes.MAIN_MENU, "Default FIRST_SCENE is MAIN_MENU")
+
+func _test_live_host_handshake_and_multi_seat():
+	var HostBoardScript = load("res://script/scene/game/host_board.gd")
+	var match_config = {
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "HostSeat", color = "red", control_mode = SeatRegistry.CONTROL_LOCAL },
+			{ player_name = "GuestA", color = "blue", control_mode = SeatRegistry.CONTROL_REMOTE },
+			{ player_name = "GuestB", color = "green", control_mode = SeatRegistry.CONTROL_REMOTE }
+		]
+	}
+	var created_match = VW.GameLibrary.create_new_game(match_config)
+	var host_board = HostBoardScript.new()
+	add_child(host_board)
+
+	_assert_true(VW.Network.mode == VW.Network.Mode.HOST, "HostBoard starts ENet Host mode")
+	var state_for_seat_1 = VW.Network.build_state_payload_for_seat(1)
+	var public_state = state_for_seat_1.get("public_state", {})
+	var private_state_1 = state_for_seat_1.get("private_state", {})
+	_assert_true(int(public_state.get("active_seat", -1)) == 0 and public_state.has("actual_market") and public_state.has("history"), "Host state provider populates public_state")
+	_assert_true(int(private_state_1.get("seat_index", -1)) == 1 and int(private_state_1.get("elektro", 0)) == 50, "Host state provider populates per-seat private_state")
+
+	var handshake_a = VW.Network.handle_host_message(101, NetworkProtocol.build_handshake("dev_a", "Phone A"))
+	_assert_true(int(handshake_a.get("seat_index", -1)) == -1 and handshake_a.get("seats", []).size() == 3, "Handshake returns seat roster before claim")
+	var handshake_b = VW.Network.handle_host_message(102, NetworkProtocol.build_handshake("dev_b", "Phone B"))
+	_assert_true(int(handshake_b.get("seat_index", -1)) == -1, "Second client handshake starts unassigned")
+
+	var claim_a = VW.Network.handle_host_message(101, NetworkProtocol.build_seat_claim(1))
+	_assert_true(bool(claim_a.get("accepted", false)) and int(claim_a.get("seat_index", -1)) == 1, "Client A claims Seat 1")
+	var steal_a = VW.Network.handle_host_message(102, NetworkProtocol.build_seat_claim(1))
+	_assert_true(not bool(steal_a.get("accepted", true)), "Client B cannot steal occupied Seat 1")
+	var switch_a = VW.Network.handle_host_message(101, NetworkProtocol.build_seat_claim(2))
+	_assert_true(not bool(switch_a.get("accepted", true)), "Client A is locked to Seat 1")
+	var claim_b = VW.Network.handle_host_message(102, NetworkProtocol.build_seat_claim(2))
+	_assert_true(bool(claim_b.get("accepted", false)) and int(claim_b.get("seat_index", -1)) == 2, "Client B claims Seat 2")
+
+	var unassigned_req = VW.Network.handle_host_message(103, NetworkProtocol.build_action_request("r0", NetworkProtocol.ACTION_PASS_PHASE, {}))
+	_assert_true(not bool(unassigned_req.get("accepted", true)) and str(unassigned_req.get("error_code", "")) == NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "Unassigned peer rejected with NO_SEAT_ASSIGNED")
+
+	var out_of_seat_req = VW.Network.handle_host_message(101, NetworkProtocol.build_action_request("r1", NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 }, 2))
+	_assert_true(not bool(out_of_seat_req.get("accepted", true)) and str(out_of_seat_req.get("error_code", "")) == NetworkProtocol.ERROR_NOT_YOUR_TURN, "Forced out-of-seat request rejected with NOT_YOUR_TURN")
+
+	var out_of_turn_req = VW.Network.handle_host_message(101, NetworkProtocol.build_action_request("r2", NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 }))
+	_assert_true(not bool(out_of_turn_req.get("accepted", true)) and str(out_of_turn_req.get("error_code", "")) == NetworkProtocol.ERROR_NOT_YOUR_TURN, "Client A out-of-turn request rejected with NOT_YOUR_TURN")
+
+	var host_local_nom = host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	_assert_true(bool(host_local_nom.get("accepted", false)), "Host plays Seat 0 (Local)")
+	_assert_true(GameEngine.active_seat(created_match) == 1, "Turn advances to Seat 1 (Guest A)")
+
+	var remote_bid = VW.Network.handle_host_message(101, NetworkProtocol.build_action_request("r3", NetworkProtocol.ACTION_PASS_AUCTION, {}))
+	_assert_true(bool(remote_bid.get("accepted", false)), "Client A commits action on its own turn")
+	_assert_true(GameEngine.active_seat(created_match) == 2, "Turn advances to Seat 2 (Guest B)")
+
+	var host_remote_pass = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
+	_assert_true(bool(host_remote_pass.get("accepted", false)), "Host can act on behalf of Guest Seat 2")
+	_assert_true(GameEngine.active_seat(created_match) == 1, "Auction resolves to Seat 0 and turn advances to Seat 1")
+
+	var host_via_network = VW.Network.send_action_request(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4 })
+	_assert_true(host_via_network != "" and bool(created_match.auction.active), "Host send_action_request uses active seat instead of hardcoded seat 0")
+
+	remove_child(host_board)
+	host_board.free()
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
+	VW.GameLibrary.delete_saved_game(created_match.game_id)
+	_assert_true(VW.Network.mode == VW.Network.Mode.NONE, "stop_network resets Host mode to NONE")
+
+func _test_multi_gamepad_input():
+	VW.Settings.load()
+	VW.Settings.apply_keybinds()
+	var confirm_events = InputMap.action_get_events("confirm_action")
+	var has_all_devices_joypad = false
+	for event in confirm_events:
+		if event is InputEventJoypadButton and event.device == -1:
+			has_all_devices_joypad = true
+	_assert_true(has_all_devices_joypad, "Settings binds gamepad actions with device -1 (all devices)")
+
+	for device_id in [0, 1, 2]:
+		var button_a = InputEventJoypadButton.new()
+		button_a.device = device_id
+		button_a.button_index = JOY_BUTTON_A
+		button_a.pressed = true
+		_assert_true(button_a.is_action_pressed("confirm_action"), "Gamepad device " + str(device_id) + " triggers confirm_action")
+
+		var button_b = InputEventJoypadButton.new()
+		button_b.device = device_id
+		button_b.button_index = JOY_BUTTON_B
+		button_b.pressed = true
+		_assert_true(button_b.is_action_pressed("pass_action"), "Gamepad device " + str(device_id) + " triggers pass_action")
+
+		var button_x = InputEventJoypadButton.new()
+		button_x.device = device_id
+		button_x.button_index = JOY_BUTTON_X
+		button_x.pressed = true
+		_assert_true(button_x.is_action_pressed("quick_bid"), "Gamepad device " + str(device_id) + " triggers quick_bid")
+
+		var button_rb = InputEventJoypadButton.new()
+		button_rb.device = device_id
+		button_rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+		button_rb.pressed = true
+		_assert_true(button_rb.is_action_pressed("next_panel"), "Gamepad device " + str(device_id) + " triggers next_panel")
+
+		var button_lb = InputEventJoypadButton.new()
+		button_lb.device = device_id
+		button_lb.button_index = JOY_BUTTON_LEFT_SHOULDER
+		button_lb.pressed = true
+		_assert_true(button_lb.is_action_pressed("previous_panel"), "Gamepad device " + str(device_id) + " triggers previous_panel")
+
+		var button_dpad = InputEventJoypadButton.new()
+		button_dpad.device = device_id
+		button_dpad.button_index = JOY_BUTTON_DPAD_UP
+		button_dpad.pressed = true
+		_assert_true(button_dpad.is_action_pressed("pan_up"), "Gamepad device " + str(device_id) + " triggers pan_up")
 
 func _test_audio_music_cycling():
 	_assert_true(VW.Audio.format_music_prefix("menu") == "Menu", "Audio prefix formats menu")

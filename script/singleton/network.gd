@@ -20,12 +20,15 @@ signal client_disconnected()
 signal state_received(public_state, private_state)
 signal action_result_received(result)
 signal lan_host_discovered(host_info)
+signal seat_roster_received(seats, assigned_seat, host_title)
+signal seat_assigned_received(seat_index, accepted, message)
 
 var mode = Mode.NONE
 var seat_registry = SeatRegistry.new()
 var connected_peers = {}
 var local_device_id = ""
 var local_device_name = "Client Device"
+var local_seat_index = -1
 var last_public_state = {}
 var last_private_state = {}
 
@@ -97,6 +100,9 @@ func stop_network():
 		_discovery_server.close()
 		_discovery_server = null
 	connected_peers.clear()
+	local_seat_index = -1
+	last_public_state = {}
+	last_private_state = {}
 	mode = Mode.NONE
 
 func begin_lan_discovery():
@@ -115,15 +121,34 @@ func stop_lan_discovery():
 		_discovery_client.close()
 		_discovery_client = null
 
-func send_action_request(action_name, parameters = {}):
-	var request_id = str(Time.get_ticks_usec())
-	var payload = NetworkProtocol.build_action_request(request_id, action_name, parameters)
+func claim_seat(seat_index):
 	if mode == Mode.CLIENT:
-		_receive_client_packet.rpc_id(1, JSON.stringify(payload))
+		_receive_client_packet.rpc_id(1, JSON.stringify(NetworkProtocol.build_seat_claim(seat_index)))
+
+func send_action_request(action_name, parameters = {}, seat_index = -1):
+	var request_id = str(Time.get_ticks_usec())
+	if mode == Mode.CLIENT:
+		if local_seat_index < 0:
+			action_result_received.emit(NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "No seat assigned to this client"))
+			return ""
+		if int(seat_index) >= 0 and int(seat_index) != local_seat_index:
+			action_result_received.emit(NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NOT_YOUR_TURN, "Cannot act for another seat"))
+			return ""
+		var client_payload = NetworkProtocol.build_action_request(request_id, action_name, parameters, local_seat_index)
+		_receive_client_packet.rpc_id(1, JSON.stringify(client_payload))
 		return request_id
 	if mode == Mode.HOST:
-		var result = handle_host_action_from_seat(0, payload)
+		var target_seat = int(seat_index)
+		if target_seat < 0:
+			target_seat = int(_build_public_state().get("active_seat", -1))
+		if target_seat < 0:
+			action_result_received.emit(NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "No active seat"))
+			return ""
+		var host_payload = NetworkProtocol.build_action_request(request_id, action_name, parameters, target_seat)
+		var result = handle_host_action_from_seat(target_seat, host_payload)
 		action_result_received.emit(result)
+		if bool(result.get("accepted", false)):
+			broadcast_state()
 		return request_id
 	return ""
 
@@ -135,7 +160,7 @@ func broadcast_state():
 		var seat = seat_registry.get_seat_for_peer(peer_id)
 		var private_state = _build_private_state(seat.seat_index if seat != null else -1)
 		var sync_payload = NetworkProtocol.build_state_sync(public_state, private_state)
-		_receive_host_packet.rpc_id(peer_id, JSON.stringify(sync_payload))
+		_send_to_peer(peer_id, sync_payload)
 
 func handle_host_message(peer_id, payload):
 	var message_type = str(payload.get("type", ""))
@@ -149,18 +174,43 @@ func handle_host_message(peer_id, payload):
 		}
 		var rebound_seat = seat_registry.rebind_on_reconnect(peer_id, device_id)
 		peer_connected_to_host.emit(peer_id, connected_peers[peer_id])
+		var seats_roster = seat_registry.to_public_list()
 		var ack = {
 			type = NetworkProtocol.MESSAGE_HANDSHAKE_ACK,
 			peer_id = peer_id,
 			seat_index = rebound_seat,
-			host_title = _host_title
+			host_title = _host_title,
+			seats = seats_roster
 		}
 		_send_to_peer(peer_id, ack)
+		var public_state = _build_public_state()
 		if rebound_seat != -1:
-			var public_state = _build_public_state()
+			_send_to_peer(peer_id, NetworkProtocol.build_seat_assigned(rebound_seat, true, "Reconnected to seat", seats_roster))
 			var private_state = _build_private_state(rebound_seat)
 			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(public_state, private_state))
+			broadcast_state()
+		else:
+			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(public_state, {}))
 		return ack
+	if message_type == NetworkProtocol.MESSAGE_SEAT_CLAIM:
+		var claimed_seat = int(payload.get("seat_index", -1))
+		var peer_info = connected_peers.get(peer_id, {})
+		var claim_device_id = str(peer_info.get("device_id", ""))
+		var existing_seat = seat_registry.get_seat_for_peer(peer_id)
+		if existing_seat != null and existing_seat.seat_index != claimed_seat:
+			var locked_response = NetworkProtocol.build_seat_assigned(existing_seat.seat_index, false, "Already locked to seat " + str(existing_seat.seat_index + 1), seat_registry.to_public_list())
+			_send_to_peer(peer_id, locked_response)
+			return locked_response
+		var assigned_ok = seat_registry.assign_peer_to_seat(peer_id, claim_device_id, claimed_seat)
+		var seats_after = seat_registry.to_public_list()
+		if assigned_ok:
+			var assigned_response = NetworkProtocol.build_seat_assigned(claimed_seat, true, "Assigned to seat " + str(claimed_seat + 1), seats_after)
+			_send_to_peer(peer_id, assigned_response)
+			broadcast_state()
+			return assigned_response
+		var unavailable_response = NetworkProtocol.build_seat_assigned(-1, false, "Seat is unavailable", seats_after)
+		_send_to_peer(peer_id, unavailable_response)
+		return unavailable_response
 	if message_type == NetworkProtocol.MESSAGE_ACTION_REQUEST:
 		var seat = seat_registry.get_seat_for_peer(peer_id)
 		var request_id = str(payload.get("request_id", ""))
@@ -168,6 +218,11 @@ func handle_host_message(peer_id, payload):
 			var denied = NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "No seat assigned to this client")
 			_send_to_peer(peer_id, denied)
 			return denied
+		var requested_seat = int(payload.get("seat_index", -1))
+		if requested_seat >= 0 and requested_seat != seat.seat_index:
+			var wrong_seat = NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NOT_YOUR_TURN, "Cannot act for another seat")
+			_send_to_peer(peer_id, wrong_seat)
+			return wrong_seat
 		var result = handle_host_action_from_seat(seat.seat_index, payload)
 		_send_to_peer(peer_id, result)
 		if result.accepted:
@@ -243,9 +298,23 @@ func _receive_host_packet(json_text):
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var message_type = str(parsed.get("type", ""))
-	if message_type == NetworkProtocol.MESSAGE_STATE_SYNC:
+	if message_type == NetworkProtocol.MESSAGE_HANDSHAKE_ACK:
+		local_seat_index = int(parsed.get("seat_index", -1))
+		seat_roster_received.emit(parsed.get("seats", []), local_seat_index, str(parsed.get("host_title", "")))
+	elif message_type == NetworkProtocol.MESSAGE_SEAT_ASSIGNED:
+		var assigned_ok = bool(parsed.get("accepted", false))
+		var assigned_seat = int(parsed.get("seat_index", -1))
+		if assigned_ok:
+			local_seat_index = assigned_seat
+		seat_assigned_received.emit(assigned_seat, assigned_ok, str(parsed.get("message", "")))
+		if parsed.has("seats"):
+			seat_roster_received.emit(parsed.get("seats", []), local_seat_index, "")
+	elif message_type == NetworkProtocol.MESSAGE_STATE_SYNC:
 		last_public_state = parsed.get("public_state", {})
-		last_private_state = parsed.get("private_state", {})
+		var incoming_private = parsed.get("private_state", {})
+		if local_seat_index < 0 or (typeof(incoming_private) == TYPE_DICTIONARY and not incoming_private.is_empty() and int(incoming_private.get("seat_index", -1)) != local_seat_index):
+			incoming_private = {}
+		last_private_state = incoming_private
 		state_received.emit(last_public_state, last_private_state)
 	elif message_type == NetworkProtocol.MESSAGE_ACTION_RESULT:
 		action_result_received.emit(parsed)

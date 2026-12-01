@@ -168,6 +168,20 @@ func _ready():
 	layout.add_child(_build_payments_card())
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 
+func _unhandled_input(event):
+	if not is_visible_in_tree() or not _is_local_turn:
+		return
+	if _auction_box == null or not _auction_box.visible:
+		return
+	if event.is_action_pressed("quick_bid"):
+		if _pending_ante <= 0:
+			_add_ante(1)
+		_commit_ante_bid()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action"):
+		auction_passed.emit()
+		get_viewport().set_input_as_handled()
+
 func _update_responsive_layout():
 	if _markets_row == null or not is_instance_valid(_markets_row):
 		return
@@ -311,7 +325,8 @@ func set_state(game_state):
 	var active_seat_index = GameEngine.active_seat(game_state)
 	var players = game_state.get("players", [])
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
-	var is_local_turn = active_player != null and str(active_player.get("control_mode", "local")) == "local"
+	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
+	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	var surcharge = GameEngine._frida_surcharge_for_human(game_state) if phase == 2 and not auction_active else 0
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 

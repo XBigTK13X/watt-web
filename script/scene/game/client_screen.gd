@@ -8,6 +8,8 @@ static func init_container():
 	return Control.new()
 
 var _connection_panel = null
+var _seat_selection_panel = null
+var _seat_buttons_row = null
 var _host_ip_input = null
 var _discovered_list = null
 var _feedback_label = null
@@ -30,8 +32,24 @@ func _ready():
 	VW.Network.state_received.connect(_on_state_received)
 	VW.Network.action_result_received.connect(_on_action_result)
 	VW.Network.lan_host_discovered.connect(_on_host_discovered)
+	VW.Network.seat_roster_received.connect(_on_seat_roster_received)
+	VW.Network.seat_assigned_received.connect(_on_seat_assigned_received)
 
 func _exit_tree():
+	if VW.Network.client_connected.is_connected(_on_connected):
+		VW.Network.client_connected.disconnect(_on_connected)
+	if VW.Network.client_disconnected.is_connected(_on_disconnected):
+		VW.Network.client_disconnected.disconnect(_on_disconnected)
+	if VW.Network.state_received.is_connected(_on_state_received):
+		VW.Network.state_received.disconnect(_on_state_received)
+	if VW.Network.action_result_received.is_connected(_on_action_result):
+		VW.Network.action_result_received.disconnect(_on_action_result)
+	if VW.Network.lan_host_discovered.is_connected(_on_host_discovered):
+		VW.Network.lan_host_discovered.disconnect(_on_host_discovered)
+	if VW.Network.seat_roster_received.is_connected(_on_seat_roster_received):
+		VW.Network.seat_roster_received.disconnect(_on_seat_roster_received)
+	if VW.Network.seat_assigned_received.is_connected(_on_seat_assigned_received):
+		VW.Network.seat_assigned_received.disconnect(_on_seat_assigned_received)
 	VW.Audio.set_client_mode(false)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.screen_set_keep_on(false)
@@ -119,6 +137,25 @@ func _build_gui():
 	_discovered_list.add_theme_constant_override("h_separation", 8)
 	connect_box.add_child(_discovered_list)
 
+	_seat_selection_panel = VW.Chrome.panel_container(Vector2(0, 140), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
+	_seat_selection_panel.visible = false
+	root_box.add_child(_seat_selection_panel)
+
+	var seat_box = VBoxContainer.new()
+	seat_box.add_theme_constant_override("separation", 10)
+	_seat_selection_panel.add_child(seat_box)
+
+	var seat_title = Label.new()
+	seat_title.text = "Select Your Seat (Locked Once Claimed)"
+	seat_title.add_theme_font_size_override("font_size", 16)
+	seat_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	seat_box.add_child(seat_title)
+
+	_seat_buttons_row = HFlowContainer.new()
+	_seat_buttons_row.add_theme_constant_override("h_separation", 10)
+	_seat_buttons_row.add_theme_constant_override("v_separation", 8)
+	seat_box.add_child(_seat_buttons_row)
+
 	_views_root = Control.new()
 	_views_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_box.add_child(_views_root)
@@ -155,18 +192,59 @@ func _switch_view(view_index):
 
 func apply_state(public_state, private_state):
 	_dashboard_view.update_state(public_state, private_state)
-	_map_view.update_state(public_state)
+	_map_view.update_state(public_state, private_state)
 
 func _on_connected():
 	_connection_panel.visible = false
-	_feedback_label.text = "Connected to host. Waiting for seat assignment..."
+	_feedback_label.text = "Connected to host. Waiting for seat roster..."
 
 func _on_disconnected():
 	_connection_panel.visible = true
+	_seat_selection_panel.visible = false
+	_views_root.visible = true
 	_feedback_label.text = "Disconnected from host."
+
+func _on_seat_roster_received(seats, assigned_seat, host_title):
+	if assigned_seat >= 0:
+		_seat_selection_panel.visible = false
+		_views_root.visible = true
+		_feedback_label.text = "Assigned to Seat " + str(assigned_seat + 1) + (" (" + host_title + ")" if host_title != "" else "")
+		return
+	_seat_selection_panel.visible = true
+	_views_root.visible = false
+	for child in _seat_buttons_row.get_children():
+		child.queue_free()
+	for seat in seats:
+		var seat_index = int(seat.get("seat_index", -1))
+		var player_name = str(seat.get("player_name", "Player " + str(seat_index + 1)))
+		var control_mode = str(seat.get("control_mode", "local"))
+		var is_automa = control_mode == "automa_frida" or control_mode == "automa_robots"
+		var is_occupied = bool(seat.get("occupied", false))
+		var available = not is_automa and not is_occupied
+		var label_suffix = " (Claim)" if available else (" (Automa)" if is_automa else " (In Use)")
+		var seat_button = VW.Chrome.styled_button(player_name + label_suffix, 15)
+		seat_button.custom_minimum_size = Vector2(180, 44)
+		seat_button.disabled = not available
+		if available:
+			seat_button.pressed.connect(func():
+				VW.Network.claim_seat(seat_index)
+				_feedback_label.text = "Claiming " + player_name + "..."
+			)
+		_seat_buttons_row.add_child(seat_button)
+
+func _on_seat_assigned_received(seat_index, accepted, message):
+	if accepted:
+		_seat_selection_panel.visible = false
+		_views_root.visible = true
+		_feedback_label.text = "Locked to Seat " + str(seat_index + 1) + "."
+	else:
+		_feedback_label.text = "Seat claim rejected: " + str(message)
 
 func _on_state_received(public_state, private_state):
 	_connection_panel.visible = false
+	if VW.Network.local_seat_index >= 0:
+		_seat_selection_panel.visible = false
+		_views_root.visible = true
 	apply_state(public_state, private_state)
 
 func _on_action_result(result):
@@ -186,5 +264,11 @@ func _on_host_discovered(host_info):
 	_discovered_list.add_child(join_button)
 
 func _on_action_requested(action_name, parameters):
-	VW.Network.send_action_request(action_name, parameters)
+	if VW.Network.local_seat_index < 0:
+		_feedback_label.text = "Select a seat before submitting actions."
+		return
+	if int(VW.Network.last_public_state.get("active_seat", -1)) != VW.Network.local_seat_index:
+		_feedback_label.text = "Not your turn."
+		return
+	VW.Network.send_action_request(action_name, parameters, VW.Network.local_seat_index)
 	_feedback_label.text = "Sent action: " + str(action_name)

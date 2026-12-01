@@ -1,5 +1,6 @@
 extends Node
 
+const ALL_GAMEPAD_DEVICES = -1
 var _settings = null
 var settings_path = "user://watt-web-settings.ini"
 
@@ -176,10 +177,20 @@ func apply_keybinds():
 		var button_index = int(gamepad_binds.get(action_name, -1))
 		if button_index >= 0:
 			var joypad_event = InputEventJoypadButton.new()
+			joypad_event.device = ALL_GAMEPAD_DEVICES
 			joypad_event.button_index = button_index
 			InputMap.action_add_event(action_name, joypad_event)
 	_sync_ui_gamepad_action("ui_accept", int(gamepad_binds.get("confirm_action", -1)))
 	_sync_ui_gamepad_action("ui_cancel", int(gamepad_binds.get("pass_action", -1)))
+	_ensure_ui_all_gamepad_devices()
+
+func _ensure_ui_all_gamepad_devices():
+	for ui_action_name in ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept", "ui_cancel"]:
+		if not InputMap.has_action(ui_action_name):
+			continue
+		for event in InputMap.action_get_events(ui_action_name):
+			if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+				event.device = ALL_GAMEPAD_DEVICES
 
 func _sync_ui_gamepad_action(ui_action_name, button_index):
 	if not InputMap.has_action(ui_action_name):
@@ -189,5 +200,6 @@ func _sync_ui_gamepad_action(ui_action_name, button_index):
 			InputMap.action_erase_event(ui_action_name, event)
 	if button_index >= 0:
 		var joypad_event = InputEventJoypadButton.new()
+		joypad_event.device = ALL_GAMEPAD_DEVICES
 		joypad_event.button_index = button_index
 		InputMap.action_add_event(ui_action_name, joypad_event)

@@ -5,6 +5,7 @@ signal city_build_requested(city_id)
 var _selected_city_id = ""
 var _inspect_label = null
 var _build_button = null
+var _can_build_turn = false
 
 func _on_canvas_ready():
 	_backdrop_rect.color = Color(0.06, 0.08, 0.11, 1.0)
@@ -55,11 +56,17 @@ func _on_canvas_ready():
 	)
 	bottom_row.add_child(_build_button)
 
-func update_state(public_state):
+func update_state(public_state, private_state = {}):
 	_state_data = public_state
+	var phase = int(public_state.get("phase", 1))
+	var active_seat = int(public_state.get("active_seat", -1))
+	var client_seat = int(private_state.get("seat_index", -1))
+	_can_build_turn = (phase == 4 and client_seat >= 0 and client_seat == active_seat)
 	var map_id = str(public_state.get("map_id", "sample_map"))
 	_map_definition = VW.Database.get_map(map_id)
 	_rebuild_cities()
+	if not _can_build_turn and _build_button != null:
+		_build_button.visible = false
 	queue_redraw()
 
 func _reset_camera():
@@ -103,4 +110,4 @@ func _on_city_tapped(city_id):
 	var next_cost = "Full" if occupancy.size() >= step else (str(10 + occupancy.size() * 5) + " Elektro")
 	_inspect_label.text = city.name + " (" + str(city.region_id).capitalize() + ") | Next Slot: " + next_cost + " | Built: " + str(occupancy.size()) + "/" + str(step)
 	var phase = int(_state_data.get("phase", 1))
-	_build_button.visible = (phase == 4 and occupancy.size() < step)
+	_build_button.visible = (_can_build_turn and phase == 4 and occupancy.size() < step)
