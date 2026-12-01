@@ -75,18 +75,16 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     filters = theme.get("filters", {})
     doc.add_linear_gradient("frida_parchment", [("0%", "#f5ecd8", 1.0), ("100%", "#e3d3b1", 1.0)])
     doc.add_radial_gradient("frida_coin_grad", [("0%", "#ffea98", 1.0), ("70%", "#d8ab3c", 1.0), ("100%", "#8a6216", 1.0)])
-    doc.add_linen_pattern("frida_linen")
-    doc.add_parchment_filter(
-        "frida_paper",
-        base_frequency=filters.get("parchment_freq", 0.045),
+    doc.add_linen_filter(
+        "frida_linen",
+        base_frequency=filters.get("parchment_freq", 0.035),
         num_octaves=filters.get("parchment_octaves", 3),
         seed=23 + side_index,
-        opacity=filters.get("parchment_opacity", 0.11),
+        opacity=filters.get("parchment_opacity", 0.09),
     )
 
     doc.begin_layer("background-texture")
-    doc.rect(0, 0, width, height, fill="url(#frida_parchment)", filter="url(#frida_paper)")
-    doc.rect(0, 0, width, height, fill="url(#frida_linen)")
+    doc.rect(0, 0, width, height, fill="url(#frida_parchment)", filter="url(#frida_linen)")
     doc.end_layer()
 
     doc.begin_layer("border-frame")

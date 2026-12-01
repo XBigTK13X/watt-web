@@ -94,18 +94,23 @@ class SvgDocument:
         )
         self.defs.append(xml)
 
-    def add_linen_pattern(self, pattern_id="linen_weave", dark_color="#7a6544", light_color="#fff9eb"):
+    def add_linen_filter(self, filter_id="linen_weave", base_frequency=0.035, num_octaves=3, seed=17, opacity=0.09):
+        weft_seed = int(seed) + 13
+        warp_seed = int(seed) + 29
         xml = (
-            f'<pattern id={escape_attr(pattern_id)} width="16" height="16" patternUnits="userSpaceOnUse">'
-            f'<line x1="0" y1="2.3" x2="16" y2="2.7" stroke={escape_attr(dark_color)} stroke-width="0.65" stroke-opacity="0.09" />'
-            f'<line x1="0" y1="6.4" x2="16" y2="6.1" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.11" />'
-            f'<line x1="0" y1="10.2" x2="16" y2="10.6" stroke={escape_attr(dark_color)} stroke-width="0.60" stroke-opacity="0.08" />'
-            f'<line x1="0" y1="14.5" x2="16" y2="14.2" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.10" />'
-            f'<line x1="2.4" y1="0" x2="2.8" y2="16" stroke={escape_attr(dark_color)} stroke-width="0.65" stroke-opacity="0.08" />'
-            f'<line x1="6.6" y1="0" x2="6.2" y2="16" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.10" />'
-            f'<line x1="10.5" y1="0" x2="10.9" y2="16" stroke={escape_attr(dark_color)} stroke-width="0.60" stroke-opacity="0.08" />'
-            f'<line x1="14.3" y1="0" x2="14.0" y2="16" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.09" />'
-            f"</pattern>"
+            f'<filter id={escape_attr(filter_id)} x="0%" y="0%" width="100%" height="100%">'
+            f'<feTurbulence type="fractalNoise" baseFrequency="{base_frequency}" numOctaves="{num_octaves}" seed="{seed}" result="paper" />'
+            f'<feTurbulence type="fractalNoise" baseFrequency="0.085 0.90" numOctaves="2" seed="{weft_seed}" result="weft" />'
+            f'<feTurbulence type="fractalNoise" baseFrequency="0.90 0.085" numOctaves="2" seed="{warp_seed}" result="warp" />'
+            f'<feComposite in="weft" in2="warp" operator="arithmetic" k1="0" k2="0.5" k3="0.5" k4="0" result="weave" />'
+            f'<feColorMatrix type="matrix" values="0 0 0 0 0.52  0 0 0 0 0.43  0 0 0 0 0.29  0.22 0.22 0.22 -0.22 0" in="weave" result="weave_dark" />'
+            f'<feColorMatrix type="matrix" values="0 0 0 0 1.00  0 0 0 0 0.98  0 0 0 0 0.91  -0.16 -0.16 -0.16 0.14 0" in="weave" result="weave_light" />'
+            f'<feColorMatrix type="matrix" values="0 0 0 0 0.72  0 0 0 0 0.64  0 0 0 0 0.48  0 0 0 {opacity} 0" in="paper" result="paper_tint" />'
+            f'<feBlend mode="multiply" in="SourceGraphic" in2="paper_tint" result="mottled" />'
+            f'<feBlend mode="multiply" in="mottled" in2="weave_dark" result="woven_dark" />'
+            f'<feBlend mode="screen" in="woven_dark" in2="weave_light" result="woven" />'
+            f'<feComposite in="woven" in2="SourceAlpha" operator="in" />'
+            f"</filter>"
         )
         self.defs.append(xml)
 

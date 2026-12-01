@@ -179,18 +179,16 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     inner_stroke = float(layout.get("card_inner_stroke", 1.0))
 
     doc.add_linear_gradient("card_parchment", [("0%", "#f5ecd8", 1.0), ("100%", "#e3d3b1", 1.0)])
-    doc.add_linen_pattern("card_linen")
-    doc.add_parchment_filter(
-        "card_paper",
-        base_frequency=filters.get("parchment_freq", 0.045),
+    doc.add_linen_filter(
+        "card_linen",
+        base_frequency=filters.get("parchment_freq", 0.035),
         num_octaves=filters.get("parchment_octaves", 3),
         seed=int(card_data.get("number", 7)) + 17,
-        opacity=filters.get("parchment_opacity", 0.11),
+        opacity=filters.get("parchment_opacity", 0.09),
     )
 
     doc.begin_layer("background-texture")
-    doc.rect(0, 0, width, height, fill="url(#card_parchment)", filter="url(#card_paper)")
-    doc.rect(0, 0, width, height, fill="url(#card_linen)")
+    doc.rect(0, 0, width, height, fill="url(#card_parchment)", filter="url(#card_linen)")
     doc.end_layer()
 
     doc.begin_layer("border-frame")
