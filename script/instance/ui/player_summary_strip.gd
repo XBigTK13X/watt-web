@@ -174,6 +174,8 @@ func set_state(game_state):
 		var name_label = Label.new()
 		name_label.text = str(player.player_name) + " (" + str(player.control_mode) + ")"
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.add_theme_font_size_override("font_size", 24)
 		name_row.add_child(name_label)
 
@@ -183,7 +185,7 @@ func set_state(game_state):
 
 		var city_total = GameEngine.player_city_count(player)
 		var elektro_label = Label.new()
-		elektro_label.text = str(player.elektro)
+		elektro_label.text = str(int(player.get("elektro", 0)))
 		elektro_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		elektro_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		elektro_label.add_theme_font_size_override("font_size", 22)

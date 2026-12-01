@@ -39,6 +39,8 @@ func bootstrap_again():
 	return get_tree().change_scene_to_file("res://scene/Bootstrap/Bootstrap.tscn")
 
 func _load_scene(scene_path):
+	var is_client_scene = scene_path.ends_with("client_screen.gd") or scene_path.ends_with("client_preview.gd")
+	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE if is_client_scene else VW.LayoutPolicy.HOST_LANDSCAPE)
 	if VW.ActionQueue != null:
 		VW.ActionQueue.clear()
 	if VW.Loading != null:

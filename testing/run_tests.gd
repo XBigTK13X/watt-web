@@ -343,3 +343,97 @@ func _test_orientation_and_responsive_config():
 	for script_path in scene_paths:
 		var loaded_script = load(script_path)
 		_assert_true(loaded_script != null, "Responsive script loads cleanly: " + script_path.get_file())
+
+	VW.set_layout_policy(VW.LayoutPolicy.HOST_LANDSCAPE)
+	_assert_true(VW.get_layout_policy() == VW.LayoutPolicy.HOST_LANDSCAPE, "Host layout policy defaults to HOST_LANDSCAPE")
+	_assert_true(not VW.is_portrait(), "Host layout policy locks is_portrait() to false")
+	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
+	_assert_true(VW.get_layout_policy() == VW.LayoutPolicy.CLIENT_RESPONSIVE, "Client layout policy switches to CLIENT_RESPONSIVE")
+	VW.set_layout_policy(VW.LayoutPolicy.HOST_LANDSCAPE)
+
+	var ClientDashboardView = load("res://script/instance/ui/client_dashboard_view.gd")
+	var ClientMapView = load("res://script/instance/ui/client_map_view.gd")
+	var dashboard = ClientDashboardView.new()
+	add_child(dashboard)
+	var sample_public = {
+		map_id = "germany",
+		deck_id = "base_game",
+		step = 1,
+		phase = 2,
+		round_number = 1,
+		active_seat = 0,
+		actual_market = [3, 4, 5, 6],
+		auction = { active = false }
+	}
+	var sample_private = {
+		seat_index = 0,
+		player_name = "Tester",
+		elektro = 50,
+		plants = [3],
+		stored_resources = { coal = 1, oil = 0, garbage = 0, uranium = 0 }
+	}
+	dashboard.update_state(sample_public, sample_private)
+	_assert_true(not dashboard._body_split.vertical, "ClientDashboardView uses two-column split in landscape")
+	var action_children = dashboard._phase_actions_box.get_children()
+	var card_count = 0
+	for child in action_children:
+		if child is TextureButton or child is Button:
+			card_count += 1
+	_assert_true(card_count >= 5, "ClientDashboardView Phase 2 renders actual market plant cards plus market button")
+	dashboard.queue_free()
+
+	var ClientScreen = load("res://script/scene/game/client_screen.gd")
+	var client_screen = ClientScreen.new()
+	add_child(client_screen)
+	var client_public = {
+		map_id = "germany",
+		deck_id = "base_game",
+		step = 1,
+		phase = 2,
+		round_number = 1,
+		active_seat = 0,
+		turn_order = [0, 1],
+		active_regions = ["north", "west", "east"],
+		actual_market = [3, 4, 5, 6],
+		futures_market = [7, 8, 9, 10],
+		resource_market = ResourceMarket.create_market([1, 3, 7, 14]),
+		city_occupancy = {},
+		players = [
+			{ seat_index = 0, player_name = "Host", color = "red", control_mode = "local", elektro = 50, plants = [5], stored_resources = { coal = 1, oil = 0, garbage = 0, uranium = 0 }, built_cities = [] },
+			{ seat_index = 1, player_name = "Guest", color = "blue", control_mode = "remote", elektro = 44, plants = [4], stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }, built_cities = [] }
+		],
+		auction = { active = false }
+	}
+	var client_private = {
+		seat_index = 1,
+		player_name = "Guest",
+		color = "blue",
+		elektro = 44,
+		plants = [4],
+		stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 },
+		built_cities = []
+	}
+	client_screen.apply_state(client_public, client_private)
+	var merged = client_screen._build_merged_client_state(client_public, client_private)
+	_assert_true(int(merged.players[0].elektro) == 50 and int(merged.players[1].elektro) == 44, "ClientScreen preserves public Elektro for all players and own private Elektro")
+	_assert_true(client_screen._plant_market_panel._actual_row.get_child_count() == 4, "ClientScreen PlantMarketPanel displays all 4 actual market cards")
+	_assert_true(client_screen._plant_market_panel._futures_row.get_child_count() == 4, "ClientScreen PlantMarketPanel displays all 4 futures market cards")
+	_assert_true(client_screen._plant_market_panel._actual_row.get_child(0).disabled, "ClientScreen PlantMarketPanel is read-only when another seat is active")
+	client_screen.queue_free()
+
+	for map_id in ["germany", "united_states"]:
+		var map_def = VW.Database.get_map(map_id)
+		var active_regions = map_def.regions.keys().slice(0, 3)
+		for viewport_size in [Vector2(580, 900), Vector2(1800, 900)]:
+			var fit = ClientMapView.compute_fit_transform(viewport_size, map_def, active_regions, false, 68.0, 90.0, 24.0)
+			_assert_true(fit.zoom >= 0.25 and fit.zoom <= 2.2, "ClientMapView auto-fit zoom in bounds for " + map_id + " at " + str(viewport_size))
+			var all_inside = true
+			for city_id in map_def.cities.keys():
+				var city = map_def.cities[city_id]
+				if not active_regions.has(city.region_id):
+					continue
+				var screen_pos = city.position * fit.zoom + fit.offset
+				if screen_pos.x < 23.0 or screen_pos.x > viewport_size.x - 23.0 or screen_pos.y < 67.0 or screen_pos.y > viewport_size.y - 89.0:
+					all_inside = false
+					break
+			_assert_true(all_inside, "ClientMapView auto-fit frames active cities inside safe bounds for " + map_id + " at " + str(viewport_size))

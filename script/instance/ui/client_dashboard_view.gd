@@ -1,19 +1,46 @@
 extends VBoxContainer
 
 signal action_requested(action_name, parameters)
+signal view_requested(view_index)
 
 var _status_label = null
 var _elektro_label = null
 var _plants_container = null
 var _resources_label = null
+var _actions_title = null
 var _phase_hint_label = null
 var _phase_actions_box = null
+var _body_split = null
+var _left_column = null
+var _right_column = null
+var _plants_panel = null
+var _actions_panel = null
 
 func _ready():
 	add_theme_constant_override("separation", 12)
 
-	var header_panel = VW.Chrome.panel_container(Vector2(0, 88), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
-	add_child(header_panel)
+	_body_split = BoxContainer.new()
+	_body_split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body_split.add_theme_constant_override("separation", 14)
+	add_child(_body_split)
+
+	_left_column = VBoxContainer.new()
+	_left_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left_column.size_flags_stretch_ratio = 1.05
+	_left_column.add_theme_constant_override("separation", 10)
+	_body_split.add_child(_left_column)
+
+	_right_column = VBoxContainer.new()
+	_right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_column.size_flags_stretch_ratio = 0.95
+	_right_column.add_theme_constant_override("separation", 10)
+	_body_split.add_child(_right_column)
+
+	var header_panel = VW.Chrome.panel_container(Vector2(0, 84), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
+	_left_column.add_child(header_panel)
 
 	var header_row = HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 12)
@@ -44,39 +71,40 @@ func _ready():
 	_elektro_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	elektro_box.add_child(_elektro_label)
 
-	var storage_panel = VW.Chrome.panel_container(Vector2(0, 64), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
-	add_child(storage_panel)
+	var storage_panel = VW.Chrome.panel_container(Vector2(0, 60), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_left_column.add_child(storage_panel)
 
 	_resources_label = Label.new()
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	storage_panel.add_child(_resources_label)
 
-	var plants_panel = VW.Chrome.panel_container(Vector2(0, 170), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
-	plants_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(plants_panel)
+	_plants_panel = VW.Chrome.panel_container(Vector2(0, 186), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_plants_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left_column.add_child(_plants_panel)
 
 	var plants_scroll = ScrollContainer.new()
+	plants_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	plants_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	VW.Chrome.configure_scroll_container(plants_scroll, true, false)
-	plants_panel.add_child(plants_scroll)
+	_plants_panel.add_child(plants_scroll)
 
 	_plants_container = HBoxContainer.new()
 	_plants_container.add_theme_constant_override("separation", 10)
 	plants_scroll.add_child(_plants_container)
 
-	var actions_panel = VW.Chrome.panel_container(Vector2(0, 170), Color(0.12, 0.15, 0.21, 0.97), Color(0.85, 0.68, 0.25, 0.9))
-	actions_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(actions_panel)
+	_actions_panel = VW.Chrome.panel_container(Vector2(0, 180), Color(0.12, 0.15, 0.21, 0.97), Color(0.85, 0.68, 0.25, 0.9))
+	_actions_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_column.add_child(_actions_panel)
 
 	var actions_layout = VBoxContainer.new()
 	actions_layout.add_theme_constant_override("separation", 10)
-	actions_panel.add_child(actions_layout)
+	_actions_panel.add_child(actions_layout)
 
-	var actions_title = Label.new()
-	actions_title.text = "Available Actions"
-	actions_title.add_theme_font_size_override("font_size", 16)
-	actions_layout.add_child(actions_title)
+	_actions_title = Label.new()
+	_actions_title.text = "Available Actions"
+	_actions_title.add_theme_font_size_override("font_size", 16)
+	actions_layout.add_child(_actions_title)
 
 	_phase_hint_label = Label.new()
 	_phase_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -95,6 +123,25 @@ func _ready():
 	_phase_actions_box.add_theme_constant_override("h_separation", 10)
 	_phase_actions_box.add_theme_constant_override("v_separation", 10)
 	actions_scroll.add_child(_phase_actions_box)
+
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+
+func _update_responsive_layout():
+	if _body_split == null or not is_instance_valid(_body_split):
+		return
+	var is_portrait = VW.is_portrait()
+	_body_split.vertical = is_portrait
+	_left_column.size_flags_stretch_ratio = 0.95 if is_portrait else 1.05
+	_right_column.size_flags_stretch_ratio = 1.05 if is_portrait else 0.95
+	_status_label.add_theme_font_size_override("font_size", 17 if is_portrait else 22)
+	_elektro_label.add_theme_font_size_override("font_size", 22 if is_portrait else 28)
+	_resources_label.add_theme_font_size_override("font_size", 15 if is_portrait else 18)
+	_actions_title.add_theme_font_size_override("font_size", 16 if is_portrait else 20)
+	_phase_hint_label.add_theme_font_size_override("font_size", 15 if is_portrait else 17)
+	for child in _phase_actions_box.get_children():
+		if child is Button:
+			var base_width = float(child.get_meta("base_width", 148))
+			child.custom_minimum_size = Vector2(base_width if is_portrait else max(base_width, 180.0), 54 if is_portrait else 60)
 
 func update_state(public_state, private_state):
 	var seat_index = int(private_state.get("seat_index", -1))
@@ -131,6 +178,39 @@ func update_state(public_state, private_state):
 
 	_rebuild_phase_actions(public_state, private_state, is_my_turn)
 
+func _make_action_button(label_text, base_width, icon_texture = null, font_size = 16):
+	var is_portrait = VW.is_portrait()
+	var button = VW.Chrome.styled_button(label_text, font_size)
+	button.set_meta("base_width", base_width)
+	button.custom_minimum_size = Vector2(base_width if is_portrait else max(float(base_width), 180.0), 54 if is_portrait else 60)
+	if icon_texture != null:
+		button.icon = icon_texture
+		button.expand_icon = true
+	return button
+
+func _make_nominate_plant_card(deck_id, plant_number, clickable):
+	var plant = VW.Database.get_plant(deck_id, plant_number)
+	var card_texture = VW.Assets.get_plant_card_texture(deck_id, plant)
+	if card_texture != null:
+		var texture_button = TextureButton.new()
+		texture_button.texture_normal = card_texture
+		texture_button.ignore_texture_size = true
+		texture_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		texture_button.custom_minimum_size = Vector2(118, 154)
+		texture_button.disabled = not clickable
+		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.55)
+		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+		VW.Chrome.attach_focus_ring(texture_button)
+		VW.Chrome.pass_drag_to_scroll(texture_button)
+		if clickable:
+			texture_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
+		return texture_button
+	var fallback_button = _make_action_button("Nominate #" + str(plant_number), 152, null, 15)
+	fallback_button.disabled = not clickable
+	if clickable:
+		fallback_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
+	return fallback_button
+
 func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 	for child in _phase_actions_box.get_children():
 		child.queue_free()
@@ -144,50 +224,48 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 
 	var phase = int(public_state.get("phase", 1))
 	var round_number = int(public_state.get("round_number", 1))
+	var deck_id = str(public_state.get("deck_id", "base_game"))
 	var elektro = int(private_state.get("elektro", 0))
 	var auction = public_state.get("auction", {})
 	var auction_active = bool(auction.get("active", false))
 
 	if phase == 2:
 		if auction_active:
+			var auction_plant_num = int(auction.get("plant_number", 0))
 			var current_bid = int(auction.get("current_bid", 0))
-			var bid_one = VW.Chrome.styled_button("Bid +1", 16)
-			bid_one.custom_minimum_size = Vector2(130, 50)
-			bid_one.icon = VW.Assets.get_icon_texture("action_bid_plus1")
-			bid_one.expand_icon = true
+			_phase_hint_label.text = "Auctioning Plant #" + str(auction_plant_num) + " | High Bid: " + str(current_bid) + " Elektro"
+			_phase_hint_label.visible = true
+
+			var auction_plant = VW.Database.get_plant(deck_id, auction_plant_num)
+			if auction_plant != null:
+				_phase_actions_box.add_child(VW.Assets.build_plant_card(auction_plant, deck_id, Vector2(116, 152)))
+
+			var bid_one = _make_action_button("Bid +1", 136, VW.Assets.get_icon_texture("action_bid_plus1"), 16)
 			bid_one.disabled = elektro < current_bid + 1
 			bid_one.pressed.connect(func(): action_requested.emit("place_bid", { increment = 1 }))
 			_phase_actions_box.add_child(bid_one)
 
-			var bid_five = VW.Chrome.styled_button("Bid +5", 16)
-			bid_five.custom_minimum_size = Vector2(130, 50)
-			bid_five.icon = VW.Assets.get_icon_texture("action_bid_plus5")
-			bid_five.expand_icon = true
+			var bid_five = _make_action_button("Bid +5", 136, VW.Assets.get_icon_texture("action_bid_plus5"), 16)
 			bid_five.disabled = elektro < current_bid + 5
 			bid_five.pressed.connect(func(): action_requested.emit("place_bid", { increment = 5 }))
 			_phase_actions_box.add_child(bid_five)
 
-			var pass_bid = VW.Chrome.styled_button("Pass Bid", 16)
-			pass_bid.custom_minimum_size = Vector2(130, 50)
-			pass_bid.icon = VW.Assets.get_icon_texture("action_pass")
-			pass_bid.expand_icon = true
+			var pass_bid = _make_action_button("Pass Bid", 136, VW.Assets.get_icon_texture("action_pass"), 16)
 			pass_bid.pressed.connect(func(): action_requested.emit("pass_auction", {}))
 			_phase_actions_box.add_child(pass_bid)
 			return
 		else:
-			if round_number == 1:
-				_phase_hint_label.text = "Round 1: Nominate a power plant (mandatory buy)."
-				_phase_hint_label.visible = true
+			_phase_hint_label.text = "Round 1: Tap a plant card to nominate (mandatory buy)." if round_number == 1 else "Tap a plant card to nominate, or pass Phase 2."
+			_phase_hint_label.visible = true
 			for plant_number in public_state.get("actual_market", []):
 				var num = int(plant_number)
-				var nominate_button = VW.Chrome.styled_button("Nominate #" + str(num), 15)
-				nominate_button.custom_minimum_size = Vector2(148, 50)
-				nominate_button.disabled = elektro < num
-				nominate_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = num }))
-				_phase_actions_box.add_child(nominate_button)
+				var can_nominate = elektro >= num
+				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, num, can_nominate))
+			var open_market_button = _make_action_button("Full Plant Market", 164, null, 15)
+			open_market_button.pressed.connect(func(): view_requested.emit(2))
+			_phase_actions_box.add_child(open_market_button)
 			if round_number > 1:
-				var pass_phase_button = VW.Chrome.styled_button("Pass Phase 2", 15)
-				pass_phase_button.custom_minimum_size = Vector2(148, 50)
+				var pass_phase_button = _make_action_button("Pass Phase 2", 152, null, 15)
 				pass_phase_button.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 				_phase_actions_box.add_child(pass_phase_button)
 			return
@@ -199,30 +277,29 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 				if int(bin_entry.get("amount", 0)) > 0:
 					next_price = int(bin_entry.get("price", 0))
 					break
-			var buy_button = VW.Chrome.styled_button("Buy " + resource_type.capitalize(), 15)
-			buy_button.custom_minimum_size = Vector2(154, 50)
-			buy_button.icon = VW.Assets.get_resource_texture(resource_type)
-			buy_button.expand_icon = true
+			var price_suffix = (" (" + str(next_price) + "E)") if next_price >= 0 else " (Empty)"
+			var buy_button = _make_action_button("Buy " + resource_type.capitalize() + price_suffix, 180, VW.Assets.get_resource_texture(resource_type), 15)
 			buy_button.disabled = next_price < 0 or elektro < next_price
 			buy_button.pressed.connect(func(): action_requested.emit("buy_resource", { resource = resource_type, amount = 1 }))
 			_phase_actions_box.add_child(buy_button)
-		var done_resources = VW.Chrome.styled_button("Done Buying", 15)
-		done_resources.custom_minimum_size = Vector2(136, 50)
+		var open_resources_button = _make_action_button("Full Resource Market", 176, null, 15)
+		open_resources_button.pressed.connect(func(): view_requested.emit(3))
+		_phase_actions_box.add_child(open_resources_button)
+		var done_resources = _make_action_button("Done Buying", 148, null, 15)
 		done_resources.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 		_phase_actions_box.add_child(done_resources)
 		return
 	elif phase == 4:
-		_phase_hint_label.text = "Switch to 'Map Inspection' view and tap a city to build."
+		_phase_hint_label.text = "Open the Map tab and tap a city to build."
 		_phase_hint_label.visible = true
-		var done_build = VW.Chrome.styled_button("Done Building", 15)
-		done_build.custom_minimum_size = Vector2(148, 50)
+		var open_map_button = _make_action_button("Open Map", 156, null, 15)
+		open_map_button.pressed.connect(func(): view_requested.emit(1))
+		_phase_actions_box.add_child(open_map_button)
+		var done_build = _make_action_button("Done Building", 156, null, 15)
 		done_build.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 		_phase_actions_box.add_child(done_build)
 		return
 	elif phase == 5:
-		var power_button = VW.Chrome.styled_button("Power Plants & Collect", 16)
-		power_button.custom_minimum_size = Vector2(210, 50)
-		power_button.icon = VW.Assets.get_icon_texture("power_bolt")
-		power_button.expand_icon = true
+		var power_button = _make_action_button("Power Plants & Collect", 220, VW.Assets.get_icon_texture("power_bolt"), 16)
 		power_button.pressed.connect(func(): action_requested.emit("power_plants", {}))
 		_phase_actions_box.add_child(power_button)

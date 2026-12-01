@@ -2,11 +2,15 @@ extends Control
 
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const ClientMapView = preload("res://script/instance/ui/client_map_view.gd")
+const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
+const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
+const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
 
 static func init_container():
 	return Control.new()
 
+var _root_margin = null
 var _connection_panel = null
 var _seat_selection_panel = null
 var _seat_buttons_row = null
@@ -16,12 +20,22 @@ var _feedback_label = null
 var _views_root = null
 var _dashboard_view = null
 var _map_view = null
+var _plant_market_panel = null
+var _resource_market_panel = null
+var _player_strip = null
 var _dashboard_tab_button = null
 var _map_tab_button = null
+var _plants_tab_button = null
+var _resources_tab_button = null
+var _players_tab_button = null
+var _rules_button = null
+var _exit_button = null
 var _connect_row = null
 var _connect_buttons_row = null
+var _last_public_state = {}
 
 func _ready():
+	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
 	VW.Database.ensure_loaded()
 	VW.Audio.set_client_mode(true)
 	if DisplayServer.get_name() != "headless":
@@ -56,44 +70,82 @@ func _exit_tree():
 
 func _build_gui():
 	VW.Chrome.add_backdrop(self)
+	_root_margin = MarginContainer.new()
+	_root_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root_margin.add_theme_constant_override("margin_left", 12)
+	_root_margin.add_theme_constant_override("margin_right", 12)
+	_root_margin.add_theme_constant_override("margin_top", 10)
+	_root_margin.add_theme_constant_override("margin_bottom", 10)
+	add_child(_root_margin)
+
 	var root_box = VBoxContainer.new()
-	root_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_box.add_theme_constant_override("separation", 8)
-	add_child(root_box)
+	_root_margin.add_child(root_box)
 
 	var top_bar = HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 8)
 	root_box.add_child(top_bar)
 
-	_dashboard_tab_button = VW.Chrome.styled_button("Dashboard & Actions", 15)
-	_dashboard_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_dashboard_tab_button.pressed.connect(func(): _switch_view(0))
-	top_bar.add_child(_dashboard_tab_button)
+	_feedback_label = Label.new()
+	_feedback_label.text = "Not connected to a host."
+	_feedback_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_feedback_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top_bar.add_child(_feedback_label)
 
-	_map_tab_button = VW.Chrome.styled_button("Map Inspection", 15)
-	_map_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map_tab_button.pressed.connect(func(): _switch_view(1))
-	top_bar.add_child(_map_tab_button)
+	_rules_button = VW.Chrome.styled_button("Rules", 14)
+	_rules_button.custom_minimum_size = Vector2(86, 48)
+	_rules_button.pressed.connect(func():
+		var rules_state = _last_public_state if not _last_public_state.is_empty() else VW.Network.last_public_state
+		RulesReferenceModal.open_modal(self, rules_state)
+	)
+	top_bar.add_child(_rules_button)
 
-	var rules_button = VW.Chrome.styled_button("Rules", 14)
-	rules_button.custom_minimum_size = Vector2(86, 42)
-	rules_button.pressed.connect(func(): RulesReferenceModal.open_modal(self, VW.Network.last_public_state))
-	top_bar.add_child(rules_button)
-
-	var exit_button = VW.Chrome.styled_button("Menu", 14)
-	exit_button.custom_minimum_size = Vector2(90, 42)
-	exit_button.pressed.connect(func():
+	_exit_button = VW.Chrome.styled_button("Menu", 14)
+	_exit_button.custom_minimum_size = Vector2(90, 48)
+	_exit_button.pressed.connect(func():
 		VW.Network.stop_network()
 		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 	)
-	top_bar.add_child(exit_button)
+	top_bar.add_child(_exit_button)
 
-	_feedback_label = Label.new()
-	_feedback_label.text = "Not connected to a host."
-	_feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	root_box.add_child(_feedback_label)
+	var nav_bar = HBoxContainer.new()
+	nav_bar.add_theme_constant_override("separation", 6)
+	root_box.add_child(nav_bar)
 
-	_connection_panel = VW.Chrome.panel_container(Vector2(0, 180))
+	_dashboard_tab_button = VW.Chrome.styled_button("Dashboard", 14)
+	_dashboard_tab_button.custom_minimum_size = Vector2(0, 48)
+	_dashboard_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dashboard_tab_button.pressed.connect(func(): _switch_view(0))
+	nav_bar.add_child(_dashboard_tab_button)
+
+	_map_tab_button = VW.Chrome.styled_button("Map", 14)
+	_map_tab_button.custom_minimum_size = Vector2(0, 48)
+	_map_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map_tab_button.pressed.connect(func(): _switch_view(1))
+	nav_bar.add_child(_map_tab_button)
+
+	_plants_tab_button = VW.Chrome.styled_button("Plant Market", 14)
+	_plants_tab_button.custom_minimum_size = Vector2(0, 48)
+	_plants_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plants_tab_button.pressed.connect(func(): _switch_view(2))
+	nav_bar.add_child(_plants_tab_button)
+
+	_resources_tab_button = VW.Chrome.styled_button("Resource Market", 14)
+	_resources_tab_button.custom_minimum_size = Vector2(0, 48)
+	_resources_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_tab_button.pressed.connect(func(): _switch_view(3))
+	nav_bar.add_child(_resources_tab_button)
+
+	_players_tab_button = VW.Chrome.styled_button("Players", 14)
+	_players_tab_button.custom_minimum_size = Vector2(0, 48)
+	_players_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_players_tab_button.pressed.connect(func(): _switch_view(4))
+	nav_bar.add_child(_players_tab_button)
+
+	_connection_panel = VW.Chrome.panel_container(Vector2(0, 0))
 	root_box.add_child(_connection_panel)
 
 	var connect_box = VBoxContainer.new()
@@ -107,6 +159,7 @@ func _build_gui():
 	_host_ip_input = LineEdit.new()
 	_host_ip_input.placeholder_text = "Host IP (e.g. 192.168.1.10 or 127.0.0.1)"
 	_host_ip_input.text = "127.0.0.1"
+	_host_ip_input.custom_minimum_size = Vector2(0, 46)
 	_host_ip_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	VW.Chrome.attach_focus_ring(_host_ip_input)
 	_connect_row.add_child(_host_ip_input)
@@ -116,7 +169,7 @@ func _build_gui():
 	_connect_row.add_child(_connect_buttons_row)
 
 	var connect_button = VW.Chrome.styled_button("Connect", 15)
-	connect_button.custom_minimum_size = Vector2(110, 40)
+	connect_button.custom_minimum_size = Vector2(120, 46)
 	connect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	connect_button.pressed.connect(func():
 		VW.Network.start_client(_host_ip_input.text, VW.Network.DEFAULT_PORT, "", "Android Client")
@@ -125,7 +178,7 @@ func _build_gui():
 	_connect_buttons_row.add_child(connect_button)
 
 	var scan_button = VW.Chrome.styled_button("Scan LAN", 15)
-	scan_button.custom_minimum_size = Vector2(110, 40)
+	scan_button.custom_minimum_size = Vector2(120, 46)
 	scan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scan_button.pressed.connect(func():
 		VW.Network.begin_lan_discovery()
@@ -135,9 +188,10 @@ func _build_gui():
 
 	_discovered_list = HFlowContainer.new()
 	_discovered_list.add_theme_constant_override("h_separation", 8)
+	_discovered_list.add_theme_constant_override("v_separation", 8)
 	connect_box.add_child(_discovered_list)
 
-	_seat_selection_panel = VW.Chrome.panel_container(Vector2(0, 140), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
+	_seat_selection_panel = VW.Chrome.panel_container(Vector2(0, 0), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
 	_seat_selection_panel.visible = false
 	root_box.add_child(_seat_selection_panel)
 
@@ -163,6 +217,7 @@ func _build_gui():
 	_dashboard_view = ClientDashboardView.new()
 	_dashboard_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dashboard_view.action_requested.connect(_on_action_requested)
+	_dashboard_view.view_requested.connect(_switch_view)
 	_views_root.add_child(_dashboard_view)
 
 	_map_view = ClientMapView.new()
@@ -170,6 +225,26 @@ func _build_gui():
 	_map_view.visible = false
 	_map_view.city_build_requested.connect(func(city_id): _on_action_requested("build_city", { city_id = city_id }))
 	_views_root.add_child(_map_view)
+
+	_plant_market_panel = PlantMarketPanel.new()
+	_plant_market_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_plant_market_panel.visible = false
+	_plant_market_panel.plant_nominated.connect(func(plant_number): _on_action_requested("select_plant_for_auction", { plant_number = plant_number }))
+	_plant_market_panel.bid_placed.connect(func(amount): _on_action_requested("place_bid", { increment = amount }))
+	_plant_market_panel.auction_passed.connect(func(): _on_action_requested("pass_auction", {}))
+	_views_root.add_child(_plant_market_panel)
+
+	_resource_market_panel = ResourceMarketPanel.new()
+	_resource_market_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_resource_market_panel.visible = false
+	_resource_market_panel.purchase_requested.connect(_on_resource_purchase_requested)
+	_resource_market_panel.pass_requested.connect(func(): _on_action_requested("pass_phase", {}))
+	_views_root.add_child(_resource_market_panel)
+
+	_player_strip = PlayerSummaryStrip.new()
+	_player_strip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_player_strip.visible = false
+	_views_root.add_child(_player_strip)
 
 	_switch_view(0)
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
@@ -179,20 +254,71 @@ func _update_responsive_layout():
 	if _connect_row == null or not is_instance_valid(_connect_row):
 		return
 	var is_portrait = VW.is_portrait()
+	if _root_margin != null and is_instance_valid(_root_margin):
+		_root_margin.add_theme_constant_override("margin_left", 10 if is_portrait else 24)
+		_root_margin.add_theme_constant_override("margin_right", 10 if is_portrait else 24)
+		_root_margin.add_theme_constant_override("margin_top", 8 if is_portrait else 14)
+		_root_margin.add_theme_constant_override("margin_bottom", 8 if is_portrait else 14)
 	_connect_row.vertical = is_portrait
 	_connect_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_FILL
-	_dashboard_tab_button.text = "Dashboard" if is_portrait else "Dashboard & Actions"
-	_map_tab_button.text = "Map" if is_portrait else "Map Inspection"
+	_dashboard_tab_button.text = "Home" if is_portrait else "Dashboard"
+	_map_tab_button.text = "Map"
+	_plants_tab_button.text = "Plants" if is_portrait else "Plant Market"
+	_resources_tab_button.text = "Fuel" if is_portrait else "Resource Market"
+	_players_tab_button.text = "Players"
+	if _rules_button != null and is_instance_valid(_rules_button):
+		_rules_button.custom_minimum_size = Vector2(86 if is_portrait else 120, 48)
+	if _exit_button != null and is_instance_valid(_exit_button):
+		_exit_button.custom_minimum_size = Vector2(90 if is_portrait else 120, 48)
+	if _seat_buttons_row != null and is_instance_valid(_seat_buttons_row):
+		for child in _seat_buttons_row.get_children():
+			if child is Button:
+				child.custom_minimum_size = Vector2(220 if is_portrait else 260, 52)
 
 func _switch_view(view_index):
-	_dashboard_view.visible = (view_index == 0)
-	_map_view.visible = (view_index == 1)
-	_dashboard_tab_button.modulate = Color(1.0, 1.0, 1.0) if view_index == 0 else Color(0.7, 0.7, 0.7)
-	_map_tab_button.modulate = Color(1.0, 1.0, 1.0) if view_index == 1 else Color(0.7, 0.7, 0.7)
+	var views = [_dashboard_view, _map_view, _plant_market_panel, _resource_market_panel, _player_strip]
+	var tab_buttons = [_dashboard_tab_button, _map_tab_button, _plants_tab_button, _resources_tab_button, _players_tab_button]
+	for idx in range(views.size()):
+		if views[idx] != null and is_instance_valid(views[idx]):
+			views[idx].visible = (idx == view_index)
+		if tab_buttons[idx] != null and is_instance_valid(tab_buttons[idx]):
+			tab_buttons[idx].modulate = Color(1.0, 1.0, 1.0) if idx == view_index else Color(0.68, 0.72, 0.78)
+
+func _build_merged_client_state(public_state, private_state):
+	var merged = public_state.duplicate(true)
+	var client_seat = int(private_state.get("seat_index", -1))
+	var players = merged.get("players", [])
+	for idx in range(players.size()):
+		var player = players[idx]
+		var seat_idx = int(player.get("seat_index", idx))
+		if client_seat >= 0 and seat_idx == client_seat:
+			player["elektro"] = int(private_state.get("elektro", 0))
+			if private_state.has("plants"):
+				player["plants"] = private_state.get("plants", []).duplicate()
+			if private_state.has("stored_resources"):
+				player["stored_resources"] = private_state.get("stored_resources", {}).duplicate(true)
+			if private_state.has("built_cities"):
+				player["built_cities"] = private_state.get("built_cities", []).duplicate()
+	return merged
+
+func _on_resource_purchase_requested(cart):
+	for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
+		var amount = int(cart.get(resource_type, 0))
+		if amount > 0:
+			_on_action_requested("buy_resource", { resource = resource_type, amount = amount })
+	_on_action_requested("pass_phase", {})
 
 func apply_state(public_state, private_state):
+	_last_public_state = public_state.duplicate(true)
+	var client_seat = int(private_state.get("seat_index", -1))
+	var merged_state = _build_merged_client_state(public_state, private_state)
 	_dashboard_view.update_state(public_state, private_state)
 	_map_view.update_state(public_state, private_state)
+	_plant_market_panel.set_restricted_seat_index(client_seat)
+	_plant_market_panel.set_state(merged_state)
+	_resource_market_panel.set_restricted_seat_index(client_seat)
+	_resource_market_panel.set_state(merged_state)
+	_player_strip.set_state(merged_state)
 
 func _on_connected():
 	_connection_panel.visible = false
@@ -223,7 +349,7 @@ func _on_seat_roster_received(seats, assigned_seat, host_title):
 		var available = not is_automa and not is_occupied
 		var label_suffix = " (Claim)" if available else (" (Automa)" if is_automa else " (In Use)")
 		var seat_button = VW.Chrome.styled_button(player_name + label_suffix, 15)
-		seat_button.custom_minimum_size = Vector2(180, 44)
+		seat_button.custom_minimum_size = Vector2(220 if VW.is_portrait() else 260, 52)
 		seat_button.disabled = not available
 		if available:
 			seat_button.pressed.connect(func():

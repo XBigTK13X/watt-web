@@ -6,26 +6,29 @@ static func init_container():
 	return Control.new()
 
 func _ready():
+	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
 	VW.Database.ensure_loaded()
 	var client = ClientScreen.new()
 	client.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(client)
 
+	const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 	var mock_public = {
-		map_id = "sample_map",
+		map_id = "germany",
 		deck_id = "base_game",
 		step = 1,
-		phase = 4,
+		phase = 2,
+		round_number = 1,
 		active_seat = 1,
-		active_regions = ["north", "south"],
+		turn_order = [0, 1],
+		active_regions = ["north", "west", "east"],
 		actual_market = [3, 4, 5, 6],
-		city_occupancy = {
-			alpha = [0],
-			bravo = [1]
-		},
+		futures_market = [7, 8, 9, 10],
+		resource_market = ResourceMarket.create_market([1, 3, 7, 14]),
+		city_occupancy = {},
 		players = [
-			{ seat_index = 0, player_name = "Host Local", color = "red" },
-			{ seat_index = 1, player_name = "Android Player", color = "blue" }
+			{ seat_index = 0, player_name = "Host Local", color = "red", control_mode = "local", plants = [5], stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }, built_cities = [] },
+			{ seat_index = 1, player_name = "Android Player", color = "blue", control_mode = "remote", plants = [4, 13], stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }, built_cities = [] }
 		],
 		auction = { active = false }
 	}

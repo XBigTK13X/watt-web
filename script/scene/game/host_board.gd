@@ -126,13 +126,16 @@ func _build_gui():
 	status_bar.add_child(_status_row)
 
 	_stage_label = Label.new()
+	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage_label.clip_text = true
+	_stage_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stage_label.add_theme_font_size_override("font_size", 16)
 	_stage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	_status_row.add_child(_stage_label)
 
 	_turn_order_houses_row = HBoxContainer.new()
 	_turn_order_houses_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_turn_order_houses_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_turn_order_houses_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_turn_order_houses_row.add_theme_constant_override("separation", 6)
 	_status_row.add_child(_turn_order_houses_row)
 
@@ -481,9 +484,14 @@ func _provide_network_state(seat_index):
 			color = str(player.get("color", "red")),
 			control_mode = str(player.get("control_mode", "local")),
 			connected = seat_connected,
+			elektro = int(player.get("elektro", 0)),
 			built_cities = player.get("built_cities", []).duplicate(),
 			city_score = int(player.get("city_score", 0)),
-			plant_count = player.get("plants", []).size()
+			plant_count = player.get("plants", []).size(),
+			plants = player.get("plants", []).duplicate(),
+			stored_resources = player.get("stored_resources", {}).duplicate(true),
+			frida_plants = player.get("frida_plants", []).duplicate(true),
+			robot_abilities = player.get("robot_abilities", []).duplicate(true)
 		})
 	var history = _game_state.get("history", [])
 	var recent_history = history.slice(max(0, history.size() - 25), history.size())

@@ -73,7 +73,7 @@ func _gui_input(event):
 		_apply_transform()
 
 func _set_zoom(next_zoom):
-	_camera_zoom = clamp(next_zoom, 0.5, 2.2)
+	_camera_zoom = clamp(next_zoom, 0.25, 2.5)
 	_apply_transform()
 
 func _apply_transform():
