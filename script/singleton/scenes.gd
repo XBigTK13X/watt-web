@@ -1,20 +1,20 @@
 extends Node
 
-var AUDIO_TEST = "dev/audio_test"
+var AUDIO_TEST = "test/audio_test"
 var BOOTSTRAP = "Bootstrap"
 var CLIENT_PREVIEW = "dev/client_preview"
 var CLIENT_SCREEN = "game/client_screen"
-var DATABASE_TEST = "dev/database_test"
-var FRAMEWORK_TEST = "dev/framework_test"
+var DATABASE_TEST = "test/database_test"
+var FRAMEWORK_TEST = "test/framework_test"
 var HOST_BOARD = "game/host_board"
-var INPUT_TEST = "dev/input_test"
+var INPUT_TEST = "test/input_test"
 var MAIN_MENU = "game/main_menu"
 var MATCH_SETUP = "game/match_setup"
-var NETWORK_TEST = "dev/network_test"
-var RULES_TEST = "dev/rules_test"
-var SAVE_TEST = "dev/save_test"
+var NETWORK_TEST = "test/network_test"
+var RULES_TEST = "test/rules_test"
+var SAVE_TEST = "test/save_test"
 var SETTINGS_MENU = "game/settings_menu"
-var UI_TEST = "dev/ui_test"
+var UI_TEST = "test/ui_test"
 
 var FIRST_SCENE = MAIN_MENU
 
