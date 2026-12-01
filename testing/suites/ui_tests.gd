@@ -8,6 +8,7 @@ func run(runner):
 	_test_orientation_and_responsive_config(runner)
 	_test_rich_action_visual_feedback(runner)
 	_test_ui_button_eligibility(runner)
+	_test_round3_settings_audio_and_menus(runner)
 
 func _test_orientation_and_responsive_config(runner):
 	runner.assert_true(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 1920, "Base viewport width is 1920")
@@ -22,6 +23,7 @@ func _test_orientation_and_responsive_config(runner):
 		"res://script/scene/game/main_menu.gd",
 		"res://script/scene/game/settings_menu.gd",
 		"res://script/scene/game/match_setup.gd",
+		"res://script/scene/game/client_connect.gd",
 		"res://script/scene/game/client_screen.gd",
 		"res://script/scene/game/host_board.gd",
 		"res://script/instance/ui/plant_market_panel.gd",
@@ -341,3 +343,58 @@ func _test_ui_button_eligibility(runner):
 	var expected_version = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
 	runner.assert_true(version_label != null and version_label.text == "v" + expected_version and not expected_version.is_empty(), "MainMenu displays project version string")
 	main_menu.queue_free()
+
+func _test_round3_settings_audio_and_menus(runner):
+	var SettingsScript = load("res://script/singleton/settings.gd")
+	var temp_settings_path = "user://test_round3_settings_" + str(Time.get_ticks_usec()) + ".ini"
+	var fresh_settings = SettingsScript.new()
+	fresh_settings.settings_path = temp_settings_path
+	fresh_settings.load()
+	runner.assert_true(fresh_settings.music_volume_percent() == 50, "Fresh settings default music volume to 50%")
+	if FileAccess.file_exists(temp_settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_settings_path))
+	fresh_settings.free()
+
+	var AudioScript = load("res://script/singleton/audio.gd")
+	var audio_a = AudioScript.new()
+	var audio_b = AudioScript.new()
+	var sample_tracks = [
+		"res://asset/generated/audio/music/Menu 01.wav",
+		"res://asset/generated/audio/music/Menu 02.wav",
+		"res://asset/generated/audio/music/Menu 03.wav"
+	]
+	var first_pick = audio_a._next_track_for_category("menu", sample_tracks)
+	var second_pick = audio_b._next_track_for_category("menu", sample_tracks)
+	runner.assert_true(sample_tracks.has(first_pick) and sample_tracks.has(second_pick), "Audio track picker returns valid tracks")
+	runner.assert_true(first_pick != second_pick, "Fresh Audio instance avoids repeating previous session track")
+	audio_a.free()
+	audio_b.free()
+
+	var MatchSetupScript = load("res://script/scene/game/match_setup.gd")
+	var labels = []
+	for option in MatchSetupScript.RADIO_OPTIONS:
+		labels.append(str(option.label))
+	runner.assert_true(labels == ["Human", "Frida", "Robot"], "MatchSetup RADIO_OPTIONS uses Human, Frida, Robot")
+
+	var SeatRegistry = load("res://script/instance/network/seat_registry.gd")
+	var registry = SeatRegistry.new()
+	registry.configure_seats([
+		{ player_name = "H1", color = "red", control_mode = SeatRegistry.CONTROL_HUMAN },
+		{ player_name = "L1", color = "blue", control_mode = SeatRegistry.CONTROL_LOCAL },
+		{ player_name = "R1", color = "green", control_mode = SeatRegistry.CONTROL_REMOTE }
+	])
+	runner.assert_true(registry.is_human_mode(SeatRegistry.CONTROL_HUMAN) and registry.is_human_mode(SeatRegistry.CONTROL_LOCAL) and registry.is_human_mode(SeatRegistry.CONTROL_REMOTE), "SeatRegistry treats human, local, and remote as human modes")
+	runner.assert_true(registry.assign_peer_to_seat(10, "dev10", 0), "Remote client can claim a Human seat")
+
+	var ClientConnect = load("res://script/scene/game/client_connect.gd")
+	var client_connect = ClientConnect.new()
+	runner.add_child(client_connect)
+	runner.assert_true(client_connect._connection_panel != null and client_connect._seat_selection_panel != null and client_connect._host_ip_input != null, "ClientConnect hosts connection and seat selection panels")
+	client_connect.queue_free()
+
+	var ClientScreen = load("res://script/scene/game/client_screen.gd")
+	var client_screen = ClientScreen.new()
+	runner.add_child(client_screen)
+	runner.assert_true(client_screen.get("_connection_panel") == null and client_screen.get("_seat_selection_panel") == null, "ClientScreen excludes connection and seat selection panels")
+	runner.assert_true(client_screen._log_tab_button != null and client_screen._log_view != null, "ClientScreen exposes Action Log tab and embedded log view")
+	client_screen.queue_free()

@@ -96,13 +96,15 @@ class SvgDocument:
 
     def add_linen_pattern(self, pattern_id="linen_weave", dark_color="#7a6544", light_color="#fff9eb"):
         xml = (
-            f'<pattern id={escape_attr(pattern_id)} width="6" height="6" patternUnits="userSpaceOnUse">'
-            f'<line x1="0" y1="1.5" x2="6" y2="1.5" stroke={escape_attr(dark_color)} stroke-width="0.7" stroke-opacity="0.16" />'
-            f'<line x1="0" y1="4.5" x2="6" y2="4.5" stroke={escape_attr(light_color)} stroke-width="0.6" stroke-opacity="0.22" />'
-            f'<line x1="1.5" y1="0" x2="1.5" y2="6" stroke={escape_attr(dark_color)} stroke-width="0.7" stroke-opacity="0.14" />'
-            f'<line x1="4.5" y1="0" x2="4.5" y2="6" stroke={escape_attr(light_color)} stroke-width="0.6" stroke-opacity="0.20" />'
-            f'<rect x="1" y="1" width="1" height="1" fill={escape_attr(dark_color)} fill-opacity="0.08" />'
-            f'<rect x="4" y="4" width="1" height="1" fill={escape_attr(dark_color)} fill-opacity="0.08" />'
+            f'<pattern id={escape_attr(pattern_id)} width="16" height="16" patternUnits="userSpaceOnUse">'
+            f'<line x1="0" y1="2.3" x2="16" y2="2.7" stroke={escape_attr(dark_color)} stroke-width="0.65" stroke-opacity="0.09" />'
+            f'<line x1="0" y1="6.4" x2="16" y2="6.1" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.11" />'
+            f'<line x1="0" y1="10.2" x2="16" y2="10.6" stroke={escape_attr(dark_color)} stroke-width="0.60" stroke-opacity="0.08" />'
+            f'<line x1="0" y1="14.5" x2="16" y2="14.2" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.10" />'
+            f'<line x1="2.4" y1="0" x2="2.8" y2="16" stroke={escape_attr(dark_color)} stroke-width="0.65" stroke-opacity="0.08" />'
+            f'<line x1="6.6" y1="0" x2="6.2" y2="16" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.10" />'
+            f'<line x1="10.5" y1="0" x2="10.9" y2="16" stroke={escape_attr(dark_color)} stroke-width="0.60" stroke-opacity="0.08" />'
+            f'<line x1="14.3" y1="0" x2="14.0" y2="16" stroke={escape_attr(light_color)} stroke-width="0.55" stroke-opacity="0.09" />'
             f"</pattern>"
         )
         self.defs.append(xml)

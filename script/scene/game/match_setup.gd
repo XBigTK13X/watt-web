@@ -1,13 +1,13 @@
 extends Control
 
 const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
+const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
 
 static func init_container():
 	return Control.new()
 
 const RADIO_OPTIONS = [
-	{ label = "Host", mode = SeatRegistry.CONTROL_LOCAL },
-	{ label = "Guest", mode = SeatRegistry.CONTROL_REMOTE },
+	{ label = "Human", mode = SeatRegistry.CONTROL_HUMAN },
 	{ label = "Frida", mode = SeatRegistry.CONTROL_AUTOMA_FRIDA },
 	{ label = "Robot", mode = SeatRegistry.CONTROL_AUTOMA_ROBOTS }
 ]
@@ -15,12 +15,23 @@ const RADIO_OPTIONS = [
 var _map_option = null
 var _deck_option = null
 var _seats_option = null
+var _regions_mode_option = null
 var _seats_container = null
 var _feedback_label = null
 var _panel = null
+var _setup_box = null
+var _region_picker_box = null
+var _region_picker_title = null
+var _region_picker_status = null
+var _region_buttons_flow = null
+var _launch_match_button = null
+var _start_button = null
 var _options_grid = null
 var _seat_rows = []
 var _row_modes = []
+var _chosen_regions = []
+var _pending_match_config = {}
+var _required_region_count = 3
 var _updating_radios = false
 var _selected_style = null
 var _unselected_style = null
@@ -62,9 +73,11 @@ func _build_gui():
 	_panel = VW.Chrome.panel_container(Vector2(1020, 700))
 	center.add_child(_panel)
 
-	var layout = VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 14)
-	_panel.add_child(layout)
+	_setup_box = VBoxContainer.new()
+	_setup_box.add_theme_constant_override("separation", 14)
+	_panel.add_child(_setup_box)
+
+	var layout = _setup_box
 
 	var title_label = Label.new()
 	title_label.text = "New Match Configuration"
@@ -73,7 +86,7 @@ func _build_gui():
 	layout.add_child(title_label)
 
 	_options_grid = GridContainer.new()
-	_options_grid.columns = 3
+	_options_grid.columns = 4
 	_options_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_options_grid.add_theme_constant_override("h_separation", 16)
 	_options_grid.add_theme_constant_override("v_separation", 10)
@@ -140,6 +153,24 @@ func _build_gui():
 	VW.Chrome.attach_focus_ring(_seats_option)
 	seats_group.add_child(_seats_option)
 
+	var regions_group = VBoxContainer.new()
+	regions_group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	regions_group.add_theme_constant_override("separation", 4)
+	_options_grid.add_child(regions_group)
+	regions_group.add_child(_make_label("Regions:"))
+
+	_regions_mode_option = OptionButton.new()
+	_regions_mode_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_regions_mode_option.add_item("Random", 0)
+	_regions_mode_option.add_item("Choose", 1)
+	_regions_mode_option.select(0)
+	_regions_mode_option.item_selected.connect(func(_idx):
+		if _start_button != null and is_instance_valid(_start_button):
+			_start_button.text = "Next: Choose Regions" if _regions_mode_option.get_selected_id() == 1 else "Start Match"
+	)
+	VW.Chrome.attach_focus_ring(_regions_mode_option)
+	regions_group.add_child(_regions_mode_option)
+
 	var seats_scroll = ScrollContainer.new()
 	seats_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	VW.Chrome.configure_scroll_container(seats_scroll, false, true)
@@ -165,9 +196,11 @@ func _build_gui():
 	back_button.pressed.connect(func(): VW.Scenes.goto(VW.Scenes.MAIN_MENU))
 	buttons_row.add_child(back_button)
 
-	var start_button = VW.Chrome.styled_button("Start Match")
-	start_button.pressed.connect(_on_start_match)
-	buttons_row.add_child(start_button)
+	_start_button = VW.Chrome.styled_button("Start Match")
+	_start_button.pressed.connect(_on_start_match)
+	buttons_row.add_child(_start_button)
+
+	_build_region_picker_ui()
 
 	_rebuild_seat_rows()
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
@@ -178,7 +211,7 @@ func _update_responsive_layout():
 		return
 	_panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(1020, 700))
 	var is_portrait = VW.is_portrait()
-	_options_grid.columns = 1 if is_portrait else 3
+	_options_grid.columns = 1 if is_portrait else 4
 	for row_data in _seat_rows:
 		if is_instance_valid(row_data.row_box):
 			row_data.row_box.vertical = is_portrait
@@ -296,18 +329,20 @@ func _rebuild_seat_rows():
 		if seat_index < previous_modes.size():
 			_row_modes.append(previous_modes[seat_index])
 		else:
-			var saved_mode = str(VW.Settings.get_value("match_setup", "slot_" + str(seat_index) + "_mode", SeatRegistry.CONTROL_LOCAL))
-			if saved_mode in [SeatRegistry.CONTROL_LOCAL, SeatRegistry.CONTROL_REMOTE, SeatRegistry.CONTROL_AUTOMA_FRIDA, SeatRegistry.CONTROL_AUTOMA_ROBOTS]:
+			var saved_mode = str(VW.Settings.get_value("match_setup", "slot_" + str(seat_index) + "_mode", SeatRegistry.CONTROL_HUMAN))
+			if saved_mode == SeatRegistry.CONTROL_LOCAL or saved_mode == SeatRegistry.CONTROL_REMOTE:
+				saved_mode = SeatRegistry.CONTROL_HUMAN
+			if saved_mode in [SeatRegistry.CONTROL_HUMAN, SeatRegistry.CONTROL_AUTOMA_FRIDA, SeatRegistry.CONTROL_AUTOMA_ROBOTS]:
 				_row_modes.append(saved_mode)
 			else:
-				_row_modes.append(SeatRegistry.CONTROL_LOCAL)
+				_row_modes.append(SeatRegistry.CONTROL_HUMAN)
 
 	var frida_seen = 0
 	for seat_index in range(total_seats):
 		if _row_modes[seat_index] == SeatRegistry.CONTROL_AUTOMA_FRIDA:
 			frida_seen += 1
 			if frida_seen > 2:
-				_row_modes[seat_index] = SeatRegistry.CONTROL_LOCAL
+				_row_modes[seat_index] = SeatRegistry.CONTROL_HUMAN
 
 	for child in _seats_container.get_children():
 		child.queue_free()
@@ -333,7 +368,7 @@ func _rebuild_seat_rows():
 		name_input.custom_minimum_size = Vector2(140, 0)
 		name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_input.text = _default_slot_name(seat_index)
-		VW.Chrome.attach_focus_ring(name_input)
+		VW.Chrome.enable_immediate_line_edit(name_input)
 		identity_row.add_child(name_input)
 
 		var color_option = OptionButton.new()
@@ -401,7 +436,7 @@ func _on_start_match():
 		if control_mode == SeatRegistry.CONTROL_AUTOMA_FRIDA:
 			frida_seen += 1
 			if frida_seen > 2:
-				control_mode = SeatRegistry.CONTROL_LOCAL
+				control_mode = SeatRegistry.CONTROL_HUMAN
 
 		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_name", player_name)
 		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_color", color_key)
@@ -413,10 +448,126 @@ func _on_start_match():
 			control_mode = control_mode
 		})
 
-	VW.Network.seat_registry.configure_seats(seat_configs)
-	VW.GameLibrary.create_new_game({
+	_pending_match_config = {
 		map_id = map_id,
 		deck_id = deck_id,
 		seats = seat_configs
-	})
+	}
+	if _regions_mode_option != null and _regions_mode_option.get_selected_id() == 1:
+		_open_region_picker(map_id, total_seats)
+		return
+	_launch_match_with_config(_pending_match_config)
+
+func _launch_match_with_config(config):
+	VW.Network.seat_registry.configure_seats(config.seats)
+	VW.GameLibrary.create_new_game(config)
 	VW.Scenes.goto(VW.Scenes.HOST_BOARD)
+
+func _build_region_picker_ui():
+	_region_picker_box = VBoxContainer.new()
+	_region_picker_box.visible = false
+	_region_picker_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_region_picker_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_region_picker_box.add_theme_constant_override("separation", 14)
+	_panel.add_child(_region_picker_box)
+
+	_region_picker_title = Label.new()
+	_region_picker_title.text = "Choose Active Regions"
+	_region_picker_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_region_picker_title.add_theme_font_size_override("font_size", 24)
+	_region_picker_box.add_child(_region_picker_title)
+
+	_region_picker_status = Label.new()
+	_region_picker_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_region_picker_status.add_theme_font_size_override("font_size", 16)
+	_region_picker_box.add_child(_region_picker_status)
+
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(scroll, false, true)
+	_region_picker_box.add_child(scroll)
+
+	_region_buttons_flow = HFlowContainer.new()
+	_region_buttons_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_region_buttons_flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	_region_buttons_flow.add_theme_constant_override("h_separation", 12)
+	_region_buttons_flow.add_theme_constant_override("v_separation", 12)
+	scroll.add_child(_region_buttons_flow)
+
+	var picker_buttons = HBoxContainer.new()
+	picker_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	picker_buttons.add_theme_constant_override("separation", 18)
+	_region_picker_box.add_child(picker_buttons)
+
+	var back_button = VW.Chrome.styled_button("Back")
+	back_button.pressed.connect(func():
+		_region_picker_box.visible = false
+		_setup_box.visible = true
+	)
+	picker_buttons.add_child(back_button)
+
+	_launch_match_button = VW.Chrome.styled_button("Launch Match")
+	_launch_match_button.pressed.connect(func():
+		var config = _pending_match_config.duplicate(true)
+		config["active_regions"] = _chosen_regions.duplicate()
+		_launch_match_with_config(config)
+	)
+	picker_buttons.add_child(_launch_match_button)
+
+func _open_region_picker(map_id, seat_count):
+	var map_def = VW.Database.get_map(map_id)
+	var count_info = MatchSetupRules._player_count_info(map_def, seat_count)
+	_required_region_count = min(int(count_info.get("regions", 3)), map_def.regions.size() if map_def != null else 3)
+	_chosen_regions.clear()
+	_region_picker_title.text = "Select " + str(_required_region_count) + " Contiguous Regions (" + (map_def.display_name if map_def != null else map_id) + ")"
+	for child in _region_buttons_flow.get_children():
+		child.queue_free()
+	if map_def != null:
+		var region_keys = map_def.regions.keys()
+		region_keys.sort()
+		for region_id in region_keys:
+			var region_info = map_def.regions[region_id]
+			var region_name = str(region_info.get("name", str(region_id).capitalize()))
+			var neighbors = []
+			for pair in map_def.region_connections:
+				if pair.size() >= 2:
+					if str(pair[0]) == str(region_id):
+						neighbors.append(str(pair[1]).capitalize())
+					elif str(pair[1]) == str(region_id):
+						neighbors.append(str(pair[0]).capitalize())
+			var btn = Button.new()
+			btn.toggle_mode = true
+			btn.custom_minimum_size = Vector2(220, 64)
+			btn.text = region_name + "\n(Adj: " + ", ".join(neighbors) + ")"
+			VW.Chrome.attach_focus_ring(btn)
+			btn.toggled.connect(func(pressed):
+				if pressed:
+					if not _chosen_regions.has(region_id):
+						_chosen_regions.append(region_id)
+				else:
+					_chosen_regions.erase(region_id)
+				_apply_segment_visual(btn, pressed)
+				_refresh_region_picker_status(map_def)
+			)
+			_apply_segment_visual(btn, false)
+			_region_buttons_flow.add_child(btn)
+	_refresh_region_picker_status(map_def)
+	_setup_box.visible = false
+	_region_picker_box.visible = true
+
+func _refresh_region_picker_status(map_def):
+	var count_ok = _chosen_regions.size() == _required_region_count
+	var connected_ok = not _chosen_regions.is_empty() and MatchSetupRules.are_regions_connected(map_def, _chosen_regions)
+	if _chosen_regions.size() < _required_region_count:
+		_region_picker_status.text = "Selected " + str(_chosen_regions.size()) + " / " + str(_required_region_count) + " regions"
+		_region_picker_status.add_theme_color_override("font_color", Color(0.88, 0.90, 0.96))
+	elif _chosen_regions.size() > _required_region_count:
+		_region_picker_status.text = "Too many regions selected (" + str(_chosen_regions.size()) + " / " + str(_required_region_count) + ")"
+		_region_picker_status.add_theme_color_override("font_color", Color(0.98, 0.45, 0.35))
+	elif not connected_ok:
+		_region_picker_status.text = "Selected regions must be contiguous (connected)"
+		_region_picker_status.add_theme_color_override("font_color", Color(0.98, 0.45, 0.35))
+	else:
+		_region_picker_status.text = "Valid contiguous selection (" + str(_required_region_count) + " / " + str(_required_region_count) + ")"
+		_region_picker_status.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55))
+	_launch_match_button.disabled = not (count_ok and connected_ok)

@@ -157,15 +157,15 @@ static func bid_cap_description(state, player, plant_number):
 	var auction_rule = str(profile.get("auction", AUCTION_CHEAPEST_RESOURCES))
 	var base_num = int(plant_number)
 	if auction_rule == AUCTION_CHEAPEST_RESOURCES:
-		return "#" + str(base_num) + " + 5 = " + str(base_num + 5) + "E"
+		return "#" + str(base_num) + " + 5 = " + str(base_num + 5) + " elektro"
 	if auction_rule == AUCTION_MOST_CITIES:
-		return "#" + str(base_num) + " + 10 = " + str(base_num + 10) + "E"
+		return "#" + str(base_num) + " + 10 = " + str(base_num + 10) + " elektro"
 	if auction_rule == AUCTION_HIGHEST_NUMBER:
 		var cities = player.get("built_cities", []).size()
-		return "#" + str(base_num) + " + " + str(cities) + " cities = " + str(base_num + cities) + "E"
+		return "#" + str(base_num) + " + " + str(cities) + " cities = " + str(base_num + cities) + " elektro"
 	if auction_rule == AUCTION_ALL_PLANTS:
-		return "#" + str(base_num) + " + 1 = " + str(base_num + 1) + "E"
-	return "min bid #" + str(base_num) + " = " + str(base_num) + "E"
+		return "#" + str(base_num) + " + 1 = " + str(base_num + 1) + " elektro"
+	return "min bid #" + str(base_num) + " = " + str(base_num) + " elektro"
 
 static func has_ability(player, ability_name):
 	var profile = player.get("robot_profile", {})

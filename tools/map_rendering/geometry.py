@@ -1,6 +1,7 @@
 import hashlib
 import math
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 DISTINCT_REGION_COLORS = {
     "region_1": "#2566a8",

@@ -12,6 +12,8 @@ var _listening_mode = ""
 var _panel = null
 var _volume_labels = []
 var _bindings_grid = null
+var _now_playing_label = null
+var _cycle_music_button = null
 
 func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	var row = HBoxContainer.new()
@@ -165,6 +167,90 @@ func _ready():
 	_add_volume_slider(layout, "Music Volume", "audio_volume_music_percent", VW.Settings.music_volume_percent())
 	_add_volume_slider(layout, "Sound Effects Volume", "audio_volume_sound_effects_percent", VW.Settings.sound_effects_volume_percent())
 
+	var ui_scale_row = HBoxContainer.new()
+	ui_scale_row.add_theme_constant_override("separation", 12)
+	layout.add_child(ui_scale_row)
+
+	var ui_scale_label = Label.new()
+	ui_scale_label.text = "UI Scale"
+	ui_scale_label.custom_minimum_size = Vector2(200, 0)
+	ui_scale_row.add_child(ui_scale_label)
+	_volume_labels.append(ui_scale_label)
+
+	var ui_scale_slider = HSlider.new()
+	ui_scale_slider.min_value = 80
+	ui_scale_slider.max_value = 160
+	ui_scale_slider.step = 10
+	ui_scale_slider.value = VW.Settings.ui_scale_percent()
+	ui_scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ui_scale_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	VW.Chrome.attach_focus_ring(ui_scale_slider)
+	ui_scale_row.add_child(ui_scale_slider)
+
+	var ui_scale_value = Label.new()
+	ui_scale_value.text = str(VW.Settings.ui_scale_percent()) + "%"
+	ui_scale_value.custom_minimum_size = Vector2(56, 0)
+	ui_scale_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ui_scale_row.add_child(ui_scale_value)
+
+	ui_scale_slider.value_changed.connect(func(value):
+		var rounded = int(value)
+		VW.Settings.change("display", "ui_scale_percent", rounded)
+		VW.Settings.apply_display_settings()
+		ui_scale_value.text = str(rounded) + "%"
+	)
+
+	var delay_row = HBoxContainer.new()
+	delay_row.add_theme_constant_override("separation", 12)
+	layout.add_child(delay_row)
+
+	var delay_label = Label.new()
+	delay_label.text = "Transition Delay"
+	delay_label.custom_minimum_size = Vector2(200, 0)
+	delay_row.add_child(delay_label)
+	_volume_labels.append(delay_label)
+
+	var delay_slider = HSlider.new()
+	delay_slider.min_value = 0.0
+	delay_slider.max_value = 3.0
+	delay_slider.step = 0.2
+	delay_slider.value = VW.Settings.action_transition_delay_seconds()
+	delay_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	delay_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	VW.Chrome.attach_focus_ring(delay_slider)
+	delay_row.add_child(delay_slider)
+
+	var delay_value = Label.new()
+	delay_value.text = "%.1fs" % VW.Settings.action_transition_delay_seconds()
+	delay_value.custom_minimum_size = Vector2(56, 0)
+	delay_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	delay_row.add_child(delay_value)
+
+	delay_slider.value_changed.connect(func(value):
+		VW.Settings.change("game", "action_transition_delay_seconds", float(value))
+		delay_value.text = "%.1fs" % float(value)
+	)
+
+	var music_row = HBoxContainer.new()
+	music_row.add_theme_constant_override("separation", 12)
+	layout.add_child(music_row)
+
+	_now_playing_label = Label.new()
+	_now_playing_label.text = "Now Playing: " + VW.Audio.get_current_music_filename()
+	_now_playing_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_now_playing_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_now_playing_label.clip_text = true
+	_now_playing_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	music_row.add_child(_now_playing_label)
+
+	_cycle_music_button = VW.Chrome.styled_button("Cycle Music", 15)
+	_cycle_music_button.custom_minimum_size = Vector2(150, 38)
+	_cycle_music_button.pressed.connect(func():
+		VW.Audio.cycle_music_track()
+		_on_music_track_changed(VW.Audio.get_current_music_filename())
+	)
+	music_row.add_child(_cycle_music_button)
+
 	var bindings_header = Label.new()
 	bindings_header.text = "Bindings (click to rebind, Esc to cancel)"
 	bindings_header.add_theme_font_size_override("font_size", 20)
@@ -224,7 +310,17 @@ func _ready():
 	footer_row.add_child(back_button)
 
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+	if not VW.Audio.music_track_changed.is_connected(_on_music_track_changed):
+		VW.Audio.music_track_changed.connect(_on_music_track_changed)
 	fullscreen_toggle.call_deferred("grab_focus")
+
+func _exit_tree():
+	if VW.Audio != null and VW.Audio.music_track_changed.is_connected(_on_music_track_changed):
+		VW.Audio.music_track_changed.disconnect(_on_music_track_changed)
+
+func _on_music_track_changed(track_filename):
+	if _now_playing_label != null and is_instance_valid(_now_playing_label):
+		_now_playing_label.text = "Now Playing: " + str(track_filename)
 
 func _update_responsive_layout():
 	if _panel == null or not is_instance_valid(_panel):

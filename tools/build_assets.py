@@ -15,6 +15,7 @@ from PIL import Image
 
 from graphics.automa import generate_all_automa
 from graphics.cards import generate_all_cards
+from graphics.steam import generate_steam_assets
 from graphics.svg_builder import load_json
 from graphics.tokens import generate_all_tokens
 from pack_atlas import pack_atlas
@@ -180,6 +181,7 @@ def build_graphics(root_dir, skip_cards=False, skip_sync=False, maps=None):
     all_assets.update(generate_all_cards(theme, tokens_data, plants_data, svg_dir, png_dirs, include_decks=not skip_cards))
     all_assets.update(generate_all_automa(theme, frida_data, svg_dir, png_dirs))
     all_assets.update(render_maps(root_dir, maps, theme, svg_dir, png_dirs))
+    generate_steam_assets(theme, svg_dir, dist_dir)
 
     atlas_meta = pack_atlas(
         png_dirs["1x"],

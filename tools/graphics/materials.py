@@ -90,7 +90,11 @@ def postprocess_asset_image(image, relative_name):
         textured = apply_paper_grain(image, relative_name, strength=0.028, warm_tint=True)
         return apply_soft_vignette(textured, strength=0.06)
     if relative_name == "ui/menu_backdrop":
-        return image
+        textured = apply_paper_grain(image, relative_name, strength=0.032, warm_tint=True)
+        return apply_soft_vignette(textured, strength=0.18)
+    if relative_name.startswith("ui/panel_frame"):
+        textured = apply_paper_grain(image, relative_name, strength=0.022, warm_tint=False)
+        return apply_soft_vignette(textured, strength=0.08)
     if relative_name.startswith("ui/"):
         return image
     if relative_name.startswith("token/"):

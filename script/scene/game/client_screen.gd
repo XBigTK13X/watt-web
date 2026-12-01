@@ -1,5 +1,6 @@
 extends Control
 
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const ClientMapView = preload("res://script/instance/ui/client_map_view.gd")
 const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
@@ -13,11 +14,6 @@ static func init_container():
 	return Control.new()
 
 var _root_margin = null
-var _connection_panel = null
-var _seat_selection_panel = null
-var _seat_buttons_row = null
-var _host_ip_input = null
-var _discovered_list = null
 var _feedback_label = null
 var _views_root = null
 var _dashboard_view = null
@@ -25,20 +21,22 @@ var _map_view = null
 var _plant_market_panel = null
 var _resource_market_panel = null
 var _player_strip = null
+var _log_view = null
 var _dashboard_tab_button = null
 var _map_tab_button = null
 var _plants_tab_button = null
 var _resources_tab_button = null
 var _players_tab_button = null
+var _log_tab_button = null
+var _spectate_button = null
 var _rules_button = null
 var _exit_button = null
-var _connect_row = null
-var _connect_buttons_row = null
 var _action_ribbon_panel = null
 var _action_ribbon_label = null
 var _last_public_state = {}
 var _last_action_seq = -1
 var _was_my_turn = false
+var _was_backgrounded = false
 
 func _ready():
 	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
@@ -47,32 +45,33 @@ func _ready():
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.screen_set_keep_on(true)
 	_build_gui()
-	VW.Network.client_connected.connect(_on_connected)
 	VW.Network.client_disconnected.connect(_on_disconnected)
 	VW.Network.state_received.connect(_on_state_received)
 	VW.Network.action_result_received.connect(_on_action_result)
-	VW.Network.lan_host_discovered.connect(_on_host_discovered)
-	VW.Network.seat_roster_received.connect(_on_seat_roster_received)
-	VW.Network.seat_assigned_received.connect(_on_seat_assigned_received)
+	_update_spectate_button()
+	if not VW.Network.last_public_state.is_empty():
+		call_deferred("apply_state", VW.Network.last_public_state, VW.Network.last_private_state)
 
 func _exit_tree():
-	if VW.Network.client_connected.is_connected(_on_connected):
-		VW.Network.client_connected.disconnect(_on_connected)
 	if VW.Network.client_disconnected.is_connected(_on_disconnected):
 		VW.Network.client_disconnected.disconnect(_on_disconnected)
 	if VW.Network.state_received.is_connected(_on_state_received):
 		VW.Network.state_received.disconnect(_on_state_received)
 	if VW.Network.action_result_received.is_connected(_on_action_result):
 		VW.Network.action_result_received.disconnect(_on_action_result)
-	if VW.Network.lan_host_discovered.is_connected(_on_host_discovered):
-		VW.Network.lan_host_discovered.disconnect(_on_host_discovered)
-	if VW.Network.seat_roster_received.is_connected(_on_seat_roster_received):
-		VW.Network.seat_roster_received.disconnect(_on_seat_roster_received)
-	if VW.Network.seat_assigned_received.is_connected(_on_seat_assigned_received):
-		VW.Network.seat_assigned_received.disconnect(_on_seat_assigned_received)
 	VW.Audio.set_client_mode(false)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.screen_set_keep_on(false)
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_was_backgrounded = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if _was_backgrounded or VW.Network.has_reconnect_target():
+			_was_backgrounded = false
+			if VW.Network.attempt_auto_reconnect():
+				if _feedback_label != null and is_instance_valid(_feedback_label):
+					_feedback_label.text = "Reconnecting to host..."
 
 func _build_gui():
 	VW.Chrome.add_backdrop(self)
@@ -100,6 +99,15 @@ func _build_gui():
 	_feedback_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_bar.add_child(_feedback_label)
+
+	_spectate_button = VW.Chrome.styled_button("Spectate", 14)
+	_spectate_button.custom_minimum_size = Vector2(96, 48)
+	_spectate_button.visible = false
+	_spectate_button.pressed.connect(func():
+		VW.Network.join_as_spectator()
+		_feedback_label.text = "Joining as spectator..."
+	)
+	top_bar.add_child(_spectate_button)
 
 	_rules_button = VW.Chrome.styled_button("Rules", 14)
 	_rules_button.custom_minimum_size = Vector2(86, 48)
@@ -152,6 +160,12 @@ func _build_gui():
 	_players_tab_button.pressed.connect(func(): _switch_view(4))
 	nav_bar.add_child(_players_tab_button)
 
+	_log_tab_button = VW.Chrome.styled_button("Action Log", 14)
+	_log_tab_button.custom_minimum_size = Vector2(0, 48)
+	_log_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_tab_button.pressed.connect(func(): _switch_view(5))
+	nav_bar.add_child(_log_tab_button)
+
 	_action_ribbon_panel = VW.Chrome.panel_container(Vector2(0, 36), Color(0.10, 0.13, 0.19, 0.94), Color(0.38, 0.48, 0.62, 0.85))
 	_action_ribbon_panel.visible = false
 	root_box.add_child(_action_ribbon_panel)
@@ -164,71 +178,6 @@ func _build_gui():
 	_action_ribbon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_action_ribbon_label.add_theme_font_size_override("font_size", 14)
 	_action_ribbon_panel.add_child(_action_ribbon_label)
-
-	_connection_panel = VW.Chrome.panel_container(Vector2(0, 0))
-	root_box.add_child(_connection_panel)
-
-	var connect_box = VBoxContainer.new()
-	connect_box.add_theme_constant_override("separation", 10)
-	_connection_panel.add_child(connect_box)
-
-	_connect_row = BoxContainer.new()
-	_connect_row.add_theme_constant_override("separation", 8)
-	connect_box.add_child(_connect_row)
-
-	_host_ip_input = LineEdit.new()
-	_host_ip_input.placeholder_text = "Host IP (e.g. 192.168.1.10 or 127.0.0.1)"
-	_host_ip_input.text = "127.0.0.1"
-	_host_ip_input.custom_minimum_size = Vector2(0, 46)
-	_host_ip_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	VW.Chrome.attach_focus_ring(_host_ip_input)
-	_connect_row.add_child(_host_ip_input)
-
-	_connect_buttons_row = HBoxContainer.new()
-	_connect_buttons_row.add_theme_constant_override("separation", 8)
-	_connect_row.add_child(_connect_buttons_row)
-
-	var connect_button = VW.Chrome.styled_button("Connect", 15)
-	connect_button.custom_minimum_size = Vector2(120, 46)
-	connect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	connect_button.pressed.connect(func():
-		VW.Network.start_client(_host_ip_input.text, VW.Network.DEFAULT_PORT, "", "Android Client")
-		_feedback_label.text = "Connecting to " + _host_ip_input.text + "..."
-	)
-	_connect_buttons_row.add_child(connect_button)
-
-	var scan_button = VW.Chrome.styled_button("Scan LAN", 15)
-	scan_button.custom_minimum_size = Vector2(120, 46)
-	scan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scan_button.pressed.connect(func():
-		VW.Network.begin_lan_discovery()
-		_feedback_label.text = "Scanning LAN for hosts..."
-	)
-	_connect_buttons_row.add_child(scan_button)
-
-	_discovered_list = HFlowContainer.new()
-	_discovered_list.add_theme_constant_override("h_separation", 8)
-	_discovered_list.add_theme_constant_override("v_separation", 8)
-	connect_box.add_child(_discovered_list)
-
-	_seat_selection_panel = VW.Chrome.panel_container(Vector2(0, 0), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
-	_seat_selection_panel.visible = false
-	root_box.add_child(_seat_selection_panel)
-
-	var seat_box = VBoxContainer.new()
-	seat_box.add_theme_constant_override("separation", 10)
-	_seat_selection_panel.add_child(seat_box)
-
-	var seat_title = Label.new()
-	seat_title.text = "Select Your Seat (Locked Once Claimed)"
-	seat_title.add_theme_font_size_override("font_size", 16)
-	seat_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	seat_box.add_child(seat_title)
-
-	_seat_buttons_row = HFlowContainer.new()
-	_seat_buttons_row.add_theme_constant_override("h_separation", 10)
-	_seat_buttons_row.add_theme_constant_override("v_separation", 8)
-	seat_box.add_child(_seat_buttons_row)
 
 	_views_root = Control.new()
 	_views_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -244,6 +193,8 @@ func _build_gui():
 	_map_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map_view.visible = false
 	_map_view.city_build_requested.connect(func(city_id): _on_action_requested("build_city", { city_id = city_id }))
+	_map_view.cities_purchase_requested.connect(_on_cities_purchase_requested)
+	_map_view.pass_phase_requested.connect(func(): _on_action_requested("pass_phase", {}))
 	_views_root.add_child(_map_view)
 
 	_plant_market_panel = PlantMarketPanel.new()
@@ -266,38 +217,39 @@ func _build_gui():
 	_player_strip.visible = false
 	_views_root.add_child(_player_strip)
 
+	_log_view = RulesReferenceModal.create_embedded_panel({}, -1)
+	_log_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_log_view.visible = false
+	_views_root.add_child(_log_view)
+
 	_switch_view(0)
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	_dashboard_tab_button.call_deferred("grab_focus")
 
 func _update_responsive_layout():
-	if _connect_row == null or not is_instance_valid(_connect_row):
+	if _root_margin == null or not is_instance_valid(_root_margin):
 		return
 	var is_portrait = VW.is_portrait()
-	if _root_margin != null and is_instance_valid(_root_margin):
-		_root_margin.add_theme_constant_override("margin_left", 10 if is_portrait else 24)
-		_root_margin.add_theme_constant_override("margin_right", 10 if is_portrait else 24)
-		_root_margin.add_theme_constant_override("margin_top", 8 if is_portrait else 14)
-		_root_margin.add_theme_constant_override("margin_bottom", 8 if is_portrait else 14)
-	_connect_row.vertical = is_portrait
-	_connect_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_FILL
+	_root_margin.add_theme_constant_override("margin_left", 10 if is_portrait else 24)
+	_root_margin.add_theme_constant_override("margin_right", 10 if is_portrait else 24)
+	_root_margin.add_theme_constant_override("margin_top", 8 if is_portrait else 14)
+	_root_margin.add_theme_constant_override("margin_bottom", 8 if is_portrait else 14)
 	_dashboard_tab_button.text = "Home" if is_portrait else "Dashboard"
 	_map_tab_button.text = "Map"
 	_plants_tab_button.text = "Plants" if is_portrait else "Plant Market"
 	_resources_tab_button.text = "Fuel" if is_portrait else "Resource Market"
 	_players_tab_button.text = "Players"
+	_log_tab_button.text = "Log" if is_portrait else "Action Log"
+	if _spectate_button != null and is_instance_valid(_spectate_button):
+		_spectate_button.custom_minimum_size = Vector2(88 if is_portrait else 120, 48)
 	if _rules_button != null and is_instance_valid(_rules_button):
 		_rules_button.custom_minimum_size = Vector2(86 if is_portrait else 120, 48)
 	if _exit_button != null and is_instance_valid(_exit_button):
 		_exit_button.custom_minimum_size = Vector2(90 if is_portrait else 120, 48)
-	if _seat_buttons_row != null and is_instance_valid(_seat_buttons_row):
-		for child in _seat_buttons_row.get_children():
-			if child is Button:
-				child.custom_minimum_size = Vector2(220 if is_portrait else 260, 52)
 
 func _switch_view(view_index):
-	var views = [_dashboard_view, _map_view, _plant_market_panel, _resource_market_panel, _player_strip]
-	var tab_buttons = [_dashboard_tab_button, _map_tab_button, _plants_tab_button, _resources_tab_button, _players_tab_button]
+	var views = [_dashboard_view, _map_view, _plant_market_panel, _resource_market_panel, _player_strip, _log_view]
+	var tab_buttons = [_dashboard_tab_button, _map_tab_button, _plants_tab_button, _resources_tab_button, _players_tab_button, _log_tab_button]
 	for idx in range(views.size()):
 		if views[idx] != null and is_instance_valid(views[idx]):
 			views[idx].visible = (idx == view_index)
@@ -328,6 +280,10 @@ func _on_resource_purchase_requested(cart):
 			_on_action_requested("buy_resource", { resource = resource_type, amount = amount })
 	_on_action_requested("pass_phase", {})
 
+func _on_cities_purchase_requested(city_ids):
+	for city_id in city_ids:
+		_on_action_requested("build_city", { city_id = city_id })
+
 func apply_state(public_state, private_state):
 	_last_public_state = public_state.duplicate(true)
 	var client_seat = int(private_state.get("seat_index", -1))
@@ -342,6 +298,12 @@ func apply_state(public_state, private_state):
 	_resource_market_panel.set_restricted_seat_index(client_seat)
 	_resource_market_panel.set_state(merged_state)
 	_player_strip.set_state(merged_state)
+	if _log_view != null and is_instance_valid(_log_view):
+		_log_view.set_state(merged_state, client_seat)
+	var map_def = VW.Database.get_map(str(public_state.get("map_id", "germany")))
+	var count_info = GameEngine._player_count_info(map_def, public_state.get("players", []).size())
+	var role_prefix = "Spectating" if is_spectator else ("Seat " + str(client_seat + 1) if client_seat >= 0 else "Connected")
+	_feedback_label.text = role_prefix + " | Step 2: " + str(count_info.get("step_two_cities", 7)) + " | End: " + str(count_info.get("end_game_cities", 17))
 	_update_client_visual_feedback(public_state, client_seat, is_spectator)
 
 func _update_client_visual_feedback(public_state, client_seat, is_spectator):
@@ -378,73 +340,22 @@ func _update_client_visual_feedback(public_state, client_seat, is_spectator):
 			_action_ribbon_label.add_theme_color_override("font_color", accent.lightened(0.35))
 			VisualFeedbackHelpers.pulse_control(_action_ribbon_panel, Vector2(1.02, 1.02), accent.lightened(0.25), 0.45)
 
-func _on_connected():
-	_connection_panel.visible = false
-	_feedback_label.text = "Connected to host. Waiting for seat roster..."
-
 func _on_disconnected():
-	_connection_panel.visible = true
-	_seat_selection_panel.visible = false
-	_views_root.visible = true
-	_feedback_label.text = "Disconnected from host."
+	VW.Scenes.goto(VW.Scenes.CLIENT_CONNECT)
 
-func _on_seat_roster_received(seats, assigned_seat, host_title):
-	if assigned_seat == NetworkProtocol.SPECTATOR_SEAT_INDEX:
-		_seat_selection_panel.visible = false
-		_views_root.visible = true
-		_feedback_label.text = "Spectating match (read-only)" + (" (" + host_title + ")" if host_title != "" else "")
+func _update_spectate_button():
+	if _spectate_button == null or not is_instance_valid(_spectate_button):
 		return
-	if assigned_seat >= 0:
-		_seat_selection_panel.visible = false
-		_views_root.visible = true
-		_feedback_label.text = "Assigned to Seat " + str(assigned_seat + 1) + (" (" + host_title + ")" if host_title != "" else "")
+	var is_client_mode = VW.Network.mode == VW.Network.Mode.CLIENT
+	_spectate_button.visible = is_client_mode
+	if not is_client_mode:
 		return
-	_seat_selection_panel.visible = true
-	_views_root.visible = false
-	for child in _seat_buttons_row.get_children():
-		child.queue_free()
-	for seat in seats:
-		var seat_index = int(seat.get("seat_index", -1))
-		var player_name = str(seat.get("player_name", "Player " + str(seat_index + 1)))
-		var control_mode = str(seat.get("control_mode", "local"))
-		var is_automa = control_mode == "automa_frida" or control_mode == "automa_robots"
-		var is_occupied = bool(seat.get("occupied", false))
-		var available = not is_automa and not is_occupied
-		var label_suffix = " (Claim)" if available else (" (Automa)" if is_automa else " (In Use)")
-		var seat_button = VW.Chrome.styled_button(player_name + label_suffix, 15)
-		seat_button.custom_minimum_size = Vector2(220 if VW.is_portrait() else 260, 52)
-		seat_button.disabled = not available
-		if available:
-			seat_button.pressed.connect(func():
-				VW.Network.claim_seat(seat_index)
-				_feedback_label.text = "Claiming " + player_name + "..."
-			)
-		_seat_buttons_row.add_child(seat_button)
-	var spectator_button = VW.Chrome.styled_button("Join as Spectator (Read-Only)", 15)
-	spectator_button.custom_minimum_size = Vector2(220 if VW.is_portrait() else 260, 52)
-	spectator_button.pressed.connect(func():
-		VW.Network.join_as_spectator()
-		_feedback_label.text = "Joining as spectator..."
-	)
-	_seat_buttons_row.add_child(spectator_button)
-
-func _on_seat_assigned_received(seat_index, accepted, message):
-	if accepted and seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
-		_seat_selection_panel.visible = false
-		_views_root.visible = true
-		_feedback_label.text = "Spectating match (read-only)."
-	elif accepted:
-		_seat_selection_panel.visible = false
-		_views_root.visible = true
-		_feedback_label.text = "Locked to Seat " + str(seat_index + 1) + "."
-	else:
-		_feedback_label.text = "Seat claim rejected: " + str(message)
+	var is_spectating = VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX
+	_spectate_button.text = "Spectating" if is_spectating else "Spectate"
+	_spectate_button.disabled = is_spectating
 
 func _on_state_received(public_state, private_state):
-	_connection_panel.visible = false
-	if VW.Network.local_seat_index >= 0 or VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
-		_seat_selection_panel.visible = false
-		_views_root.visible = true
+	_update_spectate_button()
 	apply_state(public_state, private_state)
 
 func _on_action_result(result):
@@ -452,16 +363,6 @@ func _on_action_result(result):
 		_feedback_label.text = "Action accepted."
 	else:
 		_feedback_label.text = "Rejected (" + str(result.get("error_code", "")) + "): " + str(result.get("message", ""))
-
-func _on_host_discovered(host_info):
-	var address = str(host_info.get("address", ""))
-	var title = str(host_info.get("host_title", "Watt Web Host"))
-	var join_button = VW.Chrome.styled_button("Join " + title + " (" + address + ")", 14)
-	join_button.pressed.connect(func():
-		_host_ip_input.text = address
-		VW.Network.start_client(address, int(host_info.get("port", VW.Network.DEFAULT_PORT)), "", "Android Client")
-	)
-	_discovered_list.add_child(join_button)
 
 func _on_action_requested(action_name, parameters):
 	if VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:

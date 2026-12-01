@@ -6,6 +6,7 @@ const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
+const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 func run(runner):
@@ -144,3 +145,19 @@ func _test_robots_expansion(runner):
 	while steps < 25 and not bool(robot_match.finished) and AutomaController.take_turn_if_automa(robot_match):
 		steps += 1
 	runner.assert_true(steps > 10 and int(robot_match.round_number) >= 2, "Robots expansion simulates full round cleanly")
+
+	for map_id in ["united_states", "germany"]:
+		var map_def = VW.Database.get_map(map_id)
+		for target_count in [3, 4]:
+			var distinct_subsets = {}
+			var all_valid = true
+			for _trial in range(32):
+				var picked = MatchSetupRules._select_active_regions(map_def, target_count)
+				if picked.size() != target_count or not MatchSetupRules.are_regions_connected(map_def, picked):
+					all_valid = false
+					break
+				var sorted_copy = picked.duplicate()
+				sorted_copy.sort()
+				distinct_subsets[",".join(sorted_copy)] = true
+			runner.assert_true(all_valid, map_id + " (" + str(target_count) + " regions) selections are all valid and connected")
+			runner.assert_true(distinct_subsets.size() >= 3, map_id + " (" + str(target_count) + " regions) produces multiple distinct subsets across 32 trials")

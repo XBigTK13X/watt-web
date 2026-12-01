@@ -5,6 +5,8 @@ const MUSIC_DIR = "res://asset/generated/audio/music/"
 const SOUND_DIR = "res://asset/generated/audio/sound/"
 const MAX_TRACK_NUMBER = 9
 
+signal music_track_changed(filename)
+
 var _music_player = null
 var _current_stream = null
 var _current_music_path = ""
@@ -25,6 +27,9 @@ enum States {
 	Playing,
 	Stopped
 }
+
+func _ready():
+	_rng.randomize()
 
 func is_audio_allowed():
 	if _client_mode:
@@ -151,9 +156,36 @@ func stop():
 	for player in _sound_effect_players:
 		if is_instance_valid(player):
 			player.stop()
+	music_track_changed.emit(get_current_music_filename())
+
+func get_current_music_filename():
+	if _current_music_path == "":
+		return "None"
+	return _current_music_path.get_file()
+
+func cycle_music_track():
+	if not is_audio_allowed():
+		return false
+	if _music_player == null:
+		setup(_root if _root != null else self)
+	var category = _active_category if _active_category != "" else "menu"
+	var next_path = _next_track_for_category(category)
+	if next_path == "" or not ResourceLoader.exists(next_path):
+		return false
+	var stream = load(next_path)
+	if stream == null:
+		return false
+	_disable_stream_loop(stream)
+	_active_category = category
+	_current_music_path = next_path
+	play(stream, null)
+	music_track_changed.emit(get_current_music_filename())
+	return true
 
 func _disable_stream_loop(stream):
 	if stream is AudioStreamOggVorbis:
+		stream.loop = false
+	elif stream is AudioStreamMP3:
 		stream.loop = false
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
@@ -207,6 +239,8 @@ func _next_track_for_category(category_id, available_tracks = null):
 	if queue.is_empty():
 		queue = _shuffle_paths(tracks)
 		var last_path = str(_last_played_by_category.get(safe_id, ""))
+		if last_path == "" and VW.Settings != null:
+			last_path = str(VW.Settings.get_value("audio", "last_track_" + safe_id, ""))
 		if queue.size() > 1 and queue[queue.size() - 1] == last_path:
 			var first = queue[0]
 			queue[0] = queue[queue.size() - 1]
@@ -214,6 +248,8 @@ func _next_track_for_category(category_id, available_tracks = null):
 	var selected = str(queue.pop_back())
 	_session_track_queues[safe_id] = queue
 	_last_played_by_category[safe_id] = selected
+	if VW.Settings != null:
+		VW.Settings.change("audio", "last_track_" + safe_id, selected)
 	return selected
 
 func _play_category_music(category_id):
@@ -236,6 +272,7 @@ func _play_category_music(category_id):
 	_active_category = safe_id
 	_current_music_path = resource_path
 	play(stream, null)
+	music_track_changed.emit(get_current_music_filename())
 	return true
 
 func _on_music_finished():
@@ -251,6 +288,7 @@ func _on_music_finished():
 				_current_stream = next_stream
 				_music_player.stream = next_stream
 				_music_player.play()
+				music_track_changed.emit(get_current_music_filename())
 				return
 	if _next_loop_stream == null:
 		return
@@ -281,6 +319,7 @@ func play_music(track_name):
 	_active_category = ""
 	_current_music_path = resource_path
 	play(stream, stream)
+	music_track_changed.emit(get_current_music_filename())
 	return true
 
 func play_menu_music():

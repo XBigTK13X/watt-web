@@ -3,10 +3,20 @@ extends "res://script/instance/ui/map_canvas_view.gd"
 const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 
 signal city_build_requested(city_id)
+signal cities_purchase_requested(city_ids)
+signal pass_phase_requested()
 
 var _selected_city_id = ""
 var _inspect_label = null
 var _build_button = null
+var _cart_row = null
+var _cart_label = null
+var _purchase_button = null
+var _reset_cart_button = null
+var _done_button = null
+var _staged_cities = []
+var _last_cart_phase = -1
+var _last_cart_seat = -1
 var _zoom_controls = null
 var _bottom_bar = null
 var _can_build_turn = false
@@ -45,9 +55,13 @@ func _on_canvas_ready():
 	_bottom_bar.offset_top = 0
 	add_child(_bottom_bar)
 
+	var bottom_vbox = VBoxContainer.new()
+	bottom_vbox.add_theme_constant_override("separation", 6)
+	_bottom_bar.add_child(bottom_vbox)
+
 	var bottom_row = HBoxContainer.new()
 	bottom_row.add_theme_constant_override("separation", 10)
-	_bottom_bar.add_child(bottom_row)
+	bottom_vbox.add_child(bottom_row)
 
 	_inspect_label = Label.new()
 	_inspect_label.text = "Drag to pan, pinch or +/- to zoom. Tap any city to inspect."
@@ -55,14 +69,44 @@ func _on_canvas_ready():
 	_inspect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom_row.add_child(_inspect_label)
 
-	_build_button = VW.Chrome.styled_button("Build Here", 15)
+	_build_button = VW.Chrome.styled_button("Stage City", 15)
 	_build_button.custom_minimum_size = Vector2(132, 46)
 	_build_button.visible = false
 	_build_button.pressed.connect(func():
 		if _selected_city_id != "":
-			city_build_requested.emit(_selected_city_id)
+			_toggle_stage_city(_selected_city_id)
 	)
 	bottom_row.add_child(_build_button)
+
+	_cart_row = HBoxContainer.new()
+	_cart_row.add_theme_constant_override("separation", 8)
+	_cart_row.visible = false
+	bottom_vbox.add_child(_cart_row)
+
+	_cart_label = Label.new()
+	_cart_label.text = "Cart: Empty"
+	_cart_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cart_label.clip_text = true
+	_cart_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_cart_row.add_child(_cart_label)
+
+	_purchase_button = VW.Chrome.styled_button("Purchase", 14)
+	_purchase_button.custom_minimum_size = Vector2(106, 40)
+	_purchase_button.pressed.connect(_on_purchase_pressed)
+	_cart_row.add_child(_purchase_button)
+
+	_reset_cart_button = VW.Chrome.styled_button("Reset", 14)
+	_reset_cart_button.custom_minimum_size = Vector2(82, 40)
+	_reset_cart_button.pressed.connect(reset_cart)
+	_cart_row.add_child(_reset_cart_button)
+
+	_done_button = VW.Chrome.styled_button("Done Building", 14)
+	_done_button.custom_minimum_size = Vector2(128, 40)
+	_done_button.pressed.connect(func():
+		reset_cart()
+		pass_phase_requested.emit()
+	)
+	_cart_row.add_child(_done_button)
 
 	resized.connect(_on_view_resized)
 	VW.Chrome.connect_layout_listener(self, _on_layout_changed)
@@ -140,10 +184,15 @@ func update_state(public_state, private_state = {}):
 	_client_elektro = int(private_state.get("elektro", 0))
 	_client_built_cities = private_state.get("built_cities", []).duplicate()
 	_can_build_turn = (phase == 4 and _client_seat >= 0 and _client_seat == active_seat)
+	if phase != 4 or phase != _last_cart_phase or _client_seat != _last_cart_seat:
+		_staged_cities.clear()
+	_last_cart_phase = phase
+	_last_cart_seat = _client_seat
 	var map_id = str(public_state.get("map_id", "sample_map"))
 	var regions_key = ",".join(public_state.get("active_regions", []))
 	_map_definition = VW.Database.get_map(map_id)
 	_rebuild_cities()
+	_refresh_cart_bar()
 	_process_unseen_build_feedback(public_state)
 	if _last_fitted_map_id != map_id or _last_fitted_regions_key != regions_key:
 		_last_fitted_map_id = map_id
@@ -155,22 +204,58 @@ func update_state(public_state, private_state = {}):
 		_build_button.visible = false
 	queue_redraw()
 
+func reset_cart():
+	_staged_cities.clear()
+	_rebuild_cities()
+	_refresh_cart_bar()
+	if _selected_city_id != "":
+		_refresh_selected_city_ui()
+
+func _toggle_stage_city(city_id):
+	if not _can_build_turn:
+		return
+	if _staged_cities.has(city_id):
+		_staged_cities.erase(city_id)
+	else:
+		var next_cost = _client_city_build_cost(city_id)
+		var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
+		if next_cost >= 0 and (_client_elektro - int(cart.total_cost)) >= next_cost:
+			_staged_cities.append(city_id)
+	_rebuild_cities()
+	_refresh_cart_bar()
+	_refresh_selected_city_ui()
+
+func _on_purchase_pressed():
+	if _staged_cities.is_empty():
+		return
+	var cities_to_build = _staged_cities.duplicate()
+	_staged_cities.clear()
+	_rebuild_cities()
+	_refresh_cart_bar()
+	if _selected_city_id != "":
+		_refresh_selected_city_ui()
+	cities_purchase_requested.emit(cities_to_build)
+
+func _refresh_cart_bar():
+	if _cart_row == null or not is_instance_valid(_cart_row):
+		return
+	_cart_row.visible = _can_build_turn
+	if not _can_build_turn:
+		return
+	var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
+	var can_purchase = not _staged_cities.is_empty() and bool(cart.valid) and int(cart.total_cost) <= _client_elektro
+	if _staged_cities.is_empty():
+		_cart_label.text = "Cart: Tap green city + Stage (" + str(_client_elektro) + " elektro)"
+	else:
+		_cart_label.text = "Staged (" + str(cart.items.size()) + "): " + str(cart.total_cost) + " elektro"
+	_purchase_button.disabled = not can_purchase
+	_reset_cart_button.disabled = _staged_cities.is_empty()
+
 func _reset_camera():
 	_fit_camera_to_map()
 
 func _client_city_build_cost(city_id):
-	if _map_definition == null or _state_data == null or _client_seat < 0:
-		return -1
-	var occupants = _state_data.get("city_occupancy", {}).get(city_id, [])
-	var step = int(_state_data.get("step", 1))
-	if occupants.has(_client_seat) or occupants.size() >= step:
-		return -1
-	var active_regions = _state_data.get("active_regions", [])
-	var connection_cost = MapGraph.shortest_connection_cost(_map_definition, _client_built_cities, city_id, active_regions)
-	if connection_cost >= MapGraph.INFINITY_COST:
-		return -1
-	var slot_cost = 10 + occupants.size() * 5
-	return connection_cost + slot_cost
+	return MapGraph.next_staged_city_cost(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities, city_id)
 
 func _rebuild_cities():
 	_clear_city_nodes()
@@ -189,11 +274,14 @@ func _rebuild_cities():
 			continue
 		var region_info = _map_definition.regions.get(city.region_id, {})
 		var region_color = Color.html(str(region_info.get("color", "#4a6fa5")))
+		var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities) if _can_build_turn else { total_cost = 0 }
+		var remaining_elektro = _client_elektro - int(cart.total_cost)
+		var is_staged = _staged_cities.has(city_id)
 		var occupants = occupancy.get(city_id, [])
-		var build_cost = _client_city_build_cost(city_id) if _can_build_turn else -1
-		var is_buildable = _can_build_turn and build_cost >= 0 and _client_elektro >= build_cost
-		var border_color = Color(0.35, 0.92, 0.45) if is_buildable else region_color
-		var name_color = Color(0.55, 0.96, 0.62) if is_buildable else (Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62))
+		var build_cost = _client_city_build_cost(city_id) if (_can_build_turn and not is_staged) else -1
+		var is_buildable = _can_build_turn and (is_staged or (build_cost >= 0 and remaining_elektro >= build_cost))
+		var border_color = Color(0.98, 0.80, 0.22) if is_staged else (Color(0.35, 0.92, 0.45) if is_buildable else region_color)
+		var name_color = Color(0.98, 0.86, 0.35) if is_staged else (Color(0.55, 0.96, 0.62) if is_buildable else (Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62)))
 		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), border_color, name_color)
 		hit_button.pressed.connect(_on_city_tapped.bind(city_id))
 
@@ -214,8 +302,16 @@ func _refresh_selected_city_ui():
 	var next_cost = "Full" if occupancy.size() >= step else (str(10 + occupancy.size() * 5) + " Elektro")
 	_inspect_label.text = city.name + " (" + str(city.region_id).capitalize() + ") | Next Slot: " + next_cost + " | Built: " + str(occupancy.size()) + "/" + str(step)
 	var phase = int(_state_data.get("phase", 1))
-	var build_cost = _client_city_build_cost(_selected_city_id) if _can_build_turn else -1
-	var can_build_city = _can_build_turn and phase == 4 and build_cost >= 0 and _client_elektro >= build_cost
-	_build_button.visible = (_can_build_turn and phase == 4 and occupancy.size() < step)
+	var is_staged = _staged_cities.has(_selected_city_id)
+	var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities) if _can_build_turn else { total_cost = 0 }
+	var remaining_elektro = _client_elektro - int(cart.total_cost)
+	var build_cost = _client_city_build_cost(_selected_city_id) if (_can_build_turn and not is_staged) else -1
+	var can_build_city = _can_build_turn and phase == 4 and (is_staged or (build_cost >= 0 and remaining_elektro >= build_cost))
+	_build_button.visible = (_can_build_turn and phase == 4 and (is_staged or occupancy.size() < step))
 	_build_button.disabled = not can_build_city
-	_build_button.text = ("Build (" + str(build_cost) + "E)") if build_cost >= 0 else "Build Here"
+	if is_staged:
+		_build_button.text = "Unstage"
+	elif build_cost >= 0:
+		_build_button.text = "Stage (" + str(build_cost) + " elektro)"
+	else:
+		_build_button.text = "Stage City"

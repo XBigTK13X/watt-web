@@ -56,8 +56,8 @@ static func _handle_select_plant(state, seat_index, parameters, engine):
 	for passed_seat in state.auction.round_passed_seats:
 		if not state.auction.passed_seats.has(passed_seat):
 			state.auction.passed_seats.append(passed_seat)
-	var summary_text = str(parameters.get("_log_summary", "Opened auction on Plant #" + str(plant_number) + " at " + str(opening_bid) + "E"))
-	var default_detail = "Min bid " + str(min_bid) + "E" + (" (includes +" + str(surcharge) + "E Frida ante)" if surcharge > 0 else "") + "; " + str(player.elektro) + "E available"
+	var summary_text = str(parameters.get("_log_summary", "Opened auction on Plant #" + str(plant_number) + " at " + str(opening_bid) + " elektro"))
+	var default_detail = "Min bid " + str(min_bid) + " elektro" + (" (includes +" + str(surcharge) + " elektro Frida ante)" if surcharge > 0 else "") + "; " + str(player.elektro) + " elektro available"
 	var detail_text = str(parameters.get("_log_detail", default_detail))
 	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
 		plant_number = plant_number
@@ -81,8 +81,8 @@ static func _handle_place_bid(state, seat_index, parameters, engine):
 	state.auction.current_bid = next_bid
 	state.auction.high_bidder_seat = seat_index
 	var plant_number = int(state.auction.plant_number)
-	var summary_text = "Bid " + str(next_bid) + "E on Plant #" + str(plant_number)
-	var default_detail = "Raised from " + str(prev_bid) + "E; " + str(player.elektro) + "E available"
+	var summary_text = "Bid " + str(next_bid) + " elektro on Plant #" + str(plant_number)
+	var default_detail = "Raised from " + str(prev_bid) + " elektro; " + str(player.elektro) + " elektro available"
 	var detail_text = str(parameters.get("_log_detail", default_detail))
 	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PLACE_BID, {
 		plant_number = plant_number
@@ -97,7 +97,7 @@ static func _handle_pass_auction(state, seat_index, engine, parameters = {}):
 		state.auction.passed_seats.append(seat_index)
 	var plant_number = int(state.auction.plant_number)
 	var current_bid = int(state.auction.current_bid)
-	var summary_text = "Passed auction on Plant #" + str(plant_number) + " (at " + str(current_bid) + "E)"
+	var summary_text = "Passed auction on Plant #" + str(plant_number) + " (at " + str(current_bid) + " elektro)"
 	var detail_text = str(parameters.get("_log_detail", ""))
 	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PASS_AUCTION, {
 		plant_number = plant_number
@@ -165,14 +165,14 @@ static func _complete_auction(state, engine):
 	state.auction["last_winner_seat"] = winner_seat
 	state.auction.bought_this_round.append(winner_seat)
 	state.auction.any_plant_sold_this_round = true
-	var summary_text = "Won Plant #" + str(plant_number) + (" (Frida auction)" if mode == "automa_frida" else " for " + str(paid_cost) + "E")
+	var summary_text = "Won Plant #" + str(plant_number) + (" (Frida auction)" if mode == "automa_frida" else " for " + str(paid_cost) + " elektro")
 	var detail_parts = []
 	if mode == "automa_frida":
 		detail_parts.append(stack_position)
 	else:
 		if mode == "automa_robots" and RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_HALF_BID):
-			detail_parts.append("Slot 5 [Half Bid]: bid " + str(cost) + "E -> paid " + str(paid_cost) + "E")
-		detail_parts.append("Elektro remaining: " + str(player.elektro) + "E")
+			detail_parts.append("Slot 5 [Half Bid]: bid " + str(cost) + " elektro -> paid " + str(paid_cost) + " elektro")
+		detail_parts.append("Elektro remaining: " + str(player.elektro) + " elektro")
 	if discarded_plant > 0:
 		detail_parts.append("discarded Plant #" + str(discarded_plant) + " (plant limit)")
 	detail_parts.append("owned: " + str(player.plants))

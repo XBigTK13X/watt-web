@@ -88,7 +88,7 @@ func _ready():
 	_cart_summary_row.add_theme_constant_override("separation", 6)
 	cart_header_row.add_child(_cart_summary_row)
 
-	_clear_button = VW.Chrome.styled_button("Clear", 14)
+	_clear_button = VW.Chrome.styled_button("Reset", 14)
 	_clear_button.custom_minimum_size = Vector2(96, 36)
 	_clear_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_clear_button)
@@ -121,6 +121,29 @@ func _ready():
 	_warning_label.add_theme_color_override("font_color", Color(0.96, 0.42, 0.36))
 	_warning_label.visible = false
 	cart_box.add_child(_warning_label)
+	visibility_changed.connect(_on_visibility_changed)
+
+func _on_visibility_changed():
+	if not is_visible_in_tree():
+		return
+	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree():
+		call_deferred("focus_default_control")
+
+func focus_default_control():
+	if not is_visible_in_tree():
+		return false
+	if _track_grid != null and is_instance_valid(_track_grid):
+		for resource_type in RESOURCE_TYPES:
+			var row_btn = _track_grid.find_child("row_button_" + resource_type, true, false)
+			if row_btn is Control and not row_btn.disabled and row_btn.focus_mode != Control.FOCUS_NONE and row_btn.is_visible_in_tree():
+				row_btn.grab_focus()
+				return true
+	for button in [_purchase_button, _clear_button, _pass_button]:
+		if button != null and is_instance_valid(button) and not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
+			button.grab_focus()
+			return true
+	return false
 
 func _unhandled_input(event):
 	if not is_visible_in_tree():
@@ -299,6 +322,7 @@ func _on_clear_pressed():
 	_reset_cart()
 	_rebuild_market_grid()
 	_refresh_cart_ui()
+	focus_default_control()
 
 func _on_purchase_pressed():
 	if _cart_total_count() <= 0:

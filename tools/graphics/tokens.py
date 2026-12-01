@@ -11,16 +11,21 @@ RESOURCE_PATHS = {
 
 def make_ornate_panel_svg(width, height, top_color, bottom_color, border_outer, border_inner, radius=6, corner_rivets=False):
     doc = SvgDocument(width, height)
-    doc.add_linear_gradient("panel_grad", [("0%", top_color, 1.0), ("100%", bottom_color, 1.0)])
+    doc.add_linear_gradient("panel_grad", [("0%", top_color, 1.0), ("55%", bottom_color, 1.0), ("100%", "#0a0c11", 1.0)])
+    doc.add_stone_filter("panel_stone", base_frequency=0.055, num_octaves=3, seed=19, opacity=0.08)
     doc.begin_layer("background-texture")
     doc.rect(1.5, 1.5, width - 3, height - 3, rx=radius, ry=radius, fill="url(#panel_grad)")
+    doc.rect(1.5, 1.5, width - 3, height - 3, rx=radius, ry=radius, fill="url(#panel_grad)", filter="url(#panel_stone)", opacity="0.65")
     doc.end_layer()
     doc.begin_layer("border-frame")
     doc.rect(0.5, 0.5, width - 1, height - 1, rx=radius + 1, ry=radius + 1, fill="none", stroke="#080706", stroke_width=1.2, stroke_opacity="0.75")
     doc.rect(1.5, 1.5, width - 3, height - 3, rx=radius, ry=radius, fill="none", stroke=border_outer, stroke_width=1.6)
     doc.rect(4.5, 4.5, width - 9, height - 9, rx=max(2, radius - 2), ry=max(2, radius - 2), fill="none", stroke=border_inner, stroke_width=0.9, stroke_opacity="0.55")
-    doc.line(8, 3.2, width - 8, 3.2, stroke="#fff6e0", stroke_width=0.9, stroke_opacity="0.16")
-    doc.line(8, height - 3.2, width - 8, height - 3.2, stroke="#000000", stroke_width=1.0, stroke_opacity="0.35")
+    doc.line(8, 3.2, width - 8, 3.2, stroke="#fff6e0", stroke_width=0.9, stroke_opacity="0.18")
+    doc.line(8, height - 3.2, width - 8, height - 3.2, stroke="#000000", stroke_width=1.0, stroke_opacity="0.38")
+    if corner_rivets:
+        for rx, ry in [(10, 10), (width - 10, 10), (10, height - 10), (width - 10, height - 10)]:
+            doc.circle(rx, ry, 2.0, fill=border_outer, fill_opacity="0.65")
     doc.end_layer()
     return doc
 
@@ -71,8 +76,9 @@ def make_input_svg(width, height, border_color, inner_glow=False):
 
 def make_focus_ring_svg(width, height, color):
     doc = SvgDocument(width, height)
-    doc.rect(3, 3, width - 6, height - 6, rx=7, ry=7, fill="none", stroke=color, stroke_width=3.2)
-    doc.rect(7, 7, width - 14, height - 14, rx=4, ry=4, fill="none", stroke="#fff6d0", stroke_width=1.2, stroke_opacity="0.8")
+    doc.rect(2.5, 2.5, width - 5, height - 5, rx=8, ry=8, fill="none", stroke=color, stroke_width=4.0, stroke_opacity="0.45")
+    doc.rect(4.0, 4.0, width - 8, height - 8, rx=7, ry=7, fill="none", stroke=color, stroke_width=2.8)
+    doc.rect(7.5, 7.5, width - 15, height - 15, rx=4, ry=4, fill="none", stroke="#fff8dc", stroke_width=1.3, stroke_opacity="0.88")
     return doc
 
 
@@ -80,13 +86,19 @@ def make_menu_backdrop_svg(theme):
     width, height = 1920, 1080
     palette = theme["palette"]
     doc = SvgDocument(width, height)
-    doc.add_radial_gradient("bg_rad", [("0%", "#231e18", 1.0), ("58%", "#181512", 1.0), ("100%", "#0e0c0a", 1.0)], cx="50%", cy="42%", radius="76%")
+    doc.add_radial_gradient("bg_rad", [("0%", "#28221a", 1.0), ("52%", "#191715", 1.0), ("100%", "#0c0b0a", 1.0)], cx="50%", cy="42%", radius="76%")
+    doc.add_stone_filter("bg_stone", base_frequency=0.035, num_octaves=4, seed=42, opacity=0.09)
     doc.begin_layer("background-texture")
     doc.rect(0, 0, width, height, fill="url(#bg_rad)")
+    doc.rect(0, 0, width, height, fill="url(#bg_rad)", filter="url(#bg_stone)", opacity="0.6")
+    for grid_x in range(0, width + 1, 120):
+        doc.line(grid_x, 0, grid_x, height, stroke=palette["border_brass"], stroke_width=0.8, stroke_opacity="0.045")
+    for grid_y in range(0, height + 1, 120):
+        doc.line(0, grid_y, width, grid_y, stroke=palette["border_brass"], stroke_width=0.8, stroke_opacity="0.045")
     doc.end_layer()
     doc.begin_layer("border-frame")
-    doc.rect(24, 24, width - 48, height - 48, fill="none", stroke=palette["border_brass"], stroke_width=2.0, stroke_opacity="0.24")
-    doc.rect(36, 36, width - 72, height - 72, fill="none", stroke=palette["border_brass_dark"], stroke_width=1.2, stroke_opacity="0.28")
+    doc.rect(24, 24, width - 48, height - 48, fill="none", stroke=palette["border_brass"], stroke_width=2.0, stroke_opacity="0.26")
+    doc.rect(36, 36, width - 72, height - 72, fill="none", stroke=palette["border_brass_dark"], stroke_width=1.2, stroke_opacity="0.30")
     doc.end_layer()
     return doc
 

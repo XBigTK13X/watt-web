@@ -53,15 +53,19 @@ func load():
 		if not config.has_section_key("game", "audio_volume_master_percent"):
 			config.set_value("game", "audio_volume_master_percent", 100)
 		if not config.has_section_key("game", "audio_volume_music_percent"):
-			config.set_value("game", "audio_volume_music_percent", 100)
+			config.set_value("game", "audio_volume_music_percent", 50)
 		if not config.has_section_key("game", "audio_volume_sound_effects_percent"):
 			config.set_value("game", "audio_volume_sound_effects_percent", 100)
 		if not config.has_section_key("game", "audio_volume_dialogue_percent"):
 			config.set_value("game", "audio_volume_dialogue_percent", 100)
 		if not config.has_section_key("game", "show_inactive_regions"):
 			config.set_value("game", "show_inactive_regions", false)
+		if not config.has_section_key("game", "action_transition_delay_seconds"):
+			config.set_value("game", "action_transition_delay_seconds", 1.2)
 		if not config.has_section_key("display", "fullscreen"):
 			config.set_value("display", "fullscreen", false)
+		if not config.has_section_key("display", "ui_scale_percent"):
+			config.set_value("display", "ui_scale_percent", 100)
 		for action_name in DEFAULT_KEYBINDS.keys():
 			if not config.has_section_key("controls", action_name):
 				config.set_value("controls", action_name, DEFAULT_KEYBINDS[action_name])
@@ -88,7 +92,7 @@ func master_volume_percent():
 	return int(get_value("game", "audio_volume_master_percent", 100))
 
 func music_volume_percent():
-	return int(get_value("game", "audio_volume_music_percent", 100))
+	return int(get_value("game", "audio_volume_music_percent", 50))
 
 func sound_effects_volume_percent():
 	return int(get_value("game", "audio_volume_sound_effects_percent", 100))
@@ -99,8 +103,14 @@ func dialogue_volume_percent():
 func fullscreen():
 	return bool(get_value("display", "fullscreen", false))
 
+func ui_scale_percent():
+	return clamp(int(get_value("display", "ui_scale_percent", 100)), 80, 160)
+
 func show_inactive_regions():
 	return bool(get_value("game", "show_inactive_regions", false))
+
+func action_transition_delay_seconds():
+	return clamp(float(get_value("game", "action_transition_delay_seconds", 1.2)), 0.0, 3.0)
 
 func apply_display_settings():
 	if _settings == null or DisplayServer.get_name() == "headless":
@@ -109,6 +119,8 @@ func apply_display_settings():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	if VW != null and VW.has_method("apply_ui_scale"):
+		VW.apply_ui_scale()
 
 func get_all_bindable_actions():
 	var actions = []

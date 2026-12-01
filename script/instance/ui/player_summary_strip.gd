@@ -33,11 +33,43 @@ func _ready():
 	_player_tabs.tab_changed.connect(_on_player_tab_changed)
 	var tab_bar = _player_tabs.get_tab_bar()
 	tab_bar.max_tab_width = 0
+	tab_bar.focus_mode = Control.FOCUS_ALL
+	tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
 	_player_tabs.add_theme_constant_override("icon_max_width", 20)
 	tab_bar.add_theme_constant_override("icon_max_width", 20)
-	VW.Chrome.attach_focus_ring(tab_bar)
 	add_child(_player_tabs)
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+
+func focus_default_control():
+	if not is_visible_in_tree() or _player_tabs == null:
+		return false
+	var tab_bar = _player_tabs.get_tab_bar()
+	if tab_bar != null and tab_bar.is_visible_in_tree():
+		tab_bar.grab_focus()
+		return true
+	return false
+
+func _find_first_focusable(node):
+	for child in node.get_children():
+		if child is Control and child.focus_mode != Control.FOCUS_NONE and child.is_visible_in_tree():
+			if not (child is BaseButton and child.disabled):
+				return child
+		var nested = _find_first_focusable(child)
+		if nested != null:
+			return nested
+	return null
+
+func _unhandled_input(event):
+	if not is_visible_in_tree() or _player_tabs == null:
+		return
+	var tab_bar = _player_tabs.get_tab_bar()
+	if tab_bar != null and tab_bar.has_focus() and event.is_action_pressed("ui_down"):
+		var current_page = _player_tabs.get_current_tab_control()
+		if current_page != null:
+			var target = _find_first_focusable(current_page)
+			if target != null:
+				target.grab_focus()
+				get_viewport().set_input_as_handled()
 
 func _update_responsive_layout():
 	var is_portrait = VW.is_portrait()
@@ -220,13 +252,13 @@ func set_state(game_state):
 		elektro_row.add_child(separator_label)
 
 		var cities_label = Label.new()
-		cities_label.text = str(city_total) + (" City" if city_total == 1 else " Cities")
+		cities_label.text = str(city_total)
 		cities_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cities_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cities_label.add_theme_font_size_override("font_size", 20)
 		elektro_row.add_child(cities_label)
 
-		var house_texture = VW.Assets.get_token_texture("house_token")
+		var house_texture = VW.Assets.get_house_texture(player.color)
 		if house_texture != null:
 			var house_icon = TextureRect.new()
 			house_icon.texture = house_texture

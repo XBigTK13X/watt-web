@@ -188,8 +188,8 @@ static func _act_frida(state, seat_index):
 				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
 					plant_number = candidate,
 					bid = opening_bid,
-					_log_summary = "Opened auction on Plant #" + str(candidate) + " at " + str(opening_bid) + "E",
-					_log_detail = card_prefix + "; opening bid " + str(candidate) + "+" + str(ante) + "=" + str(opening_bid) + "E"
+					_log_summary = "Opened auction on Plant #" + str(candidate) + " at " + str(opening_bid) + " elektro",
+					_log_detail = card_prefix + "; opening bid " + str(candidate) + "+" + str(ante) + "=" + str(opening_bid) + " elektro"
 				})
 			return true
 		if not state.auction.round_passed_seats.has(seat_index):
@@ -233,10 +233,10 @@ static func _act_frida(state, seat_index):
 						var oil_price = ResourceMarket.next_unit_price(state.resource_market, "oil")
 						if coal_price >= 0 and (oil_price < 0 or coal_price <= oil_price):
 							chosen_fuel = "coal"
-							tie_note = " (hybrid: coal " + str(coal_price) + "E <= oil " + (str(oil_price) + "E" if oil_price >= 0 else "empty") + ")"
+							tie_note = " (hybrid: coal " + str(coal_price) + " elektro <= oil " + (str(oil_price) + " elektro" if oil_price >= 0 else "empty") + ")"
 						elif oil_price >= 0:
 							chosen_fuel = "oil"
-							tie_note = " (hybrid: oil " + str(oil_price) + "E < coal " + (str(coal_price) + "E" if coal_price >= 0 else "empty") + ")"
+							tie_note = " (hybrid: oil " + str(oil_price) + " elektro < coal " + (str(coal_price) + " elektro" if coal_price >= 0 else "empty") + ")"
 					else:
 						chosen_fuel = str(plant.fuel_type)
 					var taken = 0
@@ -414,13 +414,13 @@ static func _act_robots(state, seat_index):
 			var cap_desc = RobotsExpansion.bid_cap_description(state, player, plant_number)
 			var cost = RobotsExpansion.effective_bid_cost(player, next_bid)
 			if candidates.has(plant_number) and next_bid <= max_cap and int(player.elektro) >= cost:
-				var bid_detail = "Slot 2 [" + auction_label + "]: Plant #" + str(plant_number) + " in candidates; cap " + cap_desc + "; pays " + str(cost) + "E" + half_bid_note
+				var bid_detail = "Slot 2 [" + auction_label + "]: Plant #" + str(plant_number) + " in candidates; cap " + cap_desc + "; pays " + str(cost) + " elektro" + half_bid_note
 				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PLACE_BID, {
 					amount = next_bid,
 					_log_detail = bid_detail
 				})
 			else:
-				var pass_reason = "not in candidates " + str(candidates) if not candidates.has(plant_number) else ("next bid " + str(next_bid) + "E > cap " + cap_desc if next_bid > max_cap else "need " + str(cost) + "E, have " + str(player.elektro) + "E")
+				var pass_reason = "not in candidates " + str(candidates) if not candidates.has(plant_number) else ("next bid " + str(next_bid) + " elektro > cap " + cap_desc if next_bid > max_cap else "need " + str(cost) + " elektro, have " + str(player.elektro) + " elektro")
 				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_AUCTION, {
 					_log_detail = "Slot 2 [" + auction_label + "]: " + pass_reason + half_bid_note
 				})
@@ -432,7 +432,7 @@ static func _act_robots(state, seat_index):
 		if target_plant > 0:
 			var cap_desc = RobotsExpansion.bid_cap_description(state, player, target_plant)
 			var opening_cost = RobotsExpansion.effective_bid_cost(player, target_plant)
-			var open_detail = "Slot 2 [" + auction_label + "]: capacity " + str(power_cap) + " < " + str(city_threshold) + "; picked #" + str(target_plant) + " from " + str(candidates) + "; cap " + cap_desc + "; min cost " + str(opening_cost) + "E" + half_bid_note
+			var open_detail = "Slot 2 [" + auction_label + "]: capacity " + str(power_cap) + " < " + str(city_threshold) + "; picked #" + str(target_plant) + " from " + str(candidates) + "; cap " + cap_desc + "; min cost " + str(opening_cost) + " elektro" + half_bid_note
 			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
 				plant_number = target_plant,
 				_log_detail = open_detail
@@ -467,14 +467,14 @@ static func _act_robots(state, seat_index):
 		var normal_text = _format_fuel_counts(report.normal_bought)
 		var bonus_text = _format_fuel_counts(report.bonus_bought)
 		var total_spent = int(report.total_spent)
-		var summary_text = "Bought fuel for " + str(total_spent) + "E" if total_spent > 0 else "Bought no resources"
+		var summary_text = "Bought fuel for " + str(total_spent) + " elektro" if total_spent > 0 else "Bought no resources"
 		var detail_parts = ["Slot 3 [" + resource_label + "]"]
 		if str(report.rule_note) != "":
 			detail_parts.append(str(report.rule_note))
 		detail_parts.append("normal: " + normal_text)
 		if bonus_text != "none" or str(report.bonus_note) != "":
 			detail_parts.append("bonus (" + (str(report.bonus_note) if str(report.bonus_note) != "" else "extra") + "): " + bonus_text)
-		detail_parts.append("Elektro: " + str(report.before_elektro) + "E -> " + str(report.after_elektro) + "E")
+		detail_parts.append("Elektro: " + str(report.before_elektro) + " elektro -> " + str(report.after_elektro) + " elektro")
 		GameEngine.record_history(state, seat_index, summary_text, "; ".join(detail_parts), "robot_resources", {
 			resources_delta = bought_delta,
 			resource_prices = price_bins,

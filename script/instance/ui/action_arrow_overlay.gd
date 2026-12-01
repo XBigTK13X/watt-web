@@ -32,7 +32,7 @@ func show_action_arrow(source_rect, target_rect, player_color_name, item_texture
 		texture = item_texture,
 		item_size = item_size,
 		elapsed = 0.0,
-		duration = 1.9
+		duration = max(1.9, (VW.Settings.action_transition_delay_seconds() + 0.8) if VW.Settings != null else 2.0)
 	})
 	queue_redraw()
 

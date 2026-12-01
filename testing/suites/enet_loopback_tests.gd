@@ -164,6 +164,26 @@ func _test_enet_loopback_multiplayer(runner):
 		return sync_count_a[0] > before_guest_act_a and sync_count_b[0] > before_guest_act_b and int(client_a.network.last_public_state.get("active_seat", -1)) == 1 and created_match.players[0].plants.has(3)
 	)
 	runner.assert_true(synced_after_guest, "Host action on behalf of Seat 2 broadcasts auction win and next turn to all clients")
+	runner.assert_true(host_board._seat_role_label(1, created_match.players[1]) == "Guest Connected - Host Control Available", "Host header role label shows Guest Connected after Seat 1 claimed")
+	runner.assert_true(host_board._turn_label.text.find("Guest Connected") >= 0, "Host turn banner updates immediately to Guest Connected when active seat is claimed")
+
+	client_a.network.join_as_spectator()
+	var became_spectator = await _wait_until(runner, func():
+		return client_a.network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX
+	)
+	runner.assert_true(became_spectator, "Claimed client can switch to Spectator mode")
+	runner.assert_true(host_board._seat_role_label(1, created_match.players[1]) == "Guest Offline - Host Control", "Host role label reverts to Guest Offline after client switches to spectator")
+
+	client_b.network.stop_network(false)
+	var seat2_offline = await _wait_until(runner, func():
+		return host_board._seat_role_label(2, created_match.players[2]) == "Guest Offline - Host Control"
+	)
+	runner.assert_true(seat2_offline, "Host role label updates to Guest Offline when client disconnects")
+	runner.assert_true(client_b.network.attempt_auto_reconnect(), "Client auto-reconnect initiates after disconnect")
+	var seat2_reconnected = await _wait_until(runner, func():
+		return client_b.network.local_seat_index == 2 and host_board._seat_role_label(2, created_match.players[2]) == "Guest Connected - Host Control Available"
+	)
+	runner.assert_true(seat2_reconnected, "Client auto-reconnect restores Seat 2 and Host role label updates to Guest Connected")
 
 	_destroy_client_branch(runner, client_a)
 	_destroy_client_branch(runner, client_b)

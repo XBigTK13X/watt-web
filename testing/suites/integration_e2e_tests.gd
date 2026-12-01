@@ -47,7 +47,13 @@ func _test_save_and_resume_integrity(runner):
 	GameEngine.apply_action(reloaded, 1, NetworkProtocol.ACTION_PASS_PHASE, {})
 	runner.assert_true(int(reloaded.phase) == 4, "Resumed match advances to Phase 4")
 
-	var build_res = GameEngine.apply_action(reloaded, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = "berlin" })
+	var map_def = VW.Database.get_map(str(reloaded.map_id))
+	var buildable_city_id = ""
+	for cid in map_def.cities.keys():
+		if reloaded.active_regions.has(map_def.cities[cid].region_id):
+			buildable_city_id = cid
+			break
+	var build_res = GameEngine.apply_action(reloaded, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = buildable_city_id })
 	runner.assert_true(build_res.accepted, "Resumed match builds city in Phase 4")
 	GameEngine.apply_action(reloaded, 0, NetworkProtocol.ACTION_PASS_PHASE, {})
 	GameEngine.apply_action(reloaded, 1, NetworkProtocol.ACTION_PASS_PHASE, {})

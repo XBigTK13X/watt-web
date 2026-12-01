@@ -30,6 +30,9 @@ var _read_only = false
 var _deck_id = "base_game"
 var _game_state = null
 var _plant_cards = {}
+var _owned_summary_panel = null
+var _owned_summary_label = null
+var _owned_plants_row = null
 var _last_feedback_seq = -1
 var _previous_market_plants = []
 
@@ -121,6 +124,26 @@ func _ready():
 	_auction_box.visible = false
 	layout.add_child(_auction_box)
 
+	_owned_summary_panel = VW.Chrome.panel_container(Vector2(0, 56), Color(0.10, 0.13, 0.18, 0.94), Color(0.40, 0.50, 0.65, 0.85))
+	_owned_summary_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(_owned_summary_panel)
+
+	var owned_vbox = VBoxContainer.new()
+	owned_vbox.add_theme_constant_override("separation", 6)
+	_owned_summary_panel.add_child(owned_vbox)
+
+	_owned_summary_label = Label.new()
+	_owned_summary_label.text = "Your Plants & Fuel: None"
+	_owned_summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_owned_summary_label.add_theme_font_size_override("font_size", 14)
+	_owned_summary_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
+	owned_vbox.add_child(_owned_summary_label)
+
+	_owned_plants_row = HFlowContainer.new()
+	_owned_plants_row.add_theme_constant_override("h_separation", 8)
+	_owned_plants_row.add_theme_constant_override("v_separation", 6)
+	owned_vbox.add_child(_owned_plants_row)
+
 	var auction_layout = VBoxContainer.new()
 	auction_layout.add_theme_constant_override("separation", 8)
 	_auction_box.add_child(auction_layout)
@@ -183,16 +206,36 @@ func _ready():
 func _unhandled_input(event):
 	if not is_visible_in_tree() or not _is_local_turn:
 		return
-	if _auction_box == null or not _auction_box.visible:
+	if _auction_box != null and _auction_box.visible:
+		if event.is_action_pressed("quick_bid"):
+			if _pending_ante <= 0:
+				_add_ante(1)
+			_commit_ante_bid()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("pass_action"):
+			auction_passed.emit()
+			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("quick_bid"):
-		if _pending_ante <= 0:
-			_add_ante(1)
-		_commit_ante_bid()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pass_action"):
-		auction_passed.emit()
-		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("confirm_action"):
+		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+		if focus_owner is BaseButton and not focus_owner.disabled and _actual_row != null and _actual_row.is_ancestor_of(focus_owner):
+			focus_owner.pressed.emit()
+			get_viewport().set_input_as_handled()
+
+func focus_default_control():
+	if not is_visible_in_tree():
+		return false
+	if _auction_box != null and _auction_box.visible:
+		for btn in [_bid_plus_one_button, _bid_plus_five_button, _pass_button]:
+			if btn != null and is_instance_valid(btn) and not btn.disabled and btn.is_visible_in_tree():
+				btn.grab_focus()
+				return true
+	if _actual_row != null and is_instance_valid(_actual_row):
+		for child in _actual_row.get_children():
+			if child is BaseButton and not child.disabled and child.focus_mode != Control.FOCUS_NONE:
+				child.grab_focus()
+				return true
+	return false
 
 func _update_responsive_layout():
 	if _markets_row == null or not is_instance_valid(_markets_row):
@@ -341,6 +384,7 @@ func set_state(game_state):
 	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	var surcharge = int(game_state.get("frida_surcharge", GameEngine._frida_surcharge_for_human(game_state))) if phase == 2 and not auction_active else 0
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
+	_is_local_turn = is_local_turn
 
 	_step_label.text = "Step " + str(step) + (" (6-card market)" if step == 3 else "")
 
@@ -350,17 +394,28 @@ func set_state(game_state):
 		child.queue_free()
 	_plant_cards.clear()
 
+	var focusable_cards = []
 	for plant_number in game_state.get("actual_market", []):
 		var num = int(plant_number)
 		var can_nominate = phase == 2 and not auction_active and is_local_turn and active_elektro >= num + surcharge
 		var card_node = _make_market_card(num, can_nominate)
 		_plant_cards[num] = card_node
 		_actual_row.add_child(card_node)
+		if can_nominate:
+			focusable_cards.append(card_node)
+	for idx in range(focusable_cards.size()):
+		var card = focusable_cards[idx]
+		if idx > 0:
+			card.focus_neighbor_left = card.get_path_to(focusable_cards[idx - 1])
+		if idx + 1 < focusable_cards.size():
+			card.focus_neighbor_right = card.get_path_to(focusable_cards[idx + 1])
 	for plant_number in game_state.get("futures_market", []):
 		var num = int(plant_number)
 		var card_node = _make_market_card(num, false)
 		_plant_cards[num] = card_node
 		_futures_row.add_child(card_node)
+
+	_refresh_owned_summary(game_state, active_seat_index)
 
 	_auction_box.visible = auction_active
 	if _auction_box.visible:
@@ -435,6 +490,46 @@ func _refresh_bid_controls():
 	_bid_commit_button.disabled = not _is_local_turn or _pending_ante <= 0 or _active_player_elektro < new_price
 	_pass_button.disabled = not _is_local_turn
 
+func _refresh_owned_summary(game_state, active_seat_index):
+	if _owned_summary_panel == null or not is_instance_valid(_owned_summary_panel):
+		return
+	var players = game_state.get("players", [])
+	var target_seat = _restricted_seat_index if _restricted_seat_index >= 0 and _restricted_seat_index < players.size() else active_seat_index
+	if target_seat < 0 or target_seat >= players.size():
+		_owned_summary_panel.visible = false
+		return
+	_owned_summary_panel.visible = true
+	var player = players[target_seat]
+	var stored = player.get("stored_resources", {})
+	var fuel_parts = []
+	for fuel_key in ["coal", "oil", "garbage", "uranium"]:
+		var qty = int(stored.get(fuel_key, 0))
+		if qty > 0:
+			fuel_parts.append(fuel_key.capitalize() + ": " + str(qty))
+	var fuel_text = ", ".join(fuel_parts) if not fuel_parts.is_empty() else "None"
+	_owned_summary_label.text = str(player.get("player_name", "Player")) + " | Fuel: " + fuel_text + " | Owned Plants:"
+	for child in _owned_plants_row.get_children():
+		child.queue_free()
+	var owned = player.get("plants", [])
+	if owned.is_empty():
+		var none_label = Label.new()
+		none_label.text = "None"
+		none_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
+		_owned_plants_row.add_child(none_label)
+		return
+	for plant_number in owned:
+		var plant = VW.Database.get_plant(_deck_id, int(plant_number))
+		var badge_panel = VW.Chrome.panel_container(Vector2(0, 34), Color(0.16, 0.20, 0.28, 0.96), Color(0.65, 0.72, 0.85, 0.85))
+		var badge_label = Label.new()
+		if plant != null:
+			var fuel_desc = "Eco" if plant.is_ecological else (str(plant.fuel_cost) + " " + ("Coal/Oil" if plant.is_hybrid else str(plant.fuel_type).capitalize()))
+			badge_label.text = "#" + str(plant.number) + " (" + fuel_desc + " -> " + str(plant.cities_powered) + ")"
+		else:
+			badge_label.text = "#" + str(plant_number)
+		badge_label.add_theme_font_size_override("font_size", 13)
+		badge_panel.add_child(badge_label)
+		_owned_plants_row.add_child(badge_panel)
+
 func _make_market_card(plant_number, clickable):
 	var plant = VW.Database.get_plant(_deck_id, plant_number)
 	var card_texture = VW.Assets.get_plant_card_texture(_deck_id, plant)
@@ -445,6 +540,7 @@ func _make_market_card(plant_number, clickable):
 		texture_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		texture_button.custom_minimum_size = Vector2(142, 186)
 		texture_button.disabled = not clickable
+		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.72)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 		VW.Chrome.attach_focus_ring(texture_button)
@@ -458,6 +554,7 @@ func _make_market_card(plant_number, clickable):
 	if plant != null:
 		button.text = "#" + str(plant.number) + "\n" + str(plant.fuel_cost) + " " + plant.fuel_type + "\n->" + str(plant.cities_powered) + " cities"
 	button.disabled = not clickable
+	button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 	VW.Chrome.pass_drag_to_scroll(button)
 	if clickable:
 		button.pressed.connect(func(): plant_nominated.emit(plant_number))

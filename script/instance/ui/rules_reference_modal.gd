@@ -213,9 +213,10 @@ func _render_log_entries():
 
 	var all_entries = _structured_entries_for_render()
 	var filtered = []
-	for entry in all_entries:
+	for idx in range(all_entries.size()):
+		var entry = all_entries[idx]
 		if entry is Dictionary and _matches_filter(entry):
-			filtered.append(entry)
+			filtered.append({ entry = entry, seq = int(entry.get("action_seq", idx + 1)) })
 
 	if filtered.is_empty():
 		var empty_label = Label.new()
@@ -226,7 +227,10 @@ func _render_log_entries():
 
 	var visible_entries = filtered.slice(max(0, filtered.size() - 40), filtered.size())
 	var last_group_key = ""
-	for entry in visible_entries:
+	for rev_idx in range(visible_entries.size() - 1, -1, -1):
+		var item = visible_entries[rev_idx]
+		var entry = item.entry
+		var seq_num = int(item.seq)
 		var round_num = int(entry.get("round", 0))
 		var phase_num = int(entry.get("phase", 0))
 		var group_key = str(round_num) + ":" + str(phase_num)
@@ -261,7 +265,7 @@ func _render_log_entries():
 		var summary_label = Label.new()
 		summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		summary_label.text = str(entry.get("actor_name", "System")) + mode_tag + ": " + str(entry.get("summary", entry.get("entry", "")))
+		summary_label.text = "#" + str(seq_num) + " - " + str(entry.get("actor_name", "System")) + mode_tag + ": " + str(entry.get("summary", entry.get("entry", "")))
 		summary_label.add_theme_font_size_override("font_size", 14)
 		headline.add_child(summary_label)
 

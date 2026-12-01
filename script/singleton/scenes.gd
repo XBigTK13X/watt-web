@@ -2,6 +2,7 @@ extends Node
 
 var AUDIO_TEST = "test/audio_test"
 var BOOTSTRAP = "Bootstrap"
+var CLIENT_CONNECT = "game/client_connect"
 var CLIENT_PREVIEW = "dev/client_preview"
 var CLIENT_SCREEN = "game/client_screen"
 var DATABASE_TEST = "test/database_test"
@@ -39,8 +40,15 @@ func bootstrap_again():
 	return get_tree().change_scene_to_file("res://scene/Bootstrap/Bootstrap.tscn")
 
 func _load_scene(scene_path):
-	var is_client_scene = scene_path.ends_with("client_screen.gd") or scene_path.ends_with("client_preview.gd")
-	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE if is_client_scene else VW.LayoutPolicy.HOST_LANDSCAPE)
+	var is_responsive_scene = (
+		scene_path.ends_with("client_connect.gd")
+		or scene_path.ends_with("client_screen.gd")
+		or scene_path.ends_with("client_preview.gd")
+		or scene_path.ends_with("main_menu.gd")
+		or scene_path.ends_with("settings_menu.gd")
+		or scene_path.ends_with("match_setup.gd")
+	)
+	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE if is_responsive_scene else VW.LayoutPolicy.HOST_LANDSCAPE)
 	if VW.ActionQueue != null:
 		VW.ActionQueue.clear()
 	if VW.Loading != null:

@@ -4,8 +4,25 @@ signal input_mode_changed(gamepad_active)
 
 const JOY_MOTION_THRESHOLD = 0.35
 
+const FOCUS_SWIRL_SHADER_CODE = """
+shader_type canvas_item;
+
+uniform float speed = 2.6;
+
+void fragment() {
+	vec4 base = texture(TEXTURE, UV);
+	vec2 centered = UV - vec2(0.5);
+	float angle = atan(centered.y, centered.x);
+	float swirl = 0.5 + 0.5 * sin(angle * 2.0 - TIME * speed);
+	float highlight = pow(swirl, 2.2);
+	vec3 warm_gold = vec3(1.0, 0.94, 0.65);
+	COLOR = vec4(mix(base.rgb, warm_gold, highlight * 0.45), base.a * (0.78 + 0.22 * swirl));
+}
+"""
+
 var hidden_button_style = null
 var _gamepad_active = false
+var _focus_swirl_material = null
 
 func is_gamepad_active():
 	return _gamepad_active
@@ -53,6 +70,12 @@ func attach_focus_ring(control):
 	ring.name = "_FocusRing"
 	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _focus_swirl_material == null:
+		var swirl_shader = Shader.new()
+		swirl_shader.code = FOCUS_SWIRL_SHADER_CODE
+		_focus_swirl_material = ShaderMaterial.new()
+		_focus_swirl_material.shader = swirl_shader
+	ring.material = _focus_swirl_material
 	ring.visible = control.has_focus() and _gamepad_active
 	control.add_child(ring)
 	var update_ring = func():
@@ -147,6 +170,17 @@ func invisible_button():
 	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	attach_focus_ring(node)
 	return node
+
+func enable_immediate_line_edit(line_edit):
+	if line_edit == null:
+		return
+	line_edit.virtual_keyboard_enabled = true
+	line_edit.select_all_on_focus = true
+	attach_focus_ring(line_edit)
+	line_edit.focus_entered.connect(func():
+		if is_instance_valid(line_edit) and not line_edit.is_editing():
+			line_edit.call_deferred("edit")
+	)
 
 func styled_button(text_value, font_size = 18):
 	var button = Button.new()

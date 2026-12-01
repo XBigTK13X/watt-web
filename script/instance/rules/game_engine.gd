@@ -273,18 +273,18 @@ static func _handle_buy_resource(state, seat_index, parameters):
 		ResourceMarket.buy_one(state.resource_market, resource_type)
 		player.elektro -= price
 		spent_total += price
-		unit_prices.append(str(price) + "E")
+		unit_prices.append(str(price) + " elektro")
 		price_counts[price] = int(price_counts.get(price, 0)) + 1
 		player.stored_resources[resource_type] = int(player.stored_resources.get(resource_type, 0)) + 1
 	var price_bins = []
 	for bin_price in price_counts.keys():
 		price_bins.append({ resource = resource_type, price = int(bin_price), count = int(price_counts[bin_price]), kind = "buy" })
 	var after_stored = int(player.stored_resources.get(resource_type, 0))
-	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + "E; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E; stored " + resource_type + ": " + str(after_stored)
+	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + " elektro; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro; stored " + resource_type + ": " + str(after_stored)
 	return {
 		accepted = true,
 		error_code = "",
-		message = "Bought " + str(amount) + " " + resource_type + " for " + str(spent_total) + "E",
+		message = "Bought " + str(amount) + " " + resource_type + " for " + str(spent_total) + " elektro",
 		detail = detail_text,
 		action_type = NetworkProtocol.ACTION_BUY_RESOURCE,
 		visual_targets = {
@@ -347,8 +347,8 @@ static func _handle_build_city(state, seat_index, parameters):
 	state.city_occupancy[city_id] = occupants
 
 	var city_display = str(city_id).capitalize()
-	var summary_text = "Built " + city_display + " for " + str(total_cost) + "E"
-	var detail_text = "Connection " + str(connection_cost) + "E + Slot " + str(slot_cost) + "E = " + str(total_cost) + "E" + ability_note + "; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E (" + str(player.built_cities.size()) + " cities)"
+	var summary_text = "Built " + city_display + " for " + str(total_cost) + " elektro"
+	var detail_text = "Connection " + str(connection_cost) + " elektro + Slot " + str(slot_cost) + " elektro = " + str(total_cost) + " elektro" + ability_note + "; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro (" + str(player.built_cities.size()) + " cities)"
 	if mode == "automa_frida":
 		summary_text = "Built " + city_display
 		detail_text = "Frida occupies slot #" + str(occupants.size()) + " (" + str(player.built_cities.size()) + " cities)"
@@ -381,16 +381,16 @@ static func _handle_pass_phase(state, seat_index):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot pass Phase 2 in Round 1" }
 		if not state.auction.round_passed_seats.has(seat_index):
 			state.auction.round_passed_seats.append(seat_index)
-		record_history(state, seat_index, "Passed Phase 2", "No plant bought in Round " + str(state.round_number) + " (" + str(player.elektro) + "E)", "pass_phase")
+		record_history(state, seat_index, "Passed Phase 2", "No plant bought in Round " + str(state.round_number) + " (" + str(player.elektro) + " elektro)", "pass_phase")
 		AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
 		return { accepted = true, error_code = "", message = "Passed Phase 2", history_recorded = true }
 	if phase == 5:
 		return BureaucracyRules._handle_power_plants(state, seat_index, { plants = [] }, load("res://script/instance/rules/game_engine.gd"))
 	var summary_text = "Ended Phase 3 (Resource Market)" if phase == 3 else "Ended Phase 4 (Building)"
 	var detail_text = (
-		"Elektro: " + str(player.elektro) + "E; stored: " + _format_stored_resources(player.stored_resources)
+		"Elektro: " + str(player.elektro) + " elektro; stored: " + _format_stored_resources(player.stored_resources)
 		if phase == 3
-		else "Cities: " + str(player_city_count(player)) + "; Elektro: " + str(player.elektro) + "E"
+		else "Cities: " + str(player_city_count(player)) + "; Elektro: " + str(player.elektro) + " elektro"
 	)
 	record_history(state, seat_index, summary_text, detail_text, "pass_phase")
 	_advance_reverse_or_forward_turn(state)

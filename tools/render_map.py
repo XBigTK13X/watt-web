@@ -4,6 +4,7 @@ from io import BytesIO
 import os
 import sys
 
+import numpy as np
 from PIL import Image
 import resvg_py
 

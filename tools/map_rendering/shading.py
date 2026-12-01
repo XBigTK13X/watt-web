@@ -1,4 +1,5 @@
 import hashlib
+import math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, gaussian_filter

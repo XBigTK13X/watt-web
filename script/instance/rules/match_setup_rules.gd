@@ -135,35 +135,59 @@ static func _player_count_info(map_definition, seat_count):
 		refill = [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]]
 	}
 
+static func are_regions_connected(map_definition, region_ids):
+	if map_definition == null or region_ids.is_empty():
+		return false
+	var target_set = {}
+	for region_id in region_ids:
+		target_set[str(region_id)] = true
+	var visited = {}
+	var queue = [str(region_ids[0])]
+	while not queue.is_empty():
+		var current = str(queue.pop_front())
+		if visited.has(current):
+			continue
+		visited[current] = true
+		for pair in map_definition.region_connections:
+			if pair.size() >= 2:
+				var reg_a = str(pair[0])
+				var reg_b = str(pair[1])
+				if reg_a == current and target_set.has(reg_b) and not visited.has(reg_b):
+					queue.append(reg_b)
+				elif reg_b == current and target_set.has(reg_a) and not visited.has(reg_a):
+					queue.append(reg_a)
+	return visited.size() == target_set.size()
+
 static func _select_active_regions(map_definition, target_count):
 	if map_definition == null:
 		return []
 	var region_keys = map_definition.regions.keys()
-	region_keys.sort()
 	if region_keys.is_empty():
 		return []
+	var rng = RandomNumberGenerator.new()
+	rng.randomize()
 	var count = min(target_count, region_keys.size())
-	var selected = []
-	var queue = [region_keys[0]]
-	while not queue.is_empty() and selected.size() < count:
-		var current_region = queue.pop_front()
-		if selected.has(current_region):
-			continue
-		selected.append(current_region)
-		var neighbors = []
-		for pair in map_definition.region_connections:
-			if pair.size() >= 2:
-				if str(pair[0]) == current_region and not selected.has(str(pair[1])):
-					neighbors.append(str(pair[1]))
-				elif str(pair[1]) == current_region and not selected.has(str(pair[0])):
-					neighbors.append(str(pair[0]))
-		neighbors.sort()
-		for neighbor in neighbors:
-			queue.append(neighbor)
-	for fallback_region in region_keys:
-		if selected.size() >= count:
-			break
-		if not selected.has(fallback_region):
-			selected.append(fallback_region)
+	var selected = [str(region_keys[rng.randi_range(0, region_keys.size() - 1)])]
+	while selected.size() < count:
+		var frontier = []
+		for current_region in selected:
+			for pair in map_definition.region_connections:
+				if pair.size() >= 2:
+					var reg_a = str(pair[0])
+					var reg_b = str(pair[1])
+					if reg_a == current_region and not selected.has(reg_b) and not frontier.has(reg_b):
+						frontier.append(reg_b)
+					elif reg_b == current_region and not selected.has(reg_a) and not frontier.has(reg_a):
+						frontier.append(reg_a)
+		if not frontier.is_empty():
+			selected.append(frontier[rng.randi_range(0, frontier.size() - 1)])
+		else:
+			var remaining = []
+			for region_id in region_keys:
+				if not selected.has(str(region_id)):
+					remaining.append(str(region_id))
+			if remaining.is_empty():
+				break
+			selected.append(remaining[rng.randi_range(0, remaining.size() - 1)])
 	return selected
 

@@ -22,6 +22,7 @@ signal action_result_received(result)
 signal lan_host_discovered(host_info)
 signal seat_roster_received(seats, assigned_seat, host_title)
 signal seat_assigned_received(seat_index, accepted, message)
+signal seat_roster_changed(seats)
 
 var mode = Mode.NONE
 var seat_registry = SeatRegistry.new()
@@ -40,6 +41,9 @@ var _action_validator = Callable()
 var _state_provider = Callable()
 var _host_title = "Watt Web Match"
 var _host_port = DEFAULT_PORT
+var _last_client_host_address = ""
+var _last_client_port = DEFAULT_PORT
+var _desired_seat_index = -1
 
 func _ready():
 	if local_device_id == "":
@@ -74,13 +78,15 @@ func start_host(port = DEFAULT_PORT, host_title = "Watt Web Match"):
 	return OK
 
 func start_client(host_address, port = DEFAULT_PORT, device_id = "", device_name = "Android Client"):
-	stop_network()
+	stop_network(false)
+	_last_client_host_address = str(host_address).strip_edges()
+	_last_client_port = int(port)
 	if device_id != "":
 		local_device_id = str(device_id)
 	if device_name != "":
 		local_device_name = str(device_name)
 	var enet_peer = ENetMultiplayerPeer.new()
-	var error = enet_peer.create_client(str(host_address), int(port))
+	var error = enet_peer.create_client(_last_client_host_address, _last_client_port)
 	if error != OK:
 		return error
 	_peer = enet_peer
@@ -89,7 +95,26 @@ func start_client(host_address, port = DEFAULT_PORT, device_id = "", device_name
 	_connect_multiplayer_signals()
 	return OK
 
-func stop_network():
+func has_reconnect_target():
+	return _last_client_host_address != ""
+
+func get_last_client_host_address():
+	return _last_client_host_address
+
+func get_desired_seat_index():
+	return _desired_seat_index
+
+func attempt_auto_reconnect():
+	if _last_client_host_address == "":
+		return false
+	if mode == Mode.HOST:
+		return false
+	var connected = mode == Mode.CLIENT and _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+	if connected:
+		return false
+	return start_client(_last_client_host_address, _last_client_port, local_device_id, local_device_name) == OK
+
+func stop_network(clear_session = true):
 	_disconnect_multiplayer_signals()
 	if _peer != null:
 		_peer.close()
@@ -103,6 +128,10 @@ func stop_network():
 	local_seat_index = -1
 	last_public_state = {}
 	last_private_state = {}
+	if clear_session:
+		_last_client_host_address = ""
+		_last_client_port = DEFAULT_PORT
+		_desired_seat_index = -1
 	mode = Mode.NONE
 
 func begin_lan_discovery():
@@ -202,6 +231,7 @@ func handle_host_message(peer_id, payload):
 			_send_to_peer(peer_id, NetworkProtocol.build_seat_assigned(rebound_seat, true, "Reconnected to seat", seats_roster))
 			var private_state = _build_private_state(rebound_seat)
 			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(public_state, private_state))
+			seat_roster_changed.emit(seats_roster)
 			broadcast_state()
 		else:
 			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(public_state, {}))
@@ -210,19 +240,24 @@ func handle_host_message(peer_id, payload):
 		var claimed_seat = int(payload.get("seat_index", -1))
 		var peer_info = connected_peers.get(peer_id, {})
 		var claim_device_id = str(peer_info.get("device_id", ""))
-		var existing_seat = seat_registry.get_seat_for_peer(peer_id)
-		if existing_seat != null and existing_seat.seat_index != claimed_seat:
-			var locked_response = NetworkProtocol.build_seat_assigned(existing_seat.seat_index, false, "Already locked to seat " + str(existing_seat.seat_index + 1), seat_registry.to_public_list())
-			_send_to_peer(peer_id, locked_response)
-			return locked_response
 		if claimed_seat == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+			var previous_seat = seat_registry.unbind_peer(peer_id)
 			if connected_peers.has(peer_id):
 				connected_peers[peer_id]["spectator"] = true
 			var seats_now = seat_registry.to_public_list()
 			var spectator_response = NetworkProtocol.build_seat_assigned(NetworkProtocol.SPECTATOR_SEAT_INDEX, true, "Joined as spectator", seats_now)
 			_send_to_peer(peer_id, spectator_response)
 			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(_build_public_state(), _spectator_private_state()))
+			if previous_seat >= 0:
+				peer_disconnected_from_host.emit(peer_id, previous_seat)
+				seat_roster_changed.emit(seats_now)
+				broadcast_state()
 			return spectator_response
+		var existing_seat = seat_registry.get_seat_for_peer(peer_id)
+		if existing_seat != null and existing_seat.seat_index != claimed_seat:
+			var locked_response = NetworkProtocol.build_seat_assigned(existing_seat.seat_index, false, "Already locked to seat " + str(existing_seat.seat_index + 1), seat_registry.to_public_list())
+			_send_to_peer(peer_id, locked_response)
+			return locked_response
 		var assigned_ok = seat_registry.assign_peer_to_seat(peer_id, claim_device_id, claimed_seat)
 		var seats_after = seat_registry.to_public_list()
 		if assigned_ok:
@@ -230,6 +265,7 @@ func handle_host_message(peer_id, payload):
 				connected_peers[peer_id]["spectator"] = false
 			var assigned_response = NetworkProtocol.build_seat_assigned(claimed_seat, true, "Assigned to seat " + str(claimed_seat + 1), seats_after)
 			_send_to_peer(peer_id, assigned_response)
+			seat_roster_changed.emit(seats_after)
 			broadcast_state()
 			return assigned_response
 		var unavailable_response = NetworkProtocol.build_seat_assigned(-1, false, "Seat is unavailable", seats_after)
@@ -326,12 +362,19 @@ func _receive_host_packet(json_text):
 	var message_type = str(parsed.get("type", ""))
 	if message_type == NetworkProtocol.MESSAGE_HANDSHAKE_ACK:
 		local_seat_index = int(parsed.get("seat_index", -1))
+		if local_seat_index >= 0:
+			_desired_seat_index = local_seat_index
+		elif _desired_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+			join_as_spectator()
+		elif _desired_seat_index >= 0:
+			claim_seat(_desired_seat_index)
 		seat_roster_received.emit(parsed.get("seats", []), local_seat_index, str(parsed.get("host_title", "")))
 	elif message_type == NetworkProtocol.MESSAGE_SEAT_ASSIGNED:
 		var assigned_ok = bool(parsed.get("accepted", false))
 		var assigned_seat = int(parsed.get("seat_index", -1))
 		if assigned_ok:
 			local_seat_index = assigned_seat
+			_desired_seat_index = assigned_seat
 		seat_assigned_received.emit(assigned_seat, assigned_ok, str(parsed.get("message", "")))
 		if parsed.has("seats"):
 			seat_roster_received.emit(parsed.get("seats", []), local_seat_index, "")
@@ -378,6 +421,8 @@ func _on_peer_disconnected(peer_id):
 	if mode == Mode.HOST:
 		connected_peers.erase(peer_id)
 		var unbound_seat = seat_registry.unbind_peer(peer_id)
+		if unbound_seat >= 0:
+			seat_roster_changed.emit(seat_registry.to_public_list())
 		peer_disconnected_from_host.emit(peer_id, unbound_seat)
 
 func _on_connected_to_server():

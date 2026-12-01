@@ -57,10 +57,21 @@ func _update_orientation_scale():
 	var target_size = LANDSCAPE_SCALE_SIZE
 	if _layout_policy == LayoutPolicy.CLIENT_RESPONSIVE and window_size.x < window_size.y:
 		target_size = PORTRAIT_SCALE_SIZE
+	if root_window.content_scale_mode != Window.CONTENT_SCALE_MODE_CANVAS_ITEMS:
+		root_window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	if root_window.content_scale_aspect != Window.CONTENT_SCALE_ASPECT_EXPAND:
 		root_window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	if root_window.content_scale_size != target_size:
 		root_window.content_scale_size = target_size
+	apply_ui_scale()
+
+func apply_ui_scale():
+	if get_tree() == null or get_tree().root == null:
+		return
+	var scale_percent = 100
+	if Settings != null and Settings.has_method("ui_scale_percent"):
+		scale_percent = Settings.ui_scale_percent()
+	get_tree().root.content_scale_factor = float(scale_percent) / 100.0
 
 func _on_root_size_changed():
 	_update_orientation_scale()

@@ -35,8 +35,6 @@ var _status_row = null
 var _action_arrow_overlay = null
 var _last_action_seq = 0
 var _automa_pending = false
-var _confirm_dialog = null
-var _pending_city_id = ""
 var _last_phase = -1
 var _last_step = -1
 var _last_turn_seat = -1
@@ -62,6 +60,7 @@ func _ready():
 	VW.Network.set_state_provider(_provide_network_state)
 	VW.Network.peer_connected_to_host.connect(_on_peer_connected)
 	VW.Network.peer_disconnected_from_host.connect(_on_peer_disconnected)
+	VW.Network.seat_roster_changed.connect(_on_seat_roster_changed)
 	_refresh_all()
 	VW.Network.broadcast_state()
 
@@ -70,6 +69,8 @@ func _exit_tree():
 		VW.Network.peer_connected_to_host.disconnect(_on_peer_connected)
 	if VW.Network.peer_disconnected_from_host.is_connected(_on_peer_disconnected):
 		VW.Network.peer_disconnected_from_host.disconnect(_on_peer_disconnected)
+	if VW.Network.seat_roster_changed.is_connected(_on_seat_roster_changed):
+		VW.Network.seat_roster_changed.disconnect(_on_seat_roster_changed)
 	VW.Network.set_action_validator(Callable())
 	VW.Network.set_state_provider(Callable())
 
@@ -149,14 +150,15 @@ func _build_gui():
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tab_container.add_theme_font_size_override("font_size", 16)
-	VW.Chrome.attach_focus_ring(_tab_container.get_tab_bar())
+	_tab_container.get_tab_bar().add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
 	root_box.add_child(_tab_container)
 
 	_map_view = MapBoardView.new()
 	_map_view.name = "Map"
 	_map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map_view.city_selected.connect(_on_city_selected)
+	_map_view.purchase_cities_requested.connect(_on_cities_purchase_requested)
+	_map_view.pass_phase_requested.connect(_on_phase_action_pressed)
 	_tab_container.add_child(_map_view)
 
 	_plant_market_panel = PlantMarketPanel.new()
@@ -184,6 +186,7 @@ func _build_gui():
 
 	_rules_log_tab = RulesReferenceModal.create_embedded_panel(_game_state, _active_seat())
 	_tab_container.add_child(_rules_log_tab)
+	_tab_container.tab_changed.connect(_on_tab_changed)
 
 	_banner_label = Label.new()
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -194,10 +197,6 @@ func _build_gui():
 
 	_action_arrow_overlay = ActionArrowOverlay.new()
 	add_child(_action_arrow_overlay)
-
-	_confirm_dialog = ConfirmationDialog.new()
-	_confirm_dialog.confirmed.connect(_on_city_build_confirmed)
-	add_child(_confirm_dialog)
 
 	_select_tab_for_phase(int(_game_state.get("phase", 2)))
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
@@ -224,12 +223,12 @@ func _unhandled_input(event):
 	elif event.is_action_pressed("previous_panel"):
 		_tab_container.current_tab = (_tab_container.current_tab - 1 + tab_count) % tab_count
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_down") and _tab_container.get_tab_bar().has_focus():
+		var tab_control = _tab_container.get_current_tab_control()
+		if tab_control != null and tab_control.has_method("focus_default_control"):
+			if tab_control.focus_default_control():
+				get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pass_action"):
-		if _confirm_dialog != null and _confirm_dialog.visible:
-			_confirm_dialog.hide()
-			_pending_city_id = ""
-			get_viewport().set_input_as_handled()
-			return
 		var phase = int(_game_state.get("phase", 1))
 		if phase == 2:
 			if bool(_game_state.get("auction", {}).get("active", false)):
@@ -244,11 +243,7 @@ func _unhandled_input(event):
 			_on_phase_action_pressed()
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("confirm_action"):
-		if _confirm_dialog != null and _confirm_dialog.visible:
-			_confirm_dialog.hide()
-			_on_city_build_confirmed()
-			get_viewport().set_input_as_handled()
-		elif int(_game_state.get("phase", 1)) == 5 and _phase_action_button != null and _phase_action_button.visible:
+		if int(_game_state.get("phase", 1)) == 5 and _phase_action_button != null and _phase_action_button.visible:
 			_on_phase_action_pressed()
 			get_viewport().set_input_as_handled()
 
@@ -268,7 +263,16 @@ func _refresh_all():
 		if not transition_played:
 			VW.Audio.play_sound_effect("phase_change")
 			transition_played = true
-		_select_tab_for_phase(current_phase)
+		var transition_delay = VW.Settings.action_transition_delay_seconds() if VW.Settings != null else 1.2
+		if phase_just_changed and transition_delay > 0.0 and is_inside_tree():
+			var target_phase = current_phase
+			var tab_timer = get_tree().create_timer(transition_delay)
+			tab_timer.timeout.connect(func():
+				if is_inside_tree() and int(_game_state.get("phase", 1)) == target_phase:
+					_select_tab_for_phase(target_phase)
+			)
+		else:
+			_select_tab_for_phase(current_phase)
 	if step_just_changed:
 		VisualFeedbackHelpers.pulse_control(_stage_label, Vector2(1.06, 1.06), Color(1.0, 0.85, 0.45, 1.0), 0.55)
 	elif phase_just_changed:
@@ -303,7 +307,8 @@ func _schedule_next_automa_step_if_needed():
 	if mode != "automa_frida" and mode != "automa_robots":
 		return
 	_automa_pending = true
-	var timer = get_tree().create_timer(0.55)
+	var base_delay = VW.Settings.action_transition_delay_seconds() if VW.Settings != null else 1.2
+	var timer = get_tree().create_timer(max(0.55, base_delay * 0.75))
 	timer.timeout.connect(_on_automa_step_timeout)
 
 func _on_automa_step_timeout():
@@ -376,10 +381,13 @@ func _seat_role_label(seat_index, active_player):
 	var control_mode = str(active_player.get("control_mode", "local"))
 	if control_mode == "automa_frida" or control_mode == "automa_robots":
 		return "Automa"
-	if control_mode == "remote":
-		var seat_entry = VW.Network.seat_registry.get_seat(seat_index)
-		if seat_entry != null and bool(seat_entry.get("connected", false)):
+	var seat_entry = VW.Network.seat_registry.get_seat(seat_index)
+	if seat_entry != null:
+		if int(seat_entry.get("peer_id", 0)) != 0 and bool(seat_entry.get("connected", false)):
 			return "Guest Connected - Host Control Available"
+		if str(seat_entry.get("control_mode", control_mode)) == "remote":
+			return "Guest Offline - Host Control"
+	if control_mode == "remote":
 		return "Guest Offline - Host Control"
 	return "Local"
 
@@ -393,14 +401,22 @@ func _update_turn_banner_and_controls():
 	var active_player = players[seat] if seat >= 0 and seat < players.size() else null
 	var is_human = _is_human_player(active_player)
 
-	_stage_label.text = "Round " + str(round_num) + " | Step " + str(step_num) + " | Phase " + str(phase) + ": " + _phase_title(phase)
+	var count_info = GameEngine._player_count_info(_map_definition, players.size())
+	_stage_label.text = (
+		"Round " + str(round_num) +
+		" | Step " + str(step_num) +
+		" | Phase " + str(phase) + ": " + _phase_title(phase) +
+		" | Step 2: " + str(count_info.get("step_two_cities", 7)) +
+		" | End: " + str(count_info.get("end_game_cities", 17))
+	)
 
 	if active_player == null:
 		_turn_label.text = "Match Complete"
 		_phase_action_button.visible = false
 		return
 
-	var player_label = str(active_player.player_name) + " (" + _seat_role_label(seat, active_player) + ")"
+	var money_tag = (" [" + str(int(active_player.get("elektro", 0))) + " elektro]") if str(active_player.get("control_mode", "")) != "automa_frida" else ""
+	var player_label = str(active_player.player_name) + money_tag + " (" + _seat_role_label(seat, active_player) + ")"
 	var instruction = ""
 	if not is_human:
 		instruction = "Automa taking turn..."
@@ -450,15 +466,27 @@ func _refresh_turn_order_houses(phase, active_seat):
 		if seat_int < 0 or seat_int >= players.size():
 			continue
 		var player = players[seat_int]
+		var badge_box = HBoxContainer.new()
+		badge_box.add_theme_constant_override("separation", 3)
+		badge_box.modulate = Color(1, 1, 1, 1.0) if seat_int == active_seat else Color(0.85, 0.85, 0.85, 0.72)
+
 		var house_rect = TextureRect.new()
 		house_rect.texture = VW.Assets.get_house_texture(player.color)
-		house_rect.custom_minimum_size = Vector2(30, 30) if seat_int == active_seat else Vector2(24, 24)
+		house_rect.custom_minimum_size = Vector2(28, 28) if seat_int == active_seat else Vector2(22, 22)
 		house_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		house_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		house_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		house_rect.modulate = Color(1, 1, 1, 1.0) if seat_int == active_seat else Color(0.85, 0.85, 0.85, 0.72)
-		_turn_order_houses_row.add_child(house_rect)
-		_turn_order_house_nodes[seat_int] = house_rect
+		badge_box.add_child(house_rect)
+
+		var count_label = Label.new()
+		count_label.text = str(GameEngine.player_city_count(player))
+		count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		count_label.add_theme_font_size_override("font_size", 14 if seat_int == active_seat else 12)
+		count_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.78) if seat_int == active_seat else Color(0.84, 0.88, 0.94))
+		badge_box.add_child(count_label)
+
+		_turn_order_houses_row.add_child(badge_box)
+		_turn_order_house_nodes[seat_int] = badge_box
 	if order_changed:
 		VisualFeedbackHelpers.pulse_control(_turn_order_houses_row, Vector2(1.08, 1.08), Color(1.0, 0.94, 0.65, 1.0), 0.5)
 
@@ -593,17 +621,13 @@ func _legal_actions_for_seat(seat_index):
 		return [NetworkProtocol.ACTION_POWER_PLANTS]
 	return []
 
-func _on_city_selected(city_id):
+func _on_cities_purchase_requested(city_ids):
 	if int(_game_state.phase) != 4:
 		return
-	_pending_city_id = city_id
-	_confirm_dialog.dialog_text = "Build in " + str(city_id).capitalize() + "?"
-	_confirm_dialog.popup_centered()
-
-func _on_city_build_confirmed():
-	if _pending_city_id != "":
-		_commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_id = _pending_city_id })
-		_pending_city_id = ""
+	for city_id in city_ids:
+		var result = _commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
+		if not bool(result.get("accepted", false)):
+			break
 
 func _on_peer_connected(peer_id, device_info):
 	var msg = "Client connected (peer " + str(peer_id) + ": " + str(device_info.get("device_name", "Client")) + ")"
@@ -619,6 +643,20 @@ func _on_peer_disconnected(peer_id, seat_index):
 		_banner_label.text = msg
 	_update_turn_banner_and_controls()
 	VW.Network.broadcast_state()
+
+func _on_seat_roster_changed(_seats):
+	_update_turn_banner_and_controls()
+
+func _on_tab_changed(tab_index):
+	if _tab_container == null or tab_index < 0 or tab_index >= _tab_container.get_tab_count():
+		return
+	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if focus_owner != null and is_instance_valid(focus_owner) and focus_owner.is_visible_in_tree() and focus_owner != _tab_container.get_tab_bar():
+		return
+	var tab_control = _tab_container.get_tab_control(tab_index)
+	if tab_control != null and tab_control.has_method("focus_default_control"):
+		tab_control.call_deferred("focus_default_control")
+	_update_turn_banner_and_controls()
 
 func _on_plant_nominated(plant_number):
 	_commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = plant_number })

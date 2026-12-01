@@ -81,8 +81,8 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 		if count > 0:
 			burned_parts.append(str(count) + " " + fuel_key)
 	var burned_text = ", ".join(burned_parts) if not burned_parts.is_empty() else "none"
-	var summary_text = "Powered " + str(capped_powered) + " cities" + (" (end game)" if bool(state.end_game_triggered) else " for +" + str(payout) + "E")
-	var detail_text = "Fired: " + fired_text + "; Fuel burned: " + burned_text + bonus_note + "; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E"
+	var summary_text = "Powered " + str(capped_powered) + " cities" + (" (end game)" if bool(state.end_game_triggered) else " for +" + str(payout) + " elektro")
+	var detail_text = "Fired: " + fired_text + "; Fuel burned: " + burned_text + bonus_note + "; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro"
 	var burned_delta = {}
 	for fuel_key in fuel_burned.keys():
 		var used_amount = int(fuel_burned[fuel_key])

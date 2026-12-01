@@ -426,11 +426,11 @@ static func pick_next_city_with_reason(state, player):
 		elif cost == best_cost:
 			tied_cities.append(city_id)
 	if tied_cities.is_empty():
-		return { city_id = "", reason = "no affordable reachable cities (" + str(player.elektro) + "E left)", tile_slot = "Slot 4", tile_id = build_rule }
+		return { city_id = "", reason = "no affordable reachable cities (" + str(player.elektro) + " elektro left)", tile_slot = "Slot 4", tile_id = build_rule }
 	var chosen_city = tied_cities[randi() % tied_cities.size()]
 	var active_slot = "Slot 1" if (int(state.round_number) == 1 and player.built_cities.is_empty()) else "Slot 4"
 	var active_tile = str(profile.get("first_city", FIRST_CITY_RANDOM_CHOICE)) if active_slot == "Slot 1" else build_rule
-	return { city_id = chosen_city, reason = "cheapest legal city at " + str(best_cost) + "E", tile_slot = active_slot, tile_id = active_tile }
+	return { city_id = chosen_city, reason = "cheapest legal city at " + str(best_cost) + " elektro", tile_slot = active_slot, tile_id = active_tile }
 
 static func select_plants_to_power(state, player):
 	var ordered = _sorted_plants_for_resources(state, player)

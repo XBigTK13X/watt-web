@@ -1,5 +1,6 @@
 extends RefCounted
 
+const CONTROL_HUMAN = "human"
 const CONTROL_LOCAL = "local"
 const CONTROL_REMOTE = "remote"
 const CONTROL_AUTOMA_FRIDA = "automa_frida"
