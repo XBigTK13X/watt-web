@@ -148,15 +148,16 @@ func update_state(public_state, private_state):
 	var bound_seat = VW.Network.local_seat_index if VW.Network != null else seat_index
 	if bound_seat >= 0 and seat_index != bound_seat:
 		seat_index = -1
-	var player_name = str(private_state.get("player_name", "Unassigned Seat")) if seat_index >= 0 else "Unassigned Seat"
+	var is_spectator = (VW.Network != null and VW.Network.local_seat_index == -2) or bool(private_state.get("spectator", false))
+	var player_name = "Spectator" if is_spectator else (str(private_state.get("player_name", "Unassigned Seat")) if seat_index >= 0 else "Unassigned Seat")
 	var active_seat = int(public_state.get("active_seat", -1))
 	var phase = int(public_state.get("phase", 1))
 	var step = int(public_state.get("step", 1))
-	var is_my_turn = seat_index >= 0 and seat_index == active_seat
-	var turn_badge = "YOUR TURN" if is_my_turn else ("Select a Seat" if seat_index < 0 else "Waiting")
+	var is_my_turn = not is_spectator and seat_index >= 0 and seat_index == active_seat
+	var turn_badge = "Read-Only" if is_spectator else ("YOUR TURN" if is_my_turn else ("Select a Seat" if seat_index < 0 else "Waiting"))
 
 	_status_label.text = player_name + " (" + turn_badge + ") | Step " + str(step) + " Phase " + str(phase)
-	_elektro_label.text = str(private_state.get("elektro", 0)) if seat_index >= 0 else "0"
+	_elektro_label.text = "-" if is_spectator else (str(private_state.get("elektro", 0)) if seat_index >= 0 else "0")
 
 	var stored = private_state.get("stored_resources", {}) if seat_index >= 0 else {}
 	_resources_label.text = "Stored Fuel -> Coal: " + str(stored.get("coal", 0)) + " | Oil: " + str(stored.get("oil", 0)) + " | Garbage: " + str(stored.get("garbage", 0)) + " | Uranium: " + str(stored.get("uranium", 0))

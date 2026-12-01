@@ -9,23 +9,23 @@ static func update_action_feed_and_toast(board):
 	if seq > board._last_action_seq:
 		board._last_action_seq = seq
 		var event_data = board._game_state.get("last_action_event", {})
-		play_sfx_for_action_event(str(event_data.get("message", "")))
+		play_sfx_for_action_event(str(event_data.get("message", "")), str(event_data.get("action_type", "")))
 		var text = str(event_data.get("entry", ""))
 		if text != "":
 			play_action_toast(board, text)
 
-static func play_sfx_for_action_event(message_text):
-	if message_text == "":
+static func play_sfx_for_action_event(message_text, action_type = ""):
+	if message_text == "" and action_type == "":
 		return
-	if message_text.begins_with("Won Plant #") or message_text.begins_with("Claimed Plant #"):
+	if action_type == "auction_won" or action_type == "frida_claim" or message_text.begins_with("Won Plant #") or message_text.begins_with("Claimed Plant #"):
 		VW.Audio.play_sound_effect("auction_won")
-	elif message_text.begins_with("Bid placed:") or message_text.ends_with("nominated"):
+	elif action_type == "select_plant_for_auction" or action_type == "place_bid" or message_text.begins_with("Bid ") or message_text.begins_with("Opened auction"):
 		VW.Audio.play_sound_effect("bid_placed")
-	elif message_text.begins_with("Bought "):
+	elif action_type == "buy_resource" or action_type == "robot_resources" or message_text.begins_with("Bought "):
 		VW.Audio.play_sound_effect("resource_bought")
-	elif message_text.begins_with("Built "):
+	elif action_type == "build_city" or message_text.begins_with("Built "):
 		VW.Audio.play_sound_effect("city_built")
-	elif message_text.begins_with("Powered ") or message_text.contains(" powered "):
+	elif action_type == "power_plants" or message_text.begins_with("Powered ") or message_text.contains(" powered "):
 		VW.Audio.play_sound_effect("power_up")
 
 static func play_action_toast(board, message):

@@ -78,7 +78,7 @@ static func sort_market(state):
 		if pending_step_three and int(state.get("phase", 0)) == 2:
 			state.futures_market.append(0)
 
-static func draw_replacement(state, max_cities = 0):
+static func draw_replacement(state, max_cities = 0, engine = null):
 	if state.draw_pile.is_empty():
 		sort_market(state)
 		return false
@@ -89,6 +89,8 @@ static func draw_replacement(state, max_cities = 0):
 		if phase == 2:
 			state["step_three_pending"] = true
 			sort_market(state)
+			if engine != null:
+				engine.record_history(state, -1, "Step 3 card drawn (deferred)", "Step 3 will activate at the end of Phase 2", "step_three_deferred")
 			return true
 		var combined = []
 		for plant_number in state.actual_market:
@@ -98,24 +100,31 @@ static func draw_replacement(state, max_cities = 0):
 			if int(plant_number) > 0:
 				combined.append(int(plant_number))
 		combined.sort()
+		var removed_lowest = -1
 		if not combined.is_empty():
-			combined.pop_front()
+			removed_lowest = int(combined.pop_front())
 		state.actual_market = combined
 		state.futures_market.clear()
 		if phase == 4:
 			state["step_three_pending"] = true
+			if engine != null:
+				var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "") + "; Step 3 pending end of Phase 4"
+				engine.record_history(state, -1, "Step 3 card drawn", detail_text, "step_three_deferred")
 		else:
 			state.step = 3
 			state["step_three_pending"] = false
+			if engine != null:
+				var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "")
+				engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three")
 		sort_market(state)
 		return true
 	state.futures_market.append(next_card)
 	sort_market(state)
 	if max_cities > 0:
-		remove_plants_at_or_below(state, max_cities)
+		remove_plants_at_or_below(state, max_cities, engine)
 	return false
 
-static func finalize_step_three_if_pending(state):
+static func finalize_step_three_if_pending(state, engine = null):
 	if not bool(state.get("step_three_pending", false)):
 		return false
 	var combined = []
@@ -126,17 +135,22 @@ static func finalize_step_three_if_pending(state):
 		if int(plant_number) > 0:
 			combined.append(int(plant_number))
 	combined.sort()
+	var removed_lowest = -1
 	if int(state.get("phase", 2)) == 2 and not combined.is_empty():
-		combined.pop_front()
+		removed_lowest = int(combined.pop_front())
 	state.actual_market = combined
 	state.futures_market.clear()
 	state.step = 3
 	state["step_three_pending"] = false
 	sort_market(state)
+	if engine != null:
+		var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "")
+		engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three")
 	return true
 
-static func remove_plants_at_or_below(state, threshold):
+static func remove_plants_at_or_below(state, threshold, engine = null):
 	var removed_any = false
+	var removed_list = []
 	var target_size = 6 if int(state.step) == 3 else 8
 	while true:
 		var combined = state.actual_market + state.futures_market
@@ -147,6 +161,7 @@ static func remove_plants_at_or_below(state, threshold):
 			if num > 0 and num <= int(threshold):
 				removed_pass = true
 				removed_any = true
+				removed_list.append("#" + str(num))
 			elif num > 0:
 				kept.append(num)
 		if not removed_pass:
@@ -155,26 +170,32 @@ static func remove_plants_at_or_below(state, threshold):
 		state.futures_market.clear()
 		sort_market(state)
 		while state.actual_market.size() + state.futures_market.size() < target_size and not state.draw_pile.is_empty():
-			var step_three_triggered = draw_replacement(state, 0)
+			var step_three_triggered = draw_replacement(state, 0, engine)
 			if step_three_triggered:
 				target_size = 6
 				break
 		sort_market(state)
+	if removed_any and engine != null:
+		engine.record_history(state, -1, "Removed obsolete plants: " + ", ".join(removed_list), "Plant number <= max built cities (" + str(threshold) + ")", "market_removal")
 	return removed_any
 
-static func cycle_bureaucracy_market(state):
+static func cycle_bureaucracy_market(state, engine = null):
 	var combined = state.actual_market + state.futures_market
 	combined.sort()
 	if combined.is_empty():
 		return
 	if int(state.step) == 3:
-		combined.pop_front()
+		var lowest = int(combined.pop_front())
 		state.actual_market = combined
 		state.futures_market.clear()
-		draw_replacement(state)
+		if engine != null:
+			engine.record_history(state, -1, "Cycled plant market (Step 3)", "Removed lowest Plant #" + str(lowest) + " from game", "market_cycle")
+		draw_replacement(state, 0, engine)
 	else:
 		var highest = int(combined.pop_back())
 		state.actual_market = combined
 		state.futures_market.clear()
 		state.draw_pile.append(highest)
-		draw_replacement(state)
+		if engine != null:
+			engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(highest) + " to bottom of draw pile", "market_cycle")
+		draw_replacement(state, 0, engine)

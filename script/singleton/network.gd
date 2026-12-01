@@ -125,9 +125,15 @@ func claim_seat(seat_index):
 	if mode == Mode.CLIENT:
 		_receive_client_packet.rpc_id(1, JSON.stringify(NetworkProtocol.build_seat_claim(seat_index)))
 
+func join_as_spectator():
+	claim_seat(NetworkProtocol.SPECTATOR_SEAT_INDEX)
+
 func send_action_request(action_name, parameters = {}, seat_index = -1):
 	var request_id = str(Time.get_ticks_usec())
 	if mode == Mode.CLIENT:
+		if local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+			action_result_received.emit(NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "Spectators cannot commit actions"))
+			return ""
 		if local_seat_index < 0:
 			action_result_received.emit(NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "No seat assigned to this client"))
 			return ""
@@ -152,13 +158,21 @@ func send_action_request(action_name, parameters = {}, seat_index = -1):
 		return request_id
 	return ""
 
+func _spectator_private_state():
+	return {
+		spectator = true,
+		seat_index = NetworkProtocol.SPECTATOR_SEAT_INDEX,
+		legal_actions = []
+	}
+
 func broadcast_state():
 	if mode != Mode.HOST:
 		return
 	var public_state = _build_public_state()
 	for peer_id in connected_peers.keys():
 		var seat = seat_registry.get_seat_for_peer(peer_id)
-		var private_state = _build_private_state(seat.seat_index if seat != null else -1)
+		var is_spectator = seat == null and bool(connected_peers[peer_id].get("spectator", false))
+		var private_state = _spectator_private_state() if is_spectator else _build_private_state(seat.seat_index if seat != null else -1)
 		var sync_payload = NetworkProtocol.build_state_sync(public_state, private_state)
 		_send_to_peer(peer_id, sync_payload)
 
@@ -201,9 +215,19 @@ func handle_host_message(peer_id, payload):
 			var locked_response = NetworkProtocol.build_seat_assigned(existing_seat.seat_index, false, "Already locked to seat " + str(existing_seat.seat_index + 1), seat_registry.to_public_list())
 			_send_to_peer(peer_id, locked_response)
 			return locked_response
+		if claimed_seat == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+			if connected_peers.has(peer_id):
+				connected_peers[peer_id]["spectator"] = true
+			var seats_now = seat_registry.to_public_list()
+			var spectator_response = NetworkProtocol.build_seat_assigned(NetworkProtocol.SPECTATOR_SEAT_INDEX, true, "Joined as spectator", seats_now)
+			_send_to_peer(peer_id, spectator_response)
+			_send_to_peer(peer_id, NetworkProtocol.build_state_sync(_build_public_state(), _spectator_private_state()))
+			return spectator_response
 		var assigned_ok = seat_registry.assign_peer_to_seat(peer_id, claim_device_id, claimed_seat)
 		var seats_after = seat_registry.to_public_list()
 		if assigned_ok:
+			if connected_peers.has(peer_id):
+				connected_peers[peer_id]["spectator"] = false
 			var assigned_response = NetworkProtocol.build_seat_assigned(claimed_seat, true, "Assigned to seat " + str(claimed_seat + 1), seats_after)
 			_send_to_peer(peer_id, assigned_response)
 			broadcast_state()
@@ -215,7 +239,9 @@ func handle_host_message(peer_id, payload):
 		var seat = seat_registry.get_seat_for_peer(peer_id)
 		var request_id = str(payload.get("request_id", ""))
 		if seat == null:
-			var denied = NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "No seat assigned to this client")
+			var is_spectator = bool(connected_peers.get(peer_id, {}).get("spectator", false))
+			var denied_message = "Spectators cannot commit actions" if is_spectator else "No seat assigned to this client"
+			var denied = NetworkProtocol.build_action_result(request_id, false, NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, denied_message)
 			_send_to_peer(peer_id, denied)
 			return denied
 		var requested_seat = int(payload.get("seat_index", -1))
@@ -312,7 +338,8 @@ func _receive_host_packet(json_text):
 	elif message_type == NetworkProtocol.MESSAGE_STATE_SYNC:
 		last_public_state = parsed.get("public_state", {})
 		var incoming_private = parsed.get("private_state", {})
-		if local_seat_index < 0 or (typeof(incoming_private) == TYPE_DICTIONARY and not incoming_private.is_empty() and int(incoming_private.get("seat_index", -1)) != local_seat_index):
+		var is_spectator_sync = local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX and typeof(incoming_private) == TYPE_DICTIONARY and bool(incoming_private.get("spectator", false))
+		if not is_spectator_sync and (local_seat_index < 0 or (typeof(incoming_private) == TYPE_DICTIONARY and not incoming_private.is_empty() and int(incoming_private.get("seat_index", -1)) != local_seat_index)):
 			incoming_private = {}
 		last_private_state = incoming_private
 		state_received.emit(last_public_state, last_private_state)

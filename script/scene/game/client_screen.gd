@@ -6,6 +6,7 @@ const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd
 const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
 const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
+const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 static func init_container():
 	return Control.new()
@@ -99,7 +100,8 @@ func _build_gui():
 	_rules_button.custom_minimum_size = Vector2(86, 48)
 	_rules_button.pressed.connect(func():
 		var rules_state = _last_public_state if not _last_public_state.is_empty() else VW.Network.last_public_state
-		RulesReferenceModal.open_modal(self, rules_state)
+		var viewer_seat = int(VW.Network.last_private_state.get("seat_index", VW.Network.assigned_seat))
+		RulesReferenceModal.open_modal(self, rules_state, viewer_seat)
 	)
 	top_bar.add_child(_rules_button)
 
@@ -311,11 +313,14 @@ func _on_resource_purchase_requested(cart):
 func apply_state(public_state, private_state):
 	_last_public_state = public_state.duplicate(true)
 	var client_seat = int(private_state.get("seat_index", -1))
+	var is_spectator = (VW.Network != null and VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX) or bool(private_state.get("spectator", false))
 	var merged_state = _build_merged_client_state(public_state, private_state)
 	_dashboard_view.update_state(public_state, private_state)
 	_map_view.update_state(public_state, private_state)
+	_plant_market_panel.set_read_only(is_spectator)
 	_plant_market_panel.set_restricted_seat_index(client_seat)
 	_plant_market_panel.set_state(merged_state)
+	_resource_market_panel.set_read_only(is_spectator)
 	_resource_market_panel.set_restricted_seat_index(client_seat)
 	_resource_market_panel.set_state(merged_state)
 	_player_strip.set_state(merged_state)
@@ -331,6 +336,11 @@ func _on_disconnected():
 	_feedback_label.text = "Disconnected from host."
 
 func _on_seat_roster_received(seats, assigned_seat, host_title):
+	if assigned_seat == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+		_seat_selection_panel.visible = false
+		_views_root.visible = true
+		_feedback_label.text = "Spectating match (read-only)" + (" (" + host_title + ")" if host_title != "" else "")
+		return
 	if assigned_seat >= 0:
 		_seat_selection_panel.visible = false
 		_views_root.visible = true
@@ -357,9 +367,20 @@ func _on_seat_roster_received(seats, assigned_seat, host_title):
 				_feedback_label.text = "Claiming " + player_name + "..."
 			)
 		_seat_buttons_row.add_child(seat_button)
+	var spectator_button = VW.Chrome.styled_button("Join as Spectator (Read-Only)", 15)
+	spectator_button.custom_minimum_size = Vector2(220 if VW.is_portrait() else 260, 52)
+	spectator_button.pressed.connect(func():
+		VW.Network.join_as_spectator()
+		_feedback_label.text = "Joining as spectator..."
+	)
+	_seat_buttons_row.add_child(spectator_button)
 
 func _on_seat_assigned_received(seat_index, accepted, message):
-	if accepted:
+	if accepted and seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+		_seat_selection_panel.visible = false
+		_views_root.visible = true
+		_feedback_label.text = "Spectating match (read-only)."
+	elif accepted:
 		_seat_selection_panel.visible = false
 		_views_root.visible = true
 		_feedback_label.text = "Locked to Seat " + str(seat_index + 1) + "."
@@ -368,7 +389,7 @@ func _on_seat_assigned_received(seat_index, accepted, message):
 
 func _on_state_received(public_state, private_state):
 	_connection_panel.visible = false
-	if VW.Network.local_seat_index >= 0:
+	if VW.Network.local_seat_index >= 0 or VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
 		_seat_selection_panel.visible = false
 		_views_root.visible = true
 	apply_state(public_state, private_state)
@@ -390,6 +411,9 @@ func _on_host_discovered(host_info):
 	_discovered_list.add_child(join_button)
 
 func _on_action_requested(action_name, parameters):
+	if VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
+		_feedback_label.text = "Spectators cannot commit actions."
+		return
 	if VW.Network.local_seat_index < 0:
 		_feedback_label.text = "Select a seat before submitting actions."
 		return

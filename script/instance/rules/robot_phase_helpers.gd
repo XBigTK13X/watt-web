@@ -26,17 +26,17 @@ const BUILD_STEP1_UNDER_7_NEVER_FIRST = "BUILD_STEP1_UNDER_7_NEVER_FIRST"
 const BUILD_STEP_1_2_3 = "BUILD_STEP_1_2_3"
 const BUILD_ALL_CITIES = "BUILD_ALL_CITIES"
 
-const ABILITY_CITIES_COST_10 = "CITIES_COST_10"
-const ABILITY_FIRST_CITY_FREE = "FIRST_CITY_FREE"
-const ABILITY_PLANTS_MINUS_1 = "PLANTS_MINUS_1"
+const ABILITY_CITIES_COST_10 = "ABILITY_CITIES_COST_10"
+const ABILITY_FIRST_CITY_FREE = "ABILITY_FIRST_CITY_FREE"
+const ABILITY_HALF_BID = "ABILITY_HALF_BID"
 
 static func _has_ability(player, ability_name):
 	var profile = player.get("robot_profile", {})
 	return str(profile.get("ability", "")) == ability_name
 
 static func _effective_bid_cost(player, bid_amount):
-	if _has_ability(player, ABILITY_PLANTS_MINUS_1):
-		return max(0, int(bid_amount) - 1)
+	if _has_ability(player, ABILITY_HALF_BID):
+		return int(floor(float(bid_amount) / 2.0))
 	return int(bid_amount)
 
 static func _total_power_capacity(state, player):
@@ -199,25 +199,37 @@ static func _cheapest_fuel_for_plant(state, plant):
 static func _buy_cheapest_token_for_plant(state, player, plant, max_price = 999999):
 	var best_fuel = _cheapest_fuel_for_plant(state, plant)
 	if best_fuel == "":
-		return false
+		return ""
 	var price = ResourceMarket.next_unit_price(state.resource_market, best_fuel)
 	if price < 0 or price > max_price or int(player.elektro) < price:
-		return false
+		return ""
 	if not ResourceMarket.can_store_resource(player, state.deck_id, best_fuel, 1):
-		return false
+		return ""
 	ResourceMarket.buy_one(state.resource_market, best_fuel)
 	player.elektro -= price
 	player.stored_resources[best_fuel] = int(player.stored_resources.get(best_fuel, 0)) + 1
-	return true
+	return best_fuel
 
 static func execute_phase_three(state, player):
+	execute_phase_three_with_report(state, player)
+
+static func execute_phase_three_with_report(state, player):
 	var profile = player.get("robot_profile", {})
-	var rule = str(profile.get("resource", RESOURCE_NORMAL))
+	var base_rule = str(profile.get("resource", RESOURCE_NORMAL))
+	var rule = base_rule
+	var rule_note = ""
 	if rule == RESOURCE_LAST_ALL_ELSE_NORMAL:
 		var is_last = not state.turn_order.is_empty() and int(state.turn_order[state.turn_order.size() - 1]) == int(player.seat_index)
 		rule = RESOURCE_ALL if is_last else RESOURCE_NORMAL
+		rule_note = "last in order -> Buy All" if is_last else "not last -> Normal Only"
 	elif rule == RESOURCE_ODD_NORMAL_EVEN_ALL:
-		rule = RESOURCE_NORMAL if int(state.round_number) % 2 == 1 else RESOURCE_ALL
+		var is_odd = int(state.round_number) % 2 == 1
+		rule = RESOURCE_NORMAL if is_odd else RESOURCE_ALL
+		rule_note = "Round " + str(state.round_number) + (" (odd -> Normal)" if is_odd else " (even -> Buy All)")
+
+	var before_elektro = int(player.elektro)
+	var normal_bought = {}
+	var bonus_bought = {}
 
 	var ordered_plants = _sorted_plants_for_resources(state, player)
 	var remaining_needed = {}
@@ -247,12 +259,12 @@ static func execute_phase_three(state, player):
 	for plant in ordered_plants:
 		var to_buy = int(remaining_needed.get(plant.number, 0))
 		for _unit in range(to_buy):
-			if not _buy_cheapest_token_for_plant(state, player, plant):
+			var bought_fuel = _buy_cheapest_token_for_plant(state, player, plant)
+			if bought_fuel == "":
 				break
+			normal_bought[bought_fuel] = int(normal_bought.get(bought_fuel, 0)) + 1
 
-	if rule == RESOURCE_NORMAL:
-		return
-
+	var bonus_note = ""
 	if rule == RESOURCE_ALL or rule == RESOURCE_NORMAL_AND_UNDER_5:
 		var price_cap = 4 if rule == RESOURCE_NORMAL_AND_UNDER_5 else 999999
 		while true:
@@ -274,9 +286,12 @@ static func execute_phase_three(state, player):
 				ResourceMarket.buy_one(state.resource_market, best_fuel)
 				player.elektro -= best_price
 				player.stored_resources[best_fuel] = int(player.stored_resources.get(best_fuel, 0)) + 1
+				bonus_bought[best_fuel] = int(bonus_bought.get(best_fuel, 0)) + 1
 				bought_any = true
 			if not bought_any:
 				break
+		if rule == RESOURCE_NORMAL_AND_UNDER_5:
+			bonus_note = "under 5E rule"
 	elif rule == RESOURCE_NORMAL_AND_LEAST_AVAILABLE:
 		var counts = {
 			coal = ResourceMarket.total_stock(state.resource_market, "coal"),
@@ -295,7 +310,10 @@ static func execute_phase_three(state, player):
 				tied = false
 			elif val == lowest_val:
 				tied = true
-		if not tied and lowest_type != "":
+		if tied:
+			bonus_note = "least available tied (no bonus)"
+		elif lowest_type != "":
+			bonus_note = "least available: " + lowest_type
 			while true:
 				var price = ResourceMarket.next_unit_price(state.resource_market, lowest_type)
 				if price < 0 or int(player.elektro) < price:
@@ -305,6 +323,18 @@ static func execute_phase_three(state, player):
 				ResourceMarket.buy_one(state.resource_market, lowest_type)
 				player.elektro -= price
 				player.stored_resources[lowest_type] = int(player.stored_resources.get(lowest_type, 0)) + 1
+				bonus_bought[lowest_type] = int(bonus_bought.get(lowest_type, 0)) + 1
+	return {
+		base_rule = base_rule,
+		effective_rule = rule,
+		rule_note = rule_note,
+		bonus_note = bonus_note,
+		normal_bought = normal_bought,
+		bonus_bought = bonus_bought,
+		total_spent = before_elektro - int(player.elektro),
+		before_elektro = before_elektro,
+		after_elektro = int(player.elektro)
+	}
 
 static func _first_human_player(state):
 	for seat in state.turn_order:
@@ -338,9 +368,12 @@ static func _city_cost_for_robot(map_definition, state, player, city_id, forbid_
 	return connection_cost + slot_cost
 
 static func pick_next_city(state, player):
+	return str(pick_next_city_with_reason(state, player).city_id)
+
+static func pick_next_city_with_reason(state, player):
 	var map_definition = VW.Database.get_map(state.map_id)
 	if map_definition == null:
-		return ""
+		return { city_id = "", reason = "missing map definition", tile_slot = "Slot 4", tile_id = "" }
 	var profile = player.get("robot_profile", {})
 	var build_rule = str(profile.get("build", BUILD_ALL_CITIES))
 	var built_this_round = int(player.get("built_this_round", 0))
@@ -348,16 +381,17 @@ static func pick_next_city(state, player):
 
 	if build_rule == BUILD_MAX_FIRST_PLAYER and first_human != null:
 		if player.built_cities.size() >= first_human.built_cities.size():
-			return ""
+			return { city_id = "", reason = "capped at first human cities (" + str(player.built_cities.size()) + "/" + str(first_human.built_cities.size()) + ")", tile_slot = "Slot 4", tile_id = build_rule }
 	if build_rule == BUILD_ONLY_SUPPLIED:
-		if player.built_cities.size() >= _total_power_capacity(state, player):
-			return ""
+		var capacity = _total_power_capacity(state, player)
+		if player.built_cities.size() >= capacity:
+			return { city_id = "", reason = "reached supplied capacity (" + str(player.built_cities.size()) + "/" + str(capacity) + ")", tile_slot = "Slot 4", tile_id = build_rule }
 	if build_rule == BUILD_STEP1_UNDER_7_NEVER_FIRST:
 		if int(state.step) == 1 and player.built_cities.size() >= 6:
-			return ""
+			return { city_id = "", reason = "Step 1 cap at 6 cities (never trigger Step 2)", tile_slot = "Slot 4", tile_id = build_rule }
 	if build_rule == BUILD_STEP_1_2_3:
 		if built_this_round >= int(state.step):
-			return ""
+			return { city_id = "", reason = "built " + str(built_this_round) + "/" + str(state.step) + " allowed in Step " + str(state.step), tile_slot = "Slot 4", tile_id = build_rule }
 
 	var forbid_pass_through = (build_rule == BUILD_LAST_PLAYER_CHOOSES)
 	var first_human_cities = first_human.built_cities if first_human != null else []
@@ -375,7 +409,8 @@ static func pick_next_city(state, player):
 							continue
 						region_cities.append(city_id)
 			if not region_cities.is_empty():
-				return region_cities[randi() % region_cities.size()]
+				var picked_city = region_cities[randi() % region_cities.size()]
+				return { city_id = picked_city, reason = "random region " + str(region_id), tile_slot = "Slot 1", tile_id = first_city_rule }
 
 	var best_cost = 999999
 	var tied_cities = []
@@ -391,8 +426,11 @@ static func pick_next_city(state, player):
 		elif cost == best_cost:
 			tied_cities.append(city_id)
 	if tied_cities.is_empty():
-		return ""
-	return tied_cities[randi() % tied_cities.size()]
+		return { city_id = "", reason = "no affordable reachable cities (" + str(player.elektro) + "E left)", tile_slot = "Slot 4", tile_id = build_rule }
+	var chosen_city = tied_cities[randi() % tied_cities.size()]
+	var active_slot = "Slot 1" if (int(state.round_number) == 1 and player.built_cities.is_empty()) else "Slot 4"
+	var active_tile = str(profile.get("first_city", FIRST_CITY_RANDOM_CHOICE)) if active_slot == "Slot 1" else build_rule
+	return { city_id = chosen_city, reason = "cheapest legal city at " + str(best_cost) + "E", tile_slot = active_slot, tile_id = active_tile }
 
 static func select_plants_to_power(state, player):
 	var ordered = _sorted_plants_for_resources(state, player)

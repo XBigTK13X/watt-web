@@ -12,7 +12,17 @@ const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.
 const BUREAUCRACY_PAYOUTS = BureaucracyRules.BUREAUCRACY_PAYOUTS
 
 static func create_match(config):
-	return MatchSetupRules.create_match(config)
+	var state = MatchSetupRules.create_match(config)
+	for player in state.get("players", []):
+		if str(player.get("control_mode", "")) == "automa_robots" and RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_START_100_ELEKTRO):
+			record_history(
+				state,
+				int(player.seat_index),
+				"Started with 100 Elektro",
+				"Slot 5 [" + RobotsExpansion.tile_label(RobotsExpansion.ABILITY_START_100_ELEKTRO) + "]: starting Elektro set to 100E instead of 50E",
+				"robot_ability"
+			)
+	return state
 
 static func _player_count_info(map_definition, seat_count):
 	return MatchSetupRules._player_count_info(map_definition, seat_count)
@@ -32,7 +42,7 @@ static func _max_connected_cities(state):
 		max_cities = max(max_cities, player_city_count(some_player))
 	return max_cities
 
-static func determine_player_order(state):
+static func determine_player_order(state, log_change = false):
 	var order = state.turn_order.duplicate()
 	var players = state.players
 	order.sort_custom(func(seat_first, seat_second):
@@ -51,6 +61,21 @@ static func determine_player_order(state):
 		return max_plant_first > max_plant_second
 	)
 	state.turn_order = order
+	if log_change:
+		var order_parts = []
+		var ability_notes = []
+		for rank_index in range(order.size()):
+			var seat = int(order[rank_index])
+			var player_entry = players[seat]
+			var cities = player_city_count(player_entry)
+			var top_plant = _highest_plant(player_entry)
+			order_parts.append(str(rank_index + 1) + ". " + str(player_entry.player_name) + " (" + str(cities) + "c, #" + str(top_plant) + ")")
+			if str(player_entry.get("control_mode", "")) == "automa_robots" and RobotsExpansion.has_ability(player_entry, RobotsExpansion.ABILITY_ALWAYS_LAST_ORDER):
+				ability_notes.append(str(player_entry.player_name) + " forced last by Slot 5 [Always Last in Turn Order]")
+		var detail_text = ", ".join(order_parts)
+		if not ability_notes.is_empty():
+			detail_text += " | " + "; ".join(ability_notes)
+		record_history(state, -1, "Turn order updated", detail_text, "turn_order")
 	return order
 
 static func _highest_plant(player):
@@ -70,10 +95,16 @@ static func active_seat(state):
 		return int(order[position])
 	return -1
 
-static func record_history(state, seat_index, message):
+static func record_history(state, seat_index, message, detail = "", action_type = ""):
 	var players = state.get("players", [])
-	var actor_name = players[seat_index].player_name if seat_index >= 0 and seat_index < players.size() else "System"
-	var entry = "[R" + str(int(state.get("round_number", 1))) + " P" + str(int(state.get("phase", 1))) + "] " + str(actor_name) + ": " + str(message)
+	var has_actor = seat_index >= 0 and seat_index < players.size()
+	var actor_name = str(players[seat_index].player_name) if has_actor else "System"
+	var actor_color = str(players[seat_index].get("color", "")) if has_actor else ""
+	var control_mode = str(players[seat_index].get("control_mode", "local")) if has_actor else "system"
+	var round_number = int(state.get("round_number", 1))
+	var step_number = int(state.get("step", 1))
+	var phase_number = int(state.get("phase", 1))
+	var entry = "[R" + str(round_number) + " P" + str(phase_number) + "] " + actor_name + ": " + str(message)
 	var history = state.get("history", [])
 	history.append(entry)
 	if history.size() > 200:
@@ -81,16 +112,39 @@ static func record_history(state, seat_index, message):
 	state["history"] = history
 	var next_seq = int(state.get("action_seq", 0)) + 1
 	state["action_seq"] = next_seq
+	var resolved_type = str(action_type) if str(action_type) != "" else ("system" if not has_actor else "action")
+	var structured_entry = {
+		id = next_seq,
+		round = round_number,
+		step = step_number,
+		phase = phase_number,
+		seat_index = int(seat_index),
+		actor_name = actor_name,
+		actor_color = actor_color,
+		control_mode = control_mode,
+		action_type = resolved_type,
+		summary = str(message),
+		detail = str(detail),
+		entry = entry
+	}
+	var structured_history = state.get("structured_history", [])
+	structured_history.append(structured_entry)
+	if structured_history.size() > 200:
+		structured_history.pop_front()
+	state["structured_history"] = structured_history
 	state["last_action_event"] = {
 		id = next_seq,
 		seat_index = seat_index,
-		player_name = str(actor_name),
+		player_name = actor_name,
 		message = str(message),
+		summary = str(message),
+		detail = str(detail),
+		action_type = resolved_type,
 		entry = entry,
-		phase = int(state.get("phase", 1))
+		phase = phase_number
 	}
 	if VW != null and VW.EventLog != null:
-		VW.EventLog.notify(entry)
+		VW.EventLog.notify(entry, structured_entry)
 	return entry
 
 static func apply_action(state, seat_index, action_name, parameters = {}):
@@ -106,7 +160,7 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 	elif action_name == NetworkProtocol.ACTION_PLACE_BID:
 		result = AuctionRules._handle_place_bid(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
 	elif action_name == NetworkProtocol.ACTION_PASS_AUCTION:
-		result = AuctionRules._handle_pass_auction(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
+		result = AuctionRules._handle_pass_auction(state, seat_index, load("res://script/instance/rules/game_engine.gd"), parameters)
 	elif action_name == NetworkProtocol.ACTION_BUY_RESOURCE:
 		if phase != 3:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INVALID_PHASE, message = "Not in Phase 3" }
@@ -122,15 +176,33 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 	elif action_name == NetworkProtocol.ACTION_PASS_PHASE:
 		result = _handle_pass_phase(state, seat_index)
 
-	if bool(result.get("accepted", false)):
-		record_history(state, seat_index, str(result.get("message", action_name)))
+	if bool(result.get("accepted", false)) and not bool(result.get("history_recorded", false)):
+		record_history(
+			state,
+			seat_index,
+			str(result.get("message", action_name)),
+			str(result.get("detail", "")),
+			str(result.get("action_type", action_name))
+		)
 	return result
+
+
+static func _format_stored_resources(stored):
+	var parts = []
+	for resource_key in ["coal", "oil", "garbage", "uranium"]:
+		var count = int(stored.get(resource_key, 0))
+		if count > 0:
+			parts.append(str(count) + " " + resource_key)
+	return ", ".join(parts) if not parts.is_empty() else "none"
 
 
 static func _handle_buy_resource(state, seat_index, parameters):
 	var resource_type = str(parameters.get("resource", ""))
 	var amount = max(1, int(parameters.get("amount", 1)))
 	var player = state.players[seat_index]
+	var before_elektro = int(player.elektro)
+	var spent_total = 0
+	var unit_prices = []
 	for _unit in range(amount):
 		if not ResourceMarket.can_store_resource(player, state.deck_id, resource_type, 1):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Storage capacity full for " + resource_type }
@@ -141,19 +213,35 @@ static func _handle_buy_resource(state, seat_index, parameters):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro" }
 		ResourceMarket.buy_one(state.resource_market, resource_type)
 		player.elektro -= price
+		spent_total += price
+		unit_prices.append(str(price) + "E")
 		player.stored_resources[resource_type] = int(player.stored_resources.get(resource_type, 0)) + 1
-	return { accepted = true, error_code = "", message = "Bought " + str(amount) + " " + resource_type }
+	var after_stored = int(player.stored_resources.get(resource_type, 0))
+	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + "E; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E; stored " + resource_type + ": " + str(after_stored)
+	return {
+		accepted = true,
+		error_code = "",
+		message = "Bought " + str(amount) + " " + resource_type + " for " + str(spent_total) + "E",
+		detail = detail_text,
+		action_type = NetworkProtocol.ACTION_BUY_RESOURCE
+	}
 
 static func _handle_build_city(state, seat_index, parameters):
 	var city_id = str(parameters.get("city_id", ""))
 	var map_definition = VW.Database.get_map(state.map_id)
 	var player = state.players[seat_index]
 	var mode = str(player.control_mode)
+	var before_elektro = int(player.elektro)
+	var occupants = state.city_occupancy.get(city_id, [])
+	var connection_cost = 0
+	var slot_cost = 10 + occupants.size() * 5
 	var total_cost = 0
+	var ability_note = ""
 	if mode == "automa_frida":
 		var check_cost = MapGraph.city_build_cost(map_definition, state, seat_index, city_id)
 		if check_cost < 0:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
+		slot_cost = 0
 	elif mode == "automa_robots":
 		var forbid_pass_through = str(player.get("robot_profile", {}).get("build", "")) == RobotsExpansion.BUILD_LAST_PLAYER_CHOOSES
 		total_cost = RobotsExpansion._city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through)
@@ -161,29 +249,54 @@ static func _handle_build_city(state, seat_index, parameters):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
 		if int(player.elektro) < total_cost:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
+		if RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_FIRST_CITY_FREE) and int(player.get("built_this_round", 0)) == 0:
+			connection_cost = 0
+			slot_cost = 0
+			ability_note = " (Slot 5 [First City Free])"
+		else:
+			if RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_CITIES_COST_10):
+				slot_cost = 10
+				ability_note = " (Slot 5 [Cities Cost 10E])"
+			connection_cost = max(0, total_cost - slot_cost)
 	else:
 		total_cost = MapGraph.city_build_cost(map_definition, state, seat_index, city_id)
 		if total_cost < 0:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
 		if int(player.elektro) < total_cost:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
+		connection_cost = max(0, total_cost - slot_cost)
 
 	player.elektro -= total_cost
 	player.built_cities.append(city_id)
 	player["city_score"] = max(player.built_cities.size(), int(player.get("city_score", 0)) + 1)
 	player["built_this_round"] = int(player.get("built_this_round", 0)) + 1
-	var occupants = state.city_occupancy.get(city_id, [])
 	occupants.append(seat_index)
 	state.city_occupancy[city_id] = occupants
 
-	var max_cities = _max_connected_cities(state)
-	PlantMarket.remove_plants_at_or_below(state, max_cities)
+	var city_display = str(city_id).capitalize()
+	var summary_text = "Built " + city_display + " for " + str(total_cost) + "E"
+	var detail_text = "Connection " + str(connection_cost) + "E + Slot " + str(slot_cost) + "E = " + str(total_cost) + "E" + ability_note + "; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E (" + str(player.built_cities.size()) + " cities)"
+	if mode == "automa_frida":
+		summary_text = "Built " + city_display
+		detail_text = "Frida occupies slot #" + str(occupants.size()) + " (" + str(player.built_cities.size()) + " cities)"
+	record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_BUILD_CITY)
 
-	return { accepted = true, error_code = "", message = "Built " + city_id + " for " + str(total_cost) + " Elektro" }
+	var max_cities = _max_connected_cities(state)
+	PlantMarket.remove_plants_at_or_below(state, max_cities, load("res://script/instance/rules/game_engine.gd"))
+
+	return {
+		accepted = true,
+		error_code = "",
+		message = summary_text,
+		detail = detail_text,
+		action_type = NetworkProtocol.ACTION_BUILD_CITY,
+		history_recorded = true
+	}
 
 
 static func _handle_pass_phase(state, seat_index):
 	var phase = int(state.phase)
+	var player = state.players[seat_index]
 	if phase == 2:
 		if bool(state.auction.active):
 			return AuctionRules._handle_pass_auction(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
@@ -191,12 +304,20 @@ static func _handle_pass_phase(state, seat_index):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot pass Phase 2 in Round 1" }
 		if not state.auction.round_passed_seats.has(seat_index):
 			state.auction.round_passed_seats.append(seat_index)
+		record_history(state, seat_index, "Passed Phase 2", "No plant bought in Round " + str(state.round_number) + " (" + str(player.elektro) + "E)", "pass_phase")
 		AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
-		return { accepted = true, error_code = "", message = "Passed Phase 2" }
+		return { accepted = true, error_code = "", message = "Passed Phase 2", history_recorded = true }
 	if phase == 5:
 		return BureaucracyRules._handle_power_plants(state, seat_index, { plants = [] }, load("res://script/instance/rules/game_engine.gd"))
+	var summary_text = "Ended Phase 3 (Resource Market)" if phase == 3 else "Ended Phase 4 (Building)"
+	var detail_text = (
+		"Elektro: " + str(player.elektro) + "E; stored: " + _format_stored_resources(player.stored_resources)
+		if phase == 3
+		else "Cities: " + str(player_city_count(player)) + "; Elektro: " + str(player.elektro) + "E"
+	)
+	record_history(state, seat_index, summary_text, detail_text, "pass_phase")
 	_advance_reverse_or_forward_turn(state)
-	return { accepted = true, error_code = "", message = "Ended turn in Phase " + str(phase) }
+	return { accepted = true, error_code = "", message = summary_text, history_recorded = true }
 
 static func _advance_reverse_or_forward_turn(state):
 	var phase = int(state.phase)
@@ -223,7 +344,7 @@ static func _advance_reverse_or_forward_turn(state):
 			return
 		BureaucracyRules._restock_resources_and_cycle_market(state, load("res://script/instance/rules/game_engine.gd"))
 		state.round_number = int(state.round_number) + 1
-		determine_player_order(state)
+		determine_player_order(state, true)
 		state.phase = 2
 		state.active_turn_position = 0
 		state.auction.bought_this_round = []

@@ -20,6 +20,7 @@ var _pass_button = null
 
 var _current_game_state = null
 var _restricted_seat_index = -1
+var _read_only = false
 var _pending_cart = {
 	"coal": 0,
 	"oil": 0,
@@ -131,6 +132,9 @@ func _unhandled_input(event):
 func set_restricted_seat_index(seat_index):
 	_restricted_seat_index = int(seat_index)
 
+func set_read_only(read_only):
+	_read_only = bool(read_only)
+
 func set_state(game_state):
 	_current_game_state = game_state
 	_reset_cart()
@@ -195,7 +199,7 @@ func _on_resource_row_activated(resource_type):
 	var active_seat_index = GameEngine.active_seat(_current_game_state)
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
-	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
+	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	if not is_local_turn:
 		_warning_text = "Cannot add " + resource_type.capitalize() + ": wait for your turn."
 		_refresh_cart_ui()
@@ -263,7 +267,7 @@ func _refresh_cart_ui():
 	var remaining_elektro = player_elektro - max(0, total_cost)
 	var phase = int(_current_game_state.get("phase", 1))
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
-	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
+	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	var badge_texture = VW.Assets.get_ui_texture("elektro_badge")
 
 	if total_count == 0:

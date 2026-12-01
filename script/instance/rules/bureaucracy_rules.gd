@@ -9,60 +9,120 @@ const BUREAUCRACY_PAYOUTS = [
 	105, 112, 118, 124, 129, 134, 138, 142, 145, 148, 150
 ]
 
+static func _frida_standing_rank(state, seat_index, engine):
+	var ranked = []
+	for some_player in state.players:
+		ranked.append({
+			seat_index = int(some_player.seat_index),
+			cities = engine.player_city_count(some_player),
+			top_plant = engine._highest_plant(some_player)
+		})
+	ranked.sort_custom(func(first, second):
+		if first.cities != second.cities:
+			return first.cities > second.cities
+		return first.top_plant > second.top_plant
+	)
+	for rank_index in range(ranked.size()):
+		if int(ranked[rank_index].seat_index) == int(seat_index):
+			return rank_index + 1
+	return 1
+
 static func _handle_power_plants(state, seat_index, parameters, engine):
 	var player = state.players[seat_index]
 	if str(player.control_mode) == "automa_frida":
 		var frida_powered = engine.player_city_count(player)
 		player["last_powered_cities"] = frida_powered
+		var rank = _frida_standing_rank(state, seat_index, engine)
+		var frida_summary = "Powered " + str(frida_powered) + " cities (Rank #" + str(rank) + ")"
+		var frida_detail = "Frida city_score=" + str(frida_powered) + "; top plant #" + str(engine._highest_plant(player)) + "; standing #" + str(rank) + " of " + str(state.players.size())
+		engine.record_history(state, seat_index, frida_summary, frida_detail, "power_plants")
 		engine._advance_reverse_or_forward_turn(state)
-		return { accepted = true, error_code = "", message = "Frida powered " + str(frida_powered) + " cities" }
+		return { accepted = true, error_code = "", message = frida_summary, detail = frida_detail, history_recorded = true }
 	var selected_plants = parameters.get("plants", player.plants)
 	var powered_count = 0
+	var fired_plants = []
+	var fuel_burned = {}
 	for plant_number in selected_plants:
 		if not player.plants.has(int(plant_number)):
 			continue
 		var plant = VW.Database.get_plant(state.deck_id, int(plant_number))
 		if plant == null:
 			continue
-		if _consume_fuel_for_plant(player, plant):
+		var burned = _consume_fuel_for_plant_with_detail(player, plant)
+		if bool(burned.fired):
 			powered_count += int(plant.cities_powered)
+			fired_plants.append("#" + str(plant.number))
+			for fuel_key in burned.used.keys():
+				fuel_burned[fuel_key] = int(fuel_burned.get(fuel_key, 0)) + int(burned.used[fuel_key])
 	var capped_powered = min(powered_count, player.built_cities.size())
 	player["last_powered_cities"] = capped_powered
+	var before_elektro = int(player.elektro)
+	var payout = 0
+	var bonus_note = ""
 	if not bool(state.end_game_triggered):
-		var bonus = 1 if RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_INCOME_PLUS_1) else 0
+		var has_income_bonus = str(player.control_mode) == "automa_robots" and RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_INCOME_PLUS_1)
+		var bonus = 1 if has_income_bonus else 0
 		var payout_index = clamp(capped_powered + bonus, 0, BUREAUCRACY_PAYOUTS.size() - 1)
-		player.elektro += BUREAUCRACY_PAYOUTS[payout_index]
+		payout = BUREAUCRACY_PAYOUTS[payout_index]
+		player.elektro += payout
+		if has_income_bonus:
+			bonus_note = "; Slot 5 [Income +1 Tier]: tier " + str(capped_powered) + " -> " + str(payout_index)
+	var fired_text = ", ".join(fired_plants) if not fired_plants.is_empty() else "none"
+	var burned_parts = []
+	for fuel_key in ["coal", "oil", "garbage", "uranium"]:
+		var count = int(fuel_burned.get(fuel_key, 0))
+		if count > 0:
+			burned_parts.append(str(count) + " " + fuel_key)
+	var burned_text = ", ".join(burned_parts) if not burned_parts.is_empty() else "none"
+	var summary_text = "Powered " + str(capped_powered) + " cities" + (" (end game)" if bool(state.end_game_triggered) else " for +" + str(payout) + "E")
+	var detail_text = "Fired: " + fired_text + "; Fuel burned: " + burned_text + bonus_note + "; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E"
+	engine.record_history(state, seat_index, summary_text, detail_text, "power_plants")
 	engine._advance_reverse_or_forward_turn(state)
-	return { accepted = true, error_code = "", message = "Powered " + str(capped_powered) + " cities" }
+	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
-static func _consume_fuel_for_plant(player, plant):
+static func _consume_fuel_for_plant_with_detail(player, plant):
 	if plant.is_ecological:
-		return true
+		return { fired = true, used = {} }
 	var needed = int(plant.fuel_cost)
 	var stored = player.stored_resources
 	if plant.fuel_type == "hybrid_oil_coal":
 		var oil_avail = int(stored.get("oil", 0))
 		var coal_avail = int(stored.get("coal", 0))
 		if oil_avail + coal_avail < needed:
-			return false
+			return { fired = false, used = {} }
 		var use_oil = min(oil_avail, needed)
+		var use_coal = needed - use_oil
 		stored["oil"] = oil_avail - use_oil
-		stored["coal"] = coal_avail - (needed - use_oil)
-		return true
+		stored["coal"] = coal_avail - use_coal
+		var used_map = {}
+		if use_oil > 0:
+			used_map["oil"] = use_oil
+		if use_coal > 0:
+			used_map["coal"] = use_coal
+		return { fired = true, used = used_map }
 	if plant.fuel_type == "hybrid_oil_garbage":
 		var oil_avail = int(stored.get("oil", 0))
 		var garbage_avail = int(stored.get("garbage", 0))
 		if oil_avail + garbage_avail < needed:
-			return false
+			return { fired = false, used = {} }
 		var use_oil = min(oil_avail, needed)
+		var use_garbage = needed - use_oil
 		stored["oil"] = oil_avail - use_oil
-		stored["garbage"] = garbage_avail - (needed - use_oil)
-		return true
+		stored["garbage"] = garbage_avail - use_garbage
+		var used_map = {}
+		if use_oil > 0:
+			used_map["oil"] = use_oil
+		if use_garbage > 0:
+			used_map["garbage"] = use_garbage
+		return { fired = true, used = used_map }
 	var avail = int(stored.get(plant.fuel_type, 0))
 	if avail < needed:
-		return false
+		return { fired = false, used = {} }
 	stored[plant.fuel_type] = avail - needed
-	return true
+	return { fired = true, used = { str(plant.fuel_type): needed } }
+
+static func _consume_fuel_for_plant(player, plant):
+	return bool(_consume_fuel_for_plant_with_detail(player, plant).fired)
 
 
 static func _restock_resources_and_cycle_market(state, engine):
@@ -72,19 +132,25 @@ static func _restock_resources_and_cycle_market(state, engine):
 	var step_index = clamp(int(state.step) - 1, 0, refill_table.size() - 1)
 	var rates = refill_table[step_index]
 	var resource_names = ["coal", "oil", "garbage", "uranium"]
+	var refill_parts = []
 	for idx in range(4):
 		var resource_type = resource_names[idx]
 		var held = 0
 		for player in state.players:
 			held += int(player.stored_resources.get(resource_type, 0))
+		var before_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
 		ResourceMarket.restock(state.resource_market, resource_type, int(rates[idx]), held)
-	PlantMarket.cycle_bureaucracy_market(state)
+		var after_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
+		refill_parts.append(resource_type + " +" + str(after_stock - before_stock) + " (" + str(after_stock) + ")")
+	engine.record_history(state, -1, "Refilled resource market (Step " + str(state.step) + ")", "Added: " + ", ".join(refill_parts), "resource_refill")
+	PlantMarket.cycle_bureaucracy_market(state, engine)
 
 static func _finalize_phase_four(state, engine):
 	var map_definition = VW.Database.get_map(state.map_id)
 	var count_info = engine._player_count_info(map_definition, state.players.size())
 	var max_cities = engine._max_connected_cities(state)
-	if int(state.step) == 1 and max_cities >= int(count_info.get("step_two_cities", 7)):
+	var step_two_cities = int(count_info.get("step_two_cities", 7))
+	if int(state.step) == 1 and max_cities >= step_two_cities:
 		state.step = 2
 		var combined = []
 		for plant_number in state.actual_market:
@@ -94,14 +160,25 @@ static func _finalize_phase_four(state, engine):
 			if int(plant_number) > 0:
 				combined.append(int(plant_number))
 		combined.sort()
+		var removed_lowest = -1
 		if not combined.is_empty():
-			var lowest = int(combined[0])
-			state.actual_market.erase(lowest)
-			state.futures_market.erase(lowest)
-			PlantMarket.draw_replacement(state, max_cities)
-	PlantMarket.finalize_step_three_if_pending(state)
-	if max_cities >= int(count_info.get("end_game_cities", 17)):
+			removed_lowest = int(combined[0])
+			state.actual_market.erase(removed_lowest)
+			state.futures_market.erase(removed_lowest)
+		engine.record_history(
+			state,
+			-1,
+			"Step 2 triggered",
+			"Max cities reached " + str(max_cities) + " (threshold " + str(step_two_cities) + ")" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else ""),
+			"step_two"
+		)
+		if removed_lowest > 0:
+			PlantMarket.draw_replacement(state, max_cities, engine)
+	PlantMarket.finalize_step_three_if_pending(state, engine)
+	var end_game_cities = int(count_info.get("end_game_cities", 17))
+	if max_cities >= end_game_cities and not bool(state.end_game_triggered):
 		state.end_game_triggered = true
+		engine.record_history(state, -1, "End game triggered", "Max cities reached " + str(max_cities) + " (threshold " + str(end_game_cities) + "); final Bureaucracy next", "end_game_trigger")
 
 static func _finalize_end_game(state, engine):
 	var standings = []
@@ -123,3 +200,9 @@ static func _finalize_end_game(state, engine):
 	)
 	state.finished = true
 	state.standings = standings
+	if not standings.is_empty():
+		var standing_parts = []
+		for rank_index in range(standings.size()):
+			var entry = standings[rank_index]
+			standing_parts.append(str(rank_index + 1) + ". " + str(entry.player_name) + " (" + str(entry.powered_cities) + " powered, " + str(entry.elektro) + "E)")
+		engine.record_history(state, -1, "Match finished: " + str(standings[0].player_name) + " wins!", ", ".join(standing_parts), "end_game")

@@ -25,11 +25,15 @@ var _current_bid_base = 0
 var _active_player_elektro = 0
 var _is_local_turn = false
 var _restricted_seat_index = -1
+var _read_only = false
 var _deck_id = "base_game"
 var _game_state = null
 
 func set_restricted_seat_index(seat_index):
 	_restricted_seat_index = int(seat_index)
+
+func set_read_only(read_only):
+	_read_only = bool(read_only)
 
 func _ready():
 	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
@@ -330,7 +334,7 @@ func set_state(game_state):
 	var players = game_state.get("players", [])
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
-	var is_local_turn = active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
+	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	var surcharge = GameEngine._frida_surcharge_for_human(game_state) if phase == 2 and not auction_active else 0
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 

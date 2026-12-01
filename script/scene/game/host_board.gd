@@ -110,7 +110,7 @@ func _build_gui():
 
 	var rules_button = VW.Chrome.styled_button("Rules & Log", 14)
 	rules_button.custom_minimum_size = Vector2(124, 36)
-	rules_button.pressed.connect(func(): RulesReferenceModal.open_modal(self, _game_state))
+	rules_button.pressed.connect(func(): RulesReferenceModal.open_modal(self, _game_state, _active_seat()))
 	top_buttons_row.add_child(rules_button)
 
 	var menu_button = VW.Chrome.styled_button("Main Menu (Pause)", 14)
@@ -495,6 +495,8 @@ func _provide_network_state(seat_index):
 		})
 	var history = _game_state.get("history", [])
 	var recent_history = history.slice(max(0, history.size() - 25), history.size())
+	var structured_history = _game_state.get("structured_history", [])
+	var recent_structured = structured_history.slice(max(0, structured_history.size() - 60), structured_history.size())
 	var public_state = {
 		host_title = str(_game_state.get("title", "Watt Web Match")),
 		game_id = str(_game_state.get("game_id", "")),
@@ -514,6 +516,7 @@ func _provide_network_state(seat_index):
 		finished = bool(_game_state.get("finished", false)),
 		standings = _game_state.get("standings", []).duplicate(true),
 		history = recent_history,
+		structured_history = recent_structured,
 		seats = seats_roster,
 		players = public_players
 	}

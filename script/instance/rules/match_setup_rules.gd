@@ -113,6 +113,8 @@ static func create_match(config):
 			any_plant_sold_this_round = false
 		},
 		phase_done_seats = [],
+		history = [],
+		structured_history = [],
 		end_game_triggered = false,
 		finished = false,
 		standings = []

@@ -33,6 +33,8 @@ const ERROR_INVALID_PHASE = "INVALID_PHASE"
 const ERROR_INSUFFICIENT_ELEKTRO = "INSUFFICIENT_ELEKTRO"
 const ERROR_ILLEGAL_ACTION = "ILLEGAL_ACTION"
 
+const SPECTATOR_SEAT_INDEX = -2
+
 static func is_valid_action_name(action_name):
 	return VALID_ACTIONS.has(str(action_name))
 

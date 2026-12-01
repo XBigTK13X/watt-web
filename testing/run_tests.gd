@@ -34,6 +34,8 @@ func _run_all():
 	_test_multi_gamepad_input()
 	_test_audio_music_cycling()
 	_test_orientation_and_responsive_config()
+	_test_structured_logging_and_automa_explanations()
+	_test_spectator_client()
 
 	print("Headless suite finished with " + str(_failures) + " failure(s).")
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -437,3 +439,235 @@ func _test_orientation_and_responsive_config():
 					all_inside = false
 					break
 			_assert_true(all_inside, "ClientMapView auto-fit frames active cities inside safe bounds for " + map_id + " at " + str(viewport_size))
+
+func _test_structured_logging_and_automa_explanations():
+	VW.EventLog.clear_history()
+	var human_match = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	GameEngine.apply_action(human_match, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4, bid = 4 })
+	GameEngine.apply_action(human_match, 1, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	GameEngine.apply_action(human_match, 1, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 5, bid = 5 })
+	var map_def = VW.Database.get_map("germany")
+	var first_city = ""
+	for city_id in map_def.cities.keys():
+		if human_match.active_regions.has(map_def.cities[city_id].region_id):
+			first_city = city_id
+			break
+	var round_one_guard = 0
+	var built_one = false
+	while int(human_match.round_number) == 1 and round_one_guard < 30:
+		round_one_guard += 1
+		var seat = GameEngine.active_seat(human_match)
+		var phase = int(human_match.phase)
+		if phase == 3:
+			GameEngine.apply_action(human_match, seat, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 2 })
+			GameEngine.apply_action(human_match, seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+		elif phase == 4:
+			if not built_one:
+				GameEngine.apply_action(human_match, seat, NetworkProtocol.ACTION_BUILD_CITY, { city_id = first_city })
+				built_one = true
+			GameEngine.apply_action(human_match, seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+		elif phase == 5:
+			var player_plants = human_match.players[seat].plants
+			GameEngine.apply_action(human_match, seat, NetworkProtocol.ACTION_POWER_PLANTS, { plants = player_plants })
+
+	var human_logs = human_match.get("structured_history", [])
+	var has_auction_detail = false
+	var has_resource_detail = false
+	var has_build_detail = false
+	var has_power_detail = false
+	var has_refill_detail = false
+	for entry in human_logs:
+		var summary_text = str(entry.get("summary", ""))
+		var detail_text = str(entry.get("detail", ""))
+		if str(entry.get("action_type", "")) == "auction_won" and detail_text.contains("Elektro remaining"):
+			has_auction_detail = true
+		if str(entry.get("action_type", "")) == NetworkProtocol.ACTION_BUY_RESOURCE and detail_text.contains("Units:") and detail_text.contains("->"):
+			has_resource_detail = true
+		if str(entry.get("action_type", "")) == NetworkProtocol.ACTION_BUILD_CITY and detail_text.contains("Connection") and detail_text.contains("Slot"):
+			has_build_detail = true
+		if str(entry.get("action_type", "")) == "power_plants" and detail_text.contains("Fired:") and detail_text.contains("Fuel burned:"):
+			has_power_detail = true
+		if str(entry.get("action_type", "")) == "resource_refill" and summary_text.contains("Refilled resource market"):
+			has_refill_detail = true
+	_assert_true(has_auction_detail, "Structured log records auction win and Elektro remaining")
+	_assert_true(has_resource_detail, "Structured log records Phase 3 unit prices and Elektro delta")
+	_assert_true(has_build_detail, "Structured log records Phase 4 connection + slot + total cost")
+	_assert_true(has_power_detail, "Structured log records Phase 5 fired plants and fuel burned")
+	_assert_true(has_refill_detail, "Structured log records system resource refill")
+	_assert_true(not VW.EventLog.get_structured_history().is_empty(), "VW.EventLog stores structured entries")
+
+	var frida_match = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Frida L", color = "purple", control_mode = "automa_frida" },
+			{ player_name = "Human", color = "red", control_mode = "local" },
+			{ player_name = "Frida R", color = "green", control_mode = "automa_frida" }
+		]
+	})
+	var frida_guard = 0
+	while int(frida_match.round_number) <= 2 and frida_guard < 120:
+		frida_guard += 1
+		if AutomaController.take_turn_if_automa(frida_match):
+			continue
+		var seat = GameEngine.active_seat(frida_match)
+		var phase = int(frida_match.phase)
+		if phase == 2:
+			if bool(frida_match.auction.active):
+				GameEngine.apply_action(frida_match, seat, NetworkProtocol.ACTION_PASS_AUCTION, {})
+			elif int(frida_match.round_number) == 1:
+				var plant_num = int(frida_match.actual_market[0])
+				GameEngine.apply_action(frida_match, seat, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = plant_num })
+			else:
+				GameEngine.apply_action(frida_match, seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+		elif phase == 3 or phase == 4:
+			GameEngine.apply_action(frida_match, seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+		elif phase == 5:
+			GameEngine.apply_action(frida_match, seat, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [] })
+	var frida_p2 = false
+	var frida_p3 = false
+	var frida_p4 = false
+	var frida_p5 = false
+	for entry in frida_match.get("structured_history", []):
+		if str(entry.get("control_mode", "")) != "automa_frida":
+			continue
+		var detail_text = str(entry.get("detail", ""))
+		var phase_num = int(entry.get("phase", 0))
+		if phase_num == 2 and detail_text.contains("Card ") and (detail_text.contains("(Left)") or detail_text.contains("(Right)")):
+			frida_p2 = true
+		elif phase_num == 3 and detail_text.contains("Card ") and detail_text.contains("mode="):
+			frida_p3 = true
+		elif phase_num == 4 and detail_text.contains("Card ") and detail_text.contains("dir="):
+			frida_p4 = true
+		elif phase_num == 5 and detail_text.contains("standing #"):
+			frida_p5 = true
+	_assert_true(frida_p2 and frida_p3 and frida_p4 and frida_p5, "Frida logs card ID, side, reasoning, and outcomes across Phases 2-5")
+
+	var robot_match = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{
+				player_name = "Robot Alpha",
+				color = "red",
+				control_mode = "automa_robots",
+				robot_profile = {
+					first_city = RobotsExpansion.FIRST_CITY_RANDOM_CHOICE,
+					auction = RobotsExpansion.AUCTION_CHEAPEST_RESOURCES,
+					resource = RobotsExpansion.RESOURCE_ODD_NORMAL_EVEN_ALL,
+					build = RobotsExpansion.BUILD_STEP_1_2_3,
+					ability = RobotsExpansion.ABILITY_START_100_ELEKTRO
+				}
+			},
+			{
+				player_name = "Robot Beta",
+				color = "blue",
+				control_mode = "automa_robots",
+				robot_profile = {
+					first_city = RobotsExpansion.FIRST_CITY_LAST_CHOICE,
+					auction = RobotsExpansion.AUCTION_MOST_CITIES,
+					resource = RobotsExpansion.RESOURCE_NORMAL_AND_UNDER_5,
+					build = RobotsExpansion.BUILD_ONLY_SUPPLIED,
+					ability = RobotsExpansion.ABILITY_HALF_BID
+				}
+			},
+			{
+				player_name = "Robot Gamma",
+				color = "green",
+				control_mode = "automa_robots",
+				robot_profile = {
+					first_city = RobotsExpansion.FIRST_CITY_PLAYERS_CHOICE,
+					auction = RobotsExpansion.AUCTION_HIGHEST_NUMBER,
+					resource = RobotsExpansion.RESOURCE_NORMAL_AND_LEAST_AVAILABLE,
+					build = RobotsExpansion.BUILD_ALL_CITIES,
+					ability = RobotsExpansion.ABILITY_INCOME_PLUS_1
+				}
+			}
+		]
+	})
+	var robot_guard = 0
+	while int(robot_match.round_number) <= 2 and robot_guard < 160:
+		robot_guard += 1
+		if not AutomaController.take_turn_if_automa(robot_match):
+			break
+	var robot_p2 = false
+	var robot_p3 = false
+	var robot_p4 = false
+	var robot_ability_start = false
+	for entry in robot_match.get("structured_history", []):
+		if str(entry.get("control_mode", "")) != "automa_robots":
+			continue
+		var detail_text = str(entry.get("detail", ""))
+		if detail_text.contains("Slot 5 [Start with 100 Elektro]"):
+			robot_ability_start = true
+		if detail_text.contains("Slot 2 ["):
+			robot_p2 = true
+		if detail_text.contains("Slot 3 ["):
+			robot_p3 = true
+		if detail_text.contains("Slot 4 ["):
+			robot_p4 = true
+	_assert_true(robot_ability_start and robot_p2 and robot_p3 and robot_p4, "Robots log Slot 2-5 tile names and reasoning across Phases 2-5")
+
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var host_board = HostBoard.new()
+	host_board._game_state = robot_match
+	var seat_payload = host_board._provide_network_state(0)
+	_assert_true(seat_payload.public_state.has("structured_history") and not seat_payload.public_state.structured_history.is_empty(), "Host state sync payload includes structured_history")
+	var RulesReferenceModal = load("res://script/instance/ui/rules_reference_modal.gd")
+	var modal = RulesReferenceModal.open_modal(self, seat_payload.public_state, 0)
+	_assert_true(modal._log_container.get_child_count() > 0, "RulesReferenceModal renders grouped structured log entries")
+	modal._active_filter = "automa"
+	modal._render_log_entries()
+	_assert_true(modal._log_container.get_child_count() > 0, "RulesReferenceModal Automa filter renders automa entries")
+	modal.queue_free()
+	host_board.queue_free()
+
+func _test_spectator_client():
+	VW.Network.stop_network()
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var host_board = HostBoard.new()
+	host_board._game_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Host Seat", color = "red", control_mode = "local" },
+			{ player_name = "Remote Seat", color = "blue", control_mode = "local" }
+		]
+	})
+	VW.Network.mode = VW.Network.Mode.HOST
+	VW.Network.seat_registry.configure_seats(host_board._game_state.players)
+	VW.Network.set_state_provider(Callable(host_board, "_provide_network_state"))
+	VW.Network.set_action_validator(Callable(host_board, "_validate_and_apply_network_action"))
+
+	var ack = VW.Network.handle_host_message(301, NetworkProtocol.build_handshake("spectator-dev", "Tablet Spectator"))
+	_assert_true(int(ack.get("seat_index", -99)) == -1, "Spectator handshake starts unassigned")
+
+	var spectator_assigned = VW.Network.handle_host_message(301, NetworkProtocol.build_seat_claim(NetworkProtocol.SPECTATOR_SEAT_INDEX))
+	_assert_true(bool(spectator_assigned.get("accepted", false)) and int(spectator_assigned.get("seat_index", 0)) == NetworkProtocol.SPECTATOR_SEAT_INDEX, "Client can join as spectator")
+	_assert_true(VW.Network.seat_registry.get_seat_for_peer(301) == null, "Spectator does not occupy any player seat")
+
+	var denied_action = VW.Network.handle_host_message(301, NetworkProtocol.build_action_request("req_spec_1", NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 }, 0))
+	_assert_true(not bool(denied_action.get("accepted", true)) and str(denied_action.get("error_code", "")) == NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "Spectator action request is rejected")
+
+	var state_payload = host_board._provide_network_state(-1)
+	var ClientScreen = load("res://script/scene/game/client_screen.gd")
+	var client_screen = ClientScreen.new()
+	add_child(client_screen)
+	client_screen.apply_state(state_payload.public_state, { spectator = true, seat_index = NetworkProtocol.SPECTATOR_SEAT_INDEX, legal_actions = [] })
+	_assert_true(client_screen._plant_market_panel._read_only and client_screen._resource_market_panel._read_only, "Spectator ClientScreen locks Plant and Resource markets to read-only")
+	_assert_true(client_screen._plant_market_panel._actual_row.get_child_count() == 4, "Spectator ClientScreen displays full actual plant market")
+	_assert_true(client_screen._dashboard_view._status_label.text.begins_with("Spectator (Read-Only)"), "Spectator Dashboard displays Spectator Read-Only status")
+	client_screen.queue_free()
+
+	VW.Network.stop_network()
+	host_board.queue_free()

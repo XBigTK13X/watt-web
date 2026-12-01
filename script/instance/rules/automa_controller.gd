@@ -109,112 +109,180 @@ static func _has_eligible_humans_in_phase_two(state):
 				return true
 	return false
 
-static func _frida_claim_plant_directly(state, seat_index, plant_number):
+static func _frida_side_label(side):
+	return "Left" if int(side) == 0 else "Right"
+
+static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_prefix = ""):
 	var player = state.players[seat_index]
+	var stack_note = ""
 	if player.plants.is_empty():
 		player.plants.append(plant_number)
+		stack_note = "placed on top (first plant)"
 	elif plant_number > int(player.plants[0]):
 		player.plants.push_front(plant_number)
+		stack_note = "placed on top of stack"
 	else:
 		player.plants.insert(1, plant_number)
+		stack_note = "tucked underneath top plant #" + str(player.plants[0])
+	var discarded_plant = -1
 	if player.plants.size() > 3:
-		player.plants.pop_back()
+		discarded_plant = int(player.plants.pop_back())
+		stack_note += "; discarded bottom Plant #" + str(discarded_plant) + " (3-plant limit)"
 	state.actual_market.erase(plant_number)
-	PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state))
 	state.auction.bought_this_round.append(seat_index)
 	state.auction.any_plant_sold_this_round = true
 	state.auction["last_winner_seat"] = seat_index
-	GameEngine.record_history(state, seat_index, "Claimed Plant #" + str(plant_number))
+	var detail_text = (reason_prefix + "; " if reason_prefix != "" else "") + stack_note + "; stack: " + str(player.plants)
+	GameEngine.record_history(state, seat_index, "Claimed Plant #" + str(plant_number), detail_text, "frida_claim")
+	PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state), load("res://script/instance/rules/game_engine.gd"))
 	GameEngine._advance_phase_two_turn(state)
 
 static func _act_frida(state, seat_index):
 	var phase_cards = _draw_frida_round_cards(state)
 	var side = _frida_side_for_seat(state, seat_index)
+	var side_label = _frida_side_label(side)
 	var phase = int(state.phase)
 	var player = state.players[seat_index]
 
 	if phase == 2:
 		if bool(state.auction.active):
-			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_AUCTION, {})
+			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_AUCTION, {
+				_log_detail = "Frida (" + side_label + ") never outbids in active auctions"
+			})
 			return true
 		var market_size = state.actual_market.size() + state.futures_market.size()
+		var auction_card = phase_cards[0] if not phase_cards.is_empty() else {}
+		var card_id = str(auction_card.get("id", "none"))
 		if phase_cards.is_empty() or market_size <= 3:
 			if not state.auction.round_passed_seats.has(seat_index):
 				state.auction.round_passed_seats.append(seat_index)
-			GameEngine.record_history(state, seat_index, "Passed Phase 2")
+			GameEngine.record_history(
+				state,
+				seat_index,
+				"Passed Phase 2",
+				"Card " + card_id + " (" + side_label + "): market size " + str(market_size) + " <= 3, so Frida passes",
+				"frida_pass"
+			)
 			GameEngine._advance_phase_two_turn(state)
 			return true
-		var auction_card = phase_cards[0]
 		var market_choice = int(auction_card.get("market1" if side == 0 else "market2", -1))
 		var ante = int(auction_card.get("ante1" if side == 0 else "ante2", 0))
 		if market_choice > 0 and not state.actual_market.is_empty():
 			var idx = clamp(market_choice - 1, 0, state.actual_market.size() - 1)
 			var candidate = int(state.actual_market[idx])
+			var card_prefix = "Card " + card_id + " (" + side_label + "): market" + str(side + 1) + "=" + str(market_choice) + ", ante" + str(side + 1) + "=" + str(ante)
 			if int(state.round_number) == 1 or not _has_eligible_humans_in_phase_two(state):
-				_frida_claim_plant_directly(state, seat_index, candidate)
+				var claim_reason = "Round 1 direct claim" if int(state.round_number) == 1 else "direct claim (no eligible humans)"
+				_frida_claim_plant_directly(state, seat_index, candidate, card_prefix + "; " + claim_reason)
 			else:
+				var opening_bid = candidate + ante
 				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
 					plant_number = candidate,
-					bid = candidate + ante
+					bid = opening_bid,
+					_log_summary = "Opened auction on Plant #" + str(candidate) + " at " + str(opening_bid) + "E",
+					_log_detail = card_prefix + "; opening bid " + str(candidate) + "+" + str(ante) + "=" + str(opening_bid) + "E"
 				})
 			return true
 		if not state.auction.round_passed_seats.has(seat_index):
 			state.auction.round_passed_seats.append(seat_index)
-		GameEngine.record_history(state, seat_index, "Passed Phase 2")
+		GameEngine.record_history(
+			state,
+			seat_index,
+			"Passed Phase 2",
+			"Card " + card_id + " (" + side_label + "): market" + str(side + 1) + "=" + str(market_choice) + ", ante" + str(side + 1) + "=" + str(ante) + " -> no purchase",
+			"frida_pass"
+		)
 		GameEngine._advance_phase_two_turn(state)
 		return true
 
 	if phase == 3:
 		var removed_summary = []
+		var plant_notes = []
+		var card_id = "?"
+		var resource_mode = 0
 		if phase_cards.size() >= 2:
 			var resource_card = phase_cards[1]
-			var resource_mode = int(resource_card.get("resource1" if side == 0 else "resource2", 0))
+			card_id = str(resource_card.get("id", "?"))
+			resource_mode = int(resource_card.get("resource1" if side == 0 else "resource2", 0))
 			if resource_mode > 0:
 				var removed_counts = {}
 				for plant_idx in range(player.plants.size()):
 					var plant = VW.Database.get_plant(state.deck_id, int(player.plants[plant_idx]))
-					if plant == null or plant.is_ecological:
+					if plant == null:
+						continue
+					if plant.is_ecological:
+						plant_notes.append("#" + str(plant.number) + " (ecological)")
 						continue
 					var multiplier = 2 if (resource_mode == 2 and plant_idx == 0) else 1
 					var needed = int(plant.fuel_cost) * multiplier
 					var chosen_fuel = ""
+					var tie_note = ""
 					if plant.is_hybrid:
 						var coal_price = ResourceMarket.next_unit_price(state.resource_market, "coal")
 						var oil_price = ResourceMarket.next_unit_price(state.resource_market, "oil")
 						if coal_price >= 0 and (oil_price < 0 or coal_price <= oil_price):
 							chosen_fuel = "coal"
+							tie_note = " (hybrid: coal " + str(coal_price) + "E <= oil " + (str(oil_price) + "E" if oil_price >= 0 else "empty") + ")"
 						elif oil_price >= 0:
 							chosen_fuel = "oil"
+							tie_note = " (hybrid: oil " + str(oil_price) + "E < coal " + (str(coal_price) + "E" if coal_price >= 0 else "empty") + ")"
 					else:
 						chosen_fuel = str(plant.fuel_type)
+					var taken = 0
 					if chosen_fuel != "":
 						for _unit in range(needed):
 							if ResourceMarket.buy_one(state.resource_market, chosen_fuel) < 0:
 								break
+							taken += 1
 							removed_counts[chosen_fuel] = int(removed_counts.get(chosen_fuel, 0)) + 1
+					plant_notes.append("#" + str(plant.number) + " needs " + str(needed) + " " + (chosen_fuel if chosen_fuel != "" else str(plant.fuel_type)) + ", took " + str(taken) + tie_note)
 				for fuel_key in removed_counts.keys():
 					removed_summary.append(str(removed_counts[fuel_key]) + " " + fuel_key)
-		if not removed_summary.is_empty():
-			GameEngine.record_history(state, seat_index, "Removed " + ", ".join(removed_summary) + " from market")
-		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_PHASE, {})
+		var mode_desc = "none" if resource_mode == 0 else ("normal" if resource_mode == 1 else "double top plant")
+		var removed_text = ", ".join(removed_summary) if not removed_summary.is_empty() else "none"
+		var plants_text = "; ".join(plant_notes) if not plant_notes.is_empty() else "no fuel needed"
+		var summary_text = "Removed " + removed_text + " from market" if not removed_summary.is_empty() else "Removed no resources from market"
+		var detail_text = "Card " + card_id + " (" + side_label + "): mode=" + str(resource_mode) + " (" + mode_desc + "); " + plants_text
+		GameEngine.record_history(state, seat_index, summary_text, detail_text, "frida_resources")
+		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 4:
+		var card_id = "?"
+		var direction = "n"
+		var build_count = 0
+		var step_notes = []
+		var built_names = []
+		var fallback_count = 0
 		if phase_cards.size() >= 3:
 			var build_card = phase_cards[2]
-			var direction = str(build_card.get("compass_direction_1" if side == 0 else "compass_direction_2", "n"))
-			var build_count = int(build_card.get("build1" if side == 0 else "build2", 1))
+			card_id = str(build_card.get("id", "?"))
+			direction = str(build_card.get("compass_direction_1" if side == 0 else "compass_direction_2", "n"))
+			build_count = int(build_card.get("build1" if side == 0 else "build2", 1))
 			for _step in range(build_count):
-				var target_city = _pick_frida_city(state, seat_index, direction)
+				var pick = _pick_frida_city_with_reason(state, seat_index, direction)
+				var target_city = str(pick.city_id)
+				var pick_reason = str(pick.reason)
 				if target_city == "":
 					player["city_score"] = int(player.get("city_score", player.built_cities.size())) + 1
+					fallback_count += 1
+					step_notes.append(pick_reason + " -> +1 city_score (" + str(player["city_score"]) + ")")
 					continue
 				var build_result = GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_BUILD_CITY, { city_id = target_city })
 				if not build_result.accepted:
 					player["city_score"] = int(player.get("city_score", player.built_cities.size())) + 1
+					fallback_count += 1
+					step_notes.append(target_city.capitalize() + " rejected -> +1 city_score (" + str(player["city_score"]) + ")")
 					continue
 				state.frida_state.build_targets[str(seat_index)] = target_city
-		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_PHASE, {})
+				built_names.append(target_city.capitalize())
+				step_notes.append("built " + target_city.capitalize() + " (" + pick_reason + ")")
+		var phase_summary = "Built " + ", ".join(built_names) if not built_names.is_empty() else ("Gained +" + str(fallback_count) + " city score (fallback)" if fallback_count > 0 else "Built no cities")
+		if not built_names.is_empty() and fallback_count > 0:
+			phase_summary += " + " + str(fallback_count) + " fallback"
+		var phase_detail = "Card " + card_id + " (" + side_label + "): dir=" + direction.to_upper() + ", count=" + str(build_count) + "; " + ("; ".join(step_notes) if not step_notes.is_empty() else "no build card")
+		GameEngine.record_history(state, seat_index, phase_summary, phase_detail, "frida_build")
+		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 5:
@@ -233,16 +301,19 @@ static func _clockwise_angle_offset(from_vec, dir_vec):
 	return diff
 
 static func _pick_frida_city(state, seat_index, direction):
+	return str(_pick_frida_city_with_reason(state, seat_index, direction).city_id)
+
+static func _pick_frida_city_with_reason(state, seat_index, direction):
 	var map_definition = VW.Database.get_map(state.map_id)
 	if map_definition == null:
-		return ""
+		return { city_id = "", reason = "missing map definition" }
 	var player = state.players[seat_index]
 	var dir_vec = DIRECTION_VECTORS.get(direction, Vector2(0.0, -1.0))
 
 	if player.built_cities.is_empty():
 		var start_city = str(map_definition.automa_start_cities.get(direction, ""))
 		if start_city != "" and MapGraph.city_build_cost(map_definition, state, seat_index, start_city) >= 0:
-			return start_city
+			return { city_id = start_city, reason = "starting city for " + direction.to_upper() }
 		var center = Vector2.ZERO
 		var count = 0
 		for city_id in map_definition.cities.keys():
@@ -263,7 +334,9 @@ static func _pick_frida_city(state, seat_index, direction):
 			if score > best_score:
 				best_score = score
 				best_city = city_id
-		return best_city
+		if best_city == "":
+			return { city_id = "", reason = "no legal starting city" }
+		return { city_id = best_city, reason = "opposite-edge fallback from " + direction.to_upper() }
 
 	var anchor = str(state.frida_state.build_targets.get(str(seat_index), player.built_cities[player.built_cities.size() - 1]))
 	var visited = {}
@@ -272,7 +345,7 @@ static func _pick_frida_city(state, seat_index, direction):
 	while not queue.is_empty():
 		var current_id = queue.pop_front()
 		if current_id != anchor and MapGraph.city_build_cost(map_definition, state, seat_index, current_id) >= 0:
-			return current_id
+			return { city_id = current_id, reason = "clockwise " + direction.to_upper() + " from anchor " + anchor.capitalize() }
 		var current_pos = map_definition.cities[current_id].position
 		var edges = map_definition.adjacency.get(current_id, []).duplicate()
 		edges.sort_custom(func(edge_a, edge_b):
@@ -291,59 +364,117 @@ static func _pick_frida_city(state, seat_index, direction):
 				continue
 			visited[neighbor_id] = true
 			queue.append(neighbor_id)
-	return ""
+	return { city_id = "", reason = "no legal city from anchor " + anchor.capitalize() }
+
+static func _format_fuel_counts(counts_map):
+	var parts = []
+	for fuel_key in ["coal", "oil", "garbage", "uranium"]:
+		var count = int(counts_map.get(fuel_key, 0))
+		if count > 0:
+			parts.append(str(count) + " " + fuel_key)
+	return ", ".join(parts) if not parts.is_empty() else "none"
 
 static func _act_robots(state, seat_index):
 	var player = state.players[seat_index]
+	var profile = player.get("robot_profile", {})
 	var phase = int(state.phase)
 	if phase == 2:
+		var auction_tile = str(profile.get("auction", RobotsExpansion.AUCTION_CHEAPEST_RESOURCES))
+		var auction_label = RobotsExpansion.tile_label(auction_tile)
+		var has_half_bid = RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_HALF_BID)
+		var half_bid_note = "; Slot 5 [Half Bid] active" if has_half_bid else ""
 		if bool(state.auction.active):
 			var plant_number = int(state.auction.plant_number)
 			var next_bid = int(state.auction.current_bid) + 1
 			var candidates = RobotsExpansion.filter_auction_candidates(state, player)
 			var max_cap = RobotsExpansion.max_bid_for_plant(state, player, plant_number)
+			var cap_desc = RobotsExpansion.bid_cap_description(state, player, plant_number)
 			var cost = RobotsExpansion.effective_bid_cost(player, next_bid)
 			if candidates.has(plant_number) and next_bid <= max_cap and int(player.elektro) >= cost:
-				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PLACE_BID, { amount = next_bid })
+				var bid_detail = "Slot 2 [" + auction_label + "]: Plant #" + str(plant_number) + " in candidates; cap " + cap_desc + "; pays " + str(cost) + "E" + half_bid_note
+				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PLACE_BID, {
+					amount = next_bid,
+					_log_detail = bid_detail
+				})
 			else:
-				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_AUCTION, {})
+				var pass_reason = "not in candidates " + str(candidates) if not candidates.has(plant_number) else ("next bid " + str(next_bid) + "E > cap " + cap_desc if next_bid > max_cap else "need " + str(cost) + "E, have " + str(player.elektro) + "E")
+				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_AUCTION, {
+					_log_detail = "Slot 2 [" + auction_label + "]: " + pass_reason + half_bid_note
+				})
 			return true
+		var power_cap = RobotsExpansion.total_power_capacity(state, player)
+		var city_threshold = player.built_cities.size() + 2
+		var candidates = RobotsExpansion.filter_auction_candidates(state, player)
 		var target_plant = RobotsExpansion.select_auction_target(state, player)
 		if target_plant > 0:
-			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = target_plant })
+			var cap_desc = RobotsExpansion.bid_cap_description(state, player, target_plant)
+			var opening_cost = RobotsExpansion.effective_bid_cost(player, target_plant)
+			var open_detail = "Slot 2 [" + auction_label + "]: capacity " + str(power_cap) + " < " + str(city_threshold) + "; picked #" + str(target_plant) + " from " + str(candidates) + "; cap " + cap_desc + "; min cost " + str(opening_cost) + "E" + half_bid_note
+			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
+				plant_number = target_plant,
+				_log_detail = open_detail
+			})
 			return true
 		if int(state.round_number) == 1 and not state.actual_market.is_empty():
 			var fallback = int(state.actual_market[0])
 			if RobotsExpansion.effective_bid_cost(player, fallback) <= int(player.elektro):
-				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = fallback })
+				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
+					plant_number = fallback,
+					_log_detail = "Slot 2 [" + auction_label + "]: Round 1 mandatory fallback to lowest Plant #" + str(fallback) + half_bid_note
+				})
 				return true
-		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_PHASE, {})
+		if not state.auction.round_passed_seats.has(seat_index):
+			state.auction.round_passed_seats.append(seat_index)
+		var skip_reason = "power capacity " + str(power_cap) + " >= cities+2 (" + str(city_threshold) + ")" if power_cap >= city_threshold else "no affordable/upgrade candidates in " + str(state.actual_market)
+		GameEngine.record_history(state, seat_index, "Passed Phase 2", "Slot 2 [" + auction_label + "]: " + skip_reason, "robot_pass")
+		GameEngine._advance_phase_two_turn(state)
 		return true
 
 	if phase == 3:
-		var before_stored = player.stored_resources.duplicate(true)
-		RobotsExpansion.execute_phase_three(state, player)
-		var bought_parts = []
-		for fuel_key in ["coal", "oil", "garbage", "uranium"]:
-			var delta = int(player.stored_resources.get(fuel_key, 0)) - int(before_stored.get(fuel_key, 0))
-			if delta > 0:
-				bought_parts.append(str(delta) + " " + fuel_key)
-		if not bought_parts.is_empty():
-			GameEngine.record_history(state, seat_index, "Bought " + ", ".join(bought_parts))
-		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_PHASE, {})
+		var resource_tile = str(profile.get("resource", RobotsExpansion.RESOURCE_NORMAL))
+		var resource_label = RobotsExpansion.tile_label(resource_tile)
+		var report = RobotsExpansion.execute_phase_three_with_report(state, player)
+		var normal_text = _format_fuel_counts(report.normal_bought)
+		var bonus_text = _format_fuel_counts(report.bonus_bought)
+		var total_spent = int(report.total_spent)
+		var summary_text = "Bought fuel for " + str(total_spent) + "E" if total_spent > 0 else "Bought no resources"
+		var detail_parts = ["Slot 3 [" + resource_label + "]"]
+		if str(report.rule_note) != "":
+			detail_parts.append(str(report.rule_note))
+		detail_parts.append("normal: " + normal_text)
+		if bonus_text != "none" or str(report.bonus_note) != "":
+			detail_parts.append("bonus (" + (str(report.bonus_note) if str(report.bonus_note) != "" else "extra") + "): " + bonus_text)
+		detail_parts.append("Elektro: " + str(report.before_elektro) + "E -> " + str(report.after_elektro) + "E")
+		GameEngine.record_history(state, seat_index, summary_text, "; ".join(detail_parts), "robot_resources")
+		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 4:
+		var build_tile = str(profile.get("build", RobotsExpansion.BUILD_ALL_CITIES))
+		var build_label = RobotsExpansion.tile_label(build_tile)
+		var first_city_tile = str(profile.get("first_city", RobotsExpansion.FIRST_CITY_RANDOM_CHOICE))
+		var built_names = []
+		var stop_reason = "completed build loop"
+		var used_slot_label = build_label
 		var guard = 0
 		while guard < 42:
 			guard += 1
-			var target_city = RobotsExpansion.pick_next_city(state, player)
+			var pick = RobotsExpansion.pick_next_city_with_reason(state, player)
+			var target_city = str(pick.city_id)
 			if target_city == "":
+				stop_reason = str(pick.reason)
 				break
+			if str(pick.tile_slot) == "Slot 1":
+				used_slot_label = RobotsExpansion.tile_label(first_city_tile)
 			var res = GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_BUILD_CITY, { city_id = target_city })
 			if not res.accepted:
+				stop_reason = str(res.get("message", "build rejected"))
 				break
-		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_PASS_PHASE, {})
+			built_names.append(target_city.capitalize() + " (" + str(pick.reason) + ")")
+		var summary_text = "Built " + str(built_names.size()) + " city(s)" if not built_names.is_empty() else "Built no cities"
+		var detail_text = "Slot 4 [" + build_label + "]" + (" / Slot 1 [" + used_slot_label + "]" if used_slot_label != build_label else "") + "; " + ("built: " + ", ".join(built_names) + "; " if not built_names.is_empty() else "") + "stopped: " + stop_reason
+		GameEngine.record_history(state, seat_index, summary_text, detail_text, "robot_build")
+		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 5:

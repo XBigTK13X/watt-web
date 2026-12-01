@@ -116,6 +116,57 @@ static func create_random_profiles(robot_count):
 		})
 	return profiles
 
+const TILE_LABELS = {
+	FIRST_CITY_LAST_CHOICE: "First City: Last Choice",
+	FIRST_CITY_RANDOM_CHOICE: "First City: Random Region",
+	FIRST_CITY_EARLY_CHOICE_ALL: "First City: Early Choice All",
+	FIRST_CITY_PLAYERS_CHOICE: "First City: Players' Choice",
+	FIRST_CITY_BIDDING_CHOICE: "First City: Bidding Choice",
+	FIRST_CITY_DECIDING_CHOICE: "First City: Deciding Choice",
+	AUCTION_CHEAPEST_RESOURCES: "Cheapest Resources",
+	AUCTION_FIRST_CHOICE_MIN_BID: "First Choice (Min Bid)",
+	AUCTION_MOST_CITIES: "Most Cities",
+	AUCTION_HIGHEST_NUMBER: "Highest Number",
+	AUCTION_SECOND_SMALLEST: "Second Smallest",
+	AUCTION_ALL_PLANTS: "All Plants (+1E)",
+	RESOURCE_NORMAL_AND_UNDER_5: "Normal + Under 5E",
+	RESOURCE_ALL: "Buy All Possible",
+	RESOURCE_LAST_ALL_ELSE_NORMAL: "Last: Buy All / Else Normal",
+	RESOURCE_NORMAL: "Normal Supply Only",
+	RESOURCE_NORMAL_AND_LEAST_AVAILABLE: "Normal + Least Available",
+	RESOURCE_ODD_NORMAL_EVEN_ALL: "Odd Normal / Even All",
+	BUILD_LAST_PLAYER_CHOOSES: "No Pass-Through Available Cities",
+	BUILD_MAX_FIRST_PLAYER: "Cap at First Human Cities",
+	BUILD_ONLY_SUPPLIED: "Only Supplied Cities",
+	BUILD_STEP1_UNDER_7_NEVER_FIRST: "Never Trigger Step 2",
+	BUILD_STEP_1_2_3: "Build 1/2/3 by Step",
+	BUILD_ALL_CITIES: "Build All Affordable",
+	ABILITY_START_100_ELEKTRO: "Start with 100 Elektro",
+	ABILITY_ALWAYS_LAST_ORDER: "Always Last in Turn Order",
+	ABILITY_HALF_BID: "Half Bid",
+	ABILITY_CITIES_COST_10: "Cities Cost 10E",
+	ABILITY_FIRST_CITY_FREE: "First City Free",
+	ABILITY_INCOME_PLUS_1: "Income +1 Tier"
+}
+
+static func tile_label(tile_id):
+	return str(TILE_LABELS.get(str(tile_id), str(tile_id)))
+
+static func bid_cap_description(state, player, plant_number):
+	var profile = player.get("robot_profile", {})
+	var auction_rule = str(profile.get("auction", AUCTION_CHEAPEST_RESOURCES))
+	var base_num = int(plant_number)
+	if auction_rule == AUCTION_CHEAPEST_RESOURCES:
+		return "#" + str(base_num) + " + 5 = " + str(base_num + 5) + "E"
+	if auction_rule == AUCTION_MOST_CITIES:
+		return "#" + str(base_num) + " + 10 = " + str(base_num + 10) + "E"
+	if auction_rule == AUCTION_HIGHEST_NUMBER:
+		var cities = player.get("built_cities", []).size()
+		return "#" + str(base_num) + " + " + str(cities) + " cities = " + str(base_num + cities) + "E"
+	if auction_rule == AUCTION_ALL_PLANTS:
+		return "#" + str(base_num) + " + 1 = " + str(base_num + 1) + "E"
+	return "min bid #" + str(base_num) + " = " + str(base_num) + "E"
+
 static func has_ability(player, ability_name):
 	var profile = player.get("robot_profile", {})
 	return str(profile.get("ability", "")) == ability_name
@@ -146,8 +197,14 @@ static func select_auction_target(state, player):
 static func execute_phase_three(state, player):
 	RobotPhaseHelpers.execute_phase_three(state, player)
 
+static func execute_phase_three_with_report(state, player):
+	return RobotPhaseHelpers.execute_phase_three_with_report(state, player)
+
 static func pick_next_city(state, player):
 	return RobotPhaseHelpers.pick_next_city(state, player)
+
+static func pick_next_city_with_reason(state, player):
+	return RobotPhaseHelpers.pick_next_city_with_reason(state, player)
 
 static func select_plants_to_power(state, player):
 	return RobotPhaseHelpers.select_plants_to_power(state, player)
