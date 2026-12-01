@@ -535,6 +535,7 @@ func _provide_network_state(seat_index):
 		resource_market = _game_state.get("resource_market", {}).duplicate(true),
 		city_occupancy = _game_state.get("city_occupancy", {}).duplicate(true),
 		auction = _game_state.get("auction", {}).duplicate(true),
+		frida_surcharge = GameEngine._frida_surcharge_for_human(_game_state),
 		finished = bool(_game_state.get("finished", false)),
 		standings = _game_state.get("standings", []).duplicate(true),
 		history = recent_history,

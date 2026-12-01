@@ -76,6 +76,7 @@ func _rebuild_nodes():
 		var name_color = Color(0.95, 0.92, 0.85) if not is_buildable else Color(0.55, 0.96, 0.62)
 
 		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(100, 40), border_color, name_color, step)
+		hit_button.disabled = not is_buildable
 		hit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if is_buildable else Control.CURSOR_ARROW
 		if is_buildable:
 			hit_button.pressed.connect(func(): city_selected.emit(city_id))

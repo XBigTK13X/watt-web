@@ -1,5 +1,7 @@
 extends "res://script/instance/ui/map_canvas_view.gd"
 
+const MapGraph = preload("res://script/instance/rules/map_graph.gd")
+
 signal city_build_requested(city_id)
 
 var _selected_city_id = ""
@@ -8,6 +10,9 @@ var _build_button = null
 var _zoom_controls = null
 var _bottom_bar = null
 var _can_build_turn = false
+var _client_seat = -1
+var _client_elektro = 0
+var _client_built_cities = []
 var _last_fitted_map_id = ""
 var _last_fitted_regions_key = ""
 
@@ -131,8 +136,10 @@ func update_state(public_state, private_state = {}):
 	_state_data = public_state
 	var phase = int(public_state.get("phase", 1))
 	var active_seat = int(public_state.get("active_seat", -1))
-	var client_seat = int(private_state.get("seat_index", -1))
-	_can_build_turn = (phase == 4 and client_seat >= 0 and client_seat == active_seat)
+	_client_seat = int(private_state.get("seat_index", -1))
+	_client_elektro = int(private_state.get("elektro", 0))
+	_client_built_cities = private_state.get("built_cities", []).duplicate()
+	_can_build_turn = (phase == 4 and _client_seat >= 0 and _client_seat == active_seat)
 	var map_id = str(public_state.get("map_id", "sample_map"))
 	var regions_key = ",".join(public_state.get("active_regions", []))
 	_map_definition = VW.Database.get_map(map_id)
@@ -142,12 +149,28 @@ func update_state(public_state, private_state = {}):
 		_last_fitted_map_id = map_id
 		_last_fitted_regions_key = regions_key
 		call_deferred("_fit_camera_to_map")
-	if not _can_build_turn and _build_button != null:
+	if _selected_city_id != "":
+		_refresh_selected_city_ui()
+	elif not _can_build_turn and _build_button != null:
 		_build_button.visible = false
 	queue_redraw()
 
 func _reset_camera():
 	_fit_camera_to_map()
+
+func _client_city_build_cost(city_id):
+	if _map_definition == null or _state_data == null or _client_seat < 0:
+		return -1
+	var occupants = _state_data.get("city_occupancy", {}).get(city_id, [])
+	var step = int(_state_data.get("step", 1))
+	if occupants.has(_client_seat) or occupants.size() >= step:
+		return -1
+	var active_regions = _state_data.get("active_regions", [])
+	var connection_cost = MapGraph.shortest_connection_cost(_map_definition, _client_built_cities, city_id, active_regions)
+	if connection_cost >= MapGraph.INFINITY_COST:
+		return -1
+	var slot_cost = 10 + occupants.size() * 5
+	return connection_cost + slot_cost
 
 func _rebuild_cities():
 	_clear_city_nodes()
@@ -166,23 +189,33 @@ func _rebuild_cities():
 			continue
 		var region_info = _map_definition.regions.get(city.region_id, {})
 		var region_color = Color.html(str(region_info.get("color", "#4a6fa5")))
-		var name_color = Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62)
 		var occupants = occupancy.get(city_id, [])
-		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), region_color, name_color)
+		var build_cost = _client_city_build_cost(city_id) if _can_build_turn else -1
+		var is_buildable = _can_build_turn and build_cost >= 0 and _client_elektro >= build_cost
+		var border_color = Color(0.35, 0.92, 0.45) if is_buildable else region_color
+		var name_color = Color(0.55, 0.96, 0.62) if is_buildable else (Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62))
+		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), border_color, name_color)
 		hit_button.pressed.connect(_on_city_tapped.bind(city_id))
 
 	_apply_transform()
 
 func _on_city_tapped(city_id):
 	_selected_city_id = city_id
-	if _map_definition == null:
+	_refresh_selected_city_ui()
+
+func _refresh_selected_city_ui():
+	if _map_definition == null or _state_data == null or _selected_city_id == "":
 		return
-	var city = _map_definition.cities.get(city_id, null)
+	var city = _map_definition.cities.get(_selected_city_id, null)
 	if city == null:
 		return
-	var occupancy = _state_data.get("city_occupancy", {}).get(city_id, [])
+	var occupancy = _state_data.get("city_occupancy", {}).get(_selected_city_id, [])
 	var step = int(_state_data.get("step", 1))
 	var next_cost = "Full" if occupancy.size() >= step else (str(10 + occupancy.size() * 5) + " Elektro")
 	_inspect_label.text = city.name + " (" + str(city.region_id).capitalize() + ") | Next Slot: " + next_cost + " | Built: " + str(occupancy.size()) + "/" + str(step)
 	var phase = int(_state_data.get("phase", 1))
+	var build_cost = _client_city_build_cost(_selected_city_id) if _can_build_turn else -1
+	var can_build_city = _can_build_turn and phase == 4 and build_cost >= 0 and _client_elektro >= build_cost
 	_build_button.visible = (_can_build_turn and phase == 4 and occupancy.size() < step)
+	_build_button.disabled = not can_build_city
+	_build_button.text = ("Build (" + str(build_cost) + "E)") if build_cost >= 0 else "Build Here"

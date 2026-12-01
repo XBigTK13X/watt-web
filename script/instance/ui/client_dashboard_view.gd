@@ -1,5 +1,7 @@
 extends VBoxContainer
 
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal action_requested(action_name, parameters)
@@ -310,9 +312,10 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 		else:
 			_phase_hint_label.text = "Round 1: Tap a plant card to nominate (mandatory buy)." if round_number == 1 else "Tap a plant card to nominate, or pass Phase 2."
 			_phase_hint_label.visible = true
+			var surcharge = int(public_state.get("frida_surcharge", GameEngine._frida_surcharge_for_human(public_state)))
 			for plant_number in public_state.get("actual_market", []):
 				var num = int(plant_number)
-				var can_nominate = elektro >= num
+				var can_nominate = elektro >= num + surcharge
 				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, num, can_nominate))
 			var open_market_button = _make_action_button("Full Plant Market", 164, null, 15)
 			open_market_button.pressed.connect(func(): view_requested.emit(2))
@@ -332,7 +335,8 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 					break
 			var price_suffix = (" (" + str(next_price) + "E)") if next_price >= 0 else " (Empty)"
 			var buy_button = _make_action_button("Buy " + resource_type.capitalize() + price_suffix, 180, VW.Assets.get_resource_texture(resource_type), 15)
-			buy_button.disabled = next_price < 0 or elektro < next_price
+			var can_store = ResourceMarket.can_store_resource(private_state, deck_id, resource_type, 1)
+			buy_button.disabled = next_price < 0 or elektro < next_price or not can_store
 			buy_button.pressed.connect(func(): action_requested.emit("buy_resource", { resource = resource_type, amount = 1 }))
 			_phase_actions_box.add_child(buy_button)
 		var open_resources_button = _make_action_button("Full Resource Market", 176, null, 15)

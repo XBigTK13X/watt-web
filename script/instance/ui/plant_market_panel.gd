@@ -339,7 +339,7 @@ func set_state(game_state):
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
 	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
-	var surcharge = GameEngine._frida_surcharge_for_human(game_state) if phase == 2 and not auction_active else 0
+	var surcharge = int(game_state.get("frida_surcharge", GameEngine._frida_surcharge_for_human(game_state))) if phase == 2 and not auction_active else 0
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 
 	_step_label.text = "Step " + str(step) + (" (6-card market)" if step == 3 else "")

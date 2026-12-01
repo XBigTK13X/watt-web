@@ -3,12 +3,13 @@ extends RefCounted
 const ALL_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
 
-static func rebuild_market_grid(grid_container, current_game_state, pending_cart, on_row_activated):
+static func rebuild_market_grid(grid_container, current_game_state, pending_cart, on_row_activated, row_enabled_by_resource = {}):
 	var bin_cells = {}
 	if current_game_state == null:
 		return bin_cells
 
 	for child in grid_container.get_children():
+		grid_container.remove_child(child)
 		child.queue_free()
 
 	var corner = Label.new()
@@ -75,9 +76,12 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 		row_button.add_theme_font_size_override("font_size", 16)
 		row_button.custom_minimum_size = Vector2(180, 62)
 		row_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row_button.focus_mode = Control.FOCUS_ALL
-		VW.Chrome.attach_focus_ring(row_button)
 		VW.Chrome.pass_drag_to_scroll(row_button)
+		row_button.focus_mode = Control.FOCUS_ALL
+		var row_enabled = bool(row_enabled_by_resource.get(resource_type, true))
+		row_button.disabled = not row_enabled
+		row_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if row_enabled else Control.CURSOR_ARROW
+		VW.Chrome.attach_focus_ring(row_button)
 		row_button.pressed.connect(func(): on_row_activated.call(resource_type))
 		row_header_box.add_child(row_button)
 

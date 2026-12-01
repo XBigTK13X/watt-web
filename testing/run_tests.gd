@@ -37,6 +37,7 @@ func _run_all():
 	_test_structured_logging_and_automa_explanations()
 	_test_spectator_client()
 	_test_rich_action_visual_feedback()
+	_test_ui_button_eligibility()
 
 	print("Headless suite finished with " + str(_failures) + " failure(s).")
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -752,3 +753,127 @@ func _test_rich_action_visual_feedback():
 	_assert_true(client_screen._last_action_seq == int(network_payload.public_state.action_seq), "ClientScreen tracks action_seq for visual feedback")
 	client_screen.queue_free()
 	host_board.queue_free()
+
+func _test_ui_button_eligibility():
+	const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
+	const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
+	const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
+	const MapBoardView = preload("res://script/instance/ui/map_board_view.gd")
+	const ClientMapView = preload("res://script/instance/ui/client_map_view.gd")
+
+	var match_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	match_state.phase = 2
+	match_state.actual_market = [3, 4, 5, 6]
+	match_state.turn_order = [0, 1]
+	match_state.active_turn_index = 0
+	match_state.players[0].elektro = 4
+
+	var plant_panel = PlantMarketPanel.new()
+	add_child(plant_panel)
+	plant_panel.set_state(match_state)
+	_assert_true(not plant_panel._plant_cards[3].disabled and not plant_panel._plant_cards[4].disabled, "PlantMarketPanel enables affordable nomination cards")
+	_assert_true(plant_panel._plant_cards[5].disabled and plant_panel._plant_cards[6].disabled, "PlantMarketPanel disables unaffordable nomination cards")
+	plant_panel.queue_free()
+
+	var dashboard = ClientDashboardView.new()
+	add_child(dashboard)
+	var public_phase2 = {
+		phase = 2,
+		round_number = 1,
+		deck_id = "base_game",
+		active_seat = 0,
+		actual_market = [3, 4, 5, 6],
+		auction = { active = false },
+		frida_surcharge = 2
+	}
+	var private_phase2 = {
+		seat_index = 0,
+		elektro = 5,
+		plants = [],
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	}
+	dashboard.update_state(public_phase2, private_phase2)
+	var phase2_buttons = dashboard._phase_actions_box.get_children()
+	_assert_true(phase2_buttons.size() >= 4 and not phase2_buttons[0].disabled and phase2_buttons[1].disabled, "ClientDashboardView nomination respects Frida surcharge affordability")
+
+	match_state.phase = 3
+	match_state.players[0].plants = [4]
+	match_state.players[0].elektro = 3
+	var resource_panel = ResourceMarketPanel.new()
+	add_child(resource_panel)
+	resource_panel.set_state(match_state)
+	var coal_button = resource_panel._track_grid.find_child("row_button_coal", true, false)
+	var oil_button = resource_panel._track_grid.find_child("row_button_oil", true, false)
+	var garbage_button = resource_panel._track_grid.find_child("row_button_garbage", true, false)
+	var uranium_button = resource_panel._track_grid.find_child("row_button_uranium", true, false)
+	_assert_true(coal_button != null and not coal_button.disabled, "ResourceMarketPanel enables coal button when player has coal plant and can afford it")
+	_assert_true(oil_button.disabled and garbage_button.disabled and uranium_button.disabled, "ResourceMarketPanel disables resource buttons player cannot hold")
+	resource_panel._on_resource_row_activated("coal")
+	resource_panel._on_resource_row_activated("coal")
+	resource_panel._on_resource_row_activated("coal")
+	var coal_button_after = resource_panel._track_grid.find_child("row_button_coal", true, false)
+	_assert_true(coal_button_after != null and coal_button_after.disabled, "ResourceMarketPanel disables coal button once cart exhausts Elektro")
+	resource_panel.queue_free()
+
+	var public_phase3 = {
+		phase = 3,
+		round_number = 1,
+		deck_id = "base_game",
+		active_seat = 0,
+		resource_market = match_state.resource_market
+	}
+	var private_phase3 = {
+		seat_index = 0,
+		elektro = 5,
+		plants = [4],
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	}
+	dashboard.update_state(public_phase3, private_phase3)
+	var phase3_buttons = dashboard._phase_actions_box.get_children()
+	_assert_true(phase3_buttons.size() >= 4 and not phase3_buttons[0].disabled and phase3_buttons[1].disabled and phase3_buttons[2].disabled and phase3_buttons[3].disabled, "ClientDashboardView Phase 3 disables resources player cannot store")
+	dashboard.queue_free()
+
+	var germany = VW.Database.get_map("germany")
+	var active_regions = match_state.get("active_regions", [])
+	var target_city_id = ""
+	for city_id in germany.cities.keys():
+		if active_regions.is_empty() or active_regions.has(germany.cities[city_id].region_id):
+			target_city_id = city_id
+			break
+
+	match_state.phase = 4
+	match_state.players[0].elektro = 5
+	var map_board = MapBoardView.new()
+	add_child(map_board)
+	map_board.set_state(germany, match_state)
+	_assert_true(map_board._city_buttons.has(target_city_id) and map_board._city_buttons[target_city_id].disabled, "MapBoardView disables city button when player cannot afford it")
+	match_state.players[0].elektro = 50
+	map_board.set_state(germany, match_state)
+	_assert_true(map_board._city_buttons.has(target_city_id) and not map_board._city_buttons[target_city_id].disabled, "MapBoardView enables city button when player can afford it")
+	map_board.queue_free()
+
+	var client_map = ClientMapView.new()
+	add_child(client_map)
+	var public_phase4 = {
+		map_id = "germany",
+		phase = 4,
+		step = 1,
+		active_seat = 0,
+		active_regions = active_regions,
+		city_occupancy = match_state.city_occupancy,
+		players = match_state.players
+	}
+	client_map.update_state(public_phase4, { seat_index = 0, elektro = 5, built_cities = [] })
+	client_map._on_city_tapped(target_city_id)
+	_assert_true(client_map._build_button.visible and client_map._build_button.disabled, "ClientMapView disables Build button when player cannot afford city")
+	client_map.update_state(public_phase4, { seat_index = 0, elektro = 50, built_cities = [] })
+	_assert_true(client_map._build_button.visible and not client_map._build_button.disabled, "ClientMapView enables Build button when player can afford city")
+	client_map.queue_free()

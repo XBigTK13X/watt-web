@@ -151,7 +151,37 @@ func _reset_cart():
 	_warning_text = ""
 
 func _rebuild_market_grid():
-	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated)
+	var row_enabled = {}
+	for resource_type in RESOURCE_TYPES:
+		row_enabled[resource_type] = _can_add_resource(resource_type)
+	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled)
+
+func _can_add_resource(resource_type):
+	if _current_game_state == null:
+		return false
+	var phase = int(_current_game_state.get("phase", 1))
+	if phase != 3:
+		return false
+	var players = _current_game_state.get("players", [])
+	var active_seat_index = GameEngine.active_seat(_current_game_state)
+	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
+	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
+	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
+	if not is_local_turn:
+		return false
+	var simulated_market = _simulated_market()
+	var next_price = ResourceMarket.next_unit_price(simulated_market, resource_type)
+	if next_price < 0:
+		return false
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var simulated_player = _simulated_player(active_player)
+	if not ResourceMarket.can_store_resource(simulated_player, deck_id, resource_type, 1):
+		return false
+	var current_cost = _cart_total_cost()
+	if current_cost < 0:
+		return false
+	var remaining_elektro = int(active_player.get("elektro", 0)) - current_cost
+	return remaining_elektro >= next_price
 
 func _apply_resource_feedback(game_state):
 	if game_state == null:
@@ -260,8 +290,10 @@ func _on_resource_row_activated(resource_type):
 	_rebuild_market_grid()
 	_refresh_cart_ui()
 	var focused_button = _track_grid.find_child("row_button_" + resource_type, true, false)
-	if focused_button != null:
+	if focused_button != null and not focused_button.disabled and focused_button.focus_mode != Control.FOCUS_NONE and focused_button.is_visible_in_tree():
 		focused_button.grab_focus()
+	elif _purchase_button != null and not _purchase_button.disabled and _purchase_button.focus_mode != Control.FOCUS_NONE and _purchase_button.is_visible_in_tree():
+		_purchase_button.grab_focus()
 
 func _on_clear_pressed():
 	_reset_cart()
