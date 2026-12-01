@@ -5,7 +5,7 @@ const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
 
 const DEFAULT_PORT = 4242
 const DISCOVERY_PORT = 4243
-const DISCOVERY_MAGIC = "WATTAGE_WEB_DISCOVER"
+const DISCOVERY_MAGIC = "WATT_WEB_DISCOVER"
 
 enum Mode {
 	NONE,

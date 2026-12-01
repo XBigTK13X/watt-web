@@ -14,15 +14,16 @@ PRESETS_FILE="${SCRIPT_DIRECTORY}/export_presets.cfg"
 TEMPLATE_FILE="${SCRIPT_DIRECTORY}/export_presets.cfg.template"
 
 BUILD_MODE="debug"
-if [[ "${1:-}" == "--release" ]]; then
-	BUILD_MODE="release"
-elif [[ -n "${1:-}" ]]; then
-	echo "Usage: $0 [--release]" >&2
-	exit 1
+if [[ $# -ge 1 ]]; then
+	if [[ "$1" == "--release" ]]; then
+		BUILD_MODE="release"
+	else
+		echo "Usage: $0 [--release]" >&2
+		exit 1
+	fi
 fi
 
-GODOT_BINARY="${GODOT_BINARY:-}"
-if [[ -z "${GODOT_BINARY}" ]]; then
+if [[ ! -v GODOT_BINARY ]] || [[ -z "${GODOT_BINARY}" ]]; then
 	if command -v godot >/dev/null 2>&1; then
 		GODOT_BINARY="$(command -v godot)"
 	elif command -v godot4 >/dev/null 2>&1; then

@@ -1,5 +1,7 @@
 extends Control
 
+const HostHudHelpers = preload("res://script/instance/ui/host_hud_helpers.gd")
+
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
@@ -275,52 +277,7 @@ func _on_automa_step_timeout():
 		_refresh_all()
 
 func _update_action_feed_and_toast():
-	var history = _game_state.get("history", [])
-	if not history.is_empty() and _banner_label != null:
-		var recent = history.slice(-2)
-		_banner_label.text = "  |  ".join(recent)
-	var seq = int(_game_state.get("action_seq", 0))
-	if seq > _last_action_seq:
-		_last_action_seq = seq
-		var event_data = _game_state.get("last_action_event", {})
-		_play_sfx_for_action_event(str(event_data.get("message", "")))
-		var text = str(event_data.get("entry", ""))
-		if text != "":
-			_play_action_toast(text)
-
-func _play_sfx_for_action_event(message_text):
-	if message_text == "":
-		return
-	if message_text.begins_with("Won Plant #") or message_text.begins_with("Claimed Plant #"):
-		VW.Audio.play_sound_effect("auction_won")
-	elif message_text.begins_with("Bid placed:") or message_text.ends_with("nominated"):
-		VW.Audio.play_sound_effect("bid_placed")
-	elif message_text.begins_with("Bought "):
-		VW.Audio.play_sound_effect("resource_bought")
-	elif message_text.begins_with("Built "):
-		VW.Audio.play_sound_effect("city_built")
-	elif message_text.begins_with("Powered ") or message_text.contains(" powered "):
-		VW.Audio.play_sound_effect("power_up")
-
-func _play_action_toast(message):
-	if _toast_panel == null or _toast_label == null:
-		return
-	_toast_label.text = message
-	_toast_panel.visible = true
-	_toast_panel.modulate = Color(1, 1, 1, 0.0)
-	_toast_panel.scale = Vector2(0.96, 0.96)
-	if _toast_tween != null and _toast_tween.is_valid():
-		_toast_tween.kill()
-	_toast_tween = create_tween()
-	_toast_tween.set_parallel(true)
-	_toast_tween.tween_property(_toast_panel, "modulate:a", 1.0, 0.16)
-	_toast_tween.tween_property(_toast_panel, "scale", Vector2(1.0, 1.0), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_toast_tween.chain().tween_interval(1.4)
-	_toast_tween.chain().tween_property(_toast_panel, "modulate:a", 0.0, 0.35)
-	_toast_tween.chain().tween_callback(func():
-		if is_instance_valid(_toast_panel):
-			_toast_panel.visible = false
-	)
+	HostHudHelpers.update_action_feed_and_toast(self)
 
 func _select_tab_for_phase(phase):
 	if _tab_container == null:

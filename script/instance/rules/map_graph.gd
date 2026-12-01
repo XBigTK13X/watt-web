@@ -2,7 +2,7 @@ extends RefCounted
 
 const INFINITY_COST = 999999
 
-static func shortest_connection_cost(map_definition, player_cities, target_city_id, active_regions):
+static func shortest_connection_cost(map_definition, player_cities, target_city_id, active_regions, pass_through_filter = Callable()):
 	if map_definition == null or not map_definition.cities.has(target_city_id):
 		return INFINITY_COST
 	var target_city = map_definition.cities[target_city_id]
@@ -35,6 +35,8 @@ static func shortest_connection_cost(map_definition, player_cities, target_city_
 			break
 		if current_city == target_city_id:
 			return best_distance
+		if pass_through_filter.is_valid() and not pass_through_filter.call(current_city):
+			continue
 		for edge in map_definition.adjacency.get(current_city, []):
 			var neighbor_id = edge.target
 			var neighbor_city = map_definition.cities.get(neighbor_id, null)

@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const PlayerAutomaWidgets = preload("res://script/instance/ui/player_automa_widgets.gd")
 
 var _player_tabs = null
 var _selected_seat_index = -1
@@ -274,7 +275,7 @@ func set_state(game_state):
 			no_plants.add_theme_font_size_override("font_size", 16)
 			plants_row.add_child(no_plants)
 		else:
-			var plant_allocations = _allocate_resources_to_plants(player, deck_id)
+			var plant_allocations = PlayerAutomaWidgets._allocate_resources_to_plants(player, deck_id)
 			for plant_number in player.plants:
 				var plant_def = VW.Database.get_plant(deck_id, int(plant_number))
 				if plant_def != null:
@@ -304,7 +305,7 @@ func set_state(game_state):
 			var frida_container = VBoxContainer.new()
 			frida_container.add_theme_constant_override("separation", 10)
 			frida_panel.add_child(frida_container)
-			_populate_frida_cards(frida_container, game_state, player)
+			PlayerAutomaWidgets._populate_frida_cards(frida_container, game_state, player)
 		elif is_robot_tab:
 			var robot_panel = VW.Chrome.panel_container(Vector2(0 if is_portrait else 380, 0), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 			robot_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -316,7 +317,7 @@ func set_state(game_state):
 			robot_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			robot_container.add_theme_constant_override("separation", 8)
 			robot_panel.add_child(robot_container)
-			_populate_robot_pieces(robot_container, player)
+			PlayerAutomaWidgets._populate_robot_pieces(robot_container, player)
 
 	if _player_tabs.get_tab_count() > 0:
 		_player_tabs.current_tab = clamp(restore_tab_index, 0, _player_tabs.get_tab_count() - 1)
@@ -331,220 +332,6 @@ static func _format_robot_token(token_value):
 			break
 	return raw.replace("_", " ").capitalize()
 
-func _make_module_badge(title_text, body_text, accent_color):
-	var badge_panel = VW.Chrome.panel_container(Vector2(148, 48), Color(0.11, 0.14, 0.19, 0.94), accent_color)
-	var badge_box = VBoxContainer.new()
-	badge_box.add_theme_constant_override("separation", 2)
-	badge_panel.add_child(badge_box)
-
-	var header_label = Label.new()
-	header_label.text = title_text
-	header_label.add_theme_font_size_override("font_size", 11)
-	header_label.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
-	badge_box.add_child(header_label)
-
-	var detail_label = Label.new()
-	detail_label.text = body_text
-	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_label.add_theme_font_size_override("font_size", 12)
-	badge_box.add_child(detail_label)
-	return badge_panel
-
-func _populate_frida_cards(container, game_state, player):
-	var frida_state = game_state.get("frida_state", {})
-	var phase_cards = frida_state.get("phase_cards", [])
-	var side_index = int(player.get("frida_side", 0))
-	var side_label = "Left" if side_index == 0 else "Right"
-	var draw_count = frida_state.get("draw_pile", []).size()
-	var discard_count = frida_state.get("discard_pile", []).size()
-
-	var header = Label.new()
-	header.text = "Frida Cards (Side: " + side_label + " | Deck: " + str(draw_count) + ", Discard: " + str(discard_count) + ")"
-	header.add_theme_font_size_override("font_size", 18)
-	header.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
-	container.add_child(header)
-
-	if phase_cards.is_empty():
-		var pending_label = Label.new()
-		pending_label.text = "Awaiting round card draw"
-		pending_label.add_theme_font_size_override("font_size", 15)
-		pending_label.add_theme_color_override("font_color", Color(0.75, 0.71, 0.62))
-		container.add_child(pending_label)
-		return
-
-	var cards_row = HFlowContainer.new()
-	cards_row.add_theme_constant_override("h_separation", 18)
-	cards_row.add_theme_constant_override("v_separation", 12)
-	container.add_child(cards_row)
-
-	var phase_titles = ["Plant", "Resource", "Build"]
-	for card_index in range(min(3, phase_cards.size())):
-		var card_data = phase_cards[card_index]
-		var card_id = str(card_data.get("id", "F01"))
-		var card_texture = VW.Assets.get_frida_card_texture(card_id, side_index)
-		if card_texture != null:
-			var card_wrapper = VBoxContainer.new()
-			card_wrapper.add_theme_constant_override("separation", 6)
-			var phase_tag = Label.new()
-			phase_tag.text = phase_titles[card_index]
-			phase_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			phase_tag.add_theme_font_size_override("font_size", 14)
-			phase_tag.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
-			card_wrapper.add_child(phase_tag)
-
-			var card_rect = TextureRect.new()
-			card_rect.texture = card_texture
-			card_rect.custom_minimum_size = Vector2(160, 234)
-			card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			card_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-
-			card_wrapper.add_child(card_rect)
-			cards_row.add_child(card_wrapper)
-		else:
-			cards_row.add_child(_make_module_badge(phase_titles[card_index], card_id, Color(0.81, 0.64, 0.27, 0.95)))
-
-func _populate_robot_pieces(container, player):
-	var profile = player.get("robot_profile", {})
-	var header = Label.new()
-	header.text = "Robot Pieces"
-	header.add_theme_font_size_override("font_size", 18)
-	header.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
-	container.add_child(header)
-
-	if profile.is_empty():
-		var empty_label = Label.new()
-		empty_label.text = "No robot pieces assigned"
-		empty_label.add_theme_font_size_override("font_size", 15)
-		container.add_child(empty_label)
-		return
-
-	var pieces_stack = VBoxContainer.new()
-	pieces_stack.add_theme_constant_override("separation", 0)
-	pieces_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pieces_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	container.add_child(pieces_stack)
-
-	var module_entries = [
-		{ title = "1st City", key = "first_city", color = Color(0.45, 0.62, 0.82, 0.95) },
-		{ title = "Auction", key = "auction", color = Color(0.81, 0.64, 0.27, 0.95) },
-		{ title = "Resources", key = "resource", color = Color(0.42, 0.72, 0.50, 0.95) },
-		{ title = "Building", key = "build", color = Color(0.78, 0.48, 0.34, 0.95) },
-		{ title = "Ability", key = "ability", color = Color(0.74, 0.52, 0.82, 0.95) }
-	]
-	for entry in module_entries:
-		var piece_key = str(profile.get(entry.key, ""))
-		var piece_texture = VW.Assets.get_robot_piece_texture(entry.key, piece_key)
-		if piece_texture != null:
-			var piece_rect = TextureRect.new()
-			piece_rect.texture = piece_texture
-			piece_rect.custom_minimum_size = Vector2(340, 110)
-			piece_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			piece_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			piece_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			piece_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			pieces_stack.add_child(piece_rect)
-		else:
-			var value_text = _format_robot_token(piece_key)
-			pieces_stack.add_child(_make_module_badge(entry.title, value_text, entry.color))
 
 static func show_end_game_modal(parent_node, game_state):
-	var overlay = ColorRect.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.color = Color(0.02, 0.03, 0.05, 0.80)
-	parent_node.add_child(overlay)
-
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-
-	var panel = VW.Chrome.panel_container(VW.Chrome.clamped_panel_size(Vector2(640, 420)))
-	center.add_child(panel)
-	VW.Chrome.connect_layout_listener(panel, func():
-		if is_instance_valid(panel):
-			panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(640, 420))
-	)
-
-	var layout = VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 12)
-	panel.add_child(layout)
-
-	var title_label = Label.new()
-	title_label.text = "Final Standings & Tiebreakers"
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_label.add_theme_font_size_override("font_size", 24)
-	layout.add_child(title_label)
-
-	var standings = game_state.get("standings", [])
-	for rank_index in range(standings.size()):
-		var entry = standings[rank_index]
-		var line = Label.new()
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.text = "#" + str(rank_index + 1) + " " + str(entry.player_name) + " | Powered: " + str(entry.powered_cities) + " | Elektro: " + str(entry.elektro) + " | Built: " + str(entry.built_cities)
-		layout.add_child(line)
-
-	var menu_button = VW.Chrome.styled_button("Return to Main Menu")
-	menu_button.pressed.connect(func():
-		VW.GameLibrary.suspend_active_game()
-		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
-	)
-	layout.add_child(menu_button)
-
-func _allocate_resources_to_plants(player, deck_id):
-	var allocations = {}
-	var stored = player.get("stored_resources", {})
-	var remaining = {
-		"coal": int(stored.get("coal", 0)),
-		"oil": int(stored.get("oil", 0)),
-		"garbage": int(stored.get("garbage", 0)),
-		"uranium": int(stored.get("uranium", 0))
-	}
-
-	var plant_defs = {}
-	for plant_number in player.get("plants", []):
-		var number_key = int(plant_number)
-		allocations[number_key] = []
-		var plant_def = VW.Database.get_plant(deck_id, number_key)
-		if plant_def != null:
-			plant_defs[number_key] = plant_def
-
-	for plant_number in player.get("plants", []):
-		var number_key = int(plant_number)
-		var plant_def = plant_defs.get(number_key, null)
-		if plant_def == null:
-			continue
-		var fuel_type = str(plant_def.fuel_type)
-		var capacity = int(plant_def.fuel_cost) * 2
-		if fuel_type in ["coal", "oil", "garbage", "uranium"]:
-			var take = min(capacity, remaining[fuel_type])
-			remaining[fuel_type] -= take
-			for _step in range(take):
-				allocations[number_key].append(fuel_type)
-
-	for plant_number in player.get("plants", []):
-		var number_key = int(plant_number)
-		var plant_def = plant_defs.get(number_key, null)
-		if plant_def == null:
-			continue
-		var fuel_type = str(plant_def.fuel_type)
-		var capacity = int(plant_def.fuel_cost) * 2
-		if fuel_type == "hybrid_oil_coal":
-			var take_coal = min(capacity, remaining["coal"])
-			remaining["coal"] -= take_coal
-			for _step in range(take_coal):
-				allocations[number_key].append("coal")
-			var take_oil = min(capacity - take_coal, remaining["oil"])
-			remaining["oil"] -= take_oil
-			for _step in range(take_oil):
-				allocations[number_key].append("oil")
-		elif fuel_type == "hybrid_oil_garbage":
-			var take_garbage = min(capacity, remaining["garbage"])
-			remaining["garbage"] -= take_garbage
-			for _step in range(take_garbage):
-				allocations[number_key].append("garbage")
-			var take_oil = min(capacity - take_garbage, remaining["oil"])
-			remaining["oil"] -= take_oil
-			for _step in range(take_oil):
-				allocations[number_key].append("oil")
-
-	return allocations
+	return PlayerAutomaWidgets.show_end_game_modal(parent_node, game_state)

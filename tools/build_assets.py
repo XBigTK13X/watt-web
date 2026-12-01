@@ -217,7 +217,7 @@ def build_graphics(root_dir, skip_cards=False, skip_sync=False, maps=None):
 
 def build_music(root_dir):
     music_src_dir = os.path.join(TOOLS_DIR, "music")
-    music_out_dir = os.path.join(root_dir, "asset", "audio", "music")
+    music_out_dir = os.path.join(root_dir, "asset", "generated", "audio", "music")
     music_maker_path = os.path.join(TOOLS_DIR, "music-maker.py")
     subprocess.run(
         [sys.executable, music_maker_path, music_src_dir, music_out_dir],
