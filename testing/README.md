@@ -2,13 +2,24 @@
 
 ## Headless Automated Suite
 
-Run the automated headless suite (maps and decks, base Power Grid v1 rules, Frida automa, Robots expansion, networking seat registry, default scene, audio music cycling, and orientation/responsive config) from the project root:
+Run the automated headless suite (maps and decks, base Power Grid v1 rules, end-to-end v1 rules enforcement, Frida & Robots full-match simulations, real ENet loopback multiplayer, save/resume, multi-gamepad routing, responsive scene layout, logging, and UI eligibility) from the project root:
 
 ```bash
-godot --headless --script res://testing/run_tests.gd
+godot --headless --path . testing/RunTests.tscn
 ```
 
 Exits with code `0` when all assertions pass and `1` on any failure.
+
+### Headless Suites (`testing/suites/`)
+- `rules_tests.gd`: Setup scaling, base Power Grid v1 checks, Frida/Robots unit checks.
+- `rules_e2e_tests.gd`: End-to-end Power Grid v1 rules enforcement across Phases 1-5, Step 2/3 transitions, and end-game tie-breakers.
+- `network_tests.gd`: Host/client protocol validation, public/private state isolation, seat hot-swap, and spectator client.
+- `enet_loopback_tests.gd`: Real `ENetMultiplayerPeer` Host + 2 Clients over `127.0.0.1` loopback (handshake, seat claim, isolation, forged/out-of-turn rejection, disconnect/reconnect rebinding, and host-for-guest action broadcast).
+- `automa_e2e_tests.gd`: Full-match Frida and Robots simulations on `germany` and `united_states` verifying invariants and structured reasoning logs.
+- `integration_e2e_tests.gd`: Mid-match save/resume integrity, `InputMap` multi-gamepad routing (`0`, `1`, `2`), and responsive `HOST_BOARD` / `CLIENT_SCREEN` instantiation across landscape and portrait sizes.
+- `platform_tests.gd`: Multi-gamepad bindings and map/menu music cycling.
+- `logging_tests.gd`: Structured event logging and `RulesReferenceModal` filtering.
+- `ui_tests.gd`: Responsive layout configuration, visual feedback ring buffer, and UI button eligibility.
 
 ## Repository & Asset Validation
 
