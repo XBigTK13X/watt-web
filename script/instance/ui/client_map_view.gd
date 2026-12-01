@@ -56,7 +56,8 @@ func _ready():
 
 	var bottom_bar = VW.Chrome.panel_container(Vector2(0, 74), Color(0.10, 0.12, 0.17, 0.95), Color(0.85, 0.68, 0.25, 0.9))
 	bottom_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom_bar.offset_top = -78
+	bottom_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom_bar.offset_top = 0
 	add_child(bottom_bar)
 
 	var bottom_row = HBoxContainer.new()
@@ -77,6 +78,7 @@ func _ready():
 			city_build_requested.emit(_selected_city_id)
 	)
 	bottom_row.add_child(_build_button)
+	VW.Chrome.connect_layout_listener(self, queue_redraw)
 
 func update_state(public_state):
 	_public_state = public_state

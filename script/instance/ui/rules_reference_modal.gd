@@ -15,8 +15,12 @@ func _build(game_state):
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel = VW.Chrome.panel_container(Vector2(760, 540))
+	var panel = VW.Chrome.panel_container(VW.Chrome.clamped_panel_size(Vector2(760, 540)))
 	center.add_child(panel)
+	VW.Chrome.connect_layout_listener(panel, func():
+		if is_instance_valid(panel):
+			panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(760, 540))
+	)
 
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
@@ -30,6 +34,7 @@ func _build(game_state):
 
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(scroll, false, true)
 	layout.add_child(scroll)
 
 	var content = VBoxContainer.new()

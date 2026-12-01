@@ -2,9 +2,18 @@ extends Node
 
 var _layer = null
 var _root = null
+var _panel = null
 var _status_label = null
 var _percent_label = null
 var _progress_bar = null
+
+func _update_responsive_layout():
+	if _panel == null or not is_instance_valid(_panel):
+		return
+	var viewport_width = VW.get_viewport_size().x
+	_panel.custom_minimum_size = Vector2(min(540.0, max(280.0, viewport_width - 48.0)), 190.0)
+	if _progress_bar != null and is_instance_valid(_progress_bar):
+		_progress_bar.custom_minimum_size = Vector2(min(460.0, max(200.0, viewport_width - 104.0)), 22.0)
 
 func _ensure_ui():
 	if _layer != null and is_instance_valid(_layer):
@@ -29,20 +38,20 @@ func _ensure_ui():
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 
-	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(540, 190)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(540, 190)
 	var panel_style = StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.10, 0.12, 0.16, 0.94)
 	panel_style.border_color = Color(0.96, 0.77, 0.26, 0.95)
 	panel_style.set_border_width_all(2)
 	panel_style.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	center.add_child(panel)
+	_panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(_panel)
 
 	var vertical_box = VBoxContainer.new()
 	vertical_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	vertical_box.add_theme_constant_override("separation", 14)
-	panel.add_child(vertical_box)
+	_panel.add_child(vertical_box)
 
 	var title_label = Label.new()
 	title_label.text = "Watt Web"
@@ -81,6 +90,11 @@ func _ensure_ui():
 	_percent_label.add_theme_font_size_override("font_size", 14)
 	_percent_label.add_theme_color_override("font_color", Color(0.82, 0.85, 0.90))
 	vertical_box.add_child(_percent_label)
+
+	if VW.Chrome != null:
+		VW.Chrome.connect_layout_listener(_layer, _update_responsive_layout)
+	else:
+		_update_responsive_layout()
 
 func show_progress(status_text, percent):
 	_ensure_ui()

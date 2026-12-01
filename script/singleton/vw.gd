@@ -1,5 +1,10 @@
 extends Node
 
+signal viewport_layout_changed
+
+const LANDSCAPE_SCALE_SIZE = Vector2i(1920, 1080)
+const PORTRAIT_SCALE_SIZE = Vector2i(580, 1030)
+
 var ActionQueue
 var AssetCache
 var Assets
@@ -15,6 +20,41 @@ var Math
 var Network
 var Scenes
 var Settings
+
+func _ready():
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
+	if get_tree() != null and get_tree().root != null:
+		if not get_tree().root.size_changed.is_connected(_on_root_size_changed):
+			get_tree().root.size_changed.connect(_on_root_size_changed)
+		_update_orientation_scale()
+
+func _update_orientation_scale():
+	if get_tree() == null or get_tree().root == null:
+		return
+	var root_window = get_tree().root
+	var window_size = Vector2(root_window.size)
+	if window_size.x <= 0.0 or window_size.y <= 0.0:
+		return
+	var target_size = PORTRAIT_SCALE_SIZE if window_size.x < window_size.y else LANDSCAPE_SCALE_SIZE
+	if root_window.content_scale_size != target_size:
+		root_window.content_scale_size = target_size
+
+func _on_root_size_changed():
+	_update_orientation_scale()
+	call_deferred("_emit_viewport_layout_changed")
+
+func _emit_viewport_layout_changed():
+	viewport_layout_changed.emit()
+
+func get_viewport_size():
+	if get_viewport() != null:
+		return get_viewport().get_visible_rect().size
+	return Vector2(1280, 720)
+
+func is_portrait():
+	var viewport_size = get_viewport_size()
+	return viewport_size.x < 950.0 or viewport_size.x < viewport_size.y
 
 func _singleton(file_name):
 	var script_path = "res://script/singleton/" + file_name + ".gd"

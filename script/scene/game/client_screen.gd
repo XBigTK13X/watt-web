@@ -16,6 +16,8 @@ var _dashboard_view = null
 var _map_view = null
 var _dashboard_tab_button = null
 var _map_tab_button = null
+var _connect_row = null
+var _connect_buttons_row = null
 
 func _ready():
 	VW.Database.ensure_loaded()
@@ -80,32 +82,38 @@ func _build_gui():
 	connect_box.add_theme_constant_override("separation", 10)
 	_connection_panel.add_child(connect_box)
 
-	var connect_row = HBoxContainer.new()
-	connect_row.add_theme_constant_override("separation", 8)
-	connect_box.add_child(connect_row)
+	_connect_row = BoxContainer.new()
+	_connect_row.add_theme_constant_override("separation", 8)
+	connect_box.add_child(_connect_row)
 
 	_host_ip_input = LineEdit.new()
 	_host_ip_input.placeholder_text = "Host IP (e.g. 192.168.1.10 or 127.0.0.1)"
 	_host_ip_input.text = "127.0.0.1"
 	_host_ip_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	VW.Chrome.attach_focus_ring(_host_ip_input)
-	connect_row.add_child(_host_ip_input)
+	_connect_row.add_child(_host_ip_input)
+
+	_connect_buttons_row = HBoxContainer.new()
+	_connect_buttons_row.add_theme_constant_override("separation", 8)
+	_connect_row.add_child(_connect_buttons_row)
 
 	var connect_button = VW.Chrome.styled_button("Connect", 15)
 	connect_button.custom_minimum_size = Vector2(110, 40)
+	connect_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	connect_button.pressed.connect(func():
 		VW.Network.start_client(_host_ip_input.text, VW.Network.DEFAULT_PORT, "", "Android Client")
 		_feedback_label.text = "Connecting to " + _host_ip_input.text + "..."
 	)
-	connect_row.add_child(connect_button)
+	_connect_buttons_row.add_child(connect_button)
 
 	var scan_button = VW.Chrome.styled_button("Scan LAN", 15)
 	scan_button.custom_minimum_size = Vector2(110, 40)
+	scan_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scan_button.pressed.connect(func():
 		VW.Network.begin_lan_discovery()
 		_feedback_label.text = "Scanning LAN for hosts..."
 	)
-	connect_row.add_child(scan_button)
+	_connect_buttons_row.add_child(scan_button)
 
 	_discovered_list = HFlowContainer.new()
 	_discovered_list.add_theme_constant_override("h_separation", 8)
@@ -127,7 +135,17 @@ func _build_gui():
 	_views_root.add_child(_map_view)
 
 	_switch_view(0)
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	_dashboard_tab_button.call_deferred("grab_focus")
+
+func _update_responsive_layout():
+	if _connect_row == null or not is_instance_valid(_connect_row):
+		return
+	var is_portrait = VW.is_portrait()
+	_connect_row.vertical = is_portrait
+	_connect_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_FILL
+	_dashboard_tab_button.text = "Dashboard" if is_portrait else "Dashboard & Actions"
+	_map_tab_button.text = "Map" if is_portrait else "Map Inspection"
 
 func _switch_view(view_index):
 	_dashboard_view.visible = (view_index == 0)

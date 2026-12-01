@@ -24,6 +24,8 @@ var _turn_label = null
 var _phase_action_button = null
 var _turn_order_houses_row = null
 var _banner_label = null
+var _top_bar = null
+var _status_row = null
 var _toast_panel = null
 var _toast_label = null
 var _toast_tween = null
@@ -68,48 +70,55 @@ func _build_gui():
 	root_box.add_theme_constant_override("separation", 8)
 	root_margin.add_child(root_box)
 
-	var top_bar = HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 12)
-	root_box.add_child(top_bar)
+	_top_bar = BoxContainer.new()
+	_top_bar.add_theme_constant_override("separation", 10)
+	root_box.add_child(_top_bar)
 
 	var match_label = Label.new()
 	match_label.text = str(_game_state.get("title", "Watt Web Match"))
 	match_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	match_label.clip_text = true
+	match_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	match_label.add_theme_font_size_override("font_size", 20)
-	top_bar.add_child(match_label)
+	_top_bar.add_child(match_label)
+
+	var top_buttons_row = HFlowContainer.new()
+	top_buttons_row.add_theme_constant_override("h_separation", 8)
+	top_buttons_row.add_theme_constant_override("v_separation", 8)
+	_top_bar.add_child(top_buttons_row)
 
 	_phase_action_button = VW.Chrome.styled_button("Done", 14)
-	_phase_action_button.custom_minimum_size = Vector2(230, 36)
+	_phase_action_button.custom_minimum_size = Vector2(200, 36)
 	_phase_action_button.pressed.connect(_on_phase_action_pressed)
-	top_bar.add_child(_phase_action_button)
+	top_buttons_row.add_child(_phase_action_button)
 
 	var rules_button = VW.Chrome.styled_button("Rules & Log", 14)
-	rules_button.custom_minimum_size = Vector2(130, 36)
+	rules_button.custom_minimum_size = Vector2(124, 36)
 	rules_button.pressed.connect(func(): RulesReferenceModal.open_modal(self, _game_state))
-	top_bar.add_child(rules_button)
+	top_buttons_row.add_child(rules_button)
 
 	var menu_button = VW.Chrome.styled_button("Main Menu (Pause)", 14)
-	menu_button.custom_minimum_size = Vector2(170, 36)
+	menu_button.custom_minimum_size = Vector2(160, 36)
 	menu_button.pressed.connect(_on_return_to_menu)
-	top_bar.add_child(menu_button)
+	top_buttons_row.add_child(menu_button)
 
 	var status_bar = VW.Chrome.panel_container(Vector2(0, 48), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
 	root_box.add_child(status_bar)
 
-	var status_row = HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 16)
-	status_bar.add_child(status_row)
+	_status_row = BoxContainer.new()
+	_status_row.add_theme_constant_override("separation", 10)
+	status_bar.add_child(_status_row)
 
 	_stage_label = Label.new()
 	_stage_label.add_theme_font_size_override("font_size", 16)
 	_stage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	status_row.add_child(_stage_label)
+	_status_row.add_child(_stage_label)
 
 	_turn_order_houses_row = HBoxContainer.new()
 	_turn_order_houses_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_turn_order_houses_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_turn_order_houses_row.add_theme_constant_override("separation", 6)
-	status_row.add_child(_turn_order_houses_row)
+	_status_row.add_child(_turn_order_houses_row)
 
 	_turn_label = Label.new()
 	_turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -117,7 +126,7 @@ func _build_gui():
 	_turn_label.clip_text = true
 	_turn_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_turn_label.add_theme_font_size_override("font_size", 16)
-	status_row.add_child(_turn_label)
+	_status_row.add_child(_turn_label)
 
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -163,10 +172,10 @@ func _build_gui():
 	_banner_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	root_box.add_child(_banner_label)
 
-	_toast_panel = VW.Chrome.panel_container(Vector2(560, 56), Color(0.12, 0.16, 0.23, 0.96), Color(0.98, 0.82, 0.25, 1.0))
+	_toast_panel = VW.Chrome.panel_container(Vector2(0, 56), Color(0.12, 0.16, 0.23, 0.96), Color(0.98, 0.82, 0.25, 1.0))
 	_toast_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_toast_panel.offset_left = 140
-	_toast_panel.offset_right = -140
+	_toast_panel.offset_left = 24
+	_toast_panel.offset_right = -24
 	_toast_panel.offset_top = -98
 	_toast_panel.offset_bottom = -42
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -185,7 +194,17 @@ func _build_gui():
 	add_child(_confirm_dialog)
 
 	_select_tab_for_phase(int(_game_state.get("phase", 2)))
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	_tab_container.get_tab_bar().call_deferred("grab_focus")
+
+func _update_responsive_layout():
+	if _top_bar == null or not is_instance_valid(_top_bar):
+		return
+	var is_portrait = VW.is_portrait()
+	_top_bar.vertical = is_portrait
+	_status_row.vertical = is_portrait
+	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_LEFT
+	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_RIGHT
 
 func _unhandled_input(event):
 	if _tab_container == null:

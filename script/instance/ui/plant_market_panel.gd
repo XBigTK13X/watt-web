@@ -8,6 +8,9 @@ signal auction_passed()
 
 var _actual_row = null
 var _futures_row = null
+var _markets_row = null
+var _markets_divider = null
+var _payments_grid = null
 var _step_label = null
 var _auction_box = null
 var _auction_info_label = null
@@ -39,7 +42,7 @@ func _ready():
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	VW.Chrome.configure_scroll_container(scroll, false, true)
 	add_child(scroll)
 
 	var layout = VBoxContainer.new()
@@ -60,42 +63,46 @@ func _ready():
 	_step_label.text = "Step 1"
 	header_row.add_child(_step_label)
 
-	var markets_row = HBoxContainer.new()
-	markets_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	markets_row.add_theme_constant_override("separation", 24)
-	layout.add_child(markets_row)
+	_markets_row = BoxContainer.new()
+	_markets_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_markets_row.add_theme_constant_override("separation", 20)
+	layout.add_child(_markets_row)
 
 	var actual_col = VBoxContainer.new()
 	actual_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actual_col.add_theme_constant_override("separation", 8)
-	markets_row.add_child(actual_col)
+	_markets_row.add_child(actual_col)
 
 	var actual_label = Label.new()
 	actual_label.text = "Actual Market"
 	actual_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	actual_col.add_child(actual_label)
 
-	_actual_row = HBoxContainer.new()
-	_actual_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_actual_row.add_theme_constant_override("separation", 14)
+	_actual_row = HFlowContainer.new()
+	_actual_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	_actual_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_actual_row.add_theme_constant_override("h_separation", 12)
+	_actual_row.add_theme_constant_override("v_separation", 12)
 	actual_col.add_child(_actual_row)
 
-	var divider = VSeparator.new()
-	markets_row.add_child(divider)
+	_markets_divider = VSeparator.new()
+	_markets_row.add_child(_markets_divider)
 
 	var futures_col = VBoxContainer.new()
 	futures_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	futures_col.add_theme_constant_override("separation", 8)
-	markets_row.add_child(futures_col)
+	_markets_row.add_child(futures_col)
 
 	var futures_label = Label.new()
 	futures_label.text = "Futures Market"
 	futures_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	futures_col.add_child(futures_label)
 
-	_futures_row = HBoxContainer.new()
-	_futures_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_futures_row.add_theme_constant_override("separation", 14)
+	_futures_row = HFlowContainer.new()
+	_futures_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	_futures_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_futures_row.add_theme_constant_override("h_separation", 12)
+	_futures_row.add_theme_constant_override("v_separation", 12)
 	futures_col.add_child(_futures_row)
 
 	_auction_box = VW.Chrome.panel_container(Vector2(0, 110), Color(0.14, 0.17, 0.24, 0.98), Color(0.95, 0.78, 0.28, 1.0))
@@ -110,8 +117,10 @@ func _ready():
 	_auction_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	auction_layout.add_child(_auction_info_label)
 
-	var bid_controls = HBoxContainer.new()
-	bid_controls.add_theme_constant_override("separation", 10)
+	var bid_controls = HFlowContainer.new()
+	bid_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bid_controls.add_theme_constant_override("h_separation", 10)
+	bid_controls.add_theme_constant_override("v_separation", 8)
 	auction_layout.add_child(bid_controls)
 
 	_bid_plus_five_button = VW.Chrome.styled_button("+5", 14)
@@ -157,6 +166,22 @@ func _ready():
 	bid_controls.add_child(_pending_bid_label)
 
 	layout.add_child(_build_payments_card())
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+
+func _update_responsive_layout():
+	if _markets_row == null or not is_instance_valid(_markets_row):
+		return
+	var viewport_width = VW.get_viewport_size().x
+	var is_portrait = VW.is_portrait()
+	_markets_row.vertical = is_portrait
+	_markets_divider.visible = not is_portrait
+	if _payments_grid != null and is_instance_valid(_payments_grid):
+		if viewport_width >= 1250.0:
+			_payments_grid.columns = 7
+		elif viewport_width >= 900.0:
+			_payments_grid.columns = 5
+		else:
+			_payments_grid.columns = 3
 
 func _build_payments_card():
 	var card = VW.Chrome.panel_container(Vector2(0, 0), Color(0.14, 0.16, 0.21, 0.96), Color(0.85, 0.68, 0.25, 0.85))
@@ -182,11 +207,11 @@ func _build_payments_card():
 	legend_label.add_theme_font_size_override("font_size", 13)
 	header_row.add_child(legend_label)
 
-	var grid = GridContainer.new()
-	grid.columns = 7
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 10)
-	card_layout.add_child(grid)
+	_payments_grid = GridContainer.new()
+	_payments_grid.columns = 7
+	_payments_grid.add_theme_constant_override("h_separation", 10)
+	_payments_grid.add_theme_constant_override("v_separation", 10)
+	card_layout.add_child(_payments_grid)
 
 	var bg_texture = VW.Assets.get_ui_texture("payment_cell_bg")
 	var house_texture = VW.Assets.get_token_texture("house_token")
@@ -194,7 +219,7 @@ func _build_payments_card():
 	var payouts = GameEngine.BUREAUCRACY_PAYOUTS
 	for city_count in range(payouts.size()):
 		var cell = Control.new()
-		cell.custom_minimum_size = Vector2(164, 44)
+		cell.custom_minimum_size = Vector2(148, 44)
 		if bg_texture != null:
 			var bg = TextureRect.new()
 			bg.texture = bg_texture
@@ -259,7 +284,7 @@ func _build_payments_card():
 			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			right_half.add_child(badge)
 
-		grid.add_child(cell)
+		_payments_grid.add_child(cell)
 
 	return card
 
@@ -359,6 +384,7 @@ func _make_market_card(plant_number, clickable):
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.72)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 		VW.Chrome.attach_focus_ring(texture_button)
+		VW.Chrome.pass_drag_to_scroll(texture_button)
 		if clickable:
 			texture_button.pressed.connect(func(): plant_nominated.emit(plant_number))
 		return texture_button
@@ -368,6 +394,7 @@ func _make_market_card(plant_number, clickable):
 	if plant != null:
 		button.text = "#" + str(plant.number) + "\n" + str(plant.fuel_cost) + " " + plant.fuel_type + "\n->" + str(plant.cities_powered) + " cities"
 	button.disabled = not clickable
+	VW.Chrome.pass_drag_to_scroll(button)
 	if clickable:
 		button.pressed.connect(func(): plant_nominated.emit(plant_number))
 	return button

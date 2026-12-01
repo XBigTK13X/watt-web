@@ -17,6 +17,8 @@ var _deck_option = null
 var _seats_option = null
 var _seats_container = null
 var _feedback_label = null
+var _panel = null
+var _options_grid = null
 var _seat_rows = []
 var _row_modes = []
 var _updating_radios = false
@@ -57,12 +59,12 @@ func _build_gui():
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel = VW.Chrome.panel_container(Vector2(1020, 700))
-	center.add_child(panel)
+	_panel = VW.Chrome.panel_container(Vector2(1020, 700))
+	center.add_child(_panel)
 
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 14)
-	panel.add_child(layout)
+	_panel.add_child(layout)
 
 	var title_label = Label.new()
 	title_label.text = "New Match Configuration"
@@ -70,16 +72,18 @@ func _build_gui():
 	title_label.add_theme_font_size_override("font_size", 26)
 	layout.add_child(title_label)
 
-	var grid = GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 6)
-	layout.add_child(grid)
+	_options_grid = GridContainer.new()
+	_options_grid.columns = 3
+	_options_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_options_grid.add_theme_constant_override("h_separation", 16)
+	_options_grid.add_theme_constant_override("v_separation", 10)
+	layout.add_child(_options_grid)
 
-	grid.add_child(_make_label("Map:"))
-	grid.add_child(_make_label("Plant Deck:"))
-	grid.add_child(_make_label("Total Table Seats (2-6):"))
+	var map_group = VBoxContainer.new()
+	map_group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_group.add_theme_constant_override("separation", 4)
+	_options_grid.add_child(map_group)
+	map_group.add_child(_make_label("Map:"))
 
 	_map_option = OptionButton.new()
 	_map_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -95,7 +99,13 @@ func _build_gui():
 	if usa_index >= 0:
 		_map_option.select(usa_index)
 	VW.Chrome.attach_focus_ring(_map_option)
-	grid.add_child(_map_option)
+	map_group.add_child(_map_option)
+
+	var deck_group = VBoxContainer.new()
+	deck_group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	deck_group.add_theme_constant_override("separation", 4)
+	_options_grid.add_child(deck_group)
+	deck_group.add_child(_make_label("Plant Deck:"))
 
 	_deck_option = OptionButton.new()
 	_deck_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -108,7 +118,13 @@ func _build_gui():
 		_deck_option.add_item(deck_label)
 		_deck_option.set_item_metadata(item_idx, deck_id)
 	VW.Chrome.attach_focus_ring(_deck_option)
-	grid.add_child(_deck_option)
+	deck_group.add_child(_deck_option)
+
+	var seats_group = VBoxContainer.new()
+	seats_group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seats_group.add_theme_constant_override("separation", 4)
+	_options_grid.add_child(seats_group)
+	seats_group.add_child(_make_label("Total Table Seats (2-6):"))
 
 	var last_seat_count = clamp(int(VW.Settings.get_value("match_setup", "seat_count", 4)), 2, 6)
 	_seats_option = OptionButton.new()
@@ -122,11 +138,11 @@ func _build_gui():
 	_seats_option.select(selected_seat_idx)
 	_seats_option.item_selected.connect(func(_idx): _rebuild_seat_rows())
 	VW.Chrome.attach_focus_ring(_seats_option)
-	grid.add_child(_seats_option)
+	seats_group.add_child(_seats_option)
 
 	var seats_scroll = ScrollContainer.new()
 	seats_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	seats_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	VW.Chrome.configure_scroll_container(seats_scroll, false, true)
 	layout.add_child(seats_scroll)
 
 	_seats_container = VBoxContainer.new()
@@ -154,7 +170,21 @@ func _build_gui():
 	buttons_row.add_child(start_button)
 
 	_rebuild_seat_rows()
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	_map_option.call_deferred("grab_focus")
+
+func _update_responsive_layout():
+	if _panel == null or not is_instance_valid(_panel):
+		return
+	_panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(1020, 700))
+	var is_portrait = VW.is_portrait()
+	_options_grid.columns = 1 if is_portrait else 3
+	for row_data in _seat_rows:
+		if is_instance_valid(row_data.row_box):
+			row_data.row_box.vertical = is_portrait
+		for radio_button in row_data.radio_buttons:
+			if is_instance_valid(radio_button):
+				radio_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_FILL
 
 func _make_label(text_value):
 	var label = Label.new()
@@ -285,19 +315,26 @@ func _rebuild_seat_rows():
 	if _feedback_label != null:
 		_feedback_label.text = ""
 
+	var is_portrait = VW.is_portrait()
 	var colors = VW.Assets.PLAYER_COLORS.keys()
 	var used_color_indices = {}
 	for seat_index in range(total_seats):
-		var row = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		var row = BoxContainer.new()
+		row.vertical = is_portrait
+		row.add_theme_constant_override("separation", 8)
 		_seats_container.add_child(row)
 
+		var identity_row = HBoxContainer.new()
+		identity_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		identity_row.add_theme_constant_override("separation", 10)
+		row.add_child(identity_row)
+
 		var name_input = LineEdit.new()
-		name_input.custom_minimum_size = Vector2(180, 0)
+		name_input.custom_minimum_size = Vector2(140, 0)
 		name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_input.text = _default_slot_name(seat_index)
 		VW.Chrome.attach_focus_ring(name_input)
-		row.add_child(name_input)
+		identity_row.add_child(name_input)
 
 		var color_option = OptionButton.new()
 		color_option.custom_minimum_size = Vector2(115, 0)
@@ -313,7 +350,7 @@ func _rebuild_seat_rows():
 		color_option.select(chosen_color_index)
 		color_option.item_selected.connect(func(selected_index): _on_color_selected(seat_index, selected_index, colors.size()))
 		VW.Chrome.attach_focus_ring(color_option)
-		row.add_child(color_option)
+		identity_row.add_child(color_option)
 
 		var radio_group = ButtonGroup.new()
 		var radio_buttons = []
@@ -325,15 +362,18 @@ func _rebuild_seat_rows():
 			var radio = Button.new()
 			radio.toggle_mode = true
 			radio.text = option_info.label
-			radio.custom_minimum_size = Vector2(88, 36)
+			radio.custom_minimum_size = Vector2(78, 36)
+			radio.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_FILL
 			radio.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			radio.button_group = radio_group
+			VW.Chrome.pass_drag_to_scroll(radio)
 			radio.pressed.connect(_on_mode_radio_pressed.bind(seat_index, option_info.mode))
 			VW.Chrome.attach_focus_ring(radio)
 			radio_row.add_child(radio)
 			radio_buttons.append(radio)
 
 		_seat_rows.append({
+			row_box = row,
 			name_input = name_input,
 			color_option = color_option,
 			radio_buttons = radio_buttons

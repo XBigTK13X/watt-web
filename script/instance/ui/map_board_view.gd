@@ -15,6 +15,8 @@ var _camera_offset = Vector2(40, 40)
 var _camera_zoom = 1.0
 var _dragging = false
 var _last_drag_position = Vector2.ZERO
+var _touch_points = {}
+var _last_pinch_distance = 0.0
 var _city_buttons = {}
 
 func _ready():
@@ -39,6 +41,7 @@ func _ready():
 	_tooltip_label.position = Vector2(12, 12)
 	_tooltip_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45))
 	add_child(_tooltip_label)
+	VW.Chrome.connect_layout_listener(self, queue_redraw)
 
 func set_state(map_definition, game_state):
 	_map_definition = map_definition
@@ -69,7 +72,27 @@ func _process(delta):
 		_apply_transform()
 
 func _gui_input(event):
-	if event is InputEventMouseButton:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touch_points[event.index] = event.position
+		else:
+			_touch_points.erase(event.index)
+			_last_pinch_distance = 0.0
+	elif event is InputEventScreenDrag:
+		_touch_points[event.index] = event.position
+		if _touch_points.size() == 1:
+			_camera_offset += event.relative
+			_apply_transform()
+		elif _touch_points.size() >= 2:
+			var keys = _touch_points.keys()
+			var current_distance = _touch_points[keys[0]].distance_to(_touch_points[keys[1]])
+			if _last_pinch_distance > 0.0:
+				var ratio = current_distance / _last_pinch_distance
+				_set_zoom(_camera_zoom * ratio)
+			_last_pinch_distance = current_distance
+	elif event is InputEventMagnifyGesture:
+		_set_zoom(_camera_zoom * event.factor)
+	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_set_zoom(_camera_zoom + 0.1)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:

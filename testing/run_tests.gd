@@ -31,6 +31,7 @@ func _run_all():
 	_test_robots_expansion()
 	_test_networking_and_default_scene()
 	_test_audio_music_cycling()
+	_test_orientation_and_responsive_config()
 
 	print("Headless suite finished with " + str(_failures) + " failure(s).")
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -197,3 +198,30 @@ func _test_audio_music_cycling():
 
 	var menu_first = VW.Audio._next_track_for_category("menu", ["m1", "m2", "m3"])
 	_assert_true(menu_first.begins_with("m"), "Menu music maintains independent session cycle")
+
+func _test_orientation_and_responsive_config():
+	_assert_true(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 1920, "Base viewport width is 1920")
+	_assert_true(int(ProjectSettings.get_setting("display/window/size/viewport_height")) == 1080, "Base viewport height is 1080")
+	_assert_true(str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "expand", "Stretch aspect is expand")
+	_assert_true(int(ProjectSettings.get_setting("display/window/handheld/orientation")) == DisplayServer.SCREEN_SENSOR, "Handheld orientation is SCREEN_SENSOR (6)")
+	_assert_true(VW.has_signal("viewport_layout_changed"), "VW exposes viewport_layout_changed signal")
+	_assert_true(VW.LANDSCAPE_SCALE_SIZE == Vector2i(1920, 1080) and VW.PORTRAIT_SCALE_SIZE == Vector2i(580, 1030), "Orientation scale targets configured")
+	_assert_true(VW.Chrome.clamped_panel_size(Vector2(1020, 700)).x <= max(240.0, VW.get_viewport_size().x - 32.0), "clamped_panel_size respects viewport width")
+
+	var scene_paths = [
+		"res://script/scene/game/main_menu.gd",
+		"res://script/scene/game/settings_menu.gd",
+		"res://script/scene/game/match_setup.gd",
+		"res://script/scene/game/client_screen.gd",
+		"res://script/scene/game/host_board.gd",
+		"res://script/instance/ui/plant_market_panel.gd",
+		"res://script/instance/ui/resource_market_panel.gd",
+		"res://script/instance/ui/player_summary_strip.gd",
+		"res://script/instance/ui/client_dashboard_view.gd",
+		"res://script/instance/ui/client_map_view.gd",
+		"res://script/instance/ui/map_board_view.gd",
+		"res://script/instance/ui/rules_reference_modal.gd"
+	]
+	for script_path in scene_paths:
+		var loaded_script = load(script_path)
+		_assert_true(loaded_script != null, "Responsive script loads cleanly: " + script_path.get_file())

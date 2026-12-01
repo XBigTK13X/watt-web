@@ -44,12 +44,18 @@ func _ready():
 	layout.add_theme_constant_override("separation", 10)
 	add_child(layout)
 
+	var track_scroll = ScrollContainer.new()
+	track_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(track_scroll, true, true)
+	layout.add_child(track_scroll)
+
 	_track_grid = GridContainer.new()
 	_track_grid.columns = ALL_PRICES.size() + 1
 	_track_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_track_grid.add_theme_constant_override("h_separation", 6)
 	_track_grid.add_theme_constant_override("v_separation", 8)
-	layout.add_child(_track_grid)
+	track_scroll.add_child(_track_grid)
 
 	var cart_panel = VW.Chrome.panel_container(Vector2(0, 120), Color(0.11, 0.14, 0.20, 0.96), Color(0.45, 0.56, 0.72, 0.85))
 	cart_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -59,8 +65,10 @@ func _ready():
 	cart_box.add_theme_constant_override("separation", 10)
 	cart_panel.add_child(cart_box)
 
-	var cart_header_row = HBoxContainer.new()
-	cart_header_row.add_theme_constant_override("separation", 12)
+	var cart_header_row = HFlowContainer.new()
+	cart_header_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart_header_row.add_theme_constant_override("h_separation", 12)
+	cart_header_row.add_theme_constant_override("v_separation", 8)
 	cart_box.add_child(cart_header_row)
 
 	var cart_title = Label.new()
@@ -95,8 +103,10 @@ func _ready():
 	_pass_button.pressed.connect(_on_pass_pressed)
 	cart_header_row.add_child(_pass_button)
 
-	_cart_items_row = HBoxContainer.new()
-	_cart_items_row.add_theme_constant_override("separation", 18)
+	_cart_items_row = HFlowContainer.new()
+	_cart_items_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cart_items_row.add_theme_constant_override("h_separation", 14)
+	_cart_items_row.add_theme_constant_override("v_separation", 8)
 	cart_box.add_child(_cart_items_row)
 
 	_warning_label = Label.new()
@@ -190,6 +200,7 @@ func _rebuild_market_grid():
 		row_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row_button.focus_mode = Control.FOCUS_ALL
 		VW.Chrome.attach_focus_ring(row_button)
+		VW.Chrome.pass_drag_to_scroll(row_button)
 		row_button.pressed.connect(func(): _on_resource_row_activated(resource_type))
 		row_header_box.add_child(row_button)
 

@@ -4,6 +4,9 @@ const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 
 var _player_tabs = null
 var _selected_seat_index = -1
+var _responsive_rows = []
+var _plants_panels = []
+var _robot_panels = []
 
 func _ready():
 	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
@@ -28,6 +31,21 @@ func _ready():
 	tab_bar.add_theme_constant_override("icon_max_width", 20)
 	VW.Chrome.attach_focus_ring(tab_bar)
 	add_child(_player_tabs)
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+
+func _update_responsive_layout():
+	var is_portrait = VW.is_portrait()
+	for row_box in _responsive_rows:
+		if is_instance_valid(row_box):
+			row_box.vertical = is_portrait
+	for plants_panel in _plants_panels:
+		if is_instance_valid(plants_panel):
+			var is_robot = bool(plants_panel.get_meta("is_robot", false))
+			plants_panel.custom_minimum_size = Vector2(0 if is_portrait else 536, 220)
+			plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if (is_portrait or is_robot) else Control.SIZE_SHRINK_END
+	for robot_panel in _robot_panels:
+		if is_instance_valid(robot_panel):
+			robot_panel.custom_minimum_size = Vector2(0 if is_portrait else 380, 0)
 
 func _on_player_tab_changed(tab_index):
 	if tab_index >= 0 and tab_index < _player_tabs.get_tab_count():
@@ -36,6 +54,9 @@ func _on_player_tab_changed(tab_index):
 			_selected_seat_index = int(tab_control.get_meta("seat_index"))
 
 func set_state(game_state):
+	_responsive_rows.clear()
+	_plants_panels.clear()
+	_robot_panels.clear()
 	for child in _player_tabs.get_children():
 		_player_tabs.remove_child(child)
 		child.queue_free()
@@ -61,7 +82,7 @@ func set_state(game_state):
 		tab_scroll.set_meta("seat_index", seat_idx)
 		tab_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		VW.Chrome.configure_scroll_container(tab_scroll, false, true)
 		_player_tabs.add_child(tab_scroll)
 		var tab_index = _player_tabs.get_tab_count() - 1
 		var tab_house_texture = VW.Assets.get_house_texture(player.color)
@@ -84,14 +105,17 @@ func set_state(game_state):
 		page_box.add_theme_constant_override("separation", 16)
 		page_margin.add_child(page_box)
 
+		var is_portrait = VW.is_portrait()
 		var content_parent = page_box
 		var left_column = null
 		var right_column = null
 		if is_robot_tab:
-			var two_col_row = HBoxContainer.new()
+			var two_col_row = BoxContainer.new()
+			two_col_row.vertical = is_portrait
 			two_col_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			two_col_row.add_theme_constant_override("separation", 16)
 			page_box.add_child(two_col_row)
+			_responsive_rows.append(two_col_row)
 
 			left_column = VBoxContainer.new()
 			left_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -107,10 +131,12 @@ func set_state(game_state):
 			two_col_row.add_child(right_column)
 			content_parent = left_column
 		else:
-			var top_row = HBoxContainer.new()
+			var top_row = BoxContainer.new()
+			top_row.vertical = is_portrait
 			top_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			top_row.add_theme_constant_override("separation", 16)
 			page_box.add_child(top_row)
+			_responsive_rows.append(top_row)
 			content_parent = top_row
 
 		var border_color = Color(0.98, 0.82, 0.25) if is_active else VW.Assets.get_player_color(player.color)
@@ -198,8 +224,10 @@ func set_state(game_state):
 			elektro_row.add_child(house_icon)
 
 		var stored = player.get("stored_resources", {})
-		var fuel_row = HBoxContainer.new()
-		fuel_row.add_theme_constant_override("separation", 18)
+		var fuel_row = HFlowContainer.new()
+		fuel_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fuel_row.add_theme_constant_override("h_separation", 16)
+		fuel_row.add_theme_constant_override("v_separation", 8)
 		header_box.add_child(fuel_row)
 		for resource_key in ["coal", "oil", "garbage", "uranium"]:
 			var resource_item = HBoxContainer.new()
@@ -218,9 +246,11 @@ func set_state(game_state):
 			resource_count.add_theme_font_size_override("font_size", 17)
 			resource_item.add_child(resource_count)
 
-		var plants_panel = VW.Chrome.panel_container(Vector2(536, 220), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
-		plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_robot_tab else Control.SIZE_SHRINK_END
+		var plants_panel = VW.Chrome.panel_container(Vector2(0 if is_portrait else 536, 220), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+		plants_panel.set_meta("is_robot", is_robot_tab)
+		plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if (is_portrait or is_robot_tab) else Control.SIZE_SHRINK_END
 		content_parent.add_child(plants_panel)
+		_plants_panels.append(plants_panel)
 
 		var plants_box = VBoxContainer.new()
 		plants_box.add_theme_constant_override("separation", 10)
@@ -276,10 +306,11 @@ func set_state(game_state):
 			frida_panel.add_child(frida_container)
 			_populate_frida_cards(frida_container, game_state, player)
 		elif is_robot_tab:
-			var robot_panel = VW.Chrome.panel_container(Vector2(380, 0), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+			var robot_panel = VW.Chrome.panel_container(Vector2(0 if is_portrait else 380, 0), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 			robot_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			robot_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			right_column.add_child(robot_panel)
+			_robot_panels.append(robot_panel)
 			var robot_container = VBoxContainer.new()
 			robot_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			robot_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -426,8 +457,12 @@ static func show_end_game_modal(parent_node, game_state):
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
 
-	var panel = VW.Chrome.panel_container(Vector2(640, 420))
+	var panel = VW.Chrome.panel_container(VW.Chrome.clamped_panel_size(Vector2(640, 420)))
 	center.add_child(panel)
+	VW.Chrome.connect_layout_listener(panel, func():
+		if is_instance_valid(panel):
+			panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(640, 420))
+	)
 
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 12)
@@ -436,6 +471,7 @@ static func show_end_game_modal(parent_node, game_state):
 	var title_label = Label.new()
 	title_label.text = "Final Standings & Tiebreakers"
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_label.add_theme_font_size_override("font_size", 24)
 	layout.add_child(title_label)
 
@@ -443,6 +479,7 @@ static func show_end_game_modal(parent_node, game_state):
 	for rank_index in range(standings.size()):
 		var entry = standings[rank_index]
 		var line = Label.new()
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.text = "#" + str(rank_index + 1) + " " + str(entry.player_name) + " | Powered: " + str(entry.powered_cities) + " | Elektro: " + str(entry.elektro) + " | Built: " + str(entry.built_cities)
 		layout.add_child(line)
 

@@ -58,13 +58,15 @@ func _ready():
 
 	var plants_scroll = ScrollContainer.new()
 	plants_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(plants_scroll, true, false)
 	plants_panel.add_child(plants_scroll)
 
 	_plants_container = HBoxContainer.new()
 	_plants_container.add_theme_constant_override("separation", 10)
 	plants_scroll.add_child(_plants_container)
 
-	var actions_panel = VW.Chrome.panel_container(Vector2(0, 190), Color(0.12, 0.15, 0.21, 0.97), Color(0.85, 0.68, 0.25, 0.9))
+	var actions_panel = VW.Chrome.panel_container(Vector2(0, 170), Color(0.12, 0.15, 0.21, 0.97), Color(0.85, 0.68, 0.25, 0.9))
+	actions_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(actions_panel)
 
 	var actions_layout = VBoxContainer.new()
@@ -81,12 +83,18 @@ func _ready():
 	_phase_hint_label.visible = false
 	actions_layout.add_child(_phase_hint_label)
 
+	var actions_scroll = ScrollContainer.new()
+	actions_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(actions_scroll, false, true)
+	actions_layout.add_child(actions_scroll)
+
 	_phase_actions_box = HFlowContainer.new()
 	_phase_actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_phase_actions_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_phase_actions_box.add_theme_constant_override("h_separation", 10)
 	_phase_actions_box.add_theme_constant_override("v_separation", 10)
-	actions_layout.add_child(_phase_actions_box)
+	actions_scroll.add_child(_phase_actions_box)
 
 func update_state(public_state, private_state):
 	var player_name = str(private_state.get("player_name", "Unassigned Seat"))

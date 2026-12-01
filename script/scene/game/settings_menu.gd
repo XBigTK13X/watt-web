@@ -9,6 +9,9 @@ var _keybinds = {}
 var _gamepad_binds = {}
 var _listening_action = null
 var _listening_mode = ""
+var _panel = null
+var _volume_labels = []
+var _bindings_grid = null
 
 func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	var row = HBoxContainer.new()
@@ -19,6 +22,7 @@ func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	volume_label.text = label_prefix
 	volume_label.custom_minimum_size = Vector2(200, 0)
 	row.add_child(volume_label)
+	_volume_labels.append(volume_label)
 
 	var volume_slider = HSlider.new()
 	volume_slider.min_value = 0
@@ -115,12 +119,12 @@ func _ready():
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	var panel = VW.Chrome.panel_container(Vector2(760, 680))
-	center.add_child(panel)
+	_panel = VW.Chrome.panel_container(Vector2(760, 680))
+	center.add_child(_panel)
 
 	var outer_layout = VBoxContainer.new()
 	outer_layout.add_theme_constant_override("separation", 14)
-	panel.add_child(outer_layout)
+	_panel.add_child(outer_layout)
 
 	var title_label = Label.new()
 	title_label.text = "Settings"
@@ -130,7 +134,7 @@ func _ready():
 
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	VW.Chrome.configure_scroll_container(scroll, false, true)
 	outer_layout.add_child(scroll)
 
 	var layout = VBoxContainer.new()
@@ -170,41 +174,45 @@ func _ready():
 	_keybinds = VW.Settings.get_keybinds()
 	_gamepad_binds = VW.Settings.get_gamepad_binds()
 
-	var bindings_grid = GridContainer.new()
-	bindings_grid.columns = 3
-	bindings_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bindings_grid.add_theme_constant_override("h_separation", 18)
-	bindings_grid.add_theme_constant_override("v_separation", 8)
-	layout.add_child(bindings_grid)
+	_bindings_grid = GridContainer.new()
+	_bindings_grid.columns = 3
+	_bindings_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bindings_grid.add_theme_constant_override("h_separation", 12)
+	_bindings_grid.add_theme_constant_override("v_separation", 8)
+	layout.add_child(_bindings_grid)
 
 	for column_title in ["Command", "Keyboard", "Gamepad"]:
 		var col_label = Label.new()
 		col_label.text = column_title
 		col_label.add_theme_font_size_override("font_size", 16)
 		col_label.add_theme_color_override("font_color", Color(0.85, 0.68, 0.25))
-		bindings_grid.add_child(col_label)
+		_bindings_grid.add_child(col_label)
 
 	for action_name in VW.Settings.get_all_bindable_actions():
 		var action_label = Label.new()
 		action_label.text = action_name.replace("_", " ").capitalize()
 		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bindings_grid.add_child(action_label)
+		action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_bindings_grid.add_child(action_label)
 
 		var key_button = VW.Chrome.styled_button(_keyboard_label(_keybinds.get(action_name, -1)), 15)
 		key_button.custom_minimum_size = Vector2(180, 34)
+		VW.Chrome.pass_drag_to_scroll(key_button)
 		key_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "keyboard"))
-		bindings_grid.add_child(key_button)
+		_bindings_grid.add_child(key_button)
 		_keybind_buttons[action_name] = key_button
 
 		var gamepad_button = VW.Chrome.styled_button(VW.Settings.gamepad_button_name(_gamepad_binds.get(action_name, -1)), 15)
 		gamepad_button.custom_minimum_size = Vector2(180, 34)
+		VW.Chrome.pass_drag_to_scroll(gamepad_button)
 		gamepad_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "gamepad"))
-		bindings_grid.add_child(gamepad_button)
+		_bindings_grid.add_child(gamepad_button)
 		_gamepad_buttons[action_name] = gamepad_button
 
-	var footer_row = HBoxContainer.new()
-	footer_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer_row.add_theme_constant_override("separation", 16)
+	var footer_row = HFlowContainer.new()
+	footer_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	footer_row.add_theme_constant_override("h_separation", 16)
+	footer_row.add_theme_constant_override("v_separation", 10)
 	outer_layout.add_child(footer_row)
 
 	var reset_button = VW.Chrome.styled_button("Reset Bindings", 16)
@@ -215,4 +223,21 @@ func _ready():
 	back_button.pressed.connect(func(): VW.Scenes.goto(VW.Scenes.MAIN_MENU))
 	footer_row.add_child(back_button)
 
+	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	fullscreen_toggle.call_deferred("grab_focus")
+
+func _update_responsive_layout():
+	if _panel == null or not is_instance_valid(_panel):
+		return
+	_panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(760, 680))
+	var is_portrait = VW.is_portrait()
+	for volume_label in _volume_labels:
+		if is_instance_valid(volume_label):
+			volume_label.custom_minimum_size = Vector2(140 if is_portrait else 200, 0)
+	var bind_width = 128 if is_portrait else 180
+	for key_button in _keybind_buttons.values():
+		if is_instance_valid(key_button):
+			key_button.custom_minimum_size = Vector2(bind_width, 36)
+	for gamepad_button in _gamepad_buttons.values():
+		if is_instance_valid(gamepad_button):
+			gamepad_button.custom_minimum_size = Vector2(bind_width, 36)

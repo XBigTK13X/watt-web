@@ -190,3 +190,33 @@ func styled_button(text_value, font_size = 18):
 			VW.Audio.play_sound_effect("ui_click")
 	)
 	return button
+
+func configure_scroll_container(scroll, allow_horizontal = false, allow_vertical = true):
+	scroll.scroll_deadzone = 10
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if allow_horizontal else ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if allow_vertical else ScrollContainer.SCROLL_MODE_DISABLED
+	return scroll
+
+func pass_drag_to_scroll(control):
+	if control != null and is_instance_valid(control):
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
+		control.focus_mode = Control.FOCUS_NONE
+	return control
+
+func clamped_panel_size(preferred_size, margin = Vector2(32, 32)):
+	var viewport_size = VW.get_viewport_size()
+	return Vector2(
+		min(float(preferred_size.x), max(240.0, viewport_size.x - float(margin.x))),
+		min(float(preferred_size.y), max(200.0, viewport_size.y - float(margin.y)))
+	)
+
+func connect_layout_listener(owner_node, callback):
+	if owner_node == null or not is_instance_valid(owner_node):
+		return
+	if VW != null and not VW.viewport_layout_changed.is_connected(callback):
+		VW.viewport_layout_changed.connect(callback)
+		owner_node.tree_exited.connect(func():
+			if VW != null and VW.viewport_layout_changed.is_connected(callback):
+				VW.viewport_layout_changed.disconnect(callback)
+		)
+	callback.call()
