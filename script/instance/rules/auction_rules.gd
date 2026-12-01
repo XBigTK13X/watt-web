@@ -59,7 +59,9 @@ static func _handle_select_plant(state, seat_index, parameters, engine):
 	var summary_text = str(parameters.get("_log_summary", "Opened auction on Plant #" + str(plant_number) + " at " + str(opening_bid) + "E"))
 	var default_detail = "Min bid " + str(min_bid) + "E" + (" (includes +" + str(surcharge) + "E Frida ante)" if surcharge > 0 else "") + "; " + str(player.elektro) + "E available"
 	var detail_text = str(parameters.get("_log_detail", default_detail))
-	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION)
+	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
+		plant_number = plant_number
+	})
 	_advance_auction_bidder(state, engine)
 	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
@@ -82,7 +84,9 @@ static func _handle_place_bid(state, seat_index, parameters, engine):
 	var summary_text = "Bid " + str(next_bid) + "E on Plant #" + str(plant_number)
 	var default_detail = "Raised from " + str(prev_bid) + "E; " + str(player.elektro) + "E available"
 	var detail_text = str(parameters.get("_log_detail", default_detail))
-	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PLACE_BID)
+	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PLACE_BID, {
+		plant_number = plant_number
+	})
 	_advance_auction_bidder(state, engine)
 	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
@@ -95,7 +99,9 @@ static func _handle_pass_auction(state, seat_index, engine, parameters = {}):
 	var current_bid = int(state.auction.current_bid)
 	var summary_text = "Passed auction on Plant #" + str(plant_number) + " (at " + str(current_bid) + "E)"
 	var detail_text = str(parameters.get("_log_detail", ""))
-	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PASS_AUCTION)
+	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PASS_AUCTION, {
+		plant_number = plant_number
+	})
 	_advance_auction_bidder(state, engine)
 	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
@@ -170,7 +176,10 @@ static func _complete_auction(state, engine):
 	if discarded_plant > 0:
 		detail_parts.append("discarded Plant #" + str(discarded_plant) + " (plant limit)")
 	detail_parts.append("owned: " + str(player.plants))
-	engine.record_history(state, winner_seat, summary_text, "; ".join(detail_parts), "auction_won")
+	engine.record_history(state, winner_seat, summary_text, "; ".join(detail_parts), "auction_won", {
+		plant_number = plant_number,
+		elektro_delta = -paid_cost
+	})
 	PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
 	_advance_phase_two_turn(state, engine)
 
@@ -199,7 +208,9 @@ static func _advance_phase_two_turn(state, engine):
 			var lowest = int(combined[0])
 			state.actual_market.erase(lowest)
 			state.futures_market.erase(lowest)
-			engine.record_history(state, -1, "Removed lowest Plant #" + str(lowest), "No plants were sold in Phase 2", "market_removal")
+			engine.record_history(state, -1, "Removed lowest Plant #" + str(lowest), "No plants were sold in Phase 2", "market_removal", {
+				plant_number = lowest
+			})
 			PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
 	PlantMarket.finalize_step_three_if_pending(state, engine)
 	if int(state.round_number) == 1:

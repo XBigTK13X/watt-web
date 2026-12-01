@@ -36,6 +36,7 @@ func _run_all():
 	_test_orientation_and_responsive_config()
 	_test_structured_logging_and_automa_explanations()
 	_test_spectator_client()
+	_test_rich_action_visual_feedback()
 
 	print("Headless suite finished with " + str(_failures) + " failure(s).")
 	get_tree().quit(1 if _failures > 0 else 0)
@@ -670,4 +671,84 @@ func _test_spectator_client():
 	client_screen.queue_free()
 
 	VW.Network.stop_network()
+	host_board.queue_free()
+
+func _test_rich_action_visual_feedback():
+	var VisualFeedbackHelpers = load("res://script/instance/ui/visual_feedback_helpers.gd")
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var ClientScreen = load("res://script/scene/game/client_screen.gd")
+	var match_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+
+	var seq_start = int(match_state.get("action_seq", 0))
+	var nom = GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3, bid = 3 })
+	_assert_true(nom.accepted, "Visual feedback test: Phase 2 nomination accepted")
+	var nom_event = match_state.get("last_action_event", {})
+	_assert_true(str(nom_event.get("action_type", "")) == "select_plant_for_auction" and int(nom_event.get("plant_number", 0)) == 3 and str(nom_event.get("player_color", "")) == "red", "Visual feedback Phase 2 nomination populates plant_number and player_color")
+
+	var bid = GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_PLACE_BID, { amount = 4 })
+	_assert_true(bid.accepted, "Visual feedback test: Phase 2 bid accepted")
+	var pass_res = GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	_assert_true(pass_res.accepted, "Visual feedback test: Phase 2 pass accepted")
+	var won_event = match_state.get("last_action_event", {})
+	_assert_true(str(won_event.get("action_type", "")) == "auction_won" and int(won_event.get("plant_number", 0)) == 3 and int(won_event.get("elektro_delta", 0)) == -4 and int(won_event.get("seat_index", -1)) == 1, "Visual feedback auction_won populates plant_number and negative elektro_delta")
+
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(match_state, seq_start)
+	_assert_true(unseen.events.size() >= 4, "Visual feedback ring buffer preserves all multi-step Phase 2 events")
+
+	var alice_nom = GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4, bid = 4 })
+	_assert_true(alice_nom.accepted and int(match_state.phase) == 3, "Visual feedback test: Phase 2 transitions to Phase 3")
+	var phase_two_end_event = match_state.get("last_action_event", {})
+	_assert_true(bool(phase_two_end_event.get("phase_changed", false)) and int(phase_two_end_event.get("to_phase", 0)) == 3, "Visual feedback marks phase_changed when entering Phase 3")
+
+	var buy_res = GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "oil", amount = 2 })
+	_assert_true(buy_res.accepted, "Visual feedback test: Phase 3 resource buy accepted")
+	var buy_event = match_state.get("last_action_event", {})
+	_assert_true(int(buy_event.get("resources_delta", {}).get("oil", 0)) == 2 and not buy_event.get("resource_prices", []).is_empty() and int(buy_event.get("elektro_delta", 0)) < 0, "Visual feedback Phase 3 buy populates resources_delta, resource_prices, and elektro_delta")
+
+	GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_PASS_PHASE, {})
+	GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 2 })
+	GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_PASS_PHASE, {})
+	_assert_true(int(match_state.phase) == 4, "Visual feedback test: Phase 3 transitions to Phase 4")
+
+	var active_regions = match_state.get("active_regions", [])
+	var germany = VW.Database.get_map("germany")
+	var target_city_id = ""
+	for city_id in germany.cities.keys():
+		if active_regions.is_empty() or active_regions.has(germany.cities[city_id].region_id):
+			target_city_id = city_id
+			break
+	var build_res = GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_BUILD_CITY, { city_id = target_city_id })
+	_assert_true(build_res.accepted, "Visual feedback test: Phase 4 city build accepted")
+	var build_event = match_state.get("last_action_event", {})
+	_assert_true(str(build_event.get("city_id", "")) == target_city_id and not build_event.get("connection_path", []).is_empty() and int(build_event.get("elektro_delta", 0)) == -10, "Visual feedback Phase 4 build populates city_id, connection_path, and elektro_delta")
+
+	GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_PASS_PHASE, {})
+	GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_PASS_PHASE, {})
+	_assert_true(int(match_state.phase) == 5, "Visual feedback test: Phase 4 transitions to Phase 5")
+
+	var power_res = GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [4] })
+	_assert_true(power_res.accepted, "Visual feedback test: Phase 5 power_plants accepted")
+	var power_event = match_state.get("last_action_event", {})
+	_assert_true(int(power_event.get("elektro_delta", 0)) == 10 and power_event.get("powered_plants", []).has(4) and int(power_event.get("resources_delta", {}).get("coal", 0)) == -2, "Visual feedback Phase 5 power_plants populates powered_plants, resources_delta, and positive elektro_delta")
+
+	var host_board = HostBoard.new()
+	host_board._game_state = match_state
+	var network_payload = host_board._provide_network_state(1)
+	_assert_true(network_payload.public_state.has("recent_action_events") and not network_payload.public_state.recent_action_events.is_empty(), "Host state_sync payload includes recent_action_events")
+	_assert_true(network_payload.public_state.has("last_action_event") and int(network_payload.public_state.action_seq) > 0, "Host state_sync payload includes last_action_event and action_seq")
+
+	var client_screen = ClientScreen.new()
+	add_child(client_screen)
+	client_screen.apply_state(network_payload.public_state, network_payload.private_state)
+	client_screen.apply_state(network_payload.public_state, network_payload.private_state)
+	_assert_true(client_screen._last_action_seq == int(network_payload.public_state.action_seq), "ClientScreen tracks action_seq for visual feedback")
+	client_screen.queue_free()
 	host_board.queue_free()

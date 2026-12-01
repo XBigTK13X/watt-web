@@ -95,7 +95,7 @@ static func active_seat(state):
 		return int(order[position])
 	return -1
 
-static func record_history(state, seat_index, message, detail = "", action_type = ""):
+static func record_history(state, seat_index, message, detail = "", action_type = "", visual_targets = {}):
 	var players = state.get("players", [])
 	var has_actor = seat_index >= 0 and seat_index < players.size()
 	var actor_name = str(players[seat_index].player_name) if has_actor else "System"
@@ -132,20 +132,74 @@ static func record_history(state, seat_index, message, detail = "", action_type 
 	if structured_history.size() > 200:
 		structured_history.pop_front()
 	state["structured_history"] = structured_history
-	state["last_action_event"] = {
+	var event_payload = {
 		id = next_seq,
-		seat_index = seat_index,
+		seq = next_seq,
+		round = round_number,
+		step = step_number,
+		phase = phase_number,
+		seat_index = int(seat_index),
 		player_name = actor_name,
+		player_color = actor_color,
+		control_mode = control_mode,
+		action_type = resolved_type,
 		message = str(message),
 		summary = str(message),
 		detail = str(detail),
-		action_type = resolved_type,
 		entry = entry,
-		phase = phase_number
+		plant_number = int(visual_targets.get("plant_number", 0)),
+		city_id = str(visual_targets.get("city_id", "")),
+		connection_path = visual_targets.get("connection_path", []).duplicate(),
+		resources_delta = visual_targets.get("resources_delta", {}).duplicate(true),
+		resource_prices = visual_targets.get("resource_prices", []).duplicate(true),
+		elektro_delta = int(visual_targets.get("elektro_delta", 0)),
+		powered_plants = visual_targets.get("powered_plants", []).duplicate(),
+		powered_cities = int(visual_targets.get("powered_cities", 0)),
+		phase_changed = bool(visual_targets.get("phase_changed", false)),
+		step_changed = bool(visual_targets.get("step_changed", false)),
+		from_phase = int(visual_targets.get("from_phase", phase_number)),
+		to_phase = int(visual_targets.get("to_phase", phase_number)),
+		from_step = int(visual_targets.get("from_step", step_number)),
+		to_step = int(visual_targets.get("to_step", step_number))
 	}
+	state["last_action_event"] = event_payload
+	var recent_events = state.get("recent_action_events", [])
+	recent_events.append(event_payload)
+	if recent_events.size() > 24:
+		recent_events.pop_front()
+	state["recent_action_events"] = recent_events
 	if VW != null and VW.EventLog != null:
 		VW.EventLog.notify(entry, structured_entry)
 	return entry
+
+static func _finalize_transition_flags(state, phase_before, step_before):
+	var phase_after = int(state.get("phase", 1))
+	var step_after = int(state.get("step", 1))
+	var phase_changed = phase_after != int(phase_before)
+	var step_changed = step_after != int(step_before)
+	if not phase_changed and not step_changed:
+		return
+	var recent_events = state.get("recent_action_events", [])
+	if recent_events.is_empty():
+		record_history(state, -1, "Phase/Step transition", "", "transition", {
+			phase_changed = phase_changed,
+			step_changed = step_changed,
+			from_phase = int(phase_before),
+			to_phase = phase_after,
+			from_step = int(step_before),
+			to_step = step_after
+		})
+		return
+	var latest = recent_events[recent_events.size() - 1]
+	if phase_changed:
+		latest["phase_changed"] = true
+		latest["from_phase"] = int(phase_before)
+		latest["to_phase"] = phase_after
+	if step_changed:
+		latest["step_changed"] = true
+		latest["from_step"] = int(step_before)
+		latest["to_step"] = step_after
+	state["last_action_event"] = latest
 
 static func apply_action(state, seat_index, action_name, parameters = {}):
 	if bool(state.get("finished", false)):
@@ -154,6 +208,7 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 		return { accepted = false, error_code = NetworkProtocol.ERROR_NOT_YOUR_TURN, message = "Not your turn" }
 
 	var phase = int(state.phase)
+	var step_before = int(state.get("step", 1))
 	var result = { accepted = false, error_code = NetworkProtocol.ERROR_UNKNOWN_ACTION, message = "Unknown action" }
 	if action_name == NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION:
 		result = AuctionRules._handle_select_plant(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
@@ -176,14 +231,17 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 	elif action_name == NetworkProtocol.ACTION_PASS_PHASE:
 		result = _handle_pass_phase(state, seat_index)
 
-	if bool(result.get("accepted", false)) and not bool(result.get("history_recorded", false)):
-		record_history(
-			state,
-			seat_index,
-			str(result.get("message", action_name)),
-			str(result.get("detail", "")),
-			str(result.get("action_type", action_name))
-		)
+	if bool(result.get("accepted", false)):
+		if not bool(result.get("history_recorded", false)):
+			record_history(
+				state,
+				seat_index,
+				str(result.get("message", action_name)),
+				str(result.get("detail", "")),
+				str(result.get("action_type", action_name)),
+				result.get("visual_targets", {})
+			)
+		_finalize_transition_flags(state, phase, step_before)
 	return result
 
 
@@ -203,6 +261,7 @@ static func _handle_buy_resource(state, seat_index, parameters):
 	var before_elektro = int(player.elektro)
 	var spent_total = 0
 	var unit_prices = []
+	var price_counts = {}
 	for _unit in range(amount):
 		if not ResourceMarket.can_store_resource(player, state.deck_id, resource_type, 1):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Storage capacity full for " + resource_type }
@@ -215,7 +274,11 @@ static func _handle_buy_resource(state, seat_index, parameters):
 		player.elektro -= price
 		spent_total += price
 		unit_prices.append(str(price) + "E")
+		price_counts[price] = int(price_counts.get(price, 0)) + 1
 		player.stored_resources[resource_type] = int(player.stored_resources.get(resource_type, 0)) + 1
+	var price_bins = []
+	for bin_price in price_counts.keys():
+		price_bins.append({ resource = resource_type, price = int(bin_price), count = int(price_counts[bin_price]), kind = "buy" })
 	var after_stored = int(player.stored_resources.get(resource_type, 0))
 	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + "E; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E; stored " + resource_type + ": " + str(after_stored)
 	return {
@@ -223,7 +286,12 @@ static func _handle_buy_resource(state, seat_index, parameters):
 		error_code = "",
 		message = "Bought " + str(amount) + " " + resource_type + " for " + str(spent_total) + "E",
 		detail = detail_text,
-		action_type = NetworkProtocol.ACTION_BUY_RESOURCE
+		action_type = NetworkProtocol.ACTION_BUY_RESOURCE,
+		visual_targets = {
+			resources_delta = { resource_type: amount },
+			resource_prices = price_bins,
+			elektro_delta = -spent_total
+		}
 	}
 
 static func _handle_build_city(state, seat_index, parameters):
@@ -266,6 +334,11 @@ static func _handle_build_city(state, seat_index, parameters):
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
 		connection_cost = max(0, total_cost - slot_cost)
 
+	var connection_path = []
+	if mode != "automa_frida":
+		var path_result = MapGraph.shortest_connection_path(map_definition, player.built_cities, city_id, state.active_regions)
+		if int(path_result.cost) < MapGraph.INFINITY_COST:
+			connection_path = path_result.path
 	player.elektro -= total_cost
 	player.built_cities.append(city_id)
 	player["city_score"] = max(player.built_cities.size(), int(player.get("city_score", 0)) + 1)
@@ -279,7 +352,11 @@ static func _handle_build_city(state, seat_index, parameters):
 	if mode == "automa_frida":
 		summary_text = "Built " + city_display
 		detail_text = "Frida occupies slot #" + str(occupants.size()) + " (" + str(player.built_cities.size()) + " cities)"
-	record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_BUILD_CITY)
+	record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_BUILD_CITY, {
+		city_id = city_id,
+		connection_path = connection_path,
+		elektro_delta = -total_cost
+	})
 
 	var max_cities = _max_connected_cities(state)
 	PlantMarket.remove_plants_at_or_below(state, max_cities, load("res://script/instance/rules/game_engine.gd"))

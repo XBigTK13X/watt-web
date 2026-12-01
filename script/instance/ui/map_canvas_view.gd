@@ -1,5 +1,7 @@
 extends Control
 
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
+
 var _map_definition = null
 var _state_data = null
 var _camera_offset = Vector2(20, 20)
@@ -13,6 +15,9 @@ var _backdrop_rect = null
 var _map_base_rect = null
 var _canvas = null
 var _city_buttons = {}
+var _city_plaques = {}
+var _active_map_effects = []
+var _last_feedback_seq = -1
 
 func _ready():
 	clip_contents = true
@@ -91,6 +96,55 @@ func _clear_city_nodes():
 	for child in _canvas.get_children():
 		child.queue_free()
 	_city_buttons.clear()
+	_city_plaques.clear()
+
+func _tick_map_effects(delta):
+	if _active_map_effects.is_empty():
+		return
+	var remaining = []
+	for effect in _active_map_effects:
+		effect.elapsed = float(effect.elapsed) + delta
+		if effect.elapsed < float(effect.duration):
+			remaining.append(effect)
+	_active_map_effects = remaining
+	queue_redraw()
+
+func trigger_city_build_feedback(city_id, connection_path, color_name, _elektro_delta = 0):
+	if _map_definition == null or city_id == "" or not _map_definition.cities.has(city_id):
+		return
+	var accent = VisualFeedbackHelpers.player_color(color_name)
+	_active_map_effects.append({
+		city_id = city_id,
+		connection_path = connection_path.duplicate() if connection_path is Array else [],
+		color = accent,
+		elapsed = 0.0,
+		duration = 1.45
+	})
+	var plaque = _city_plaques.get(city_id, null)
+	if plaque != null and is_instance_valid(plaque):
+		plaque.pivot_offset = plaque.custom_minimum_size * 0.5
+		plaque.scale = Vector2(1.28, 1.28)
+		var tween = plaque.create_tween()
+		tween.tween_property(plaque, "scale", Vector2(1.0, 1.0), 0.42).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	queue_redraw()
+
+func _process_unseen_build_feedback(game_state):
+	if game_state == null:
+		return
+	var current_seq = int(game_state.get("action_seq", 0))
+	if _last_feedback_seq < 0:
+		_last_feedback_seq = current_seq
+		return
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(game_state, _last_feedback_seq)
+	_last_feedback_seq = int(unseen.next_seq)
+	for event_data in unseen.events:
+		if str(event_data.get("action_type", "")) == "build_city":
+			trigger_city_build_feedback(
+				str(event_data.get("city_id", "")),
+				event_data.get("connection_path", []),
+				str(event_data.get("player_color", "")),
+				int(event_data.get("elektro_delta", 0))
+			)
 
 func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_size, border_color, name_color, step_slots = -1):
 	var plaque = PanelContainer.new()
@@ -153,6 +207,7 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 
 	_canvas.add_child(plaque)
 	_city_buttons[city_id] = hit_button
+	_city_plaques[city_id] = plaque
 	return hit_button
 
 func _draw():
@@ -205,6 +260,36 @@ func _draw():
 			draw_texture_rect(elektro_texture, Rect2(icon_pos, Vector2(icon_size, icon_size)), false)
 		else:
 			draw_string(ThemeDB.fallback_font, midpoint + Vector2(-badge_radius, cost_font_size * 0.38), cost_text, HORIZONTAL_ALIGNMENT_CENTER, badge_radius * 2.0, cost_font_size, Color(0.96, 0.82, 0.35))
+	_draw_active_map_effects()
+
+func _draw_active_map_effects():
+	if _map_definition == null or _active_map_effects.is_empty():
+		return
+	for effect in _active_map_effects:
+		var progress = clamp(float(effect.elapsed) / max(0.01, float(effect.duration)), 0.0, 1.0)
+		var alpha = 1.0 - progress
+		var accent = effect.color
+		var path = effect.get("connection_path", [])
+		if path is Array and path.size() >= 2:
+			var glow_color = Color(accent.r, accent.g, accent.b, alpha * 0.88)
+			for idx in range(path.size() - 1):
+				var from_city = _map_definition.cities.get(str(path[idx]), null)
+				var to_city = _map_definition.cities.get(str(path[idx + 1]), null)
+				if from_city != null and to_city != null:
+					var curve = _connection_curve_points(from_city.position, to_city.position, str(path[idx]), str(path[idx + 1]))
+					var screen_pts = PackedVector2Array()
+					for pt in curve:
+						screen_pts.append(pt * _camera_zoom + _camera_offset)
+					if screen_pts.size() >= 2:
+						draw_polyline(screen_pts, glow_color, 7.0 * _camera_zoom, true)
+		var target_city = _map_definition.cities.get(str(effect.get("city_id", "")), null)
+		if target_city != null:
+			var center = target_city.position * _camera_zoom + _camera_offset
+			var ring_radius = (22.0 + progress * 44.0) * _camera_zoom
+			draw_arc(center, ring_radius, 0.0, TAU, 36, Color(accent.r, accent.g, accent.b, alpha * 0.95), 4.0)
+			if progress < 0.7:
+				var inner_radius = (14.0 + progress * 26.0) * _camera_zoom
+				draw_arc(center, inner_radius, 0.0, TAU, 28, Color(1.0, 1.0, 1.0, (0.7 - progress) * 0.85), 2.5)
 
 func _connection_curve_points(source_pos, target_pos, from_id, to_id):
 	if not _segment_hits_intermediate_city(source_pos, target_pos, from_id, to_id):

@@ -96,9 +96,16 @@ static func take_turn_if_automa(state):
 	if mode != "automa_frida" and mode != "automa_robots":
 		return false
 
+	var phase_before = int(state.get("phase", 1))
+	var step_before = int(state.get("step", 1))
+	var acted = false
 	if mode == "automa_frida":
-		return _act_frida(state, seat_index)
-	return _act_robots(state, seat_index)
+		acted = _act_frida(state, seat_index)
+	else:
+		acted = _act_robots(state, seat_index)
+	if acted:
+		GameEngine._finalize_transition_flags(state, phase_before, step_before)
+	return acted
 
 static func _has_eligible_humans_in_phase_two(state):
 	for some_player in state.players:
@@ -133,7 +140,9 @@ static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_
 	state.auction.any_plant_sold_this_round = true
 	state.auction["last_winner_seat"] = seat_index
 	var detail_text = (reason_prefix + "; " if reason_prefix != "" else "") + stack_note + "; stack: " + str(player.plants)
-	GameEngine.record_history(state, seat_index, "Claimed Plant #" + str(plant_number), detail_text, "frida_claim")
+	GameEngine.record_history(state, seat_index, "Claimed Plant #" + str(plant_number), detail_text, "frida_claim", {
+		plant_number = plant_number
+	})
 	PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state), load("res://script/instance/rules/game_engine.gd"))
 	GameEngine._advance_phase_two_turn(state)
 
@@ -200,12 +209,14 @@ static func _act_frida(state, seat_index):
 		var plant_notes = []
 		var card_id = "?"
 		var resource_mode = 0
+		var removed_counts = {}
+		var price_bins = []
 		if phase_cards.size() >= 2:
 			var resource_card = phase_cards[1]
 			card_id = str(resource_card.get("id", "?"))
 			resource_mode = int(resource_card.get("resource1" if side == 0 else "resource2", 0))
 			if resource_mode > 0:
-				var removed_counts = {}
+				var price_counts = {}
 				for plant_idx in range(player.plants.size()):
 					var plant = VW.Database.get_plant(state.deck_id, int(player.plants[plant_idx]))
 					if plant == null:
@@ -231,19 +242,31 @@ static func _act_frida(state, seat_index):
 					var taken = 0
 					if chosen_fuel != "":
 						for _unit in range(needed):
-							if ResourceMarket.buy_one(state.resource_market, chosen_fuel) < 0:
+							var removed_price = ResourceMarket.buy_one(state.resource_market, chosen_fuel)
+							if removed_price < 0:
 								break
 							taken += 1
 							removed_counts[chosen_fuel] = int(removed_counts.get(chosen_fuel, 0)) + 1
+							var bin_key = chosen_fuel + ":" + str(removed_price)
+							price_counts[bin_key] = int(price_counts.get(bin_key, 0)) + 1
 					plant_notes.append("#" + str(plant.number) + " needs " + str(needed) + " " + (chosen_fuel if chosen_fuel != "" else str(plant.fuel_type)) + ", took " + str(taken) + tie_note)
 				for fuel_key in removed_counts.keys():
 					removed_summary.append(str(removed_counts[fuel_key]) + " " + fuel_key)
+				for bin_key in price_counts.keys():
+					var parts = str(bin_key).split(":")
+					price_bins.append({ resource = parts[0], price = int(parts[1]), count = int(price_counts[bin_key]), kind = "remove" })
 		var mode_desc = "none" if resource_mode == 0 else ("normal" if resource_mode == 1 else "double top plant")
 		var removed_text = ", ".join(removed_summary) if not removed_summary.is_empty() else "none"
 		var plants_text = "; ".join(plant_notes) if not plant_notes.is_empty() else "no fuel needed"
 		var summary_text = "Removed " + removed_text + " from market" if not removed_summary.is_empty() else "Removed no resources from market"
 		var detail_text = "Card " + card_id + " (" + side_label + "): mode=" + str(resource_mode) + " (" + mode_desc + "); " + plants_text
-		GameEngine.record_history(state, seat_index, summary_text, detail_text, "frida_resources")
+		var removed_delta = {}
+		for fuel_key in removed_counts.keys():
+			removed_delta[fuel_key] = -int(removed_counts[fuel_key])
+		GameEngine.record_history(state, seat_index, summary_text, detail_text, "frida_resources", {
+			resources_delta = removed_delta,
+			resource_prices = price_bins
+		})
 		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
@@ -433,7 +456,14 @@ static func _act_robots(state, seat_index):
 	if phase == 3:
 		var resource_tile = str(profile.get("resource", RobotsExpansion.RESOURCE_NORMAL))
 		var resource_label = RobotsExpansion.tile_label(resource_tile)
+		var before_bins = _snapshot_market_bins(state.resource_market)
 		var report = RobotsExpansion.execute_phase_three_with_report(state, player)
+		var price_bins = _diff_market_bins(before_bins, state.resource_market, "buy")
+		var bought_delta = {}
+		for fuel_key in report.normal_bought.keys():
+			bought_delta[fuel_key] = int(bought_delta.get(fuel_key, 0)) + int(report.normal_bought[fuel_key])
+		for fuel_key in report.bonus_bought.keys():
+			bought_delta[fuel_key] = int(bought_delta.get(fuel_key, 0)) + int(report.bonus_bought[fuel_key])
 		var normal_text = _format_fuel_counts(report.normal_bought)
 		var bonus_text = _format_fuel_counts(report.bonus_bought)
 		var total_spent = int(report.total_spent)
@@ -445,7 +475,11 @@ static func _act_robots(state, seat_index):
 		if bonus_text != "none" or str(report.bonus_note) != "":
 			detail_parts.append("bonus (" + (str(report.bonus_note) if str(report.bonus_note) != "" else "extra") + "): " + bonus_text)
 		detail_parts.append("Elektro: " + str(report.before_elektro) + "E -> " + str(report.after_elektro) + "E")
-		GameEngine.record_history(state, seat_index, summary_text, "; ".join(detail_parts), "robot_resources")
+		GameEngine.record_history(state, seat_index, summary_text, "; ".join(detail_parts), "robot_resources", {
+			resources_delta = bought_delta,
+			resource_prices = price_bins,
+			elektro_delta = -total_spent
+		})
 		GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
@@ -482,3 +516,23 @@ static func _act_robots(state, seat_index):
 		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_POWER_PLANTS, { plants = chosen_plants })
 		return true
 	return false
+
+static func _snapshot_market_bins(market):
+	var snapshot = {}
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		var amounts = {}
+		for bin_entry in market.get(resource_type, []):
+			amounts[int(bin_entry.get("price", 0))] = int(bin_entry.get("amount", 0))
+		snapshot[resource_type] = amounts
+	return snapshot
+
+static func _diff_market_bins(before_snapshot, after_market, kind):
+	var bins = []
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		var before_amounts = before_snapshot.get(resource_type, {})
+		for bin_entry in after_market.get(resource_type, []):
+			var price_value = int(bin_entry.get("price", 0))
+			var delta = int(before_amounts.get(price_value, 0)) - int(bin_entry.get("amount", 0))
+			if delta > 0:
+				bins.append({ resource = resource_type, price = price_value, count = delta, kind = kind })
+	return bins

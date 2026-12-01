@@ -35,12 +35,18 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 		var rank = _frida_standing_rank(state, seat_index, engine)
 		var frida_summary = "Powered " + str(frida_powered) + " cities (Rank #" + str(rank) + ")"
 		var frida_detail = "Frida city_score=" + str(frida_powered) + "; top plant #" + str(engine._highest_plant(player)) + "; standing #" + str(rank) + " of " + str(state.players.size())
-		engine.record_history(state, seat_index, frida_summary, frida_detail, "power_plants")
+		var frida_top = engine._highest_plant(player)
+		var frida_plants = [frida_top] if frida_top > 0 else []
+		engine.record_history(state, seat_index, frida_summary, frida_detail, "power_plants", {
+			powered_plants = frida_plants,
+			powered_cities = frida_powered
+		})
 		engine._advance_reverse_or_forward_turn(state)
 		return { accepted = true, error_code = "", message = frida_summary, detail = frida_detail, history_recorded = true }
 	var selected_plants = parameters.get("plants", player.plants)
 	var powered_count = 0
 	var fired_plants = []
+	var fired_plant_numbers = []
 	var fuel_burned = {}
 	for plant_number in selected_plants:
 		if not player.plants.has(int(plant_number)):
@@ -52,6 +58,7 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 		if bool(burned.fired):
 			powered_count += int(plant.cities_powered)
 			fired_plants.append("#" + str(plant.number))
+			fired_plant_numbers.append(int(plant.number))
 			for fuel_key in burned.used.keys():
 				fuel_burned[fuel_key] = int(fuel_burned.get(fuel_key, 0)) + int(burned.used[fuel_key])
 	var capped_powered = min(powered_count, player.built_cities.size())
@@ -76,7 +83,17 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 	var burned_text = ", ".join(burned_parts) if not burned_parts.is_empty() else "none"
 	var summary_text = "Powered " + str(capped_powered) + " cities" + (" (end game)" if bool(state.end_game_triggered) else " for +" + str(payout) + "E")
 	var detail_text = "Fired: " + fired_text + "; Fuel burned: " + burned_text + bonus_note + "; Elektro: " + str(before_elektro) + "E -> " + str(player.elektro) + "E"
-	engine.record_history(state, seat_index, summary_text, detail_text, "power_plants")
+	var burned_delta = {}
+	for fuel_key in fuel_burned.keys():
+		var used_amount = int(fuel_burned[fuel_key])
+		if used_amount > 0:
+			burned_delta[fuel_key] = -used_amount
+	engine.record_history(state, seat_index, summary_text, detail_text, "power_plants", {
+		powered_plants = fired_plant_numbers,
+		powered_cities = capped_powered,
+		elektro_delta = payout,
+		resources_delta = burned_delta
+	})
 	engine._advance_reverse_or_forward_turn(state)
 	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
@@ -133,6 +150,7 @@ static func _restock_resources_and_cycle_market(state, engine):
 	var rates = refill_table[step_index]
 	var resource_names = ["coal", "oil", "garbage", "uranium"]
 	var refill_parts = []
+	var refill_delta = {}
 	for idx in range(4):
 		var resource_type = resource_names[idx]
 		var held = 0
@@ -141,8 +159,13 @@ static func _restock_resources_and_cycle_market(state, engine):
 		var before_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
 		ResourceMarket.restock(state.resource_market, resource_type, int(rates[idx]), held)
 		var after_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
-		refill_parts.append(resource_type + " +" + str(after_stock - before_stock) + " (" + str(after_stock) + ")")
-	engine.record_history(state, -1, "Refilled resource market (Step " + str(state.step) + ")", "Added: " + ", ".join(refill_parts), "resource_refill")
+		var added_amount = after_stock - before_stock
+		if added_amount > 0:
+			refill_delta[resource_type] = added_amount
+		refill_parts.append(resource_type + " +" + str(added_amount) + " (" + str(after_stock) + ")")
+	engine.record_history(state, -1, "Refilled resource market (Step " + str(state.step) + ")", "Added: " + ", ".join(refill_parts), "resource_refill", {
+		resources_delta = refill_delta
+	})
 	PlantMarket.cycle_bureaucracy_market(state, engine)
 
 static func _finalize_phase_four(state, engine):

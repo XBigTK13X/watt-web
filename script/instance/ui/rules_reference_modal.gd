@@ -14,7 +14,9 @@ var _game_state = {}
 var _viewer_seat = -1
 var _active_filter = "all"
 var _log_container = null
+var _rules_label = null
 var _filter_buttons = {}
+var _embedded = false
 
 static func open_modal(parent_node, game_state, viewer_seat = -1):
 	var modal = new()
@@ -25,20 +27,45 @@ static func open_modal(parent_node, game_state, viewer_seat = -1):
 	modal._build(game_state)
 	return modal
 
+static func create_embedded_panel(game_state, viewer_seat = -1):
+	var view = new()
+	view.name = "Rules & Log"
+	view.color = Color(0.0, 0.0, 0.0, 0.0)
+	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view._embedded = true
+	view._viewer_seat = int(viewer_seat)
+	view._build(game_state)
+	return view
+
+func set_state(game_state, viewer_seat = -1):
+	_game_state = game_state if game_state is Dictionary else {}
+	_viewer_seat = int(viewer_seat)
+	_refresh_rules_summary()
+	_render_log_entries()
+
 func _build(game_state):
 	_game_state = game_state if game_state is Dictionary else {}
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	var panel = null
+	if _embedded:
+		panel = VW.Chrome.panel_container(Vector2(0, 0))
+		panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(panel)
+	else:
+		var center = CenterContainer.new()
+		center.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(center)
 
-	var panel = VW.Chrome.panel_container(VW.Chrome.clamped_panel_size(Vector2(820, 580)))
-	center.add_child(panel)
-	VW.Chrome.connect_layout_listener(panel, func():
-		if is_instance_valid(panel):
-			panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(820, 580))
-	)
+		panel = VW.Chrome.panel_container(VW.Chrome.clamped_panel_size(Vector2(820, 580)))
+		center.add_child(panel)
+		VW.Chrome.connect_layout_listener(panel, func():
+			if is_instance_valid(panel):
+				panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(820, 580))
+		)
 
 	var layout = VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 10)
 	panel.add_child(layout)
 
@@ -58,27 +85,10 @@ func _build(game_state):
 	content.add_theme_constant_override("separation", 10)
 	scroll.add_child(content)
 
-	var map_id = str(_game_state.get("map_id", "germany"))
-	var map_def = VW.Database.get_map(map_id)
-	var seat_count = _game_state.get("players", []).size()
-	var step = int(_game_state.get("step", 1))
-	var info = GameEngine._player_count_info(map_def, seat_count)
-	var refill = info.get("refill", [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]])
-	var step_rates = refill[clamp(step - 1, 0, refill.size() - 1)]
-
-	var rules_label = Label.new()
-	rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rules_label.text = (
-		"Map: " + (map_def.display_name if map_def != null else map_id) +
-		" | Seats: " + str(seat_count) +
-		" | Active Regions: " + str(info.get("regions", 3)) +
-		"\nStep 2 Threshold: " + str(info.get("step_two_cities", 7)) + " cities" +
-		" | End-Game Threshold: " + str(info.get("end_game_cities", 17)) + " cities" +
-		"\nCurrent Step " + str(step) + " Refill (Coal / Oil / Garbage / Uranium): " +
-		str(step_rates[0]) + " / " + str(step_rates[1]) + " / " + str(step_rates[2]) + " / " + str(step_rates[3]) +
-		"\nBureaucracy Payouts (0..20 cities): 10, 22, 33, 44, 54, 64, 73, 82, 90, 98, 105, 112, 118, 124, 129, 134, 138, 142, 145, 148, 150"
-	)
-	content.add_child(rules_label)
+	_rules_label = Label.new()
+	_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(_rules_label)
+	_refresh_rules_summary()
 
 	var header_row = HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
@@ -115,9 +125,31 @@ func _build(game_state):
 	_update_filter_styles()
 	_render_log_entries()
 
-	var close_button = VW.Chrome.styled_button("Close", 15)
-	close_button.pressed.connect(func(): queue_free())
-	layout.add_child(close_button)
+	if not _embedded:
+		var close_button = VW.Chrome.styled_button("Close", 15)
+		close_button.pressed.connect(func(): queue_free())
+		layout.add_child(close_button)
+
+func _refresh_rules_summary():
+	if _rules_label == null or not is_instance_valid(_rules_label):
+		return
+	var map_id = str(_game_state.get("map_id", "germany"))
+	var map_def = VW.Database.get_map(map_id)
+	var seat_count = _game_state.get("players", []).size()
+	var step = int(_game_state.get("step", 1))
+	var info = GameEngine._player_count_info(map_def, seat_count)
+	var refill = info.get("refill", [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]])
+	var step_rates = refill[clamp(step - 1, 0, refill.size() - 1)]
+	_rules_label.text = (
+		"Map: " + (map_def.display_name if map_def != null else map_id) +
+		" | Seats: " + str(seat_count) +
+		" | Active Regions: " + str(info.get("regions", 3)) +
+		"\nStep 2 Threshold: " + str(info.get("step_two_cities", 7)) + " cities" +
+		" | End-Game Threshold: " + str(info.get("end_game_cities", 17)) + " cities" +
+		"\nCurrent Step " + str(step) + " Refill (Coal / Oil / Garbage / Uranium): " +
+		str(step_rates[0]) + " / " + str(step_rates[1]) + " / " + str(step_rates[2]) + " / " + str(step_rates[3]) +
+		"\nBureaucracy Payouts (0..20 cities): 10, 22, 33, 44, 54, 64, 73, 82, 90, 98, 105, 112, 118, 124, 129, 134, 138, 142, 145, 148, 150"
+	)
 
 func _update_filter_styles():
 	for filter_id in _filter_buttons.keys():

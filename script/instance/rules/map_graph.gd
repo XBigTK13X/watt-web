@@ -3,17 +3,22 @@ extends RefCounted
 const INFINITY_COST = 999999
 
 static func shortest_connection_cost(map_definition, player_cities, target_city_id, active_regions, pass_through_filter = Callable()):
+	var result = shortest_connection_path(map_definition, player_cities, target_city_id, active_regions, pass_through_filter)
+	return int(result.cost)
+
+static func shortest_connection_path(map_definition, player_cities, target_city_id, active_regions, pass_through_filter = Callable()):
 	if map_definition == null or not map_definition.cities.has(target_city_id):
-		return INFINITY_COST
+		return { cost = INFINITY_COST, path = [] }
 	var target_city = map_definition.cities[target_city_id]
 	if not active_regions.is_empty() and not active_regions.has(target_city.region_id):
-		return INFINITY_COST
+		return { cost = INFINITY_COST, path = [] }
 	if player_cities.is_empty():
-		return 0
+		return { cost = 0, path = [target_city_id] }
 	if player_cities.has(target_city_id):
-		return INFINITY_COST
+		return { cost = INFINITY_COST, path = [] }
 
 	var distances = {}
+	var previous = {}
 	var unvisited = []
 	for city_id in map_definition.cities.keys():
 		distances[city_id] = INFINITY_COST
@@ -34,7 +39,7 @@ static func shortest_connection_cost(map_definition, player_cities, target_city_
 		if best_distance >= INFINITY_COST:
 			break
 		if current_city == target_city_id:
-			return best_distance
+			return { cost = best_distance, path = _reconstruct_path(previous, target_city_id) }
 		if pass_through_filter.is_valid() and not pass_through_filter.call(current_city):
 			continue
 		for edge in map_definition.adjacency.get(current_city, []):
@@ -47,7 +52,19 @@ static func shortest_connection_cost(map_definition, player_cities, target_city_
 			var alternative = best_distance + int(edge.cost)
 			if alternative < distances[neighbor_id]:
 				distances[neighbor_id] = alternative
-	return distances.get(target_city_id, INFINITY_COST)
+				previous[neighbor_id] = current_city
+	var final_cost = distances.get(target_city_id, INFINITY_COST)
+	if final_cost >= INFINITY_COST:
+		return { cost = INFINITY_COST, path = [] }
+	return { cost = final_cost, path = _reconstruct_path(previous, target_city_id) }
+
+static func _reconstruct_path(previous, target_city_id):
+	var path = []
+	var cursor = target_city_id
+	while cursor != "":
+		path.push_front(cursor)
+		cursor = str(previous.get(cursor, ""))
+	return path
 
 static func city_build_cost(map_definition, game_state, seat_index, target_city_id):
 	var occupants = game_state.city_occupancy.get(target_city_id, [])

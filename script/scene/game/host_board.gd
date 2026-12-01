@@ -1,6 +1,7 @@
 extends Control
 
 const HostHudHelpers = preload("res://script/instance/ui/host_hud_helpers.gd")
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
@@ -10,6 +11,7 @@ const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd
 const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
 const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
+const ActionArrowOverlay = preload("res://script/instance/ui/action_arrow_overlay.gd")
 
 static func init_container():
 	return Control.new()
@@ -21,16 +23,16 @@ var _map_view = null
 var _plant_market_panel = null
 var _resource_market_panel = null
 var _player_strip = null
+var _rules_log_tab = null
 var _stage_label = null
 var _turn_label = null
 var _phase_action_button = null
 var _turn_order_houses_row = null
+var _turn_order_house_nodes = {}
 var _banner_label = null
 var _top_bar = null
 var _status_row = null
-var _toast_panel = null
-var _toast_label = null
-var _toast_tween = null
+var _action_arrow_overlay = null
 var _last_action_seq = 0
 var _automa_pending = false
 var _confirm_dialog = null
@@ -38,6 +40,7 @@ var _pending_city_id = ""
 var _last_phase = -1
 var _last_step = -1
 var _last_turn_seat = -1
+var _last_turn_order_snapshot = []
 
 func _ready():
 	VW.Database.ensure_loaded()
@@ -107,11 +110,6 @@ func _build_gui():
 	_phase_action_button.custom_minimum_size = Vector2(200, 36)
 	_phase_action_button.pressed.connect(_on_phase_action_pressed)
 	top_buttons_row.add_child(_phase_action_button)
-
-	var rules_button = VW.Chrome.styled_button("Rules & Log", 14)
-	rules_button.custom_minimum_size = Vector2(124, 36)
-	rules_button.pressed.connect(func(): RulesReferenceModal.open_modal(self, _game_state, _active_seat()))
-	top_buttons_row.add_child(rules_button)
 
 	var menu_button = VW.Chrome.styled_button("Main Menu (Pause)", 14)
 	menu_button.custom_minimum_size = Vector2(160, 36)
@@ -184,6 +182,9 @@ func _build_gui():
 	_player_strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tab_container.add_child(_player_strip)
 
+	_rules_log_tab = RulesReferenceModal.create_embedded_panel(_game_state, _active_seat())
+	_tab_container.add_child(_rules_log_tab)
+
 	_banner_label = Label.new()
 	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_label.clip_text = true
@@ -191,22 +192,8 @@ func _build_gui():
 	_banner_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	root_box.add_child(_banner_label)
 
-	_toast_panel = VW.Chrome.panel_container(Vector2(0, 56), Color(0.12, 0.16, 0.23, 0.96), Color(0.98, 0.82, 0.25, 1.0))
-	_toast_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_toast_panel.offset_left = 24
-	_toast_panel.offset_right = -24
-	_toast_panel.offset_top = -98
-	_toast_panel.offset_bottom = -42
-	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_toast_panel.visible = false
-	add_child(_toast_panel)
-
-	_toast_label = Label.new()
-	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.add_theme_font_size_override("font_size", 16)
-	_toast_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.45))
-	_toast_panel.add_child(_toast_label)
+	_action_arrow_overlay = ActionArrowOverlay.new()
+	add_child(_action_arrow_overlay)
 
 	_confirm_dialog = ConfirmationDialog.new()
 	_confirm_dialog.confirmed.connect(_on_city_build_confirmed)
@@ -270,6 +257,8 @@ func _refresh_all():
 	var current_phase = int(_game_state.get("phase", 1))
 	var current_seat = _active_seat()
 	var transition_played = false
+	var step_just_changed = _last_step >= 0 and current_step != _last_step
+	var phase_just_changed = _last_phase >= 0 and current_phase != _last_phase
 	if current_step != _last_step:
 		_last_step = current_step
 		VW.Audio.play_sound_effect("step_transition")
@@ -280,6 +269,10 @@ func _refresh_all():
 			VW.Audio.play_sound_effect("phase_change")
 			transition_played = true
 		_select_tab_for_phase(current_phase)
+	if step_just_changed:
+		VisualFeedbackHelpers.pulse_control(_stage_label, Vector2(1.06, 1.06), Color(1.0, 0.85, 0.45, 1.0), 0.55)
+	elif phase_just_changed:
+		VisualFeedbackHelpers.pulse_control(_stage_label, Vector2(1.05, 1.05), Color(0.75, 0.95, 1.0, 1.0), 0.5)
 	if current_seat != _last_turn_seat:
 		_last_turn_seat = current_seat
 		if not transition_played and current_seat >= 0:
@@ -290,6 +283,8 @@ func _refresh_all():
 	_plant_market_panel.set_state(_game_state)
 	_resource_market_panel.set_state(_game_state)
 	_player_strip.set_state(_game_state)
+	if _rules_log_tab != null and is_instance_valid(_rules_log_tab):
+		_rules_log_tab.set_state(_game_state, current_seat)
 	_update_turn_banner_and_controls()
 	_update_action_feed_and_toast()
 	if bool(_game_state.get("finished", false)):
@@ -322,6 +317,27 @@ func _on_automa_step_timeout():
 
 func _update_action_feed_and_toast():
 	HostHudHelpers.update_action_feed_and_toast(self)
+
+func _deferred_show_action_arrow(tab_index, seat_index, player_color, item_texture, item_size):
+	if not is_inside_tree() or _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
+		return
+	if _tab_container == null or not is_instance_valid(_tab_container):
+		return
+	var tab_bar = _tab_container.get_tab_bar()
+	if tab_bar == null or tab_index < 0 or tab_index >= tab_bar.tab_count:
+		return
+	var house_node = _turn_order_house_nodes.get(int(seat_index), null)
+	if house_node == null or not is_instance_valid(house_node) or not house_node.is_inside_tree():
+		return
+	var inv = get_global_transform().affine_inverse()
+	var tab_bar_global = tab_bar.get_global_rect()
+	var container_global = _tab_container.get_global_rect()
+	var right_edge_x = container_global.position.x + container_global.size.x
+	var header_height = max(36.0, tab_bar_global.size.y)
+	var source_global = Rect2(Vector2(right_edge_x - 84.0, tab_bar_global.position.y), Vector2(68.0, header_height))
+	var source_rect = inv * source_global
+	var target_rect = inv * house_node.get_global_rect()
+	_action_arrow_overlay.show_action_arrow(source_rect, target_rect, player_color, item_texture, item_size)
 
 func _select_tab_for_phase(phase):
 	if _tab_container == null:
@@ -420,11 +436,14 @@ func _update_turn_banner_and_controls():
 func _refresh_turn_order_houses(phase, active_seat):
 	if _turn_order_houses_row == null:
 		return
+	_turn_order_house_nodes.clear()
 	for child in _turn_order_houses_row.get_children():
 		child.queue_free()
 	var turn_order = _game_state.get("turn_order", []).duplicate()
 	if phase == 3 or phase == 4:
 		turn_order.reverse()
+	var order_changed = not _last_turn_order_snapshot.is_empty() and _last_turn_order_snapshot != turn_order
+	_last_turn_order_snapshot = turn_order.duplicate()
 	var players = _game_state.get("players", [])
 	for seat_index in turn_order:
 		var seat_int = int(seat_index)
@@ -439,6 +458,9 @@ func _refresh_turn_order_houses(phase, active_seat):
 		house_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		house_rect.modulate = Color(1, 1, 1, 1.0) if seat_int == active_seat else Color(0.85, 0.85, 0.85, 0.72)
 		_turn_order_houses_row.add_child(house_rect)
+		_turn_order_house_nodes[seat_int] = house_rect
+	if order_changed:
+		VisualFeedbackHelpers.pulse_control(_turn_order_houses_row, Vector2(1.08, 1.08), Color(1.0, 0.94, 0.65, 1.0), 0.5)
 
 func _active_seat():
 	return GameEngine.active_seat(_game_state)
@@ -517,6 +539,9 @@ func _provide_network_state(seat_index):
 		standings = _game_state.get("standings", []).duplicate(true),
 		history = recent_history,
 		structured_history = recent_structured,
+		action_seq = int(_game_state.get("action_seq", 0)),
+		last_action_event = _game_state.get("last_action_event", {}).duplicate(true),
+		recent_action_events = _game_state.get("recent_action_events", []).duplicate(true),
 		seats = seats_roster,
 		players = public_players
 	}

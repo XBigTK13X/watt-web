@@ -3,6 +3,7 @@ extends PanelContainer
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const ResourceTrackGrid = preload("res://script/instance/ui/resource_track_grid.gd")
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal purchase_requested(cart)
 signal pass_requested
@@ -28,6 +29,8 @@ var _pending_cart = {
 	"uranium": 0
 }
 var _warning_text = ""
+var _bin_cells = {}
+var _last_feedback_seq = -1
 
 func _ready():
 	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
@@ -140,6 +143,7 @@ func set_state(game_state):
 	_reset_cart()
 	_rebuild_market_grid()
 	_refresh_cart_ui()
+	_apply_resource_feedback(game_state)
 
 func _reset_cart():
 	for resource_type in RESOURCE_TYPES:
@@ -147,7 +151,31 @@ func _reset_cart():
 	_warning_text = ""
 
 func _rebuild_market_grid():
-	ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated)
+	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated)
+
+func _apply_resource_feedback(game_state):
+	if game_state == null:
+		return
+	var current_seq = int(game_state.get("action_seq", 0))
+	if _last_feedback_seq < 0:
+		_last_feedback_seq = current_seq
+		return
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(game_state, _last_feedback_seq)
+	_last_feedback_seq = int(unseen.next_seq)
+	for event_data in unseen.events:
+		var action_type = str(event_data.get("action_type", ""))
+		if action_type != "buy_resource" and action_type != "frida_resources" and action_type != "robot_resources":
+			continue
+		var accent = VisualFeedbackHelpers.player_color(str(event_data.get("player_color", "")))
+		var price_bins = event_data.get("resource_prices", [])
+		for bin_entry in price_bins:
+			var resource_name = str(bin_entry.get("resource", ""))
+			var price_value = int(bin_entry.get("price", 0))
+			var count_value = int(bin_entry.get("count", 0))
+			var bin_key = resource_name + ":" + str(price_value)
+			var cell = _bin_cells.get(bin_key, null)
+			if cell != null and is_instance_valid(cell):
+				VisualFeedbackHelpers.pulse_control(cell, Vector2(1.10, 1.10), accent.lightened(0.45), 0.6)
 
 func _simulated_market():
 	var base_market = _current_game_state.get("resource_market", {})

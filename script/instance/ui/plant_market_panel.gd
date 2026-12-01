@@ -1,6 +1,7 @@
 extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal plant_nominated(plant_number)
 signal bid_placed(amount)
@@ -28,6 +29,9 @@ var _restricted_seat_index = -1
 var _read_only = false
 var _deck_id = "base_game"
 var _game_state = null
+var _plant_cards = {}
+var _last_feedback_seq = -1
+var _previous_market_plants = []
 
 func set_restricted_seat_index(seat_index):
 	_restricted_seat_index = int(seat_index)
@@ -344,13 +348,19 @@ func set_state(game_state):
 		child.queue_free()
 	for child in _futures_row.get_children():
 		child.queue_free()
+	_plant_cards.clear()
 
 	for plant_number in game_state.get("actual_market", []):
 		var num = int(plant_number)
 		var can_nominate = phase == 2 and not auction_active and is_local_turn and active_elektro >= num + surcharge
-		_actual_row.add_child(_make_market_card(num, can_nominate))
+		var card_node = _make_market_card(num, can_nominate)
+		_plant_cards[num] = card_node
+		_actual_row.add_child(card_node)
 	for plant_number in game_state.get("futures_market", []):
-		_futures_row.add_child(_make_market_card(int(plant_number), false))
+		var num = int(plant_number)
+		var card_node = _make_market_card(num, false)
+		_plant_cards[num] = card_node
+		_futures_row.add_child(card_node)
 
 	_auction_box.visible = auction_active
 	if _auction_box.visible:
@@ -365,6 +375,37 @@ func set_state(game_state):
 		_active_player_elektro = active_elektro
 		_is_local_turn = is_local_turn
 		_refresh_bid_controls()
+	_apply_plant_market_feedback(game_state)
+
+func _apply_plant_market_feedback(game_state):
+	var current_plants = []
+	for num in game_state.get("actual_market", []):
+		current_plants.append(int(num))
+	for num in game_state.get("futures_market", []):
+		current_plants.append(int(num))
+	var current_seq = int(game_state.get("action_seq", 0))
+	if _last_feedback_seq < 0:
+		_last_feedback_seq = current_seq
+		_previous_market_plants = current_plants
+		return
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(game_state, _last_feedback_seq)
+	_last_feedback_seq = int(unseen.next_seq)
+	for num in current_plants:
+		if not _previous_market_plants.has(num) and _plant_cards.has(num):
+			VisualFeedbackHelpers.pulse_control(_plant_cards[num], Vector2(1.08, 1.08), Color(0.75, 1.0, 0.80, 1.0), 0.55)
+	_previous_market_plants = current_plants
+	for event_data in unseen.events:
+		var action_type = str(event_data.get("action_type", ""))
+		var plant_num = int(event_data.get("plant_number", 0))
+		var accent = VisualFeedbackHelpers.player_color(str(event_data.get("player_color", "")))
+		if action_type == "select_plant_for_auction" and _plant_cards.has(plant_num):
+			var target_card = _plant_cards[plant_num]
+			VisualFeedbackHelpers.pulse_control(target_card, Vector2(1.10, 1.10), accent.lightened(0.35), 0.6)
+		elif action_type == "place_bid":
+			VisualFeedbackHelpers.pulse_control(_auction_info_label, Vector2(1.04, 1.04), accent.lightened(0.35), 0.45)
+			VisualFeedbackHelpers.pulse_control(_auction_box, Vector2(1.01, 1.01), Color(1.15, 1.08, 0.85, 1.0), 0.4)
+		elif action_type == "auction_won" or action_type == "frida_claim":
+			VisualFeedbackHelpers.pulse_control(_markets_row, Vector2(1.015, 1.015), accent.lightened(0.4), 0.45)
 
 func _add_ante(delta):
 	if not _is_local_turn:

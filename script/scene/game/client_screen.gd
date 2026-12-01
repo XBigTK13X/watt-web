@@ -7,6 +7,7 @@ const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_pa
 const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 static func init_container():
 	return Control.new()
@@ -33,7 +34,11 @@ var _rules_button = null
 var _exit_button = null
 var _connect_row = null
 var _connect_buttons_row = null
+var _action_ribbon_panel = null
+var _action_ribbon_label = null
 var _last_public_state = {}
+var _last_action_seq = -1
+var _was_my_turn = false
 
 func _ready():
 	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
@@ -146,6 +151,19 @@ func _build_gui():
 	_players_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_players_tab_button.pressed.connect(func(): _switch_view(4))
 	nav_bar.add_child(_players_tab_button)
+
+	_action_ribbon_panel = VW.Chrome.panel_container(Vector2(0, 36), Color(0.10, 0.13, 0.19, 0.94), Color(0.38, 0.48, 0.62, 0.85))
+	_action_ribbon_panel.visible = false
+	root_box.add_child(_action_ribbon_panel)
+
+	_action_ribbon_label = Label.new()
+	_action_ribbon_label.text = ""
+	_action_ribbon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_action_ribbon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_action_ribbon_label.clip_text = true
+	_action_ribbon_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_action_ribbon_label.add_theme_font_size_override("font_size", 14)
+	_action_ribbon_panel.add_child(_action_ribbon_label)
 
 	_connection_panel = VW.Chrome.panel_container(Vector2(0, 0))
 	root_box.add_child(_connection_panel)
@@ -324,6 +342,41 @@ func apply_state(public_state, private_state):
 	_resource_market_panel.set_restricted_seat_index(client_seat)
 	_resource_market_panel.set_state(merged_state)
 	_player_strip.set_state(merged_state)
+	_update_client_visual_feedback(public_state, client_seat, is_spectator)
+
+func _update_client_visual_feedback(public_state, client_seat, is_spectator):
+	var active_seat = int(public_state.get("active_seat", -1))
+	var is_my_turn = not is_spectator and client_seat >= 0 and client_seat == active_seat
+	if is_my_turn and not _was_my_turn:
+		VisualFeedbackHelpers.pulse_control(_dashboard_tab_button, Vector2(1.06, 1.06), Color(0.65, 1.0, 0.72, 1.0), 0.6)
+		if _action_ribbon_panel != null and is_instance_valid(_action_ribbon_panel):
+			_action_ribbon_panel.visible = true
+			var turn_style = _action_ribbon_panel.get_theme_stylebox("panel")
+			if turn_style is StyleBoxFlat:
+				turn_style.border_color = Color(0.35, 0.96, 0.50, 1.0)
+			_action_ribbon_label.text = "YOUR TURN! Phase " + str(int(public_state.get("phase", 1))) + " (Step " + str(int(public_state.get("step", 1))) + ")"
+			VisualFeedbackHelpers.pulse_control(_action_ribbon_panel, Vector2(1.02, 1.02), Color(0.85, 1.0, 0.88, 1.0), 0.55)
+	_was_my_turn = is_my_turn
+
+	var current_seq = int(public_state.get("action_seq", 0))
+	if _last_action_seq < 0:
+		_last_action_seq = current_seq
+		return
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(public_state, _last_action_seq)
+	_last_action_seq = int(unseen.next_seq)
+	if not unseen.events.is_empty() and _action_ribbon_panel != null and is_instance_valid(_action_ribbon_panel):
+		var latest = unseen.events[unseen.events.size() - 1]
+		var actor_name = str(latest.get("player_name", "System"))
+		var summary = str(latest.get("summary", latest.get("message", "")))
+		var accent = VisualFeedbackHelpers.player_color(str(latest.get("player_color", "")))
+		if summary != "":
+			_action_ribbon_panel.visible = true
+			var ribbon_style = _action_ribbon_panel.get_theme_stylebox("panel")
+			if ribbon_style is StyleBoxFlat:
+				ribbon_style.border_color = accent
+			_action_ribbon_label.text = actor_name + ": " + summary
+			_action_ribbon_label.add_theme_color_override("font_color", accent.lightened(0.35))
+			VisualFeedbackHelpers.pulse_control(_action_ribbon_panel, Vector2(1.02, 1.02), accent.lightened(0.25), 0.45)
 
 func _on_connected():
 	_connection_panel.visible = false

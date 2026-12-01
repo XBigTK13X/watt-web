@@ -2,12 +2,17 @@ extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const PlayerAutomaWidgets = preload("res://script/instance/ui/player_automa_widgets.gd")
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 var _player_tabs = null
 var _selected_seat_index = -1
 var _responsive_rows = []
 var _plants_panels = []
 var _robot_panels = []
+var _seat_elektro_labels = {}
+var _seat_header_cards = {}
+var _seat_plant_cards = {}
+var _last_feedback_seq = -1
 
 func _ready():
 	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
@@ -58,6 +63,9 @@ func set_state(game_state):
 	_responsive_rows.clear()
 	_plants_panels.clear()
 	_robot_panels.clear()
+	_seat_elektro_labels.clear()
+	_seat_header_cards.clear()
+	_seat_plant_cards.clear()
 	for child in _player_tabs.get_children():
 		_player_tabs.remove_child(child)
 		child.queue_free()
@@ -144,6 +152,7 @@ func set_state(game_state):
 		var header_card = VW.Chrome.panel_container(Vector2(0, 96), Color(0.14, 0.17, 0.22, 0.96), border_color)
 		header_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		content_parent.add_child(header_card)
+		_seat_header_cards[seat_idx] = header_card
 
 		var header_box = VBoxContainer.new()
 		header_box.add_theme_constant_override("separation", 10)
@@ -191,6 +200,7 @@ func set_state(game_state):
 		elektro_label.add_theme_font_size_override("font_size", 22)
 		elektro_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 		elektro_row.add_child(elektro_label)
+		_seat_elektro_labels[seat_idx] = elektro_label
 
 		var badge_texture = VW.Assets.get_ui_texture("elektro_badge")
 		if badge_texture != null:
@@ -283,7 +293,11 @@ func set_state(game_state):
 				if plant_def != null:
 					var plant_column = VBoxContainer.new()
 					plant_column.add_theme_constant_override("separation", 6)
-					plant_column.add_child(VW.Assets.build_plant_card(plant_def, deck_id, Vector2(156, 204)))
+					var plant_card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(156, 204))
+					plant_column.add_child(plant_card_node)
+					if not _seat_plant_cards.has(seat_idx):
+						_seat_plant_cards[seat_idx] = {}
+					_seat_plant_cards[seat_idx][int(plant_number)] = plant_card_node
 					var stacked = plant_allocations.get(int(plant_number), [])
 					if not stacked.is_empty():
 						var stacked_row = HFlowContainer.new()
@@ -323,6 +337,34 @@ func set_state(game_state):
 
 	if _player_tabs.get_tab_count() > 0:
 		_player_tabs.current_tab = clamp(restore_tab_index, 0, _player_tabs.get_tab_count() - 1)
+	_apply_player_feedback(game_state)
+
+func _apply_player_feedback(game_state):
+	if game_state == null:
+		return
+	var current_seq = int(game_state.get("action_seq", 0))
+	if _last_feedback_seq < 0:
+		_last_feedback_seq = current_seq
+		return
+	var unseen = VisualFeedbackHelpers.collect_unseen_events(game_state, _last_feedback_seq)
+	_last_feedback_seq = int(unseen.next_seq)
+	for event_data in unseen.events:
+		var seat_idx = int(event_data.get("seat_index", -1))
+		if seat_idx < 0:
+			continue
+		var delta = int(event_data.get("elektro_delta", 0))
+		var action_type = str(event_data.get("action_type", ""))
+		var accent = Color(0.35, 0.94, 0.50, 1.0) if delta > 0 else VisualFeedbackHelpers.player_color(str(event_data.get("player_color", "")))
+		if delta != 0:
+			var elektro_label = _seat_elektro_labels.get(seat_idx, null)
+			if elektro_label != null and is_instance_valid(elektro_label):
+				VisualFeedbackHelpers.pulse_control(elektro_label, Vector2(1.16, 1.16), accent.lightened(0.3), 0.55)
+		if action_type == "power_plants":
+			var plant_map = _seat_plant_cards.get(seat_idx, {})
+			for plant_num in event_data.get("powered_plants", []):
+				var card_node = plant_map.get(int(plant_num), null)
+				if card_node != null and is_instance_valid(card_node):
+					VisualFeedbackHelpers.pulse_control(card_node, Vector2(1.08, 1.08), Color(1.0, 0.92, 0.45, 1.0), 0.7)
 
 static func _format_robot_token(token_value):
 	var raw = str(token_value)

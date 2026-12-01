@@ -109,13 +109,19 @@ static func draw_replacement(state, max_cities = 0, engine = null):
 			state["step_three_pending"] = true
 			if engine != null:
 				var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "") + "; Step 3 pending end of Phase 4"
-				engine.record_history(state, -1, "Step 3 card drawn", detail_text, "step_three_deferred")
+				engine.record_history(state, -1, "Step 3 card drawn", detail_text, "step_three_deferred", {
+					plant_number = max(0, removed_lowest)
+				})
 		else:
 			state.step = 3
 			state["step_three_pending"] = false
 			if engine != null:
 				var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "")
-				engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three")
+				engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three", {
+					plant_number = max(0, removed_lowest),
+					step_changed = true,
+					to_step = 3
+				})
 		sort_market(state)
 		return true
 	state.futures_market.append(next_card)
@@ -145,7 +151,11 @@ static func finalize_step_three_if_pending(state, engine = null):
 	sort_market(state)
 	if engine != null:
 		var detail_text = "Futures market cleared" + ("; removed lowest Plant #" + str(removed_lowest) if removed_lowest > 0 else "")
-		engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three")
+		engine.record_history(state, -1, "Step 3 activated", detail_text, "step_three", {
+			plant_number = max(0, removed_lowest),
+			step_changed = true,
+			to_step = 3
+		})
 	return true
 
 static func remove_plants_at_or_below(state, threshold, engine = null):
@@ -189,7 +199,9 @@ static func cycle_bureaucracy_market(state, engine = null):
 		state.actual_market = combined
 		state.futures_market.clear()
 		if engine != null:
-			engine.record_history(state, -1, "Cycled plant market (Step 3)", "Removed lowest Plant #" + str(lowest) + " from game", "market_cycle")
+			engine.record_history(state, -1, "Cycled plant market (Step 3)", "Removed lowest Plant #" + str(lowest) + " from game", "market_cycle", {
+				plant_number = lowest
+			})
 		draw_replacement(state, 0, engine)
 	else:
 		var highest = int(combined.pop_back())
@@ -197,5 +209,7 @@ static func cycle_bureaucracy_market(state, engine = null):
 		state.futures_market.clear()
 		state.draw_pile.append(highest)
 		if engine != null:
-			engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(highest) + " to bottom of draw pile", "market_cycle")
+			engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(highest) + " to bottom of draw pile", "market_cycle", {
+				plant_number = highest
+			})
 		draw_replacement(state, 0, engine)

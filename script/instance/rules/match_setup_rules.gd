@@ -115,6 +115,9 @@ static func create_match(config):
 		phase_done_seats = [],
 		history = [],
 		structured_history = [],
+		action_seq = 0,
+		last_action_event = {},
+		recent_action_events = [],
 		end_game_triggered = false,
 		finished = false,
 		standings = []

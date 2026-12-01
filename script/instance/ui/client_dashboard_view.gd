@@ -1,5 +1,7 @@
 extends VBoxContainer
 
+const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
+
 signal action_requested(action_name, parameters)
 signal view_requested(view_index)
 
@@ -13,8 +15,15 @@ var _phase_actions_box = null
 var _body_split = null
 var _left_column = null
 var _right_column = null
+var _header_panel = null
+var _storage_panel = null
 var _plants_panel = null
 var _actions_panel = null
+var _tracked_seat = -1
+var _last_elektro = -1
+var _last_stored = {}
+var _last_plants = []
+var _was_my_turn = false
 
 func _ready():
 	add_theme_constant_override("separation", 12)
@@ -39,12 +48,12 @@ func _ready():
 	_right_column.add_theme_constant_override("separation", 10)
 	_body_split.add_child(_right_column)
 
-	var header_panel = VW.Chrome.panel_container(Vector2(0, 84), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
-	_left_column.add_child(header_panel)
+	_header_panel = VW.Chrome.panel_container(Vector2(0, 84), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
+	_left_column.add_child(_header_panel)
 
 	var header_row = HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 12)
-	header_panel.add_child(header_row)
+	_header_panel.add_child(header_row)
 
 	_status_label = Label.new()
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -71,13 +80,13 @@ func _ready():
 	_elektro_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	elektro_box.add_child(_elektro_label)
 
-	var storage_panel = VW.Chrome.panel_container(Vector2(0, 60), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
-	_left_column.add_child(storage_panel)
+	_storage_panel = VW.Chrome.panel_container(Vector2(0, 60), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_left_column.add_child(_storage_panel)
 
 	_resources_label = Label.new()
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	storage_panel.add_child(_resources_label)
+	_storage_panel.add_child(_resources_label)
 
 	_plants_panel = VW.Chrome.panel_container(Vector2(0, 186), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 	_plants_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -167,6 +176,7 @@ func update_state(public_state, private_state):
 
 	var deck_id = str(public_state.get("deck_id", "base_game"))
 	var owned_plants = private_state.get("plants", []) if seat_index >= 0 else []
+	var plant_cards_by_num = {}
 	if owned_plants.is_empty():
 		var empty_label = Label.new()
 		empty_label.text = "No power plants owned yet."
@@ -175,9 +185,51 @@ func update_state(public_state, private_state):
 		for plant_number in owned_plants:
 			var plant_def = VW.Database.get_plant(deck_id, int(plant_number))
 			if plant_def != null:
-				_plants_container.add_child(VW.Assets.build_plant_card(plant_def, deck_id, Vector2(128, 168)))
+				var card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(128, 168))
+				plant_cards_by_num[int(plant_number)] = card_node
+				_plants_container.add_child(card_node)
 
 	_rebuild_phase_actions(public_state, private_state, is_my_turn)
+	_apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num)
+
+func _apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num):
+	if is_spectator or seat_index < 0:
+		_tracked_seat = -1
+		_was_my_turn = false
+		return
+	var current_elektro = int(private_state.get("elektro", 0))
+	var current_stored = stored.duplicate(true)
+	var current_plants = owned_plants.duplicate()
+	var seat_color = VisualFeedbackHelpers.player_color(str(private_state.get("color", "")))
+	if _header_panel != null and is_instance_valid(_header_panel):
+		var header_style = _header_panel.get_theme_stylebox("panel")
+		if header_style is StyleBoxFlat:
+			header_style.border_color = Color(0.35, 0.96, 0.50, 1.0) if is_my_turn else Color(0.85, 0.68, 0.25, 0.95)
+	if _tracked_seat != seat_index:
+		_tracked_seat = seat_index
+		_last_elektro = current_elektro
+		_last_stored = current_stored
+		_last_plants = current_plants
+		_was_my_turn = is_my_turn
+		return
+	if is_my_turn and not _was_my_turn:
+		VisualFeedbackHelpers.pulse_control(_header_panel, Vector2(1.03, 1.03), Color(0.85, 1.0, 0.88, 1.0), 0.6)
+		VisualFeedbackHelpers.pulse_control(_actions_panel, Vector2(1.03, 1.03), Color(1.0, 0.96, 0.72, 1.0), 0.6)
+	_was_my_turn = is_my_turn
+	var elektro_delta = current_elektro - _last_elektro
+	if elektro_delta != 0:
+		var delta_color = Color(0.35, 0.94, 0.50, 1.0) if elektro_delta > 0 else seat_color
+		VisualFeedbackHelpers.pulse_control(_elektro_label, Vector2(1.18, 1.18), delta_color.lightened(0.3), 0.55)
+	_last_elektro = current_elektro
+	if current_stored != _last_stored:
+		VisualFeedbackHelpers.pulse_control(_storage_panel, Vector2(1.03, 1.03), Color(0.78, 0.94, 1.0, 1.0), 0.5)
+	_last_stored = current_stored
+	if current_plants != _last_plants:
+		VisualFeedbackHelpers.pulse_control(_plants_panel, Vector2(1.03, 1.03), seat_color.lightened(0.35), 0.55)
+		for plant_num in current_plants:
+			if not _last_plants.has(plant_num) and plant_cards_by_num.has(int(plant_num)):
+				VisualFeedbackHelpers.pulse_control(plant_cards_by_num[int(plant_num)], Vector2(1.10, 1.10), seat_color.lightened(0.4), 0.65)
+	_last_plants = current_plants
 
 func _make_action_button(label_text, base_width, icon_texture = null, font_size = 16):
 	var is_portrait = VW.is_portrait()

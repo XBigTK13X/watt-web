@@ -17,9 +17,11 @@ func set_state(map_definition, game_state):
 	_map_definition = map_definition
 	_state_data = game_state
 	_rebuild_nodes()
+	_process_unseen_build_feedback(game_state)
 	queue_redraw()
 
 func _process(delta):
+	_tick_map_effects(delta)
 	var pan_speed = 360.0 * delta
 	var moved = false
 	if Input.is_action_pressed("pan_left"):

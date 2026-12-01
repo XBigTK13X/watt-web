@@ -1,0 +1,54 @@
+extends RefCounted
+
+const GameConstants = preload("res://script/generated/game_constants.gd")
+
+static func player_color(color_name, brighten_black = true):
+	var key = str(color_name).to_lower()
+	var base = GameConstants.PLAYER_COLORS.get(key, Color(0.94, 0.80, 0.34, 1.0))
+	if brighten_black and key == "black":
+		return Color(0.62, 0.68, 0.78, 1.0)
+	return base
+
+static func collect_unseen_events(state_data, last_seen_seq):
+	if state_data == null or state_data.is_empty():
+		return { next_seq = last_seen_seq, events = [] }
+	var recent = state_data.get("recent_action_events", [])
+	var events = []
+	var max_seq = int(last_seen_seq)
+	if recent is Array and not recent.is_empty():
+		for entry in recent:
+			if not (entry is Dictionary):
+				continue
+			var seq = int(entry.get("seq", entry.get("id", 0)))
+			if seq > int(last_seen_seq):
+				events.append(entry)
+				max_seq = max(max_seq, seq)
+	else:
+		var last_event = state_data.get("last_action_event", {})
+		if last_event is Dictionary and not last_event.is_empty():
+			var seq = int(last_event.get("seq", last_event.get("id", state_data.get("action_seq", 0))))
+			if seq > int(last_seen_seq):
+				events.append(last_event)
+				max_seq = max(max_seq, seq)
+	events.sort_custom(func(first, second):
+		return int(first.get("seq", first.get("id", 0))) < int(second.get("seq", second.get("id", 0)))
+	)
+	return { next_seq = max_seq, events = events }
+
+static func format_elektro_delta(delta):
+	var amount = int(delta)
+	if amount > 0:
+		return "+" + str(amount) + " E"
+	return str(amount) + " E"
+
+static func pulse_control(control, peak_scale = Vector2(1.08, 1.08), tint_color = Color(1.15, 1.15, 1.15, 1.0), duration = 0.45):
+	if control == null or not is_instance_valid(control) or not control.is_inside_tree():
+		return
+	control.pivot_offset = control.size * 0.5
+	var tween = control.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(control, "scale", peak_scale, duration * 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "modulate", tint_color, duration * 0.35)
+	tween.chain().set_parallel(true)
+	tween.tween_property(control, "scale", Vector2(1.0, 1.0), duration * 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(control, "modulate", Color(1, 1, 1, 1), duration * 0.65)

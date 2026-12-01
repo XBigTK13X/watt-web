@@ -124,6 +124,9 @@ func _fit_camera_to_map():
 	_camera_offset = fit.offset
 	_apply_transform()
 
+func _process(delta):
+	_tick_map_effects(delta)
+
 func update_state(public_state, private_state = {}):
 	_state_data = public_state
 	var phase = int(public_state.get("phase", 1))
@@ -134,6 +137,7 @@ func update_state(public_state, private_state = {}):
 	var regions_key = ",".join(public_state.get("active_regions", []))
 	_map_definition = VW.Database.get_map(map_id)
 	_rebuild_cities()
+	_process_unseen_build_feedback(public_state)
 	if _last_fitted_map_id != map_id or _last_fitted_regions_key != regions_key:
 		_last_fitted_map_id = map_id
 		_last_fitted_regions_key = regions_key

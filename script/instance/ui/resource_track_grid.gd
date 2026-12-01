@@ -4,8 +4,9 @@ const ALL_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
 
 static func rebuild_market_grid(grid_container, current_game_state, pending_cart, on_row_activated):
+	var bin_cells = {}
 	if current_game_state == null:
-		return
+		return bin_cells
 
 	for child in grid_container.get_children():
 		child.queue_free()
@@ -142,10 +143,12 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 							pending_remaining -= 1
 						slot_box.add_child(_make_slot_icon(resource_type, Vector2(44, 44), slot_index < amount, is_checked))
 				grid_container.add_child(space_panel)
+				bin_cells[resource_type + ":" + str(price)] = space_panel
 			else:
 				var unused_panel = VW.Chrome.panel_container(Vector2(0, 96), Color(0.06, 0.07, 0.10, 0.65), Color(0.18, 0.21, 0.27, 0.4))
 				unused_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid_container.add_child(unused_panel)
+	return bin_cells
 
 static func _make_slot_icon(resource_type, icon_size, is_filled, is_checked = false):
 	var token_icon = TextureRect.new()
