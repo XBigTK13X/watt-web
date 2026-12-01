@@ -333,3 +333,11 @@ func _test_ui_button_eligibility(runner):
 	client_map.update_state(public_phase_four, { seat_index = 0, elektro = 50, built_cities = [] })
 	runner.assert_true(client_map._build_button.visible and not client_map._build_button.disabled, "ClientMapView enables Build button when player can afford city")
 	client_map.queue_free()
+
+	var main_menu_script = load("res://script/scene/game/main_menu.gd")
+	var main_menu = main_menu_script.new()
+	runner.add_child(main_menu)
+	var version_label = main_menu.find_child("VersionLabel", true, false)
+	var expected_version = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
+	runner.assert_true(version_label != null and version_label.text == "v" + expected_version and not expected_version.is_empty(), "MainMenu displays project version string")
+	main_menu.queue_free()

@@ -107,6 +107,16 @@ func _build_gui():
 	scroll.add_child(_games_list)
 
 	_refresh_games_list()
+
+	var version_text = str(ProjectSettings.get_setting("application/config/version", "")).strip_edges()
+	var version_label = Label.new()
+	version_label.name = "VersionLabel"
+	version_label.text = "v" + version_text if not version_text.is_empty() else ""
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	version_label.add_theme_font_size_override("font_size", 14)
+	version_label.add_theme_color_override("font_color", Color(0.75, 0.71, 0.62))
+	outer_box.add_child(version_label)
+
 	new_match_button.call_deferred("grab_focus")
 
 func _update_responsive_layout():
