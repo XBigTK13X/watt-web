@@ -3,6 +3,7 @@ extends RefCounted
 func run(runner):
 	_test_multi_gamepad_input(runner)
 	_test_audio_music_cycling(runner)
+	_test_file_logging_and_clean_shutdown(runner)
 
 func _test_multi_gamepad_input(runner):
 	VW.Settings.load()
@@ -71,3 +72,37 @@ func _test_audio_music_cycling(runner):
 
 	var menu_first = VW.Audio._next_track_for_category("menu", ["m1", "m2", "m3"])
 	runner.assert_true(menu_first.begins_with("m"), "Menu music maintains independent session cycle")
+
+func _test_file_logging_and_clean_shutdown(runner):
+	runner.assert_true(bool(ProjectSettings.get_setting("debug/file_logging/enable_file_logging", false)), "Project settings enable Godot file logging")
+	runner.assert_true(not VW.get_tree().is_auto_accept_quit(), "VW disables auto_accept_quit for coordinated clean exit")
+
+	var test_log_path = "user://logs/test_session.log"
+	var opened = VW.Log.open_log_file(test_log_path)
+	runner.assert_true(opened and VW.Log.is_file_logging_active(), "VW.Log opens session log file")
+	VW.Log.info("platform_test_info_line")
+	var first_warn = VW.Log.warn("platform_test_warn_line")
+	var duplicate_warn = VW.Log.warn("platform_test_warn_line")
+	VW.Log.error("platform_test_error_line")
+	runner.assert_true(first_warn and not duplicate_warn, "VW.Log deduplicates repeated warnings")
+
+	var prepared_first = VW.prepare_for_shutdown("test_close_request")
+	var prepared_second = VW.prepare_for_shutdown("test_close_request_duplicate")
+	runner.assert_true(prepared_first and not prepared_second, "VW.prepare_for_shutdown runs once and guards against re-entry")
+	runner.assert_true(VW.is_shutting_down(), "VW marks shutting down state during cleanup")
+	runner.assert_true(VW.Network.mode == VW.Network.Mode.NONE, "Shutdown stops active network peers")
+
+	VW.Log.close()
+	var log_reader = FileAccess.open(test_log_path, FileAccess.READ)
+	var log_contents = log_reader.get_as_text() if log_reader != null else ""
+	if log_reader != null:
+		log_reader.close()
+	runner.assert_true(log_contents.contains("platform_test_info_line"), "Session log file contains info entries")
+	runner.assert_true(log_contents.contains("platform_test_warn_line"), "Session log file contains warn entries")
+	runner.assert_true(log_contents.contains("platform_test_error_line"), "Session log file contains error entries")
+	runner.assert_true(log_contents.contains("Shutdown requested (test_close_request)"), "Session log file records shutdown sequence")
+	if FileAccess.file_exists(test_log_path):
+		DirAccess.remove_absolute(test_log_path)
+	VW.reset()
+	VW.Settings.load()
+	VW.Database.load_all()

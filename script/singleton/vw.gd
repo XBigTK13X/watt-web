@@ -11,6 +11,7 @@ const LANDSCAPE_SCALE_SIZE = Vector2i(1920, 1080)
 const PORTRAIT_SCALE_SIZE = Vector2i(580, 1030)
 
 var _layout_policy = LayoutPolicy.HOST_LANDSCAPE
+var _is_shutting_down = false
 
 var ActionQueue
 var AssetCache
@@ -29,12 +30,63 @@ var Scenes
 var Settings
 
 func _ready():
+	if get_tree() != null:
+		get_tree().set_auto_accept_quit(false)
 	if DisplayServer.get_name() != "headless" and OS.has_feature("mobile"):
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 	if get_tree() != null and get_tree().root != null:
 		if not get_tree().root.size_changed.is_connected(_on_root_size_changed):
 			get_tree().root.size_changed.connect(_on_root_size_changed)
 		_update_orientation_scale()
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit("wm_close_request", 0)
+	elif what == NOTIFICATION_CRASH:
+		if Log != null:
+			Log.error("Crash notification received")
+			Log.flush()
+
+func is_shutting_down():
+	return _is_shutting_down
+
+func prepare_for_shutdown(reason = "user_request"):
+	if _is_shutting_down:
+		return false
+	_is_shutting_down = true
+	if Log != null:
+		Log.info("Shutdown requested (" + str(reason) + ")")
+	if GameLibrary != null and GameLibrary.has_method("save_active_game"):
+		var saved = GameLibrary.save_active_game()
+		if Log != null:
+			Log.info("Shutdown step: save_active_game -> " + str(saved))
+	if Network != null:
+		if Network.has_method("set_action_validator"):
+			Network.set_action_validator(Callable())
+		if Network.has_method("set_state_provider"):
+			Network.set_state_provider(Callable())
+		if Network.has_method("stop_lan_discovery"):
+			Network.stop_lan_discovery()
+		if Network.has_method("stop_network"):
+			Network.stop_network()
+		if Log != null:
+			Log.info("Shutdown step: network stopped")
+	if Audio != null and Audio.has_method("stop"):
+		Audio.stop()
+		if Log != null:
+			Log.info("Shutdown step: audio stopped")
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.screen_set_keep_on(false)
+	return true
+
+func request_quit(reason = "user_request", exit_code = 0):
+	if not prepare_for_shutdown(reason):
+		return
+	if Log != null:
+		Log.info("Shutdown step: exiting scene tree with code " + str(int(exit_code)))
+		Log.close()
+	if get_tree() != null:
+		get_tree().quit(int(exit_code))
 
 func set_layout_policy(policy):
 	var normalized = LayoutPolicy.CLIENT_RESPONSIVE if policy == LayoutPolicy.CLIENT_RESPONSIVE else LayoutPolicy.HOST_LANDSCAPE
@@ -101,6 +153,7 @@ func _singleton(file_name):
 	return node
 
 func reset():
+	_is_shutting_down = false
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()

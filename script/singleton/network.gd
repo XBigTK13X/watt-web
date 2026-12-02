@@ -50,6 +50,10 @@ func _ready():
 		local_device_id = "device_" + str(OS.get_unique_id()).sha256_text().substr(0, 12)
 	set_process(true)
 
+func _exit_tree():
+	stop_lan_discovery()
+	stop_network()
+
 func _process(_delta):
 	if mode == Mode.HOST:
 		_poll_discovery_server()
@@ -69,12 +73,16 @@ func start_host(port = DEFAULT_PORT, host_title = "Watt Web Match"):
 	var enet_peer = ENetMultiplayerPeer.new()
 	var error = enet_peer.create_server(_host_port, 16)
 	if error != OK:
+		if VW != null and VW.Log != null:
+			VW.Log.error("Failed to start host on port " + str(_host_port) + " (error=" + str(error) + ")")
 		return error
 	_peer = enet_peer
 	multiplayer.multiplayer_peer = _peer
 	mode = Mode.HOST
 	_connect_multiplayer_signals()
 	_start_discovery_server()
+	if VW != null and VW.Log != null:
+		VW.Log.info("Host network started on port " + str(_host_port))
 	return OK
 
 func start_client(host_address, port = DEFAULT_PORT, device_id = "", device_name = "Android Client"):
@@ -88,11 +96,15 @@ func start_client(host_address, port = DEFAULT_PORT, device_id = "", device_name
 	var enet_peer = ENetMultiplayerPeer.new()
 	var error = enet_peer.create_client(_last_client_host_address, _last_client_port)
 	if error != OK:
+		if VW != null and VW.Log != null:
+			VW.Log.error("Failed to start client for " + _last_client_host_address + ":" + str(_last_client_port) + " (error=" + str(error) + ")")
 		return error
 	_peer = enet_peer
 	multiplayer.multiplayer_peer = _peer
 	mode = Mode.CLIENT
 	_connect_multiplayer_signals()
+	if VW != null and VW.Log != null:
+		VW.Log.info("Client network connecting to " + _last_client_host_address + ":" + str(_last_client_port))
 	return OK
 
 func has_reconnect_target():
@@ -115,11 +127,12 @@ func attempt_auto_reconnect():
 	return start_client(_last_client_host_address, _last_client_port, local_device_id, local_device_name) == OK
 
 func stop_network(clear_session = true):
-	_disconnect_multiplayer_signals()
+	if is_inside_tree() and multiplayer != null:
+		_disconnect_multiplayer_signals()
 	if _peer != null:
 		_peer.close()
 		_peer = null
-	if multiplayer.has_multiplayer_peer():
+	if is_inside_tree() and multiplayer != null and multiplayer.has_multiplayer_peer():
 		multiplayer.multiplayer_peer = null
 	if _discovery_server != null:
 		_discovery_server.close()
@@ -132,6 +145,8 @@ func stop_network(clear_session = true):
 		_last_client_host_address = ""
 		_last_client_port = DEFAULT_PORT
 		_desired_seat_index = -1
+	if mode != Mode.NONE and VW != null and VW.Log != null:
+		VW.Log.info("Network stopped (previous mode=" + str(mode) + ")")
 	mode = Mode.NONE
 
 func begin_lan_discovery():

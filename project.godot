@@ -26,6 +26,13 @@ config/icon="res://icon.svg"
 
 VW="*res://script/singleton/vw.gd"
 
+[debug]
+
+file_logging/enable_file_logging=true
+file_logging/enable_file_logging.pc=true
+file_logging/log_path="user://logs/watt-web.log"
+file_logging/max_log_files=10
+
 [display]
 
 window/size/viewport_width=1920

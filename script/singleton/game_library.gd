@@ -6,10 +6,6 @@ const GAMES_DIRECTORY = "user://games/"
 
 var active_game = null
 
-func _notification(what):
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		save_active_game()
-
 func _ensure_directory():
 	if not DirAccess.dir_exists_absolute(GAMES_DIRECTORY):
 		DirAccess.make_dir_recursive_absolute(GAMES_DIRECTORY)

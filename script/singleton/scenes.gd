@@ -20,7 +20,10 @@ var UI_TEST = "test/ui_test"
 var FIRST_SCENE = MAIN_MENU
 
 func quit():
-	get_tree().quit()
+	if VW != null and VW.has_method("request_quit"):
+		VW.request_quit("menu_quit", 0)
+		return
+	get_tree().quit(0)
 
 func goto(scene_name):
 	if scene_name == BOOTSTRAP:
@@ -40,6 +43,8 @@ func bootstrap_again():
 	return get_tree().change_scene_to_file("res://scene/Bootstrap/Bootstrap.tscn")
 
 func _load_scene(scene_path):
+	if VW != null and VW.Log != null:
+		VW.Log.info("Loading scene: " + str(scene_path))
 	var is_responsive_scene = (
 		scene_path.ends_with("client_connect.gd")
 		or scene_path.ends_with("client_screen.gd")

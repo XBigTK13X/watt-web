@@ -31,6 +31,9 @@ enum States {
 func _ready():
 	_rng.randomize()
 
+func _exit_tree():
+	stop()
+
 func is_audio_allowed():
 	if _client_mode:
 		return false
