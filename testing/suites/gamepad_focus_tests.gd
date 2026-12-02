@@ -45,6 +45,38 @@ func _test_settings_menu_focus_and_cancel(runner):
 	runner.get_tree().root.add_child(menu)
 	await _wait_frames(runner, 3)
 
+	runner.assert_true(menu._tab_container.get_tab_count() == 2, "SETTINGS_MENU has two tabs")
+	runner.assert_true(menu._tab_container.current_tab == 0, "SETTINGS_MENU starts on Game Settings tab")
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._fullscreen_toggle, "SETTINGS_MENU starts with focus on Game Settings first control")
+
+	var reached_footer = false
+	for _step in range(12):
+		var focus_owner = runner.get_viewport().gui_get_focus_owner()
+		if focus_owner == menu._cycle_music_button or focus_owner == menu._reset_button or focus_owner == menu._back_button:
+			reached_footer = true
+			break
+		_press_ui_action(runner, "ui_down")
+		await _wait_frames(runner, 1)
+	runner.assert_true(reached_footer, "SETTINGS_MENU ui_down traverses Game Settings tab to footer")
+	runner.assert_true(menu._cycle_music_button.focus_mode == Control.FOCUS_ALL, "SETTINGS_MENU Cycle Music button has FOCUS_ALL")
+
+	menu._fullscreen_toggle.grab_focus()
+	await _wait_frames(runner, 1)
+	_press_ui_action(runner, "ui_up")
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._tab_bar, "SETTINGS_MENU ui_up from first Game Settings control returns to TabBar")
+
+	_press_ui_action(runner, "ui_down")
+	await _wait_frames(runner, 1)
+	var after_tab_down = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(after_tab_down != null and menu._tab_container.get_current_tab_control().is_ancestor_of(after_tab_down), "SETTINGS_MENU ui_down from TabBar enters Game Settings tab")
+
+	_press_ui_action(runner, "ui_up")
+	await _wait_frames(runner, 1)
+	_press_ui_action(runner, "ui_right")
+	await _wait_frames(runner, 1)
+	runner.assert_true(menu._tab_container.current_tab == 1, "SETTINGS_MENU ui_right on TabBar switches to Input Settings tab")
+
 	var reached_binding = false
 	for _step in range(18):
 		var focus_owner = runner.get_viewport().gui_get_focus_owner()
@@ -53,7 +85,17 @@ func _test_settings_menu_focus_and_cancel(runner):
 			break
 		_press_ui_action(runner, "ui_down")
 		await _wait_frames(runner, 1)
-	runner.assert_true(reached_binding, "SETTINGS_MENU ui_down traverses into keybind/gamepad binding buttons")
+	runner.assert_true(reached_binding, "SETTINGS_MENU ui_down traverses into keybind/gamepad binding buttons on Input Settings tab")
+
+	_press_ui_action(runner, "ui_up")
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._tab_bar, "SETTINGS_MENU ui_up from first Input Settings binding returns to TabBar")
+
+	_press_ui_action(runner, "ui_left")
+	await _wait_frames(runner, 1)
+	runner.assert_true(menu._tab_container.current_tab == 0, "SETTINGS_MENU ui_left on TabBar switches back to Game Settings tab")
+	var final_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(final_focus != null and final_focus.is_visible_in_tree(), "SETTINGS_MENU focus remains valid and visible after switching tabs")
 
 	var all_bindings_focusable = true
 	for key_btn in menu._keybind_buttons.values():

@@ -10,10 +10,17 @@ var _gamepad_binds = {}
 var _listening_action = null
 var _listening_mode = ""
 var _panel = null
+var _tab_container = null
+var _tab_bar = null
 var _volume_labels = []
 var _bindings_grid = null
 var _now_playing_label = null
 var _cycle_music_button = null
+var _fullscreen_toggle = null
+var _reset_button = null
+var _back_button = null
+var _first_input_control = null
+var _last_input_controls = []
 
 func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	var row = HBoxContainer.new()
@@ -125,44 +132,30 @@ func _unhandled_input(event):
 		get_viewport().set_input_as_handled()
 		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 
-func _ready():
-	VW.Chrome.add_backdrop(self)
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-
-	_panel = VW.Chrome.panel_container(Vector2(760, 680))
-	center.add_child(_panel)
-
-	var outer_layout = VBoxContainer.new()
-	outer_layout.add_theme_constant_override("separation", 14)
-	_panel.add_child(outer_layout)
-
-	var title_label = Label.new()
-	title_label.text = "Settings"
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 26)
-	outer_layout.add_child(title_label)
-
+func _create_tab_scroll(tab_title):
 	var scroll = ScrollContainer.new()
+	scroll.name = tab_title
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	VW.Chrome.configure_scroll_container(scroll, false, true)
-	outer_layout.add_child(scroll)
+	_tab_container.add_child(scroll)
 
 	var layout = VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 12)
 	scroll.add_child(layout)
+	return layout
 
-	var fullscreen_toggle = CheckButton.new()
-	fullscreen_toggle.text = "Fullscreen"
-	fullscreen_toggle.button_pressed = VW.Settings.fullscreen()
-	fullscreen_toggle.toggled.connect(func(enabled):
+func _build_game_tab(layout):
+	_fullscreen_toggle = CheckButton.new()
+	_fullscreen_toggle.text = "Fullscreen"
+	_fullscreen_toggle.button_pressed = VW.Settings.fullscreen()
+	_fullscreen_toggle.toggled.connect(func(enabled):
 		VW.Settings.change("display", "fullscreen", enabled)
 		VW.Settings.apply_display_settings()
 	)
-	VW.Chrome.attach_focus_ring(fullscreen_toggle)
-	layout.add_child(fullscreen_toggle)
+	VW.Chrome.attach_focus_ring(_fullscreen_toggle)
+	layout.add_child(_fullscreen_toggle)
 
 	var inactive_regions_toggle = CheckButton.new()
 	inactive_regions_toggle.text = "Show Inactive Regions & Connections"
@@ -261,6 +254,10 @@ func _ready():
 	)
 	music_row.add_child(_cycle_music_button)
 
+	delay_slider.focus_neighbor_bottom = delay_slider.get_path_to(_cycle_music_button)
+	_cycle_music_button.focus_neighbor_top = _cycle_music_button.get_path_to(delay_slider)
+
+func _build_input_tab(layout):
 	var bindings_header = Label.new()
 	bindings_header.text = "Bindings (click to rebind, Esc to cancel)"
 	bindings_header.add_theme_font_size_override("font_size", 20)
@@ -278,13 +275,15 @@ func _ready():
 	layout.add_child(_bindings_grid)
 
 	for column_title in ["Command", "Keyboard", "Gamepad"]:
-		var col_label = Label.new()
-		col_label.text = column_title
-		col_label.add_theme_font_size_override("font_size", 16)
-		col_label.add_theme_color_override("font_color", Color(0.85, 0.68, 0.25))
-		_bindings_grid.add_child(col_label)
+		var column_label = Label.new()
+		column_label.text = column_title
+		column_label.add_theme_font_size_override("font_size", 16)
+		column_label.add_theme_color_override("font_color", Color(0.85, 0.68, 0.25))
+		_bindings_grid.add_child(column_label)
 
-	for action_name in VW.Settings.get_all_bindable_actions():
+	var actions = VW.Settings.get_all_bindable_actions()
+	for action_index in range(actions.size()):
+		var action_name = actions[action_index]
 		var action_label = Label.new()
 		action_label.text = action_name.replace("_", " ").capitalize()
 		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -305,24 +304,96 @@ func _ready():
 		_bindings_grid.add_child(gamepad_button)
 		_gamepad_buttons[action_name] = gamepad_button
 
+		if action_index == 0:
+			_first_input_control = key_button
+			key_button.focus_neighbor_top = key_button.get_path_to(_tab_bar)
+			gamepad_button.focus_neighbor_top = gamepad_button.get_path_to(_tab_bar)
+		if action_index == actions.size() - 1:
+			_last_input_controls = [key_button, gamepad_button]
+
+func _wire_focus_neighbors():
+	if _fullscreen_toggle != null and _tab_bar != null:
+		_fullscreen_toggle.focus_neighbor_top = _fullscreen_toggle.get_path_to(_tab_bar)
+	if _cycle_music_button != null and _reset_button != null:
+		_cycle_music_button.focus_neighbor_bottom = _cycle_music_button.get_path_to(_reset_button)
+	for control in _last_input_controls:
+		if control != null and _reset_button != null:
+			control.focus_neighbor_bottom = control.get_path_to(_reset_button)
+
+func _focus_initial_control():
+	if _fullscreen_toggle != null and is_instance_valid(_fullscreen_toggle) and _fullscreen_toggle.is_visible_in_tree():
+		_fullscreen_toggle.grab_focus()
+
+func _on_tab_changed(_tab_index):
+	_cancel_listening()
+	if _tab_bar != null and _tab_bar.has_focus():
+		return
+	var current_page = _tab_container.get_current_tab_control() if _tab_container != null else null
+	VW.Chrome.ensure_valid_focus(current_page, _tab_bar)
+
+func _ready():
+	VW.Chrome.add_backdrop(self)
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	_panel = VW.Chrome.panel_container(Vector2(760, 680))
+	center.add_child(_panel)
+
+	var outer_layout = VBoxContainer.new()
+	outer_layout.add_theme_constant_override("separation", 14)
+	_panel.add_child(outer_layout)
+
+	var title_label = Label.new()
+	title_label.text = "Settings"
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 26)
+	outer_layout.add_child(title_label)
+
+	_tab_container = TabContainer.new()
+	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tab_container.add_theme_font_size_override("font_size", 16)
+	_tab_bar = _tab_container.get_tab_bar()
+	_tab_bar.focus_mode = Control.FOCUS_ALL
+	_tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
+	_tab_bar.gui_input.connect(func(event):
+		if event.is_action_pressed("ui_down") and not event.is_echo():
+			var current_page = _tab_container.get_current_tab_control()
+			if current_page != null:
+				var target = VW.Chrome.find_first_focusable(current_page)
+				if target != null:
+					target.grab_focus()
+					_tab_bar.accept_event()
+	)
+	_tab_container.tab_changed.connect(_on_tab_changed)
+	outer_layout.add_child(_tab_container)
+
+	var game_layout = _create_tab_scroll("Game Settings")
+	var input_layout = _create_tab_scroll("Input Settings")
+	_build_game_tab(game_layout)
+	_build_input_tab(input_layout)
+	_tab_container.current_tab = 0
+
 	var footer_row = HFlowContainer.new()
 	footer_row.alignment = FlowContainer.ALIGNMENT_CENTER
 	footer_row.add_theme_constant_override("h_separation", 16)
 	footer_row.add_theme_constant_override("v_separation", 10)
 	outer_layout.add_child(footer_row)
 
-	var reset_button = VW.Chrome.styled_button("Reset Bindings", 16)
-	reset_button.pressed.connect(_on_reset_bindings_pressed)
-	footer_row.add_child(reset_button)
+	_reset_button = VW.Chrome.styled_button("Reset Bindings", 16)
+	_reset_button.pressed.connect(_on_reset_bindings_pressed)
+	footer_row.add_child(_reset_button)
 
-	var back_button = VW.Chrome.styled_button("Back to Main Menu", 16)
-	back_button.pressed.connect(func(): VW.Scenes.goto(VW.Scenes.MAIN_MENU))
-	footer_row.add_child(back_button)
+	_back_button = VW.Chrome.styled_button("Back to Main Menu", 16)
+	_back_button.pressed.connect(func(): VW.Scenes.goto(VW.Scenes.MAIN_MENU))
+	footer_row.add_child(_back_button)
 
+	_wire_focus_neighbors()
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	if not VW.Audio.music_track_changed.is_connected(_on_music_track_changed):
 		VW.Audio.music_track_changed.connect(_on_music_track_changed)
-	fullscreen_toggle.call_deferred("grab_focus")
+	get_tree().process_frame.connect(_focus_initial_control, CONNECT_ONE_SHOT)
 
 func _exit_tree():
 	if VW.Audio != null and VW.Audio.music_track_changed.is_connected(_on_music_track_changed):
