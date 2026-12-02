@@ -87,6 +87,9 @@ static func _highest_plant(player):
 	return best
 
 static func active_seat(state):
+	var pending_replacement = state.get("pending_plant_replacement", {})
+	if bool(pending_replacement.get("active", false)):
+		return int(pending_replacement.get("seat_index", -1))
 	if int(state.phase) == 2 and bool(state.auction.get("active", false)):
 		return int(state.auction.get("current_bidder_seat", -1))
 	var order = state.get("turn_order", [])
@@ -209,6 +212,9 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 
 	var phase = int(state.phase)
 	var step_before = int(state.get("step", 1))
+	var pending_replacement = state.get("pending_plant_replacement", {})
+	if bool(pending_replacement.get("active", false)) and action_name != NetworkProtocol.ACTION_REPLACE_PLANT:
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Must select a plant to replace first" }
 	var result = { accepted = false, error_code = NetworkProtocol.ERROR_UNKNOWN_ACTION, message = "Unknown action" }
 	if action_name == NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION:
 		result = AuctionRules._handle_select_plant(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
@@ -216,6 +222,8 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 		result = AuctionRules._handle_place_bid(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
 	elif action_name == NetworkProtocol.ACTION_PASS_AUCTION:
 		result = AuctionRules._handle_pass_auction(state, seat_index, load("res://script/instance/rules/game_engine.gd"), parameters)
+	elif action_name == NetworkProtocol.ACTION_REPLACE_PLANT:
+		result = AuctionRules._handle_replace_plant(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
 	elif action_name == NetworkProtocol.ACTION_BUY_RESOURCE:
 		if phase != 3:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INVALID_PHASE, message = "Not in Phase 3" }
@@ -255,40 +263,86 @@ static func _format_stored_resources(stored):
 
 
 static func _handle_buy_resource(state, seat_index, parameters):
-	var resource_type = str(parameters.get("resource", ""))
-	var amount = max(1, int(parameters.get("amount", 1)))
 	var player = state.players[seat_index]
+	ResourceMarket.ensure_plant_resources(player, state.deck_id)
+	var requests = []
+	if parameters.has("placements") and typeof(parameters.get("placements")) == TYPE_ARRAY:
+		for item in parameters.get("placements", []):
+			if typeof(item) != TYPE_DICTIONARY:
+				continue
+			requests.append({
+				resource = str(item.get("resource", "")),
+				plant_number = int(item.get("plant_number", 0))
+			})
+	else:
+		var resource_type = str(parameters.get("resource", ""))
+		var amount = max(1, int(parameters.get("amount", 1)))
+		var target_plant = int(parameters.get("plant_number", 0))
+		for _unit in range(amount):
+			requests.append({
+				resource = resource_type,
+				plant_number = target_plant
+			})
+	if requests.is_empty():
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No resource placements requested" }
+
+	var simulated_market = state.resource_market.duplicate(true)
+	var simulated_player = player.duplicate(true)
+	for request_item in requests:
+		var resource_type = str(request_item.resource)
+		var target_plant = int(request_item.plant_number)
+		var can_store = false
+		if target_plant > 0:
+			can_store = ResourceMarket.can_store_resource_on_plant(simulated_player, state.deck_id, target_plant, resource_type, 1)
+		else:
+			can_store = ResourceMarket.can_store_resource(simulated_player, state.deck_id, resource_type, 1)
+		if not can_store:
+			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Storage capacity full for " + resource_type }
+		var price = ResourceMarket.next_unit_price(simulated_market, resource_type)
+		if price < 0:
+			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No " + resource_type + " remaining" }
+		if int(simulated_player.elektro) < price:
+			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro" }
+		ResourceMarket.buy_one(simulated_market, resource_type)
+		simulated_player.elektro -= price
+		ResourceMarket.add_resource_to_plant(simulated_player, state.deck_id, target_plant, resource_type)
+
 	var before_elektro = int(player.elektro)
 	var spent_total = 0
 	var unit_prices = []
 	var price_counts = {}
-	for _unit in range(amount):
-		if not ResourceMarket.can_store_resource(player, state.deck_id, resource_type, 1):
-			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Storage capacity full for " + resource_type }
-		var price = ResourceMarket.next_unit_price(state.resource_market, resource_type)
-		if price < 0:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No " + resource_type + " remaining" }
-		if int(player.elektro) < price:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro" }
-		ResourceMarket.buy_one(state.resource_market, resource_type)
+	var resources_delta = {}
+	for request_item in requests:
+		var resource_type = str(request_item.resource)
+		var target_plant = int(request_item.plant_number)
+		var price = ResourceMarket.buy_one(state.resource_market, resource_type)
 		player.elektro -= price
 		spent_total += price
 		unit_prices.append(str(price) + " elektro")
-		price_counts[price] = int(price_counts.get(price, 0)) + 1
-		player.stored_resources[resource_type] = int(player.stored_resources.get(resource_type, 0)) + 1
+		var price_key = resource_type + ":" + str(price)
+		if not price_counts.has(price_key):
+			price_counts[price_key] = { resource = resource_type, price = int(price), count = 0, kind = "buy" }
+		price_counts[price_key].count = int(price_counts[price_key].count) + 1
+		resources_delta[resource_type] = int(resources_delta.get(resource_type, 0)) + 1
+		ResourceMarket.add_resource_to_plant(player, state.deck_id, target_plant, resource_type)
 	var price_bins = []
-	for bin_price in price_counts.keys():
-		price_bins.append({ resource = resource_type, price = int(bin_price), count = int(price_counts[bin_price]), kind = "buy" })
-	var after_stored = int(player.stored_resources.get(resource_type, 0))
-	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + " elektro; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro; stored " + resource_type + ": " + str(after_stored)
+	for price_entry in price_counts.values():
+		price_bins.append(price_entry)
+	var summary_parts = []
+	for resource_key in ["coal", "oil", "garbage", "uranium"]:
+		var bought_count = int(resources_delta.get(resource_key, 0))
+		if bought_count > 0:
+			summary_parts.append(str(bought_count) + " " + resource_key)
+	var summary_label = ", ".join(summary_parts)
+	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + " elektro; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro; stored: " + _format_stored_resources(player.stored_resources)
 	return {
 		accepted = true,
 		error_code = "",
-		message = "Bought " + str(amount) + " " + resource_type + " for " + str(spent_total) + " elektro",
+		message = "Bought " + summary_label + " for " + str(spent_total) + " elektro",
 		detail = detail_text,
 		action_type = NetworkProtocol.ACTION_BUY_RESOURCE,
 		visual_targets = {
-			resources_delta = { resource_type: amount },
+			resources_delta = resources_delta,
 			resource_prices = price_bins,
 			elektro_delta = -spent_total
 		}

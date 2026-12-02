@@ -53,6 +53,7 @@ static func create_match(config):
 			control_mode = mode,
 			elektro = start_elektro,
 			plants = [],
+			plant_resources = {},
 			stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
 			built_cities = [],
 			city_score = 0,
@@ -111,6 +112,9 @@ static func create_match(config):
 			bought_this_round = [],
 			round_passed_seats = [],
 			any_plant_sold_this_round = false
+		},
+		pending_plant_replacement = {
+			active = false
 		},
 		phase_done_seats = [],
 		history = [],

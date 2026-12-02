@@ -418,7 +418,12 @@ func _test_phase_five_bureaucracy_cart(runner):
 	match_state.active_turn_position = 0
 	match_state.players[0].plants = [4, 8, 9]
 	match_state.players[0].built_cities = ["berlin", "hamburg", "munich"]
-	match_state.players[0].stored_resources = { coal = 3, oil = 0, garbage = 0, uranium = 0 }
+	match_state.players[0].plant_resources = {
+		"4": ["coal", "coal"],
+		"8": ["coal", "coal", "coal"],
+		"9": []
+	}
+	match_state.players[0].stored_resources = { coal = 5, oil = 0, garbage = 0, uranium = 0 }
 
 	var panel = BureaucracyPanel.new()
 	runner.add_child(panel)
@@ -428,27 +433,29 @@ func _test_phase_five_bureaucracy_cart(runner):
 
 	panel._on_plant_toggled(4)
 	runner.assert_true(int(panel._resource_overlay_counts.get("coal", 0)) == 2, "BureaucracyPanel marks 2 coal tokens for removal when Plant #4 is selected")
-	runner.assert_true(panel._plant_buttons[8].disabled, "BureaucracyPanel disables Plant #8 once remaining coal drops below 3")
+	runner.assert_true(not panel._plant_buttons[8].disabled, "BureaucracyPanel keeps Plant #8 enabled when Plant #8 has its own 3 coal")
 	runner.assert_true(not panel._power_button.disabled and not panel._clear_button.disabled and panel._cart_summary_label.text.contains("+22 elektro"), "BureaucracyPanel enables Power and shows +22 elektro payout")
 
 	panel._on_clear_pressed()
 	runner.assert_true(int(panel._resource_overlay_counts.get("coal", 0)) == 0 and panel._power_button.disabled and not panel._plant_buttons[8].disabled, "BureaucracyPanel Clear resets selected plants and red X overlays")
 
-	var emitted_plants = []
+	var emitted_payload = [{}]
 	var passed_signal = [false]
-	panel.power_plants_requested.connect(func(plants):
-		emitted_plants.clear()
-		emitted_plants.append_array(plants)
+	panel.power_plants_requested.connect(func(payload):
+		emitted_payload[0] = payload
 	)
 	panel.pass_requested.connect(func():
 		passed_signal[0] = true
 	)
 	panel._on_plant_toggled(8)
 	panel._on_power_pressed()
-	runner.assert_true(emitted_plants == [8], "BureaucracyPanel Power emits selected plants")
+	runner.assert_true(emitted_payload[0].get("plants", []) == [8], "BureaucracyPanel Power emits selected plants")
 	panel._on_pass_pressed()
 	runner.assert_true(passed_signal[0], "BureaucracyPanel Pass emits pass_requested")
+	runner.assert_true(panel._payments_grid != null and panel._payments_grid.get_child_count() == 21, "BureaucracyPanel hosts 21-cell PAYMENTS grid")
 	panel.queue_free()
+
+	_test_resources_and_plants_ui(runner)
 
 	var dashboard = ClientDashboardView.new()
 	runner.add_child(dashboard)
@@ -472,3 +479,111 @@ func _test_phase_five_bureaucracy_cart(runner):
 	dashboard._on_phase_five_plant_toggled(4)
 	runner.assert_true(dashboard._phase_hint_label.text.contains("+22 elektro"), "ClientDashboardView Phase 5 cart displays payout for selected plants")
 	dashboard.queue_free()
+
+func _test_resources_and_plants_ui(runner):
+	const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
+	const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
+	const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
+	const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
+
+	var plant_four = VW.Database.get_plant("base_game", 4)
+	var plant_eight = VW.Database.get_plant("base_game", 8)
+	var plant_thirteen = VW.Database.get_plant("base_game", 13)
+	var card_four = OwnedPlantCard.new()
+	runner.add_child(card_four)
+	card_four.setup(plant_four, "base_game", {
+		slots = [
+			{ resource = "coal", checked = false, interactive = false },
+			{ resource = "coal", checked = true, interactive = true },
+			{ resource = "", checked = false, interactive = false },
+			{ resource = "", checked = false, interactive = false }
+		]
+	})
+	var pip_one = card_four.get_pip_control(1)
+	runner.assert_true(card_four.get_pip_count() == 4 and pip_one != null and pip_one.get_node_or_null("CheckmarkOverlay") != null, "OwnedPlantCard renders 4 pips for cost-2 coal plant with CheckmarkOverlay")
+	card_four.queue_free()
+
+	var card_eight = OwnedPlantCard.new()
+	runner.add_child(card_eight)
+	card_eight.setup(plant_eight, "base_game", { stored_tokens = [] })
+	runner.assert_true(card_eight.get_pip_count() == 6, "OwnedPlantCard renders 6 pips for cost-3 plant")
+	card_eight.queue_free()
+
+	var card_eco = OwnedPlantCard.new()
+	runner.add_child(card_eco)
+	card_eco.setup(plant_thirteen, "base_game", { stored_tokens = [] })
+	runner.assert_true(card_eco.get_pip_count() == 0, "OwnedPlantCard renders 0 pips for ecological plant")
+	card_eco.queue_free()
+
+	var market_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	market_state.players[0].plants = [4, 5]
+	market_state.players[0].plant_resources = { "4": ["coal"], "5": [] }
+	market_state.players[0].stored_resources = { coal = 1, oil = 0, garbage = 0, uranium = 0 }
+	var plant_panel = PlantMarketPanel.new()
+	runner.add_child(plant_panel)
+	plant_panel.set_state(market_state)
+	var has_payments_in_plant_market = plant_panel.find_child("PAYMENTS (Bureaucracy Income)", true, false) != null
+	runner.assert_true(not has_payments_in_plant_market, "PlantMarketPanel no longer contains PAYMENTS table")
+	runner.assert_true(plant_panel._owned_plants_row.get_child_count() == 2 and plant_panel._owned_plants_row.get_child(0) is OwnedPlantCard, "PlantMarketPanel renders OwnedPlantCard widgets beneath market")
+	plant_panel.queue_free()
+
+	market_state.phase = 3
+	market_state.turn_order = [0, 1]
+	market_state.active_turn_position = 0
+	var resource_panel = ResourceMarketPanel.new()
+	runner.add_child(resource_panel)
+	resource_panel.set_state(market_state)
+	resource_panel._on_resource_row_activated("coal")
+	runner.assert_true(resource_panel._pending_placements.size() == 1 and int(resource_panel._pending_placements[0].plant_number) == 4, "ResourceMarketPanel stages first coal onto first valid plant #4")
+	var card_on_four = resource_panel._owned_plant_cards[4]
+	var staged_pip = card_on_four.get_pip_control(1)
+	runner.assert_true(staged_pip != null and staged_pip.get_node_or_null("CheckmarkOverlay") != null, "ResourceMarketPanel staged pip displays green checkmark overlay")
+	resource_panel._on_staged_pip_activated(4, 1, card_on_four.get_slot_data_list()[1])
+	runner.assert_true(int(resource_panel._pending_placements[0].plant_number) == 5, "Clicking green-checkmark staged pip cycles coal to next valid plant #5")
+	var emitted_orders = []
+	resource_panel.purchase_requested.connect(func(order):
+		emitted_orders.append(order)
+	)
+	resource_panel._on_purchase_pressed()
+	runner.assert_true(emitted_orders.size() == 1 and int(emitted_orders[0].placements[0].plant_number) == 5, "ResourceMarketPanel Purchase emits cycled plant_number=5 placement")
+	resource_panel._on_clear_pressed()
+	runner.assert_true(resource_panel._pending_placements.is_empty(), "ResourceMarketPanel Reset clears staged placements")
+	resource_panel.queue_free()
+
+	var hybrid_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	hybrid_state.phase = 5
+	hybrid_state.turn_order = [0, 1]
+	hybrid_state.active_turn_position = 0
+	hybrid_state.players[0].plants = [5]
+	hybrid_state.players[0].built_cities = ["berlin", "hamburg"]
+	hybrid_state.players[0].plant_resources = { "5": ["coal", "coal", "oil", "oil"] }
+	hybrid_state.players[0].stored_resources = { coal = 2, oil = 2, garbage = 0, uranium = 0 }
+	var bureaucracy_panel = BureaucracyPanel.new()
+	runner.add_child(bureaucracy_panel)
+	bureaucracy_panel.set_state(hybrid_state)
+	bureaucracy_panel._on_plant_toggled(5)
+	bureaucracy_panel._on_hybrid_pip_activated(5, 0, {})
+	bureaucracy_panel._on_hybrid_pip_activated(5, 1, {})
+	var hybrid_payload = [{}]
+	bureaucracy_panel.power_plants_requested.connect(func(payload):
+		hybrid_payload[0] = payload
+	)
+	bureaucracy_panel._on_power_pressed()
+	runner.assert_true(hybrid_payload[0].get("fuel_allocations", {}).get("5", []) == ["coal", "coal"], "BureaucracyPanel hybrid pip allocation emits exact 2 coal selection")
+	bureaucracy_panel.queue_free()

@@ -179,6 +179,7 @@ func _build_gui():
 	_plant_market_panel.plant_nominated.connect(_on_plant_nominated)
 	_plant_market_panel.bid_placed.connect(_on_bid_placed)
 	_plant_market_panel.auction_passed.connect(_on_auction_passed)
+	_plant_market_panel.plant_replacement_selected.connect(_on_plant_replacement_selected)
 	_tab_container.add_child(_plant_market_panel)
 
 	_resource_market_panel = ResourceMarketPanel.new()
@@ -571,6 +572,7 @@ func _provide_network_state(seat_index):
 			city_score = int(player.get("city_score", 0)),
 			plant_count = player.get("plants", []).size(),
 			plants = player.get("plants", []).duplicate(),
+			plant_resources = player.get("plant_resources", {}).duplicate(true),
 			stored_resources = player.get("stored_resources", {}).duplicate(true),
 			frida_plants = player.get("frida_plants", []).duplicate(true),
 			robot_abilities = player.get("robot_abilities", []).duplicate(true)
@@ -595,6 +597,7 @@ func _provide_network_state(seat_index):
 		resource_market = _game_state.get("resource_market", {}).duplicate(true),
 		city_occupancy = _game_state.get("city_occupancy", {}).duplicate(true),
 		auction = _game_state.get("auction", {}).duplicate(true),
+		pending_plant_replacement = _game_state.get("pending_plant_replacement", { active = false }).duplicate(true),
 		frida_surcharge = GameEngine._frida_surcharge_for_human(_game_state),
 		finished = bool(_game_state.get("finished", false)),
 		standings = _game_state.get("standings", []).duplicate(true),
@@ -616,6 +619,7 @@ func _provide_network_state(seat_index):
 		control_mode = str(target_player.get("control_mode", "local")),
 		elektro = int(target_player.get("elektro", 0)),
 		plants = target_player.get("plants", []).duplicate(),
+		plant_resources = target_player.get("plant_resources", {}).duplicate(true),
 		stored_resources = target_player.get("stored_resources", {}).duplicate(true),
 		built_cities = target_player.get("built_cities", []).duplicate(),
 		legal_actions = _legal_actions_for_seat(int(seat_index))
@@ -632,6 +636,11 @@ func _legal_actions_for_seat(seat_index):
 		return []
 	var phase = int(_game_state.get("phase", 1))
 	if phase == 2:
+		var pending_replacement = _game_state.get("pending_plant_replacement", {})
+		if bool(pending_replacement.get("active", false)):
+			if int(pending_replacement.get("seat_index", -1)) == seat_index:
+				return [NetworkProtocol.ACTION_REPLACE_PLANT]
+			return []
 		var auction = _game_state.get("auction", {})
 		if bool(auction.get("active", false)):
 			var players = _game_state.get("players", [])
@@ -704,18 +713,28 @@ func _on_bid_placed(increment):
 func _on_auction_passed():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
 
+func _on_plant_replacement_selected(discard_plant_number):
+	_commit_local_action(NetworkProtocol.ACTION_REPLACE_PLANT, { discard_plant_number = discard_plant_number })
+
 func _on_resource_purchase_requested(cart):
-	for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
-		var amount = int(cart.get(resource_type, 0))
-		if amount > 0:
-			_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { resource = resource_type, amount = amount })
+	var placements = cart.get("placements", [])
+	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
+		_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = placements })
+	else:
+		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
+			var amount = int(cart.get(resource_type, 0))
+			if amount > 0:
+				_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { resource = resource_type, amount = amount })
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
 func _on_resource_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
-func _on_power_plants_requested(plant_numbers):
-	_commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, { plants = plant_numbers })
+func _on_power_plants_requested(payload):
+	if typeof(payload) == TYPE_DICTIONARY:
+		_commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, payload)
+	else:
+		_commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, { plants = payload })
 
 func _on_bureaucracy_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})

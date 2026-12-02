@@ -62,80 +62,187 @@ static func restock(market, resource_type, refill_amount, held_by_players):
 			to_add -= added
 		index -= 1
 
-static func can_store_resource(player, deck_id, resource_type, add_amount = 1):
-	var stored = player.get("stored_resources", {})
-	var next_coal = int(stored.get("coal", 0)) + (add_amount if resource_type == "coal" else 0)
-	var next_oil = int(stored.get("oil", 0)) + (add_amount if resource_type == "oil" else 0)
-	var next_garbage = int(stored.get("garbage", 0)) + (add_amount if resource_type == "garbage" else 0)
-	var next_uranium = int(stored.get("uranium", 0)) + (add_amount if resource_type == "uranium" else 0)
+static func plant_storage_capacity(plant_definition):
+	if plant_definition == null or bool(plant_definition.is_ecological):
+		return 0
+	return int(plant_definition.fuel_cost) * 2
 
-	var pure_coal_cap = 0
-	var pure_oil_cap = 0
-	var pure_garbage_cap = 0
-	var pure_uranium_cap = 0
-	var hybrid_oil_coal_cap = 0
-	var hybrid_oil_garbage_cap = 0
+static func plant_accepts_resource(plant_definition, resource_type):
+	if plant_definition == null or bool(plant_definition.is_ecological):
+		return false
+	var target_resource = str(resource_type)
+	if target_resource == "":
+		return false
+	if target_resource in plant_definition.accepted_fuels:
+		return true
+	return str(plant_definition.fuel_type) == target_resource
 
+static func sync_stored_resources_from_plants(player):
+	var totals = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	var plant_resources = player.get("plant_resources", {})
+	if typeof(plant_resources) == TYPE_DICTIONARY:
+		for plant_key in plant_resources.keys():
+			var tokens = plant_resources.get(plant_key, [])
+			if typeof(tokens) != TYPE_ARRAY:
+				continue
+			for token in tokens:
+				var resource_name = str(token)
+				if totals.has(resource_name):
+					totals[resource_name] = int(totals[resource_name]) + 1
+	player["stored_resources"] = totals
+	return totals
+
+static func ensure_plant_resources(player, deck_id):
+	var plant_resources = player.get("plant_resources", null)
+	if typeof(plant_resources) != TYPE_DICTIONARY:
+		plant_resources = {}
+		player["plant_resources"] = plant_resources
+	var owned_keys = {}
+	var owned_plants = player.get("plants", [])
+	for plant_number in owned_plants:
+		var plant_key = str(int(plant_number))
+		owned_keys[plant_key] = true
+		if not plant_resources.has(plant_key) or typeof(plant_resources.get(plant_key)) != TYPE_ARRAY:
+			plant_resources[plant_key] = []
+	for existing_key in plant_resources.keys().duplicate():
+		if not owned_keys.has(str(existing_key)):
+			plant_resources.erase(existing_key)
+	var has_any_plant_tokens = false
+	for owned_key in owned_keys.keys():
+		if not plant_resources[owned_key].is_empty():
+			has_any_plant_tokens = true
+			break
+	if not has_any_plant_tokens:
+		var stored = player.get("stored_resources", {})
+		if typeof(stored) == TYPE_DICTIONARY:
+			var has_legacy_tokens = false
+			for resource_name in ["coal", "oil", "garbage", "uranium"]:
+				if int(stored.get(resource_name, 0)) > 0:
+					has_legacy_tokens = true
+					break
+			if has_legacy_tokens:
+				_migrate_legacy_stored_resources(player, deck_id, stored)
+	return plant_resources
+
+static func _migrate_legacy_stored_resources(player, deck_id, stored):
+	var plant_resources = player.get("plant_resources", {})
+	var pure_candidates = []
+	var hybrid_candidates = []
 	for plant_number in player.get("plants", []):
 		var plant = VW.Database.get_plant(deck_id, int(plant_number))
-		if plant == null:
+		if plant == null or bool(plant.is_ecological):
 			continue
-		var cap = int(plant.fuel_cost) * 2
-		if plant.fuel_type == "coal":
-			pure_coal_cap += cap
-		elif plant.fuel_type == "oil":
-			pure_oil_cap += cap
-		elif plant.fuel_type == "garbage":
-			pure_garbage_cap += cap
-		elif plant.fuel_type == "uranium":
-			pure_uranium_cap += cap
-		elif plant.fuel_type == "hybrid_oil_coal":
-			hybrid_oil_coal_cap += cap
-		elif plant.fuel_type == "hybrid_oil_garbage":
-			hybrid_oil_garbage_cap += cap
+		if bool(plant.is_hybrid):
+			hybrid_candidates.append(plant)
+		else:
+			pure_candidates.append(plant)
+	for resource_name in ["uranium", "coal", "garbage", "oil"]:
+		var remaining = int(stored.get(resource_name, 0))
+		for candidate in pure_candidates:
+			if remaining <= 0:
+				break
+			if not plant_accepts_resource(candidate, resource_name):
+				continue
+			var plant_key = str(int(candidate.number))
+			var tokens = plant_resources[plant_key]
+			var capacity = plant_storage_capacity(candidate)
+			while remaining > 0 and tokens.size() < capacity:
+				tokens.append(resource_name)
+				remaining -= 1
+		for candidate in hybrid_candidates:
+			if remaining <= 0:
+				break
+			if not plant_accepts_resource(candidate, resource_name):
+				continue
+			var plant_key = str(int(candidate.number))
+			var tokens = plant_resources[plant_key]
+			var capacity = plant_storage_capacity(candidate)
+			while remaining > 0 and tokens.size() < capacity:
+				tokens.append(resource_name)
+				remaining -= 1
+	sync_stored_resources_from_plants(player)
 
-	if next_uranium > pure_uranium_cap:
+static func can_store_resource_on_plant(player, deck_id, plant_number, resource_type, add_amount = 1):
+	var target_number = int(plant_number)
+	var owns_plant = false
+	for owned_number in player.get("plants", []):
+		if int(owned_number) == target_number:
+			owns_plant = true
+			break
+	if not owns_plant:
 		return false
-	var overflow_coal = max(0, next_coal - pure_coal_cap)
-	var overflow_garbage = max(0, next_garbage - pure_garbage_cap)
-	if overflow_coal > hybrid_oil_coal_cap:
+	var plant = VW.Database.get_plant(deck_id, target_number)
+	if not plant_accepts_resource(plant, resource_type):
 		return false
-	if overflow_garbage > hybrid_oil_garbage_cap:
+	var plant_resources = ensure_plant_resources(player, deck_id)
+	var tokens = plant_resources.get(str(target_number), [])
+	return tokens.size() + int(add_amount) <= plant_storage_capacity(plant)
+
+static func find_valid_plants_for_resource(player, deck_id, resource_type):
+	ensure_plant_resources(player, deck_id)
+	var valid_plants = []
+	for owned_number in player.get("plants", []):
+		var plant_number = int(owned_number)
+		if can_store_resource_on_plant(player, deck_id, plant_number, resource_type, 1):
+			valid_plants.append(plant_number)
+	return valid_plants
+
+static func add_resource_to_plant(player, deck_id, plant_number, resource_type):
+	var plant_resources = ensure_plant_resources(player, deck_id)
+	var target_number = int(plant_number)
+	if target_number <= 0:
+		var valid_plants = find_valid_plants_for_resource(player, deck_id, resource_type)
+		if valid_plants.is_empty():
+			return false
+		target_number = int(valid_plants[0])
+	if not can_store_resource_on_plant(player, deck_id, target_number, resource_type, 1):
 		return false
-	var remaining_hybrid_for_oil = (hybrid_oil_coal_cap - overflow_coal) + (hybrid_oil_garbage_cap - overflow_garbage)
-	return next_oil <= pure_oil_cap + remaining_hybrid_for_oil
+	var plant_key = str(target_number)
+	plant_resources[plant_key].append(str(resource_type))
+	sync_stored_resources_from_plants(player)
+	return true
+
+static func can_store_resource(player, deck_id, resource_type, add_amount = 1):
+	var plant_resources = ensure_plant_resources(player, deck_id)
+	var free_capacity = 0
+	for owned_number in player.get("plants", []):
+		var plant_number = int(owned_number)
+		var plant = VW.Database.get_plant(deck_id, plant_number)
+		if not plant_accepts_resource(plant, resource_type):
+			continue
+		var tokens = plant_resources.get(str(plant_number), [])
+		free_capacity += max(0, plant_storage_capacity(plant) - tokens.size())
+	return free_capacity >= int(add_amount)
 
 static func clamp_stored_resources(player, deck_id):
-	var stored = player.get("stored_resources", {})
-	var pure_coal_cap = 0
-	var pure_oil_cap = 0
-	var pure_garbage_cap = 0
-	var pure_uranium_cap = 0
-	var hybrid_oil_coal_cap = 0
-	var hybrid_oil_garbage_cap = 0
+	var plant_resources = ensure_plant_resources(player, deck_id)
+	for owned_number in player.get("plants", []):
+		var plant_number = int(owned_number)
+		var plant_key = str(plant_number)
+		var plant = VW.Database.get_plant(deck_id, plant_number)
+		var capacity = plant_storage_capacity(plant)
+		var filtered = []
+		for token in plant_resources.get(plant_key, []):
+			var resource_name = str(token)
+			if plant_accepts_resource(plant, resource_name) and filtered.size() < capacity:
+				filtered.append(resource_name)
+		plant_resources[plant_key] = filtered
+	sync_stored_resources_from_plants(player)
 
-	for plant_number in player.get("plants", []):
-		var plant = VW.Database.get_plant(deck_id, int(plant_number))
-		if plant == null:
+static func shift_resources_from_discarded_plant(player, deck_id, discarded_resources):
+	ensure_plant_resources(player, deck_id)
+	var shifted = {}
+	var discarded = {}
+	for token in discarded_resources:
+		var resource_name = str(token)
+		if resource_name == "":
 			continue
-		var cap = int(plant.fuel_cost) * 2
-		if plant.fuel_type == "coal":
-			pure_coal_cap += cap
-		elif plant.fuel_type == "oil":
-			pure_oil_cap += cap
-		elif plant.fuel_type == "garbage":
-			pure_garbage_cap += cap
-		elif plant.fuel_type == "uranium":
-			pure_uranium_cap += cap
-		elif plant.fuel_type == "hybrid_oil_coal":
-			hybrid_oil_coal_cap += cap
-		elif plant.fuel_type == "hybrid_oil_garbage":
-			hybrid_oil_garbage_cap += cap
-
-	stored["uranium"] = min(int(stored.get("uranium", 0)), pure_uranium_cap)
-	stored["coal"] = min(int(stored.get("coal", 0)), pure_coal_cap + hybrid_oil_coal_cap)
-	stored["garbage"] = min(int(stored.get("garbage", 0)), pure_garbage_cap + hybrid_oil_garbage_cap)
-	var overflow_coal = max(0, int(stored.get("coal", 0)) - pure_coal_cap)
-	var overflow_garbage = max(0, int(stored.get("garbage", 0)) - pure_garbage_cap)
-	var remaining_hybrid_for_oil = (hybrid_oil_coal_cap - overflow_coal) + (hybrid_oil_garbage_cap - overflow_garbage)
-	stored["oil"] = min(int(stored.get("oil", 0)), pure_oil_cap + remaining_hybrid_for_oil)
+		if add_resource_to_plant(player, deck_id, 0, resource_name):
+			shifted[resource_name] = int(shifted.get(resource_name, 0)) + 1
+		else:
+			discarded[resource_name] = int(discarded.get(resource_name, 0)) + 1
+	sync_stored_resources_from_plants(player)
+	return {
+		shifted = shifted,
+		discarded = discarded
+	}

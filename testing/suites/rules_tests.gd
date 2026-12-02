@@ -180,3 +180,33 @@ func _test_json_resume_normalization(runner):
 	var nomination = GameEngine.apply_action(resumed_game, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = int(resumed_game.actual_market[0]) })
 	runner.assert_true(bool(nomination.get("accepted", false)), "Resumed game accepts plant nomination from actual_market")
 	VW.GameLibrary.delete_saved_game(game_id)
+
+	var per_plant_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	per_plant_state.phase = 3
+	per_plant_state.turn_order = [0, 1]
+	per_plant_state.active_turn_position = 0
+	per_plant_state.players[0].plants = [4, 5]
+	per_plant_state.players[0].elektro = 100
+	var buy_on_five = GameEngine.apply_action(per_plant_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 1, plant_number = 5 })
+	runner.assert_true(buy_on_five.accepted and per_plant_state.players[0].plant_resources.get("5", []) == ["coal"] and per_plant_state.players[0].plant_resources.get("4", []) == [], "Buying coal with target plant_number=5 stores it specifically on Plant #5")
+	var bad_plant = GameEngine.apply_action(per_plant_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "oil", amount = 1, plant_number = 4 })
+	runner.assert_true(not bad_plant.accepted, "Buying oil onto incompatible coal Plant #4 is rejected")
+	GameEngine.apply_action(per_plant_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 3, plant_number = 5 })
+	var full_plant = GameEngine.apply_action(per_plant_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 1, plant_number = 5 })
+	runner.assert_true(not full_plant.accepted, "Buying coal onto full Plant #5 (4/4) is rejected")
+	runner.assert_true(int(per_plant_state.players[0].stored_resources.get("coal", 0)) == 4, "stored_resources coal total matches per-plant storage")
+
+	var legacy_player = {
+		plants = [4, 5],
+		stored_resources = { coal = 5, oil = 2, garbage = 0, uranium = 0 }
+	}
+	ResourceMarket.ensure_plant_resources(legacy_player, "base_game")
+	runner.assert_true(legacy_player.plant_resources["4"] == ["coal", "coal", "coal", "coal"] and legacy_player.plant_resources["5"].size() == 3, "Legacy stored_resources migrates cleanly onto compatible owned plants")

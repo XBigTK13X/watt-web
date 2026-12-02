@@ -3,6 +3,7 @@ extends RefCounted
 const ACTION_SELECT_PLANT_FOR_AUCTION = "select_plant_for_auction"
 const ACTION_PLACE_BID = "place_bid"
 const ACTION_PASS_AUCTION = "pass_auction"
+const ACTION_REPLACE_PLANT = "replace_plant"
 const ACTION_BUY_RESOURCE = "buy_resource"
 const ACTION_BUILD_CITY = "build_city"
 const ACTION_POWER_PLANTS = "power_plants"
@@ -12,6 +13,7 @@ const VALID_ACTIONS = [
 	ACTION_SELECT_PLANT_FOR_AUCTION,
 	ACTION_PLACE_BID,
 	ACTION_PASS_AUCTION,
+	ACTION_REPLACE_PLANT,
 	ACTION_BUY_RESOURCE,
 	ACTION_BUILD_CITY,
 	ACTION_POWER_PLANTS,

@@ -1,9 +1,11 @@
 extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
+const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 
-signal power_plants_requested(plant_numbers)
+signal power_plants_requested(payload)
 signal pass_requested
 
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
@@ -28,6 +30,7 @@ class RedCrossOverlay:
 var _header_label = null
 var _resources_box = null
 var _plants_grid = null
+var _payments_grid = null
 var _cart_summary_label = null
 var _clear_button = null
 var _power_button = null
@@ -35,9 +38,11 @@ var _pass_button = null
 
 var _current_game_state = null
 var _selected_plants = []
+var _selected_pip_indices = {}
 var _last_phase = -1
 var _last_active_seat = -1
 var _plant_buttons = {}
+var _plant_cards = {}
 var _resource_count_labels = {}
 var _resource_overlay_counts = {}
 
@@ -53,11 +58,17 @@ func _ready():
 		style_box.set_content_margin_all(16)
 		add_theme_stylebox_override("panel", style_box)
 
+	var root_scroll = ScrollContainer.new()
+	root_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(root_scroll, false, true)
+	add_child(root_scroll)
+
 	var layout = VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 12)
-	add_child(layout)
+	root_scroll.add_child(layout)
 
 	_header_label = Label.new()
 	_header_label.text = "Bureaucracy (Phase 5)"
@@ -75,17 +86,15 @@ func _ready():
 	_resources_box.add_theme_constant_override("v_separation", 10)
 	resources_panel.add_child(_resources_box)
 
-	var plants_scroll = ScrollContainer.new()
-	plants_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plants_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	VW.Chrome.configure_scroll_container(plants_scroll, false, true)
-	layout.add_child(plants_scroll)
+	var plants_panel = VW.Chrome.panel_container(Vector2(0, 120), Color(0.10, 0.13, 0.18, 0.72), Color(0.32, 0.39, 0.50, 0.70))
+	plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(plants_panel)
 
 	_plants_grid = HFlowContainer.new()
 	_plants_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_plants_grid.add_theme_constant_override("h_separation", 16)
 	_plants_grid.add_theme_constant_override("v_separation", 16)
-	plants_scroll.add_child(_plants_grid)
+	plants_panel.add_child(_plants_grid)
 
 	var cart_panel = VW.Chrome.panel_container(Vector2(0, 88), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
 	cart_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -109,7 +118,7 @@ func _ready():
 	_cart_summary_label.add_theme_font_size_override("font_size", 16)
 	cart_row.add_child(_cart_summary_label)
 
-	_clear_button = VW.Chrome.styled_button("Clear", 14)
+	_clear_button = VW.Chrome.styled_button("Reset", 14)
 	_clear_button.custom_minimum_size = Vector2(96, 38)
 	_clear_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_clear_button)
@@ -130,6 +139,8 @@ func _ready():
 	_pass_button.pressed.connect(_on_pass_pressed)
 	cart_row.add_child(_pass_button)
 
+	layout.add_child(_build_payments_card())
+	VW.Chrome.connect_layout_listener(self, _update_payments_columns)
 	visibility_changed.connect(_on_visibility_changed)
 
 func _on_visibility_changed():
@@ -138,6 +149,135 @@ func _on_visibility_changed():
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
 	if focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree():
 		call_deferred("focus_default_control")
+
+func _update_payments_columns():
+	if _payments_grid == null or not is_instance_valid(_payments_grid):
+		return
+	var viewport_width = VW.get_viewport_size().x
+	if viewport_width >= 1250.0:
+		_payments_grid.columns = 7
+	elif viewport_width >= 900.0:
+		_payments_grid.columns = 5
+	else:
+		_payments_grid.columns = 3
+
+func _build_payments_card():
+	var card = VW.Chrome.panel_container(Vector2(0, 0), Color(0.14, 0.16, 0.21, 0.96), Color(0.85, 0.68, 0.25, 0.85))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+	var card_layout = VBoxContainer.new()
+	card_layout.add_theme_constant_override("separation", 8)
+	card.add_child(card_layout)
+
+	var header_row = HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 10)
+	card_layout.add_child(header_row)
+
+	var title_label = Label.new()
+	title_label.text = "PAYMENTS (Bureaucracy Income)"
+	title_label.add_theme_font_size_override("font_size", 16)
+	title_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(title_label)
+
+	var legend_label = Label.new()
+	legend_label.text = "Cities Powered | Elektro Earned"
+	legend_label.add_theme_font_size_override("font_size", 13)
+	header_row.add_child(legend_label)
+
+	_payments_grid = GridContainer.new()
+	_payments_grid.columns = 7
+	_payments_grid.add_theme_constant_override("h_separation", 10)
+	_payments_grid.add_theme_constant_override("v_separation", 10)
+	card_layout.add_child(_payments_grid)
+
+	var background_texture = VW.Assets.get_ui_texture("payment_cell_bg")
+	var house_texture = VW.Assets.get_token_texture("house_token")
+	var badge_texture = VW.Assets.get_ui_texture("elektro_badge")
+	var payouts = GameEngine.BUREAUCRACY_PAYOUTS
+	for city_count in range(payouts.size()):
+		var cell = Control.new()
+		cell.custom_minimum_size = Vector2(148, 44)
+		if background_texture != null:
+			var background_rect = TextureRect.new()
+			background_rect.texture = background_texture
+			background_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+			background_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			background_rect.stretch_mode = TextureRect.STRETCH_SCALE
+			cell.add_child(background_rect)
+		else:
+			var fallback_draw = _SlantedCellBackground.new()
+			fallback_draw.set_anchors_preset(Control.PRESET_FULL_RECT)
+			fallback_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_child(fallback_draw)
+
+		var cell_row = HBoxContainer.new()
+		cell_row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cell_row.add_theme_constant_override("separation", 0)
+		cell.add_child(cell_row)
+
+		var left_half = HBoxContainer.new()
+		left_half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		left_half.alignment = BoxContainer.ALIGNMENT_CENTER
+		left_half.add_theme_constant_override("separation", 5)
+		cell_row.add_child(left_half)
+
+		var cities_label = Label.new()
+		cities_label.text = "20+" if city_count == 20 else str(city_count)
+		cities_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cities_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cities_label.add_theme_font_size_override("font_size", 15)
+		cities_label.add_theme_color_override("font_color", Color(0.84, 0.90, 0.98))
+		left_half.add_child(cities_label)
+
+		if house_texture != null:
+			var house_icon = TextureRect.new()
+			house_icon.texture = house_texture
+			house_icon.custom_minimum_size = Vector2(18, 18)
+			house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			left_half.add_child(house_icon)
+
+		var right_half = HBoxContainer.new()
+		right_half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		right_half.alignment = BoxContainer.ALIGNMENT_CENTER
+		right_half.add_theme_constant_override("separation", 5)
+		cell_row.add_child(right_half)
+
+		var payout_label = Label.new()
+		payout_label.text = str(payouts[city_count])
+		payout_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		payout_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		payout_label.add_theme_font_size_override("font_size", 15)
+		payout_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+		right_half.add_child(payout_label)
+
+		if badge_texture != null:
+			var badge = TextureRect.new()
+			badge.texture = badge_texture
+			badge.custom_minimum_size = Vector2(18, 18)
+			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			right_half.add_child(badge)
+
+		_payments_grid.add_child(cell)
+
+	return card
+
+class _SlantedCellBackground extends Control:
+	func _draw():
+		var cell_width = size.x
+		var cell_height = size.y
+		if cell_width <= 0 or cell_height <= 0:
+			return
+		var mid_top = cell_width * 0.51
+		var mid_bot = cell_width * 0.43
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(mid_top, 0), Vector2(mid_bot, cell_height), Vector2(0, cell_height)]), Color(0.14, 0.21, 0.32, 0.98))
+		draw_colored_polygon(PackedVector2Array([Vector2(mid_top, 0), Vector2(cell_width, 0), Vector2(cell_width, cell_height), Vector2(mid_bot, cell_height)]), Color(0.24, 0.18, 0.09, 0.98))
+		draw_line(Vector2(mid_top, 0), Vector2(mid_bot, cell_height), Color(0.88, 0.71, 0.28, 1.0), 2.0, true)
+		draw_rect(Rect2(Vector2(1, 1), Vector2(cell_width - 2, cell_height - 2)), Color(0.53, 0.63, 0.78, 0.95), false, 2.0)
 
 func focus_default_control():
 	if not is_visible_in_tree():
@@ -171,6 +311,7 @@ func set_state(game_state):
 	var active_seat = GameEngine.active_seat(_current_game_state)
 	if phase != _last_phase or active_seat != _last_active_seat:
 		_selected_plants.clear()
+		_selected_pip_indices.clear()
 		_last_phase = phase
 		_last_active_seat = active_seat
 	_rebuild_view()
@@ -197,11 +338,24 @@ func _rebuild_view():
 		var status_suffix = "" if phase == 5 else " (Active during Phase 5)"
 		_header_label.text = str(active_player.get("player_name", "Player")) + " | Elektro: " + str(int(active_player.get("elektro", 0))) + " | Cities Built: " + str(built_count) + status_suffix
 
-	var preview = BureaucracyRules.preview_power_plants(_current_game_state, active_seat, _selected_plants)
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var active_player_copy = active_player.duplicate(true) if active_player != null else null
+	if active_player_copy != null:
+		ResourceMarket.ensure_plant_resources(active_player_copy, deck_id)
+	var fuel_allocations = _build_fuel_allocations(active_player_copy, deck_id)
+	var preview = BureaucracyRules.preview_power_plants(_current_game_state, active_seat, _selected_plants, fuel_allocations)
 	_selected_plants = preview.fired_plants.duplicate()
+	var consumed_map = preview.get("plant_consumed_indices", {})
+	for selected_key in _selected_pip_indices.keys().duplicate():
+		if not _selected_plants.has(int(selected_key)):
+			_selected_pip_indices.erase(selected_key)
+	for fired_plant in _selected_plants:
+		var plant_key = str(int(fired_plant))
+		if not _selected_pip_indices.has(int(fired_plant)) and consumed_map.has(plant_key):
+			_selected_pip_indices[int(fired_plant)] = consumed_map[plant_key].duplicate()
 
-	_rebuild_resources(active_player, preview.used_resources)
-	_rebuild_plants(active_player, preview.remaining_resources, interactive)
+	_rebuild_resources(active_player_copy, preview.used_resources)
+	_rebuild_plants(active_player_copy, consumed_map, interactive)
 	_update_cart_bar(preview, interactive)
 
 func _rebuild_resources(active_player, used_resources):
@@ -258,10 +412,11 @@ static func populate_resource_tokens(target_container, stored_resources, used_re
 					var overlay = RedCrossOverlay.new()
 					token_holder.add_child(overlay)
 
-func _rebuild_plants(active_player, remaining_resources, interactive):
+func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 	for child in _plants_grid.get_children():
 		child.queue_free()
 	_plant_buttons.clear()
+	_plant_cards.clear()
 	if active_player == null:
 		return
 	var owned_plants = active_player.get("plants", [])
@@ -272,20 +427,88 @@ func _rebuild_plants(active_player, remaining_resources, interactive):
 		_plants_grid.add_child(empty_label)
 		return
 	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var plant_resources = active_player.get("plant_resources", {})
 	for plant_number in owned_plants:
 		var numeric_plant = int(plant_number)
 		var plant_definition = VW.Database.get_plant(deck_id, numeric_plant)
 		if plant_definition == null:
 			continue
+		var plant_key = str(numeric_plant)
+		var tokens = plant_resources.get(plant_key, [])
 		var is_selected = _selected_plants.has(numeric_plant)
-		var has_fuel = BureaucracyRules.can_power_plant_with_resources(plant_definition, remaining_resources)
+		var has_fuel = BureaucracyRules.can_power_plant_with_tokens(plant_definition, tokens)
 		var clickable = interactive and (is_selected or has_fuel)
+		var checked_indices = _selected_pip_indices.get(numeric_plant, plant_consumed_indices.get(plant_key, []))
+		var allow_pip_pick = interactive and is_selected and _has_hybrid_choices(plant_definition, tokens)
+		var capacity = ResourceMarket.plant_storage_capacity(plant_definition)
+		var slots = []
+		for slot_index in range(capacity):
+			var resource_name = str(tokens[slot_index]) if slot_index < tokens.size() else ""
+			var is_checked = is_selected and checked_indices.has(slot_index)
+			slots.append({
+				resource = resource_name,
+				checked = is_checked,
+				interactive = allow_pip_pick and resource_name != ""
+			})
+		var footer_text = "Powers " + str(plant_definition.cities_powered)
+		var footer_color = Color(0.86, 0.90, 0.96)
+		if is_selected:
+			footer_text = "SELECTED"
+			footer_color = Color(0.35, 0.96, 0.50)
+		elif not has_fuel:
+			footer_text = "No Fuel"
+			footer_color = Color(0.75, 0.50, 0.50)
 
-		var card_button = build_selectable_plant_card(plant_definition, deck_id, is_selected, clickable, has_fuel, Vector2(156, 204))
+		var owned_card = OwnedPlantCard.new()
+		owned_card.setup(plant_definition, deck_id, {
+			card_size = Vector2(142, 186),
+			slots = slots,
+			card_interactive = true,
+			card_disabled = not clickable,
+			card_selected = is_selected,
+			footer_text = footer_text,
+			footer_color = footer_color
+		})
 		if clickable:
-			card_button.pressed.connect(_on_plant_toggled.bind(numeric_plant))
-		_plant_buttons[numeric_plant] = card_button
-		_plants_grid.add_child(card_button)
+			owned_card.card_activated.connect(_on_plant_toggled)
+		if allow_pip_pick:
+			owned_card.pip_activated.connect(_on_hybrid_pip_activated)
+		_plant_cards[numeric_plant] = owned_card
+		_plant_buttons[numeric_plant] = owned_card.get_card_button()
+		_plants_grid.add_child(owned_card)
+
+static func _has_hybrid_choices(plant_definition, tokens):
+	if plant_definition == null or not bool(plant_definition.is_hybrid):
+		return false
+	if tokens.size() <= int(plant_definition.fuel_cost):
+		return false
+	var distinct_fuels = {}
+	for token in tokens:
+		distinct_fuels[str(token)] = true
+	return distinct_fuels.size() > 1
+
+func _build_fuel_allocations(active_player, deck_id):
+	var allocations = {}
+	if active_player == null:
+		return allocations
+	var plant_resources = active_player.get("plant_resources", {})
+	for plant_number in _selected_plants:
+		var numeric_plant = int(plant_number)
+		if not _selected_pip_indices.has(numeric_plant):
+			continue
+		var plant_key = str(numeric_plant)
+		var tokens = plant_resources.get(plant_key, [])
+		var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+		if plant_def == null or bool(plant_def.is_ecological):
+			continue
+		var chosen = []
+		for slot_index in _selected_pip_indices[numeric_plant]:
+			var idx = int(slot_index)
+			if idx >= 0 and idx < tokens.size():
+				chosen.append(str(tokens[idx]))
+		if chosen.size() == int(plant_def.fuel_cost):
+			allocations[plant_key] = chosen
+	return allocations
 
 static func build_selectable_plant_card(plant_definition, deck_id, is_selected, clickable, has_fuel, card_size = Vector2(156, 204)):
 	var border_color = Color(0.28, 0.92, 0.45, 1.0) if is_selected else (Color(0.55, 0.65, 0.78, 0.9) if clickable else Color(0.32, 0.35, 0.42, 0.7))
@@ -356,21 +579,55 @@ func _update_cart_bar(preview, interactive):
 func _on_plant_toggled(plant_number):
 	if _selected_plants.has(plant_number):
 		_selected_plants.erase(plant_number)
+		_selected_pip_indices.erase(int(plant_number))
 	else:
 		_selected_plants.append(plant_number)
 	_rebuild_view()
 
+func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
+	if _current_game_state == null:
+		return
+	var numeric_plant = int(plant_number)
+	if not _selected_pip_indices.has(numeric_plant):
+		return
+	var indices = _selected_pip_indices[numeric_plant].duplicate()
+	if indices.has(slot_index):
+		return
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+	var needed = int(plant_def.fuel_cost) if plant_def != null else indices.size()
+	while indices.size() >= needed and not indices.is_empty():
+		indices.pop_front()
+	indices.append(slot_index)
+	_selected_pip_indices[numeric_plant] = indices
+	_rebuild_view()
+	var card = _plant_cards.get(numeric_plant, null)
+	if card != null and is_instance_valid(card):
+		var pip_control = card.get_pip_control(slot_index)
+		if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
+			pip_control.grab_focus()
+
 func _on_clear_pressed():
 	_selected_plants.clear()
+	_selected_pip_indices.clear()
 	_rebuild_view()
 
 func _on_power_pressed():
 	if _selected_plants.is_empty():
 		return
+	var deck_id = str(_current_game_state.get("deck_id", "base_game")) if _current_game_state != null else "base_game"
+	var active_seat = GameEngine.active_seat(_current_game_state) if _current_game_state != null else -1
+	var players = _current_game_state.get("players", []) if _current_game_state != null else []
+	var active_player = players[active_seat].duplicate(true) if active_seat >= 0 and active_seat < players.size() else null
+	if active_player != null:
+		ResourceMarket.ensure_plant_resources(active_player, deck_id)
+	var allocations_copy = _build_fuel_allocations(active_player, deck_id)
 	var selected_copy = _selected_plants.duplicate()
 	_selected_plants.clear()
-	power_plants_requested.emit(selected_copy)
+	_selected_pip_indices.clear()
+	power_plants_requested.emit({ plants = selected_copy, fuel_allocations = allocations_copy })
 
 func _on_pass_pressed():
 	_selected_plants.clear()
+	_selected_pip_indices.clear()
 	pass_requested.emit()

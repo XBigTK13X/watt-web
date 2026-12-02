@@ -2,6 +2,7 @@ extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const ResourceTrackGrid = preload("res://script/instance/ui/resource_track_grid.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
@@ -28,6 +29,9 @@ var _pending_cart = {
 	"garbage": 0,
 	"uranium": 0
 }
+var _pending_placements = []
+var _next_placement_id = 1
+var _owned_plant_cards = {}
 var _warning_text = ""
 var _bin_cells = {}
 var _last_feedback_seq = -1
@@ -174,9 +178,17 @@ func set_state(game_state):
 		VW.Chrome.ensure_valid_focus(self, _pass_button)
 
 func _reset_cart():
+	_pending_placements.clear()
+	_sync_pending_cart_from_placements()
+	_warning_text = ""
+
+func _sync_pending_cart_from_placements():
 	for resource_type in RESOURCE_TYPES:
 		_pending_cart[resource_type] = 0
-	_warning_text = ""
+	for placement in _pending_placements:
+		var resource_name = str(placement.get("resource", ""))
+		if _pending_cart.has(resource_name):
+			_pending_cart[resource_name] = int(_pending_cart[resource_name]) + 1
 
 func _rebuild_market_grid():
 	var viewport = get_viewport()
@@ -273,12 +285,15 @@ func _cart_total_count():
 		total += int(_pending_cart.get(resource_type, 0))
 	return total
 
-func _simulated_player(active_player):
+func _simulated_player(active_player, excluded_placement_index = -1):
 	var simulated = active_player.duplicate(true)
-	var stored = simulated.get("stored_resources", {}).duplicate(true)
-	for resource_type in RESOURCE_TYPES:
-		stored[resource_type] = int(stored.get(resource_type, 0)) + int(_pending_cart.get(resource_type, 0))
-	simulated["stored_resources"] = stored
+	var deck_id = str(_current_game_state.get("deck_id", "base_game")) if _current_game_state != null else "base_game"
+	ResourceMarket.ensure_plant_resources(simulated, deck_id)
+	for placement_index in range(_pending_placements.size()):
+		if placement_index == excluded_placement_index:
+			continue
+		var placement = _pending_placements[placement_index]
+		ResourceMarket.add_resource_to_plant(simulated, deck_id, int(placement.get("plant_number", 0)), str(placement.get("resource", "")))
 	return simulated
 
 func _on_resource_row_activated(resource_type):
@@ -322,7 +337,19 @@ func _on_resource_row_activated(resource_type):
 		_refresh_cart_ui()
 		return
 
-	_pending_cart[resource_type] = int(_pending_cart.get(resource_type, 0)) + 1
+	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type)
+	if valid_plants.is_empty():
+		_warning_text = "Cannot add " + resource_type.capitalize() + ": your power plants cannot hold any more " + resource_type + "."
+		_refresh_cart_ui()
+		return
+
+	_pending_placements.append({
+		id = _next_placement_id,
+		resource = resource_type,
+		plant_number = int(valid_plants[0])
+	})
+	_next_placement_id += 1
+	_sync_pending_cart_from_placements()
 	_warning_text = ""
 	_rebuild_market_grid()
 	_refresh_cart_ui()
@@ -342,7 +369,60 @@ func _on_purchase_pressed():
 	if _cart_total_count() <= 0:
 		return
 	var order = _pending_cart.duplicate(true)
+	var placements_payload = []
+	for placement in _pending_placements:
+		placements_payload.append({
+			resource = str(placement.get("resource", "")),
+			plant_number = int(placement.get("plant_number", 0))
+		})
+	order["placements"] = placements_payload
 	purchase_requested.emit(order)
+
+func _on_staged_pip_activated(_plant_number, _slot_index, slot_data):
+	if _current_game_state == null:
+		return
+	var placement_id = int(slot_data.get("placement_id", -1))
+	if placement_id < 0:
+		return
+	var placement_index = -1
+	for index in range(_pending_placements.size()):
+		if int(_pending_placements[index].get("id", -1)) == placement_id:
+			placement_index = index
+			break
+	if placement_index < 0:
+		return
+	var players = _current_game_state.get("players", [])
+	var active_seat_index = GameEngine.active_seat(_current_game_state)
+	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
+	if active_player == null:
+		return
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var simulated_player = _simulated_player(active_player, placement_index)
+	var resource_type = str(_pending_placements[placement_index].get("resource", ""))
+	var current_plant = int(_pending_placements[placement_index].get("plant_number", 0))
+	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type)
+	if valid_plants.size() <= 1:
+		return
+	var current_position = valid_plants.find(current_plant)
+	var next_plant = int(valid_plants[(current_position + 1) % valid_plants.size()])
+	if next_plant == current_plant:
+		return
+	_pending_placements[placement_index]["plant_number"] = next_plant
+	_refresh_cart_ui()
+	_restore_staged_pip_focus(next_plant, placement_id)
+
+func _restore_staged_pip_focus(plant_number, placement_id):
+	var card = _owned_plant_cards.get(int(plant_number), null)
+	if card == null or not is_instance_valid(card):
+		return
+	var slot_list = card.get_slot_data_list()
+	var pip_controls = card.get_pip_controls()
+	for slot_index in range(min(slot_list.size(), pip_controls.size())):
+		if int(slot_list[slot_index].get("placement_id", -1)) == int(placement_id):
+			var pip_button = pip_controls[slot_index]
+			if pip_button != null and is_instance_valid(pip_button) and pip_button.focus_mode != Control.FOCUS_NONE and pip_button.is_visible_in_tree():
+				pip_button.grab_focus()
+				return
 
 func _on_pass_pressed():
 	pass_requested.emit()
@@ -377,25 +457,56 @@ func _refresh_cart_ui():
 		_add_summary_label("| Remaining: " + str(remaining_elektro))
 		_add_elektro_badge(badge_texture)
 
-	for resource_type in RESOURCE_TYPES:
-		var count = int(_pending_cart.get(resource_type, 0))
-		var item_box = HBoxContainer.new()
-		item_box.add_theme_constant_override("separation", 8)
-		var icon_rect = TextureRect.new()
-		icon_rect.texture = VW.Assets.get_resource_texture(resource_type)
-		icon_rect.custom_minimum_size = Vector2(66, 66)
-		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_rect.modulate = Color(1, 1, 1, 1.0) if count > 0 else Color(0.6, 0.6, 0.6, 0.45)
-		item_box.add_child(icon_rect)
-
-		var count_label = Label.new()
-		count_label.text = resource_type.capitalize() + ": " + str(count)
-		count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		count_label.add_theme_font_size_override("font_size", 18)
-		count_label.modulate = Color(1, 1, 1, 1.0) if count > 0 else Color(0.7, 0.7, 0.75, 0.65)
-		item_box.add_child(count_label)
-		_cart_items_row.add_child(item_box)
+	_owned_plant_cards.clear()
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var display_seat = _restricted_seat_index if _restricted_seat_index >= 0 and _restricted_seat_index < players.size() else active_seat_index
+	var display_player = players[display_seat] if display_seat >= 0 and display_seat < players.size() else null
+	if display_player == null or display_player.get("plants", []).is_empty():
+		var none_label = Label.new()
+		none_label.text = "No power plants owned"
+		none_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
+		_cart_items_row.add_child(none_label)
+	else:
+		var player_copy = display_player.duplicate(true)
+		ResourceMarket.ensure_plant_resources(player_copy, deck_id)
+		var plant_resources = player_copy.get("plant_resources", {})
+		var can_cycle = phase == 3 and is_local_turn
+		for plant_number in player_copy.get("plants", []):
+			var numeric_plant = int(plant_number)
+			var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+			if plant_def == null:
+				continue
+			var capacity = ResourceMarket.plant_storage_capacity(plant_def)
+			var slots = []
+			for committed_token in plant_resources.get(str(numeric_plant), []):
+				if slots.size() < capacity:
+					slots.append({
+						resource = str(committed_token),
+						checked = false,
+						interactive = false
+					})
+			for placement in _pending_placements:
+				if int(placement.get("plant_number", 0)) == numeric_plant and slots.size() < capacity:
+					slots.append({
+						resource = str(placement.get("resource", "")),
+						checked = true,
+						interactive = can_cycle,
+						placement_id = int(placement.get("id", -1))
+					})
+			while slots.size() < capacity:
+				slots.append({
+					resource = "",
+					checked = false,
+					interactive = false
+				})
+			var owned_card = OwnedPlantCard.new()
+			owned_card.setup(plant_def, deck_id, {
+				card_size = Vector2(104, 136),
+				slots = slots
+			})
+			owned_card.pip_activated.connect(_on_staged_pip_activated)
+			_cart_items_row.add_child(owned_card)
+			_owned_plant_cards[numeric_plant] = owned_card
 
 	var can_purchase = phase == 3 and is_local_turn and total_count > 0 and total_cost >= 0 and remaining_elektro >= 0
 	_purchase_button.disabled = not can_purchase

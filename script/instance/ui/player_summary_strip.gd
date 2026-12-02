@@ -1,6 +1,8 @@
 extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const PlayerAutomaWidgets = preload("res://script/instance/ui/player_automa_widgets.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
@@ -319,32 +321,21 @@ func set_state(game_state):
 			no_plants.add_theme_font_size_override("font_size", 16)
 			plants_row.add_child(no_plants)
 		else:
-			var plant_allocations = PlayerAutomaWidgets._allocate_resources_to_plants(player, deck_id)
+			ResourceMarket.ensure_plant_resources(player, deck_id)
+			var plant_resources = player.get("plant_resources", {})
 			for plant_number in player.plants:
-				var plant_def = VW.Database.get_plant(deck_id, int(plant_number))
+				var numeric_plant = int(plant_number)
+				var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
 				if plant_def != null:
-					var plant_column = VBoxContainer.new()
-					plant_column.add_theme_constant_override("separation", 6)
-					var plant_card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(156, 204))
-					plant_column.add_child(plant_card_node)
+					var owned_card = OwnedPlantCard.new()
+					owned_card.setup(plant_def, deck_id, {
+						card_size = Vector2(148, 194),
+						stored_tokens = plant_resources.get(str(numeric_plant), [])
+					})
 					if not _seat_plant_cards.has(seat_idx):
 						_seat_plant_cards[seat_idx] = {}
-					_seat_plant_cards[seat_idx][int(plant_number)] = plant_card_node
-					var stacked = plant_allocations.get(int(plant_number), [])
-					if not stacked.is_empty():
-						var stacked_row = HFlowContainer.new()
-						stacked_row.alignment = FlowContainer.ALIGNMENT_CENTER
-						stacked_row.add_theme_constant_override("h_separation", 4)
-						stacked_row.add_theme_constant_override("v_separation", 4)
-						for resource_type in stacked:
-							var resource_icon = TextureRect.new()
-							resource_icon.texture = VW.Assets.get_resource_texture(resource_type)
-							resource_icon.custom_minimum_size = Vector2(22, 22)
-							resource_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-							resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-							stacked_row.add_child(resource_icon)
-						plant_column.add_child(stacked_row)
-					plants_row.add_child(plant_column)
+					_seat_plant_cards[seat_idx][numeric_plant] = owned_card
+					plants_row.add_child(owned_card)
 
 		if mode_string == "automa_frida":
 			var frida_panel = VW.Chrome.panel_container(Vector2(0, 220), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))

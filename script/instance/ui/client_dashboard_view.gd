@@ -4,6 +4,7 @@ const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
 const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
+const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal action_requested(action_name, parameters)
@@ -30,6 +31,7 @@ var _last_stored = {}
 var _last_plants = []
 var _was_my_turn = false
 var _selected_plants = []
+var _selected_pip_indices = {}
 var _last_phase = -1
 var _last_active_seat = -1
 var _last_public_state = {}
@@ -187,6 +189,7 @@ func update_state(public_state, private_state):
 	var step = int(public_state.get("step", 1))
 	if phase != _last_phase or active_seat != _last_active_seat:
 		_selected_plants.clear()
+		_selected_pip_indices.clear()
 		_last_phase = phase
 		_last_active_seat = active_seat
 	var is_my_turn = not is_spectator and seat_index >= 0 and seat_index == active_seat
@@ -197,6 +200,15 @@ func update_state(public_state, private_state):
 
 	var stored = private_state.get("stored_resources", {}) if seat_index >= 0 else {}
 	var deck_id = str(public_state.get("deck_id", "base_game"))
+	var owned_plants = private_state.get("plants", []) if seat_index >= 0 else []
+	var player_snapshot = {
+		plants = owned_plants.duplicate(),
+		plant_resources = private_state.get("plant_resources", {}).duplicate(true),
+		stored_resources = stored.duplicate(true)
+	}
+	ResourceMarket.ensure_plant_resources(player_snapshot, deck_id)
+	var plant_resources = player_snapshot.get("plant_resources", {})
+
 	var preview = null
 	if phase == 5 and is_my_turn and seat_index >= 0:
 		var simulation_state = {
@@ -204,8 +216,17 @@ func update_state(public_state, private_state):
 			end_game_triggered = bool(public_state.get("end_game_triggered", false)),
 			players = [private_state]
 		}
-		preview = BureaucracyRules.preview_power_plants(simulation_state, 0, _selected_plants)
+		var fuel_allocations = _build_fuel_allocations(plant_resources, deck_id)
+		preview = BureaucracyRules.preview_power_plants(simulation_state, 0, _selected_plants, fuel_allocations)
 		_selected_plants = preview.fired_plants.duplicate()
+		var consumed_map = preview.get("plant_consumed_indices", {})
+		for selected_key in _selected_pip_indices.keys().duplicate():
+			if not _selected_plants.has(int(selected_key)):
+				_selected_pip_indices.erase(selected_key)
+		for fired_plant in _selected_plants:
+			var plant_key = str(int(fired_plant))
+			if not _selected_pip_indices.has(int(fired_plant)) and consumed_map.has(plant_key):
+				_selected_pip_indices[int(fired_plant)] = consumed_map[plant_key].duplicate()
 
 	if _storage_tokens_box != null:
 		for child in _storage_tokens_box.get_children():
@@ -222,7 +243,6 @@ func update_state(public_state, private_state):
 	for child in _plants_container.get_children():
 		child.queue_free()
 
-	var owned_plants = private_state.get("plants", []) if seat_index >= 0 else []
 	var plant_cards_by_num = {}
 	if owned_plants.is_empty():
 		var empty_label = Label.new()
@@ -234,27 +254,95 @@ func update_state(public_state, private_state):
 			var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
 			if plant_def != null:
 				if preview != null:
+					var plant_key = str(numeric_plant)
+					var tokens = plant_resources.get(plant_key, [])
 					var is_selected = _selected_plants.has(numeric_plant)
-					var has_fuel = BureaucracyRules.can_power_plant_with_resources(plant_def, preview.remaining_resources)
+					var has_fuel = BureaucracyRules.can_power_plant_with_tokens(plant_def, tokens)
 					var clickable = is_selected or has_fuel
-					var selectable_card = BureaucracyPanel.build_selectable_plant_card(plant_def, deck_id, is_selected, clickable, has_fuel, Vector2(120, 156))
+					var checked_indices = _selected_pip_indices.get(numeric_plant, preview.get("plant_consumed_indices", {}).get(plant_key, []))
+					var allow_pip_pick = is_selected and BureaucracyPanel._has_hybrid_choices(plant_def, tokens)
+					var capacity = ResourceMarket.plant_storage_capacity(plant_def)
+					var slots = []
+					for slot_index in range(capacity):
+						var resource_name = str(tokens[slot_index]) if slot_index < tokens.size() else ""
+						var is_checked = is_selected and checked_indices.has(slot_index)
+						slots.append({
+							resource = resource_name,
+							checked = is_checked,
+							interactive = allow_pip_pick and resource_name != ""
+						})
+					var footer_text = "SELECTED" if is_selected else ("No Fuel" if not has_fuel else ("Powers " + str(plant_def.cities_powered)))
+					var footer_color = Color(0.35, 0.96, 0.50) if is_selected else (Color(0.75, 0.50, 0.50) if not has_fuel else Color(0.86, 0.90, 0.96))
+					var owned_card = OwnedPlantCard.new()
+					owned_card.setup(plant_def, deck_id, {
+						card_size = Vector2(114, 148),
+						slots = slots,
+						card_interactive = true,
+						card_disabled = not clickable,
+						card_selected = is_selected,
+						footer_text = footer_text,
+						footer_color = footer_color
+					})
 					if clickable:
-						selectable_card.pressed.connect(_on_phase_five_plant_toggled.bind(numeric_plant))
-					plant_cards_by_num[numeric_plant] = selectable_card
-					_plants_container.add_child(selectable_card)
+						owned_card.card_activated.connect(_on_phase_five_plant_toggled)
+					if allow_pip_pick:
+						owned_card.pip_activated.connect(_on_phase_five_hybrid_pip_activated)
+					plant_cards_by_num[numeric_plant] = owned_card
+					_plants_container.add_child(owned_card)
 				else:
-					var card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(128, 168))
-					plant_cards_by_num[numeric_plant] = card_node
-					_plants_container.add_child(card_node)
+					var owned_card = OwnedPlantCard.new()
+					owned_card.setup(plant_def, deck_id, {
+						card_size = Vector2(120, 156),
+						stored_tokens = plant_resources.get(str(numeric_plant), [])
+					})
+					plant_cards_by_num[numeric_plant] = owned_card
+					_plants_container.add_child(owned_card)
 
 	_rebuild_phase_actions(public_state, private_state, is_my_turn, preview)
 	_apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num)
 
+func _build_fuel_allocations(plant_resources, deck_id):
+	var allocations = {}
+	for plant_number in _selected_plants:
+		var numeric_plant = int(plant_number)
+		if not _selected_pip_indices.has(numeric_plant):
+			continue
+		var plant_key = str(numeric_plant)
+		var tokens = plant_resources.get(plant_key, [])
+		var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+		if plant_def == null or bool(plant_def.is_ecological):
+			continue
+		var chosen = []
+		for slot_index in _selected_pip_indices[numeric_plant]:
+			var idx = int(slot_index)
+			if idx >= 0 and idx < tokens.size():
+				chosen.append(str(tokens[idx]))
+		if chosen.size() == int(plant_def.fuel_cost):
+			allocations[plant_key] = chosen
+	return allocations
+
 func _on_phase_five_plant_toggled(plant_number):
 	if _selected_plants.has(plant_number):
 		_selected_plants.erase(plant_number)
+		_selected_pip_indices.erase(int(plant_number))
 	else:
 		_selected_plants.append(plant_number)
+	update_state(_last_public_state, _last_private_state)
+
+func _on_phase_five_hybrid_pip_activated(plant_number, slot_index, _slot_data):
+	var numeric_plant = int(plant_number)
+	if not _selected_pip_indices.has(numeric_plant):
+		return
+	var indices = _selected_pip_indices[numeric_plant].duplicate()
+	if indices.has(slot_index):
+		return
+	var deck_id = str(_last_public_state.get("deck_id", "base_game"))
+	var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+	var needed = int(plant_def.fuel_cost) if plant_def != null else indices.size()
+	while indices.size() >= needed and not indices.is_empty():
+		indices.pop_front()
+	indices.append(slot_index)
+	_selected_pip_indices[numeric_plant] = indices
 	update_state(_last_public_state, _last_private_state)
 
 func _apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num):
@@ -350,6 +438,21 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 	var auction_active = bool(auction.get("active", false))
 
 	if phase == 2:
+		var pending_replacement = public_state.get("pending_plant_replacement", {})
+		var replacement_active = bool(pending_replacement.get("active", false)) and int(pending_replacement.get("seat_index", -1)) == int(private_state.get("seat_index", -1))
+		if replacement_active:
+			var new_plant_number = int(pending_replacement.get("new_plant_number", 0))
+			_phase_hint_label.text = "Plant limit reached! Pick an owned plant to replace with Plant #" + str(new_plant_number)
+			_phase_hint_label.visible = true
+			var won_plant = VW.Database.get_plant(deck_id, new_plant_number)
+			if won_plant != null:
+				_phase_actions_box.add_child(VW.Assets.build_plant_card(won_plant, deck_id, Vector2(96, 126)))
+			for owned_number in private_state.get("plants", []):
+				var numeric_owned = int(owned_number)
+				var replace_button = _make_action_button("Replace #" + str(numeric_owned), 148, null, 15)
+				replace_button.pressed.connect(func(): action_requested.emit("replace_plant", { discard_plant_number = numeric_owned }))
+				_phase_actions_box.add_child(replace_button)
+			return
 		if auction_active:
 			var auction_plant_num = int(auction.get("plant_number", 0))
 			var current_bid = int(auction.get("current_bid", 0))
@@ -430,10 +533,11 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 		_phase_hint_label.text = "Tap plants to power (" + str(capped) + " / " + str(built) + " cities) | Payout: " + payout_text
 		_phase_hint_label.visible = true
 
-		var clear_button = _make_action_button("Clear", 120, null, 15)
+		var clear_button = _make_action_button("Reset", 120, null, 15)
 		clear_button.disabled = _selected_plants.is_empty()
 		clear_button.pressed.connect(func():
 			_selected_plants.clear()
+			_selected_pip_indices.clear()
 			update_state(_last_public_state, _last_private_state)
 		)
 		_phase_actions_box.add_child(clear_button)
@@ -441,15 +545,24 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 		var power_button = _make_action_button("Power", 160, VW.Assets.get_icon_texture("power_bolt"), 16)
 		power_button.disabled = _selected_plants.is_empty()
 		power_button.pressed.connect(func():
+			var player_snapshot = {
+				plants = private_state.get("plants", []).duplicate(),
+				plant_resources = private_state.get("plant_resources", {}).duplicate(true),
+				stored_resources = private_state.get("stored_resources", {}).duplicate(true)
+			}
+			ResourceMarket.ensure_plant_resources(player_snapshot, deck_id)
+			var allocations_copy = _build_fuel_allocations(player_snapshot.get("plant_resources", {}), deck_id)
 			var selected_copy = _selected_plants.duplicate()
 			_selected_plants.clear()
-			action_requested.emit("power_plants", { plants = selected_copy })
+			_selected_pip_indices.clear()
+			action_requested.emit("power_plants", { plants = selected_copy, fuel_allocations = allocations_copy })
 		)
 		_phase_actions_box.add_child(power_button)
 
 		var pass_button = _make_action_button("Pass", 130, VW.Assets.get_icon_texture("action_pass"), 15)
 		pass_button.pressed.connect(func():
 			_selected_plants.clear()
+			_selected_pip_indices.clear()
 			action_requested.emit("pass_phase", {})
 		)
 		_phase_actions_box.add_child(pass_button)

@@ -148,17 +148,33 @@ static func _complete_auction(state, engine):
 			discarded_plant = int(player.plants.pop_back())
 	else:
 		paid_cost = RobotsExpansion.effective_bid_cost(player, cost) if mode == "automa_robots" else cost
-		player.elektro = int(player.elektro) - paid_cost
-
 		var map_definition = VW.Database.get_map(state.map_id)
 		var count_info = engine._player_count_info(map_definition, state.players.size())
 		var max_plants = int(count_info.get("max_plants", 3))
+		if mode != "automa_robots" and player.plants.size() >= max_plants:
+			state.actual_market.erase(plant_number)
+			state.auction.active = false
+			state.auction["last_winner_seat"] = winner_seat
+			state.auction.bought_this_round.append(winner_seat)
+			state.auction.any_plant_sold_this_round = true
+			state["pending_plant_replacement"] = {
+				active = true,
+				seat_index = winner_seat,
+				new_plant_number = plant_number,
+				cost = paid_cost
+			}
+			return
+		player.elektro = int(player.elektro) - paid_cost
+		var discarded_resources = []
 		if player.plants.size() >= max_plants:
 			player.plants.sort()
 			discarded_plant = int(player.plants.pop_front())
+			var plant_resources = ResourceMarket.ensure_plant_resources(player, state.deck_id)
+			discarded_resources = plant_resources.get(str(discarded_plant), []).duplicate()
+			plant_resources.erase(str(discarded_plant))
 		player.plants.append(plant_number)
 		player.plants.sort()
-		ResourceMarket.clamp_stored_resources(player, state.deck_id)
+		ResourceMarket.shift_resources_from_discarded_plant(player, state.deck_id, discarded_resources)
 
 	state.actual_market.erase(plant_number)
 	state.auction.active = false
@@ -182,6 +198,70 @@ static func _complete_auction(state, engine):
 	})
 	PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
 	_advance_phase_two_turn(state, engine)
+
+static func _handle_replace_plant(state, seat_index, parameters, engine):
+	var pending = state.get("pending_plant_replacement", {})
+	if not bool(pending.get("active", false)):
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No plant replacement pending" }
+	if int(pending.get("seat_index", -1)) != int(seat_index):
+		return { accepted = false, error_code = NetworkProtocol.ERROR_NOT_YOUR_TURN, message = "Not your plant replacement" }
+	var player = state.players[seat_index]
+	var discard_plant_number = int(parameters.get("discard_plant_number", 0))
+	var owns_discard = false
+	for owned_plant in player.plants:
+		if int(owned_plant) == discard_plant_number:
+			owns_discard = true
+			break
+	if not owns_discard:
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "You do not own Plant #" + str(discard_plant_number) }
+	var new_plant_number = int(pending.get("new_plant_number", 0))
+	var paid_cost = int(pending.get("cost", 0))
+	player.elektro = int(player.elektro) - paid_cost
+	var plant_resources = ResourceMarket.ensure_plant_resources(player, state.deck_id)
+	var discarded_resources = plant_resources.get(str(discard_plant_number), []).duplicate()
+	var next_plants = []
+	for owned_plant in player.plants:
+		if int(owned_plant) != discard_plant_number:
+			next_plants.append(int(owned_plant))
+	next_plants.append(new_plant_number)
+	next_plants.sort()
+	player.plants = next_plants
+	plant_resources.erase(str(discard_plant_number))
+	var shift_result = ResourceMarket.shift_resources_from_discarded_plant(player, state.deck_id, discarded_resources)
+	state["pending_plant_replacement"] = { active = false }
+
+	var detail_parts = [
+		"Elektro remaining: " + str(player.elektro) + " elektro",
+		"replaced Plant #" + str(discard_plant_number)
+	]
+	var shifted_parts = []
+	for resource_key in ["coal", "oil", "garbage", "uranium"]:
+		var shifted_count = int(shift_result.shifted.get(resource_key, 0))
+		if shifted_count > 0:
+			shifted_parts.append(str(shifted_count) + " " + resource_key)
+	if not shifted_parts.is_empty():
+		detail_parts.append("shifted fuel: " + ", ".join(shifted_parts))
+	var returned_parts = []
+	for resource_key in ["coal", "oil", "garbage", "uranium"]:
+		var returned_count = int(shift_result.discarded.get(resource_key, 0))
+		if returned_count > 0:
+			returned_parts.append(str(returned_count) + " " + resource_key)
+	if not returned_parts.is_empty():
+		detail_parts.append("returned fuel: " + ", ".join(returned_parts))
+	detail_parts.append("owned: " + str(player.plants))
+
+	engine.record_history(state, seat_index, "Won Plant #" + str(new_plant_number) + " for " + str(paid_cost) + " elektro", "; ".join(detail_parts), "auction_won", {
+		plant_number = new_plant_number,
+		elektro_delta = -paid_cost
+	})
+	PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
+	_advance_phase_two_turn(state, engine)
+	return {
+		accepted = true,
+		error_code = "",
+		message = "Replaced Plant #" + str(discard_plant_number) + " with Plant #" + str(new_plant_number),
+		history_recorded = true
+	}
 
 static func _advance_phase_two_turn(state, engine):
 	var order = state.turn_order

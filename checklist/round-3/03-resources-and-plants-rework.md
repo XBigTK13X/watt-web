@@ -14,7 +14,7 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
 
 ## Checklist
 
-- [ ] **Per-plant resource ownership data model, rules, and network sync**
+- [x] **Per-plant resource ownership data model, rules, and network sync**
   - *Requirement*:
     - Add `plant_resources = {}` to initial player dictionaries in `script/instance/rules/match_setup_rules.gd`.
     - Extend `script/instance/rules/resource_market.gd` with per-plant helpers:
@@ -30,7 +30,7 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
     - Sync `plant_resources` in `script/scene/game/host_board.gd` (`_provide_network_state`, both `public_players` and `private_state`) and merge it in `script/scene/game/client_screen.gd` (`_build_merged_client_state`).
   - *Test*: Run headless unit tests verifying that buying coal with a target `plant_number` stores it specifically on that plant, rejects storing on an incompatible or full plant, updates `stored_resources` totals accurately, migrates a legacy `stored_resources`-only player state cleanly, and round-trips `plant_resources` through `state_sync` JSON normalization.
 
-- [ ] **Create reusable `OwnedPlantCard` component with left slot pips and green checkmark overlay**
+- [x] **Create reusable `OwnedPlantCard` component with left slot pips and green checkmark overlay**
   - *Requirement*:
     - Create `script/instance/ui/owned_plant_card.gd` (extending `Control` / `HBoxContainer`) that displays:
       - A vertical slot column (`VBoxContainer`) to the **left** of the plant card art containing exactly `fuel_cost * 2` slot pips (e.g., 4 pips for a plant costing 2 coal, 6 pips for a plant costing 3 fuel, 0 pips for an ecological plant), sized dynamically so all pips align cleanly beside the card height.
@@ -45,20 +45,20 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
     - Wire `VW.Chrome.attach_focus_ring()` and `VW.Chrome.pass_drag_to_scroll()` on interactive pip buttons and card buttons, setting `focus_mode = Control.FOCUS_ALL` only when interactive and `Control.FOCUS_NONE` when non-interactive/disabled.
   - *Test*: Instantiate `OwnedPlantCard` in a UI test and in-game for a 2-coal plant (4 pips), a 3-oil plant (6 pips), a hybrid plant with mixed resources + checked pips, and an ecological plant (0 pips); verify left-side pip count, empty/stored/checked visuals, click/gamepad activation signals, and no clipping or layout overflow.
 
-- [ ] **Move payout summary panel from Plant Market tab to Bureaucracy tab**
+- [x] **Move payout summary panel from Plant Market tab to Bureaucracy tab**
   - *Requirement*:
     - Remove `_build_payments_card()`, `_SlantedCellBackground`, `_payments_grid`, and its responsive column logic from `script/instance/ui/plant_market_panel.gd`.
     - Add the `PAYMENTS (Bureaucracy Income)` card and responsive `_payments_grid` column sizing (`7` / `5` / `3` columns based on viewport width) into `script/instance/ui/bureaucracy_panel.gd`, placed cleanly inside a scrollable layout so owned plants, Power Cart, and the payout table all remain accessible without crowding on both landscape and portrait viewports.
     - Ensure the Bureaucracy cart reset button (`_clear_button`) is labeled `"Reset"` (consistent with other panels).
   - *Test*: Launch `HOST_BOARD` (`./debug.sh`), open the `Plant Market` tab and verify the `PAYMENTS (Bureaucracy Income)` table is gone; open the `Bureaucracy` tab and verify the full 0 to 20+ payout table renders cleanly at both desktop landscape and narrow widths.
 
-- [ ] **Show full owned plant cards with resource slots beneath the Plant Market and across player views**
+- [x] **Show full owned plant cards with resource slots beneath the Plant Market and across player views**
   - *Requirement*:
     - Replace the compact text-badge strip in `script/instance/ui/plant_market_panel.gd` (`_refresh_owned_summary`) so the section beneath the Actual/Futures market renders full `OwnedPlantCard` widgets for every plant owned by the active player (or the client's bound seat when `_restricted_seat_index >= 0`), displaying each plant's full card art and left resource slot column with empty and filled pips.
     - Update `script/instance/ui/player_summary_strip.gd` and `script/instance/ui/client_dashboard_view.gd` to render owned plants using `OwnedPlantCard` backed directly by `player.plant_resources` instead of heuristic resource-stacking badges (`PlayerAutomaWidgets._allocate_resources_to_plants`).
   - *Test*: Start a match where players own 1 to 3 plants with stored resources, inspect the `Plant Market` tab (Host and Client), `Players` tab, and Client `Dashboard`, and confirm full plant cards with accurate left-side empty and filled resource pips appear beneath the Plant Market and update immediately after buying plants or resources.
 
-- [ ] **Rework Resource Market cart to show owned plants, green-checkmark staged pips, and click-to-cycle**
+- [x] **Rework Resource Market cart to show owned plants, green-checkmark staged pips, and click-to-cycle**
   - *Requirement*:
     - Refactor `script/instance/ui/resource_market_panel.gd` to track staged cart items as per-plant placements (`_pending_placements`, an array of `{ id, resource, plant_number }`) instead of only flat counts per resource type, deriving per-resource counts and simulated market pricing from `_pending_placements`.
     - Render the acting player's owned plants inside the Resource Market `Order Cart` panel using `OwnedPlantCard`:
@@ -72,7 +72,7 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
     - Clicking `Reset` clears `_pending_placements` and reverts all green-checkmark pips back to empty pips.
   - *Test*: Enter Phase 3 on Host and Client with a player owning two plants that both accept Coal (e.g., a Coal plant and a Coal/Oil hybrid plant). Add Coal to the cart and verify it appears with a green checkmark on the first valid plant's empty pip; click the green-checkmark Coal pip and verify it cycles to the second compatible plant; click `Reset` to verify rollback; re-add, cycle to the desired plant, click `Purchase`, and verify the committed resource is stored on that exact plant in `player.plant_resources` and shown on all tabs.
 
-- [ ] **Interactive max-plants replacement picker with automatic resource shifting**
+- [x] **Interactive max-plants replacement picker with automatic resource shifting**
   - *Requirement*:
     - Add `ACTION_REPLACE_PLANT = "replace_plant"` to `script/instance/network/protocol.gd` (`VALID_ACTIONS`) and wire it in `GameEngine.apply_action` (`script/instance/rules/game_engine.gd`) and `host_board.gd` (`_legal_actions_for_seat`).
     - Implement `ResourceMarket.shift_resources_from_discarded_plant(player, deck_id, discarded_resources)` in `script/instance/rules/resource_market.gd`: iterates through each resource token that was stored on the discarded plant and moves it onto the first remaining owned plant (including the newly acquired plant) that accepts that fuel type and has free capacity; any unplaceable tokens are returned to the supply. Calls `sync_stored_resources_from_plants(player)` and returns `{ shifted = ..., discarded = ... }`.
@@ -86,7 +86,7 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
       - Clicking an owned plant emits `plant_replacement_selected(discard_plant_number)` and submits `ACTION_REPLACE_PLANT`.
   - *Test*: Give a human player 3 plants (e.g., Coal plant #4 with 2 coal, Hybrid plant #5 with 0 fuel, Oil plant #7 with 2 oil) and win a 4th plant in Phase 2 (on both Host and Client). Verify the replacement prompt appears, selecting Plant #4 replaces it with the new plant, and the 2 coal from Plant #4 automatically shift onto Plant #5 (or any compatible plant with capacity, including the newly bought plant), while incompatible/overflow resources are discarded cleanly and logged in Action Log.
 
-- [ ] **Per-plant Bureaucracy powering and hybrid resource spend allocation UI**
+- [x] **Per-plant Bureaucracy powering and hybrid resource spend allocation UI**
   - *Requirement*:
     - Update `script/instance/rules/bureaucracy_rules.gd`:
       - Enforce that each plant can only power using resources stored on **that specific plant** (`player.plant_resources[str(plant_number)]`), never borrowing fuel stored on other plants.
@@ -101,7 +101,7 @@ Rework of power plant resource ownership, card slot UI, Resource Market cart all
       - Update `power_plants_requested` signal in `bureaucracy_panel.gd` and handlers in `host_board.gd` / `client_dashboard_view.gd` / `client_screen.gd` to pass `{ plants = selected_plants, fuel_allocations = allocations }`.
   - *Test*: Enter Phase 5 with a hybrid plant (#5, cost 2) holding 2 Coal and 2 Oil (and a pure plant with fuel). Verify toggling the pure plant checks its required fuel pips; toggle the hybrid plant on, click its pips to switch between `2 Coal`, `1 Coal + 1 Oil`, and `2 Oil` (confirming green checkmarks update immediately), click `Power`, and verify only the exact checked resources are removed from that hybrid plant while unchecked resources remain stored on it. Test on both Host and Client.
 
-- [ ] **Automated headless rules, UI, gamepad, and ENet regression tests**
+- [x] **Automated headless rules, UI, gamepad, and ENet regression tests**
   - *Requirement*:
     - Update existing tests affected by per-plant storage, payout panel relocation, and human max-plant replacement (`testing/suites/rules_tests.gd`, `testing/suites/rules_e2e_tests.gd`, `testing/suites/ui_tests.gd`, `testing/suites/gamepad_focus_tests.gd`, `testing/suites/enet_loopback_tests.gd`).
     - Add targeted regression assertions covering:

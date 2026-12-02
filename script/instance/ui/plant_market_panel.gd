@@ -1,17 +1,19 @@
 extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal plant_nominated(plant_number)
 signal bid_placed(amount)
 signal auction_passed()
+signal plant_replacement_selected(discard_plant_number)
 
 var _actual_row = null
 var _futures_row = null
 var _markets_row = null
 var _markets_divider = null
-var _payments_grid = null
 var _step_label = null
 var _auction_box = null
 var _auction_info_label = null
@@ -33,6 +35,9 @@ var _plant_cards = {}
 var _owned_summary_panel = null
 var _owned_summary_label = null
 var _owned_plants_row = null
+var _replacement_banner = null
+var _replacement_label = null
+var _replacement_preview_box = null
 var _last_feedback_seq = -1
 var _previous_market_plants = []
 
@@ -139,9 +144,29 @@ func _ready():
 	_owned_summary_label.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
 	owned_vbox.add_child(_owned_summary_label)
 
+	_replacement_banner = VW.Chrome.panel_container(Vector2(0, 64), Color(0.24, 0.16, 0.08, 0.98), Color(0.95, 0.78, 0.25, 1.0))
+	_replacement_banner.visible = false
+	owned_vbox.add_child(_replacement_banner)
+
+	var replacement_row = HBoxContainer.new()
+	replacement_row.add_theme_constant_override("separation", 12)
+	_replacement_banner.add_child(replacement_row)
+
+	_replacement_preview_box = CenterContainer.new()
+	replacement_row.add_child(_replacement_preview_box)
+
+	_replacement_label = Label.new()
+	_replacement_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_replacement_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_replacement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_replacement_label.add_theme_font_size_override("font_size", 16)
+	_replacement_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34))
+	replacement_row.add_child(_replacement_label)
+
 	_owned_plants_row = HFlowContainer.new()
-	_owned_plants_row.add_theme_constant_override("h_separation", 8)
-	_owned_plants_row.add_theme_constant_override("v_separation", 6)
+	_owned_plants_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_owned_plants_row.add_theme_constant_override("h_separation", 14)
+	_owned_plants_row.add_theme_constant_override("v_separation", 10)
 	owned_vbox.add_child(_owned_plants_row)
 
 	var auction_layout = VBoxContainer.new()
@@ -200,7 +225,6 @@ func _ready():
 	_pending_bid_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	bid_controls.add_child(_pending_bid_label)
 
-	layout.add_child(_build_payments_card())
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 
 func _unhandled_input(event):
@@ -225,6 +249,13 @@ func _unhandled_input(event):
 func focus_default_control():
 	if not is_visible_in_tree():
 		return false
+	if _replacement_banner != null and _replacement_banner.visible and _owned_plants_row != null:
+		for child in _owned_plants_row.get_children():
+			if child.has_method("get_card_button"):
+				var card_button = child.get_card_button()
+				if card_button != null and is_instance_valid(card_button) and not card_button.disabled and card_button.focus_mode != Control.FOCUS_NONE and card_button.is_visible_in_tree():
+					card_button.grab_focus()
+					return true
 	if _auction_box != null and _auction_box.visible:
 		for btn in [_bid_plus_one_button, _bid_plus_five_button, _pass_button]:
 			if btn != null and is_instance_valid(btn) and not btn.disabled and btn.is_visible_in_tree():
@@ -240,135 +271,9 @@ func focus_default_control():
 func _update_responsive_layout():
 	if _markets_row == null or not is_instance_valid(_markets_row):
 		return
-	var viewport_width = VW.get_viewport_size().x
 	var is_portrait = VW.is_portrait()
 	_markets_row.vertical = is_portrait
 	_markets_divider.visible = not is_portrait
-	if _payments_grid != null and is_instance_valid(_payments_grid):
-		if viewport_width >= 1250.0:
-			_payments_grid.columns = 7
-		elif viewport_width >= 900.0:
-			_payments_grid.columns = 5
-		else:
-			_payments_grid.columns = 3
-
-func _build_payments_card():
-	var card = VW.Chrome.panel_container(Vector2(0, 0), Color(0.14, 0.16, 0.21, 0.96), Color(0.85, 0.68, 0.25, 0.85))
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-
-	var card_layout = VBoxContainer.new()
-	card_layout.add_theme_constant_override("separation", 8)
-	card.add_child(card_layout)
-
-	var header_row = HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 10)
-	card_layout.add_child(header_row)
-
-	var title_label = Label.new()
-	title_label.text = "PAYMENTS (Bureaucracy Income)"
-	title_label.add_theme_font_size_override("font_size", 16)
-	title_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header_row.add_child(title_label)
-
-	var legend_label = Label.new()
-	legend_label.text = "Cities Powered | Elektro Earned"
-	legend_label.add_theme_font_size_override("font_size", 13)
-	header_row.add_child(legend_label)
-
-	_payments_grid = GridContainer.new()
-	_payments_grid.columns = 7
-	_payments_grid.add_theme_constant_override("h_separation", 10)
-	_payments_grid.add_theme_constant_override("v_separation", 10)
-	card_layout.add_child(_payments_grid)
-
-	var bg_texture = VW.Assets.get_ui_texture("payment_cell_bg")
-	var house_texture = VW.Assets.get_token_texture("house_token")
-	var badge_texture = VW.Assets.get_ui_texture("elektro_badge")
-	var payouts = GameEngine.BUREAUCRACY_PAYOUTS
-	for city_count in range(payouts.size()):
-		var cell = Control.new()
-		cell.custom_minimum_size = Vector2(148, 44)
-		if bg_texture != null:
-			var bg = TextureRect.new()
-			bg.texture = bg_texture
-			bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-			bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			bg.stretch_mode = TextureRect.STRETCH_SCALE
-			cell.add_child(bg)
-		else:
-			var fallback_draw = _SlantedCellBackground.new()
-			fallback_draw.set_anchors_preset(Control.PRESET_FULL_RECT)
-			fallback_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cell.add_child(fallback_draw)
-
-		var cell_row = HBoxContainer.new()
-		cell_row.set_anchors_preset(Control.PRESET_FULL_RECT)
-		cell_row.add_theme_constant_override("separation", 0)
-		cell.add_child(cell_row)
-
-		var left_half = HBoxContainer.new()
-		left_half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		left_half.alignment = BoxContainer.ALIGNMENT_CENTER
-		left_half.add_theme_constant_override("separation", 5)
-		cell_row.add_child(left_half)
-
-		var cities_label = Label.new()
-		cities_label.text = "20+" if city_count == 20 else str(city_count)
-		cities_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		cities_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cities_label.add_theme_font_size_override("font_size", 15)
-		cities_label.add_theme_color_override("font_color", Color(0.84, 0.90, 0.98))
-		left_half.add_child(cities_label)
-
-		if house_texture != null:
-			var house_icon = TextureRect.new()
-			house_icon.texture = house_texture
-			house_icon.custom_minimum_size = Vector2(18, 18)
-			house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			left_half.add_child(house_icon)
-
-		var right_half = HBoxContainer.new()
-		right_half.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		right_half.alignment = BoxContainer.ALIGNMENT_CENTER
-		right_half.add_theme_constant_override("separation", 5)
-		cell_row.add_child(right_half)
-
-		var payout_label = Label.new()
-		payout_label.text = str(payouts[city_count])
-		payout_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		payout_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		payout_label.add_theme_font_size_override("font_size", 15)
-		payout_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-		right_half.add_child(payout_label)
-
-		if badge_texture != null:
-			var badge = TextureRect.new()
-			badge.texture = badge_texture
-			badge.custom_minimum_size = Vector2(18, 18)
-			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			right_half.add_child(badge)
-
-		_payments_grid.add_child(cell)
-
-	return card
-
-class _SlantedCellBackground extends Control:
-	func _draw():
-		var cell_width = size.x
-		var cell_height = size.y
-		if cell_width <= 0 or cell_height <= 0:
-			return
-		var mid_top = cell_width * 0.51
-		var mid_bot = cell_width * 0.43
-		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(mid_top, 0), Vector2(mid_bot, cell_height), Vector2(0, cell_height)]), Color(0.14, 0.21, 0.32, 0.98))
-		draw_colored_polygon(PackedVector2Array([Vector2(mid_top, 0), Vector2(cell_width, 0), Vector2(cell_width, cell_height), Vector2(mid_bot, cell_height)]), Color(0.24, 0.18, 0.09, 0.98))
-		draw_line(Vector2(mid_top, 0), Vector2(mid_bot, cell_height), Color(0.88, 0.71, 0.28, 1.0), 2.0, true)
-		draw_rect(Rect2(Vector2(1, 1), Vector2(cell_width - 2, cell_height - 2)), Color(0.53, 0.63, 0.78, 0.95), false, 2.0)
 
 func set_state(game_state):
 	_game_state = game_state
@@ -377,6 +282,8 @@ func set_state(game_state):
 	var phase = int(game_state.get("phase", 1))
 	var auction = game_state.get("auction", {})
 	var auction_active = bool(auction.get("active", false))
+	var pending_replacement = game_state.get("pending_plant_replacement", {})
+	var replacement_active = bool(pending_replacement.get("active", false))
 	var active_seat_index = GameEngine.active_seat(game_state)
 	var players = game_state.get("players", [])
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
@@ -403,7 +310,7 @@ func set_state(game_state):
 	var focusable_cards = []
 	for plant_number in game_state.get("actual_market", []):
 		var num = int(plant_number)
-		var can_nominate = phase == 2 and not auction_active and is_local_turn and active_elektro >= num + surcharge
+		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= num + surcharge
 		var card_node = _make_market_card(num, can_nominate)
 		_plant_cards[num] = card_node
 		_actual_row.add_child(card_node)
@@ -514,6 +421,8 @@ func _refresh_owned_summary(game_state, active_seat_index):
 	var target_seat = _restricted_seat_index if _restricted_seat_index >= 0 and _restricted_seat_index < players.size() else active_seat_index
 	if target_seat < 0 or target_seat >= players.size():
 		_owned_summary_panel.visible = false
+		if _replacement_banner != null:
+			_replacement_banner.visible = false
 		return
 	_owned_summary_panel.visible = true
 	var player = players[target_seat]
@@ -525,6 +434,20 @@ func _refresh_owned_summary(game_state, active_seat_index):
 			fuel_parts.append(fuel_key.capitalize() + ": " + str(qty))
 	var fuel_text = ", ".join(fuel_parts) if not fuel_parts.is_empty() else "None"
 	_owned_summary_label.text = str(player.get("player_name", "Player")) + " | Fuel: " + fuel_text + " | Owned Plants:"
+
+	var pending_replacement = game_state.get("pending_plant_replacement", {})
+	var is_replacing_here = bool(pending_replacement.get("active", false)) and int(pending_replacement.get("seat_index", -1)) == target_seat and _is_local_turn and not _read_only
+	if _replacement_banner != null:
+		_replacement_banner.visible = is_replacing_here
+		for child in _replacement_preview_box.get_children():
+			child.queue_free()
+		if is_replacing_here:
+			var new_plant_number = int(pending_replacement.get("new_plant_number", 0))
+			_replacement_label.text = "Plant limit reached! Pick an owned plant to replace with Plant #" + str(new_plant_number)
+			var won_plant = VW.Database.get_plant(_deck_id, new_plant_number)
+			if won_plant != null:
+				_replacement_preview_box.add_child(VW.Assets.build_plant_card(won_plant, _deck_id, Vector2(72, 94)))
+
 	for child in _owned_plants_row.get_children():
 		child.queue_free()
 	var owned = player.get("plants", [])
@@ -534,18 +457,36 @@ func _refresh_owned_summary(game_state, active_seat_index):
 		none_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
 		_owned_plants_row.add_child(none_label)
 		return
+	ResourceMarket.ensure_plant_resources(player, _deck_id)
+	var plant_resources = player.get("plant_resources", {})
+	var first_replace_button = null
 	for plant_number in owned:
-		var plant = VW.Database.get_plant(_deck_id, int(plant_number))
-		var badge_panel = VW.Chrome.panel_container(Vector2(0, 34), Color(0.16, 0.20, 0.28, 0.96), Color(0.65, 0.72, 0.85, 0.85))
-		var badge_label = Label.new()
+		var numeric_plant = int(plant_number)
+		var plant = VW.Database.get_plant(_deck_id, numeric_plant)
 		if plant != null:
-			var fuel_desc = "Eco" if plant.is_ecological else (str(plant.fuel_cost) + " " + ("Coal/Oil" if plant.is_hybrid else str(plant.fuel_type).capitalize()))
-			badge_label.text = "#" + str(plant.number) + " (" + fuel_desc + " -> " + str(plant.cities_powered) + ")"
+			var owned_card = OwnedPlantCard.new()
+			var card_options = {
+				card_size = Vector2(124, 162),
+				stored_tokens = plant_resources.get(str(numeric_plant), [])
+			}
+			if is_replacing_here:
+				card_options["card_interactive"] = true
+				card_options["card_highlighted"] = true
+				card_options["footer_text"] = "Replace #" + str(numeric_plant)
+				card_options["footer_color"] = Color(0.98, 0.86, 0.34)
+				owned_card.card_activated.connect(func(selected_number):
+					plant_replacement_selected.emit(selected_number)
+				)
+			owned_card.setup(plant, _deck_id, card_options)
+			_owned_plants_row.add_child(owned_card)
+			if is_replacing_here and first_replace_button == null:
+				first_replace_button = owned_card.get_card_button()
 		else:
-			badge_label.text = "#" + str(plant_number)
-		badge_label.add_theme_font_size_override("font_size", 13)
-		badge_panel.add_child(badge_label)
-		_owned_plants_row.add_child(badge_panel)
+			var fallback_label = Label.new()
+			fallback_label.text = "#" + str(plant_number)
+			_owned_plants_row.add_child(fallback_label)
+	if is_replacing_here and first_replace_button != null and is_instance_valid(first_replace_button) and is_visible_in_tree():
+		first_replace_button.call_deferred("grab_focus")
 
 func _make_market_card(plant_number, clickable):
 	var plant = VW.Database.get_plant(_deck_id, plant_number)

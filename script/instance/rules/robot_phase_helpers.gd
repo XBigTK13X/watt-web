@@ -203,11 +203,14 @@ static func _buy_cheapest_token_for_plant(state, player, plant, max_price = 9999
 	var price = ResourceMarket.next_unit_price(state.resource_market, best_fuel)
 	if price < 0 or price > max_price or int(player.elektro) < price:
 		return ""
-	if not ResourceMarket.can_store_resource(player, state.deck_id, best_fuel, 1):
-		return ""
+	var target_plant_number = int(plant.number)
+	if not ResourceMarket.can_store_resource_on_plant(player, state.deck_id, target_plant_number, best_fuel, 1):
+		if not ResourceMarket.can_store_resource(player, state.deck_id, best_fuel, 1):
+			return ""
+		target_plant_number = 0
 	ResourceMarket.buy_one(state.resource_market, best_fuel)
 	player.elektro -= price
-	player.stored_resources[best_fuel] = int(player.stored_resources.get(best_fuel, 0)) + 1
+	ResourceMarket.add_resource_to_plant(player, state.deck_id, target_plant_number, best_fuel)
 	return best_fuel
 
 static func execute_phase_three(state, player):
@@ -233,28 +236,16 @@ static func execute_phase_three_with_report(state, player):
 
 	var ordered_plants = _sorted_plants_for_resources(state, player)
 	var remaining_needed = {}
-	for plant in ordered_plants:
-		remaining_needed[plant.number] = int(plant.fuel_cost)
-
-	var simulated_stored = player.stored_resources.duplicate(true)
+	ResourceMarket.ensure_plant_resources(player, state.deck_id)
+	var plant_resources = player.get("plant_resources", {})
 	for plant in ordered_plants:
 		var need = int(plant.fuel_cost)
-		if not plant.is_hybrid:
-			var fuel = str(plant.fuel_type)
-			var have = int(simulated_stored.get(fuel, 0))
-			var used = min(have, need)
-			simulated_stored[fuel] = have - used
-			remaining_needed[plant.number] = need - used
-	for plant in ordered_plants:
-		if plant.is_hybrid:
-			var need = int(plant.fuel_cost)
-			var used_total = 0
-			for fuel in plant.accepted_fuels:
-				var have = int(simulated_stored.get(fuel, 0))
-				var used = min(have, need - used_total)
-				simulated_stored[fuel] = have - used
-				used_total += used
-			remaining_needed[plant.number] = need - used_total
+		var tokens = plant_resources.get(str(int(plant.number)), [])
+		var valid_have = 0
+		for token in tokens:
+			if ResourceMarket.plant_accepts_resource(plant, str(token)):
+				valid_have += 1
+		remaining_needed[plant.number] = max(0, need - valid_have)
 
 	for plant in ordered_plants:
 		var to_buy = int(remaining_needed.get(plant.number, 0))
@@ -277,7 +268,7 @@ static func execute_phase_three_with_report(state, player):
 				if fuel == "":
 					continue
 				var price = ResourceMarket.next_unit_price(state.resource_market, fuel)
-				if price >= 0 and price <= price_cap and int(player.elektro) >= price and ResourceMarket.can_store_resource(player, state.deck_id, fuel, 1):
+				if price >= 0 and price <= price_cap and int(player.elektro) >= price and ResourceMarket.can_store_resource_on_plant(player, state.deck_id, int(plant.number), fuel, 1):
 					if price < best_price:
 						best_price = price
 						best_fuel = fuel
@@ -285,7 +276,7 @@ static func execute_phase_three_with_report(state, player):
 			if best_plant != null and best_fuel != "":
 				ResourceMarket.buy_one(state.resource_market, best_fuel)
 				player.elektro -= best_price
-				player.stored_resources[best_fuel] = int(player.stored_resources.get(best_fuel, 0)) + 1
+				ResourceMarket.add_resource_to_plant(player, state.deck_id, int(best_plant.number), best_fuel)
 				bonus_bought[best_fuel] = int(bonus_bought.get(best_fuel, 0)) + 1
 				bought_any = true
 			if not bought_any:
@@ -322,7 +313,7 @@ static func execute_phase_three_with_report(state, player):
 					break
 				ResourceMarket.buy_one(state.resource_market, lowest_type)
 				player.elektro -= price
-				player.stored_resources[lowest_type] = int(player.stored_resources.get(lowest_type, 0)) + 1
+				ResourceMarket.add_resource_to_plant(player, state.deck_id, 0, lowest_type)
 				bonus_bought[lowest_type] = int(bonus_bought.get(lowest_type, 0)) + 1
 	return {
 		base_rule = base_rule,
@@ -446,27 +437,17 @@ static func select_plants_to_power(state, player):
 		if eco_plant != null:
 			powered += int(eco_plant.cities_powered)
 	var target = player.built_cities.size()
-	var sim_stored = player.stored_resources.duplicate(true)
+	ResourceMarket.ensure_plant_resources(player, state.deck_id)
+	var plant_resources = player.get("plant_resources", {})
 	for plant in ordered:
 		if powered >= target:
 			break
-		var needed = int(plant.fuel_cost)
-		if not plant.is_hybrid:
-			var fuel = str(plant.fuel_type)
-			if int(sim_stored.get(fuel, 0)) >= needed:
-				sim_stored[fuel] = int(sim_stored.get(fuel, 0)) - needed
-				chosen.append(int(plant.number))
-				powered += int(plant.cities_powered)
-		else:
-			var avail = 0
-			for fuel in plant.accepted_fuels:
-				avail += int(sim_stored.get(fuel, 0))
-			if avail >= needed:
-				var rem = needed
-				for fuel in plant.accepted_fuels:
-					var take = min(int(sim_stored.get(fuel, 0)), rem)
-					sim_stored[fuel] = int(sim_stored.get(fuel, 0)) - take
-					rem -= take
-				chosen.append(int(plant.number))
-				powered += int(plant.cities_powered)
+		var tokens = plant_resources.get(str(int(plant.number)), [])
+		var valid_count = 0
+		for token in tokens:
+			if ResourceMarket.plant_accepts_resource(plant, str(token)):
+				valid_count += 1
+		if valid_count >= int(plant.fuel_cost):
+			chosen.append(int(plant.number))
+			powered += int(plant.cities_powered)
 	return chosen

@@ -204,6 +204,7 @@ func _build_gui():
 	_plant_market_panel.plant_nominated.connect(func(plant_number): _on_action_requested("select_plant_for_auction", { plant_number = plant_number }))
 	_plant_market_panel.bid_placed.connect(func(amount): _on_action_requested("place_bid", { increment = amount }))
 	_plant_market_panel.auction_passed.connect(func(): _on_action_requested("pass_auction", {}))
+	_plant_market_panel.plant_replacement_selected.connect(func(discard_plant_number): _on_action_requested("replace_plant", { discard_plant_number = discard_plant_number }))
 	_views_root.add_child(_plant_market_panel)
 
 	_resource_market_panel = ResourceMarketPanel.new()
@@ -285,6 +286,8 @@ func _build_merged_client_state(public_state, private_state):
 			player["elektro"] = int(private_state.get("elektro", 0))
 			if private_state.has("plants"):
 				player["plants"] = private_state.get("plants", []).duplicate()
+			if private_state.has("plant_resources"):
+				player["plant_resources"] = private_state.get("plant_resources", {}).duplicate(true)
 			if private_state.has("stored_resources"):
 				player["stored_resources"] = private_state.get("stored_resources", {}).duplicate(true)
 			if private_state.has("built_cities"):
@@ -292,10 +295,14 @@ func _build_merged_client_state(public_state, private_state):
 	return merged
 
 func _on_resource_purchase_requested(cart):
-	for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
-		var amount = int(cart.get(resource_type, 0))
-		if amount > 0:
-			_on_action_requested("buy_resource", { resource = resource_type, amount = amount })
+	var placements = cart.get("placements", [])
+	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
+		_on_action_requested("buy_resource", { placements = placements })
+	else:
+		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
+			var amount = int(cart.get(resource_type, 0))
+			if amount > 0:
+				_on_action_requested("buy_resource", { resource = resource_type, amount = amount })
 	_on_action_requested("pass_phase", {})
 
 func _on_cities_purchase_requested(city_ids):

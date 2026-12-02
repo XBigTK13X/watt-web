@@ -73,14 +73,38 @@ func _test_phase_one_and_two_rules(runner):
 	var clamp_state = GameEngine.create_match(_three_seat_config())
 	clamp_state.round_number = 2
 	clamp_state.players[0].plants = [4, 7, 9]
-	clamp_state.players[0].stored_resources = { coal = 4, oil = 2, garbage = 0, uranium = 0 }
-	clamp_state.actual_market = [11, 12, 14, 15]
+	clamp_state.players[0].plant_resources = {
+		"4": ["coal", "coal", "coal", "coal"],
+		"7": ["oil", "oil"],
+		"9": []
+	}
+	ResourceMarket.sync_stored_resources_from_plants(clamp_state.players[0])
+	clamp_state.actual_market = [5, 11, 12, 14]
 	clamp_state.futures_market = [16, 17, 18, 19]
-	var buy_fourth = GameEngine.apply_action(clamp_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 11 })
+	var buy_fourth = GameEngine.apply_action(clamp_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 5 })
 	GameEngine.apply_action(clamp_state, 1, NetworkProtocol.ACTION_PASS_AUCTION, {})
 	GameEngine.apply_action(clamp_state, 2, NetworkProtocol.ACTION_PASS_AUCTION, {})
-	runner.assert_true(buy_fourth.accepted and clamp_state.players[0].plants == [7, 9, 11], "4th plant replaces lowest plant #4")
-	runner.assert_true(int(clamp_state.players[0].stored_resources.coal) == 0, "Stored coal clamped after discarding only coal plant")
+	runner.assert_true(buy_fourth.accepted and bool(clamp_state.pending_plant_replacement.get("active", false)) and GameEngine.active_seat(clamp_state) == 0, "Winning 4th plant enters pending_plant_replacement for winner")
+	var replace_result = GameEngine.apply_action(clamp_state, 0, NetworkProtocol.ACTION_REPLACE_PLANT, { discard_plant_number = 4 })
+	runner.assert_true(replace_result.accepted and clamp_state.players[0].plants == [5, 7, 9] and not bool(clamp_state.pending_plant_replacement.get("active", false)), "ACTION_REPLACE_PLANT replaces chosen Plant #4 with #5")
+	runner.assert_true(clamp_state.players[0].plant_resources.get("5", []) == ["coal", "coal", "coal", "coal"] and int(clamp_state.players[0].stored_resources.coal) == 4, "Discarded Plant #4 coal shifts automatically onto compatible Plant #5")
+
+	var overflow_state = GameEngine.create_match(_three_seat_config())
+	overflow_state.round_number = 2
+	overflow_state.players[0].plants = [4, 7, 9]
+	overflow_state.players[0].plant_resources = {
+		"4": ["coal", "coal", "coal", "coal"],
+		"7": [],
+		"9": []
+	}
+	ResourceMarket.sync_stored_resources_from_plants(overflow_state.players[0])
+	overflow_state.actual_market = [11, 12, 14, 15]
+	overflow_state.futures_market = [16, 17, 18, 19]
+	GameEngine.apply_action(overflow_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 11 })
+	GameEngine.apply_action(overflow_state, 1, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	GameEngine.apply_action(overflow_state, 2, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	GameEngine.apply_action(overflow_state, 0, NetworkProtocol.ACTION_REPLACE_PLANT, { discard_plant_number = 4 })
+	runner.assert_true(overflow_state.players[0].plants == [7, 9, 11] and int(overflow_state.players[0].stored_resources.coal) == 0, "Unplaceable coal is returned to supply when no remaining or new plant accepts coal")
 
 	var nosale_state = GameEngine.create_match(_three_seat_config())
 	nosale_state.round_number = 2
@@ -108,7 +132,8 @@ func _test_phase_three_rules(runner):
 	var hybrid_over_cap = GameEngine.apply_action(state, 1, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "oil", amount = 1 })
 	runner.assert_true(not hybrid_over_cap.accepted and hybrid_over_cap.error_code == NetworkProtocol.ERROR_ILLEGAL_ACTION, "Hybrid plant #5 rejects oil beyond combined 4-fuel capacity")
 
-	state.players[1].stored_resources.coal = 2
+	state.players[1].plant_resources["5"] = ["coal", "coal"]
+	ResourceMarket.sync_stored_resources_from_plants(state.players[1])
 	var hybrid_oil_ok = GameEngine.apply_action(state, 1, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "oil", amount = 2 })
 	runner.assert_true(hybrid_oil_ok.accepted and int(state.players[1].stored_resources.oil) == 2, "Hybrid plant #5 accepts 2 coal + 2 oil")
 
@@ -226,8 +251,35 @@ func _test_phase_five_and_endgame_rules(runner):
 	runner.assert_true(int(state.players[2].stored_resources.coal) == 0 and int(state.players[2].stored_resources.oil) == 0, "Hybrid fuel consumed completely")
 	runner.assert_true(GameEngine.active_seat(state) == 0, "Phase 5 advances in forward turn order")
 
+	var alloc_state = GameEngine.create_match(_three_seat_config())
+	alloc_state.phase = 5
+	alloc_state.turn_order = [0, 1, 2]
+	alloc_state.active_turn_position = 0
+	alloc_state.players[0].plants = [4, 5]
+	alloc_state.players[0].built_cities = ["berlin", "hamburg"]
+	alloc_state.players[0].plant_resources = {
+		"4": ["coal"],
+		"5": ["coal", "coal", "oil", "oil"]
+	}
+	ResourceMarket.sync_stored_resources_from_plants(alloc_state.players[0])
+	var preview_no_borrow = BureaucracyRules.preview_power_plants(alloc_state, 0, [4])
+	runner.assert_true(preview_no_borrow.fired_plants.is_empty(), "Plant #4 with 1 coal cannot borrow coal stored on Plant #5")
+	var power_allocated = GameEngine.apply_action(alloc_state, 0, NetworkProtocol.ACTION_POWER_PLANTS, {
+		plants = [5],
+		fuel_allocations = { "5": ["coal", "oil"] }
+	})
+	runner.assert_true(power_allocated.accepted and alloc_state.players[0].plant_resources["5"] == ["coal", "oil"], "Hybrid plant #5 burns exact player-allocated 1 coal + 1 oil and leaves 1 coal + 1 oil")
+
 	GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [] })
-	state.players[1].stored_resources = { coal = 22, oil = 0, garbage = 0, uranium = 0 }
+	state.players[1].plants = [10, 15, 20, 25, 36]
+	state.players[1].plant_resources = {
+		"10": ["coal", "coal", "coal", "coal"],
+		"15": ["coal", "coal", "coal", "coal"],
+		"20": ["coal", "coal", "coal", "coal", "coal", "coal"],
+		"25": ["coal", "coal", "coal", "coal"],
+		"36": ["coal", "coal", "coal", "coal"]
+	}
+	ResourceMarket.sync_stored_resources_from_plants(state.players[1])
 	for bin_entry in state.resource_market.coal:
 		bin_entry.amount = 0
 	GameEngine.apply_action(state, 1, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [] })
@@ -236,6 +288,7 @@ func _test_phase_five_and_endgame_rules(runner):
 
 	state.phase = 5
 	state.step = 3
+	state.turn_order = [2, 0, 1]
 	state.active_turn_position = 0
 	state.actual_market = [10, 12, 14, 16, 18, 20]
 	state.futures_market = []

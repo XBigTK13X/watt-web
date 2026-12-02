@@ -44,23 +44,36 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 		engine._advance_reverse_or_forward_turn(state)
 		return { accepted = true, error_code = "", message = frida_summary, detail = frida_detail, history_recorded = true }
 	var selected_plants = parameters.get("plants", player.plants)
+	var fuel_allocations = parameters.get("fuel_allocations", {})
+	ResourceMarket.ensure_plant_resources(player, state.deck_id)
+	var plant_resources = player.get("plant_resources", {})
 	var powered_count = 0
 	var fired_plants = []
 	var fired_plant_numbers = []
 	var fuel_burned = {}
 	for plant_number in selected_plants:
-		if not player.plants.has(int(plant_number)):
+		var numeric_plant = int(plant_number)
+		if not player.plants.has(numeric_plant) or fired_plant_numbers.has(numeric_plant):
 			continue
-		var plant = VW.Database.get_plant(state.deck_id, int(plant_number))
+		var plant = VW.Database.get_plant(state.deck_id, numeric_plant)
 		if plant == null:
 			continue
-		var burned = _consume_fuel_for_plant_with_detail(player, plant)
+		var plant_key = str(numeric_plant)
+		var tokens = plant_resources.get(plant_key, [])
+		var allocation = fuel_allocations.get(plant_key, null) if typeof(fuel_allocations) == TYPE_DICTIONARY and fuel_allocations.has(plant_key) else null
+		var burned = _resolve_plant_fuel_from_tokens(plant, tokens, allocation)
 		if bool(burned.fired):
+			var remaining_tokens = []
+			for token_index in range(tokens.size()):
+				if not burned.consumed_indices.has(token_index):
+					remaining_tokens.append(str(tokens[token_index]))
+			plant_resources[plant_key] = remaining_tokens
 			powered_count += int(plant.cities_powered)
 			fired_plants.append("#" + str(plant.number))
-			fired_plant_numbers.append(int(plant.number))
+			fired_plant_numbers.append(numeric_plant)
 			for fuel_key in burned.used.keys():
 				fuel_burned[fuel_key] = int(fuel_burned.get(fuel_key, 0)) + int(burned.used[fuel_key])
+	ResourceMarket.sync_stored_resources_from_plants(player)
 	var capped_powered = min(powered_count, player.built_cities.size())
 	player["last_powered_cities"] = capped_powered
 	var before_elektro = int(player.elektro)
@@ -137,19 +150,77 @@ static func _resolve_plant_fuel(plant, available_resources):
 static func can_power_plant_with_resources(plant, available_resources):
 	return bool(_resolve_plant_fuel(plant, available_resources).fired)
 
-static func preview_power_plants(state, seat_index, selected_plants):
+static func can_power_plant_with_tokens(plant, tokens):
+	return bool(_resolve_plant_fuel_from_tokens(plant, tokens, null).fired)
+
+static func _resolve_plant_fuel_from_tokens(plant, tokens, allocation = null):
+	if plant == null:
+		return { fired = false, used = {}, consumed_indices = [] }
+	if bool(plant.is_ecological):
+		return { fired = true, used = {}, consumed_indices = [] }
+	var needed = int(plant.fuel_cost)
+	var token_counts = {}
+	for token in tokens:
+		var resource_name = str(token)
+		if ResourceMarket.plant_accepts_resource(plant, resource_name):
+			token_counts[resource_name] = int(token_counts.get(resource_name, 0)) + 1
+
+	var target_counts = {}
+	if allocation != null:
+		if typeof(allocation) == TYPE_ARRAY:
+			for item in allocation:
+				var resource_name = str(item)
+				target_counts[resource_name] = int(target_counts.get(resource_name, 0)) + 1
+		elif typeof(allocation) == TYPE_DICTIONARY:
+			for key in allocation.keys():
+				var count = int(allocation[key])
+				if count > 0:
+					target_counts[str(key)] = count
+		else:
+			return { fired = false, used = {}, consumed_indices = [] }
+		var requested_total = 0
+		for fuel_key in target_counts.keys():
+			var amount = int(target_counts[fuel_key])
+			if not ResourceMarket.plant_accepts_resource(plant, fuel_key):
+				return { fired = false, used = {}, consumed_indices = [] }
+			if amount > int(token_counts.get(fuel_key, 0)):
+				return { fired = false, used = {}, consumed_indices = [] }
+			requested_total += amount
+		if requested_total != needed:
+			return { fired = false, used = {}, consumed_indices = [] }
+	else:
+		var resolved = _resolve_plant_fuel(plant, token_counts)
+		if not bool(resolved.fired):
+			return { fired = false, used = {}, consumed_indices = [] }
+		target_counts = resolved.used
+
+	var remaining_to_pick = target_counts.duplicate(true)
+	var consumed_indices = []
+	for token_index in range(tokens.size()):
+		var resource_name = str(tokens[token_index])
+		var left = int(remaining_to_pick.get(resource_name, 0))
+		if left > 0:
+			consumed_indices.append(token_index)
+			remaining_to_pick[resource_name] = left - 1
+	return { fired = true, used = target_counts, consumed_indices = consumed_indices }
+
+static func preview_power_plants(state, seat_index, selected_plants, fuel_allocations = {}):
 	var players = state.get("players", [])
 	if seat_index < 0 or seat_index >= players.size():
 		return {
 			fired_plants = [],
 			used_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
 			remaining_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+			plant_consumed_indices = {},
 			powered_cities_raw = 0,
 			capped_powered = 0,
 			built_cities = 0,
 			payout = 0
 		}
-	var player = players[seat_index]
+	var deck_id = str(state.get("deck_id", "base_game"))
+	var player = players[seat_index].duplicate(true)
+	ResourceMarket.ensure_plant_resources(player, deck_id)
+	var plant_resources = player.get("plant_resources", {})
 	var stored = player.get("stored_resources", {})
 	var remaining = {
 		coal = int(stored.get("coal", 0)),
@@ -159,17 +230,21 @@ static func preview_power_plants(state, seat_index, selected_plants):
 	}
 	var used_total = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
 	var fired_plants = []
+	var plant_consumed_indices = {}
 	var powered_cities_raw = 0
 	var owned_plants = player.get("plants", [])
-	var deck_id = str(state.get("deck_id", "base_game"))
 	for plant_number in selected_plants:
 		var numeric_plant = int(plant_number)
 		if not owned_plants.has(numeric_plant) or fired_plants.has(numeric_plant):
 			continue
 		var plant = VW.Database.get_plant(deck_id, numeric_plant)
-		var resolved = _resolve_plant_fuel(plant, remaining)
+		var plant_key = str(numeric_plant)
+		var tokens = plant_resources.get(plant_key, [])
+		var allocation = fuel_allocations.get(plant_key, null) if typeof(fuel_allocations) == TYPE_DICTIONARY and fuel_allocations.has(plant_key) else null
+		var resolved = _resolve_plant_fuel_from_tokens(plant, tokens, allocation)
 		if bool(resolved.fired):
 			fired_plants.append(numeric_plant)
+			plant_consumed_indices[plant_key] = resolved.consumed_indices
 			powered_cities_raw += int(plant.cities_powered)
 			for fuel_key in resolved.used.keys():
 				var amount = int(resolved.used[fuel_key])
@@ -187,6 +262,7 @@ static func preview_power_plants(state, seat_index, selected_plants):
 		fired_plants = fired_plants,
 		used_resources = used_total,
 		remaining_resources = remaining,
+		plant_consumed_indices = plant_consumed_indices,
 		powered_cities_raw = powered_cities_raw,
 		capped_powered = capped_powered,
 		built_cities = built_cities_count,

@@ -164,6 +164,7 @@ func _test_enet_loopback_multiplayer(runner):
 		return sync_count_a[0] > before_guest_act_a and sync_count_b[0] > before_guest_act_b and int(client_a.network.last_public_state.get("active_seat", -1)) == 1 and created_match.players[0].plants.has(3)
 	)
 	runner.assert_true(synced_after_guest, "Host action on behalf of Seat 2 broadcasts auction win and next turn to all clients")
+	runner.assert_true(client_a.network.last_private_state.has("plant_resources") and client_a.network.last_public_state.players[0].has("plant_resources"), "ENet state_sync includes plant_resources in public and private state")
 	runner.assert_true(host_board._seat_role_label(1, created_match.players[1]) == "Guest Connected - Host Control Available", "Host header role label shows Guest Connected after Seat 1 claimed")
 	runner.assert_true(host_board._turn_label.text.find("Guest Connected") >= 0, "Host turn banner updates immediately to Guest Connected when active seat is claimed")
 
