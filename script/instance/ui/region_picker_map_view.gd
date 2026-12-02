@@ -1,0 +1,136 @@
+extends Control
+
+const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+
+var _map_definition = null
+var _chosen_regions = []
+var _fit_zoom = 1.0
+var _fit_offset = Vector2.ZERO
+var _backdrop_rect = null
+var _map_base_rect = null
+
+func _ready():
+	clip_contents = true
+	focus_mode = Control.FOCUS_NONE
+
+	_backdrop_rect = ColorRect.new()
+	_backdrop_rect.show_behind_parent = true
+	_backdrop_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backdrop_rect.color = Color(0.06, 0.08, 0.11, 1.0)
+	add_child(_backdrop_rect)
+
+	_map_base_rect = VW.Assets.create_map_base_rect()
+	add_child(_map_base_rect)
+
+	resized.connect(_on_resized)
+
+func set_map_and_regions(map_definition, chosen_regions):
+	_map_definition = map_definition
+	_chosen_regions = chosen_regions.duplicate()
+	_update_fit_transform()
+	queue_redraw()
+
+func _on_resized():
+	_update_fit_transform()
+	queue_redraw()
+
+func _update_fit_transform():
+	if _map_definition == null or _map_base_rect == null:
+		return
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var base_texture = VW.Assets.get_map_base_texture(_map_definition.id)
+	var min_position = Vector2.ZERO
+	var max_position = Vector2(800.0, 600.0)
+	if base_texture != null:
+		max_position = base_texture.get_size()
+	elif not _map_definition.cities.is_empty():
+		var first_city = _map_definition.cities.values()[0]
+		min_position = first_city.position
+		max_position = first_city.position
+		for city in _map_definition.cities.values():
+			min_position.x = min(min_position.x, city.position.x)
+			min_position.y = min(min_position.y, city.position.y)
+			max_position.x = max(max_position.x, city.position.x)
+			max_position.y = max(max_position.y, city.position.y)
+		min_position -= Vector2(64.0, 40.0)
+		max_position += Vector2(64.0, 40.0)
+	var padding = 12.0
+	var available_width = max(80.0, size.x - padding * 2.0)
+	var available_height = max(80.0, size.y - padding * 2.0)
+	var content_size = Vector2(
+		max(80.0, max_position.x - min_position.x),
+		max(80.0, max_position.y - min_position.y)
+	)
+	_fit_zoom = clamp(min(available_width / content_size.x, available_height / content_size.y), 0.1, 2.0)
+	var content_center = (min_position + max_position) * 0.5
+	_fit_offset = size * 0.5 - content_center * _fit_zoom
+	VW.Assets.update_map_base_rect(_map_base_rect, _map_definition, _chosen_regions, false, _fit_offset, _fit_zoom)
+
+func _draw():
+	if _map_definition == null:
+		return
+	_update_fit_transform()
+
+	for edge in _map_definition.connections:
+		var source_city = _map_definition.cities.get(edge.from, null)
+		var target_city = _map_definition.cities.get(edge.to, null)
+		if source_city == null or target_city == null:
+			continue
+		var both_active = _chosen_regions.is_empty() or (_chosen_regions.has(source_city.region_id) and _chosen_regions.has(target_city.region_id))
+		var start_position = source_city.position * _fit_zoom + _fit_offset
+		var end_position = target_city.position * _fit_zoom + _fit_offset
+		var line_color = Color(0.84, 0.75, 0.54, 0.78) if both_active else Color(0.28, 0.32, 0.38, 0.25)
+		draw_line(start_position, end_position, line_color, 1.8 if both_active else 1.0)
+
+	for city_id in _map_definition.cities.keys():
+		var city = _map_definition.cities[city_id]
+		var region_active = _chosen_regions.is_empty() or _chosen_regions.has(city.region_id)
+		var region_info = _map_definition.regions.get(city.region_id, {})
+		var region_color = Color.html(str(region_info.get("color", "#4a6fa5")))
+		var dot_color = region_color if region_active else Color(0.28, 0.30, 0.35, 0.45)
+		var city_screen_position = city.position * _fit_zoom + _fit_offset
+		draw_circle(city_screen_position, 4.5 if region_active else 3.2, Color(0.08, 0.10, 0.14, 0.9))
+		draw_circle(city_screen_position, 3.2 if region_active else 2.2, dot_color)
+
+	var base_texture = VW.Assets.get_map_base_texture(_map_definition.id)
+	var base_size = base_texture.get_size() if base_texture != null else Vector2.ZERO
+	var font = ThemeDB.fallback_font
+	var font_size = 12
+	var region_keys = _map_definition.regions.keys()
+	region_keys.sort()
+	for region_id in region_keys:
+		var region_info = _map_definition.regions[region_id]
+		var region_name = str(region_info.get("name", str(region_id).capitalize()))
+		var region_color = Color.html(str(region_info.get("color", "#4a6fa5")))
+		var is_active = _chosen_regions.has(region_id)
+		var is_adjacent = (not _chosen_regions.is_empty()) and (not is_active) and MatchSetupRules.is_region_adjacent_to_any(_map_definition, region_id, _chosen_regions)
+		var badge_map_position = _region_badge_map_position(region_id, region_info, base_size)
+		var badge_screen_position = badge_map_position * _fit_zoom + _fit_offset
+		var text_size = font.get_string_size(region_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var pill_size = Vector2(text_size.x + 24.0, 24.0)
+		var pill_rect = Rect2(badge_screen_position - pill_size * 0.5, pill_size)
+		var fill_color = Color(0.10, 0.13, 0.18, 0.94) if (is_active or _chosen_regions.is_empty()) else Color(0.08, 0.10, 0.14, 0.78)
+		var border_color = Color(0.98, 0.80, 0.22, 1.0) if is_active else (region_color if (_chosen_regions.is_empty() or is_adjacent) else Color(0.32, 0.36, 0.44, 0.55))
+		var text_color = Color(0.98, 0.94, 0.82, 1.0) if (is_active or _chosen_regions.is_empty()) else (Color(0.84, 0.88, 0.94, 0.90) if is_adjacent else Color(0.55, 0.60, 0.68, 0.72))
+		draw_rect(pill_rect, fill_color, true)
+		draw_rect(pill_rect, border_color, false, 2.0 if is_active else 1.2)
+		var dot_position = Vector2(pill_rect.position.x + 10.0, badge_screen_position.y)
+		draw_circle(dot_position, 4.0, region_color if (is_active or _chosen_regions.is_empty() or is_adjacent) else Color(0.35, 0.38, 0.45, 0.6))
+		var text_position = Vector2(pill_rect.position.x + 18.0, badge_screen_position.y + font_size * 0.36)
+		draw_string(font, text_position, region_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color)
+
+func _region_badge_map_position(region_id, region_info, base_size):
+	var label_pos = region_info.get("label_pos", [])
+	if label_pos is Array and label_pos.size() == 2 and base_size != Vector2.ZERO:
+		return Vector2(float(label_pos[0]) * base_size.x, float(label_pos[1]) * base_size.y)
+	var sum_position = Vector2.ZERO
+	var city_count = 0
+	for city in _map_definition.cities.values():
+		if str(city.region_id) == str(region_id):
+			sum_position += city.position
+			city_count += 1
+	if city_count > 0:
+		return sum_position / float(city_count)
+	return Vector2(200.0, 200.0)

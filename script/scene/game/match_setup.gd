@@ -2,6 +2,7 @@ extends Control
 
 const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+const RegionPickerMapView = preload("res://script/instance/ui/region_picker_map_view.gd")
 
 static func init_container():
 	return Control.new()
@@ -23,13 +24,17 @@ var _setup_box = null
 var _region_picker_box = null
 var _region_picker_title = null
 var _region_picker_status = null
-var _region_buttons_flow = null
+var _region_picker_warning = null
+var _region_buttons_list = null
+var _region_picker_map = null
 var _launch_match_button = null
 var _start_button = null
 var _options_grid = null
 var _seat_rows = []
 var _row_modes = []
 var _chosen_regions = []
+var _region_buttons = {}
+var _region_warning_seq = 0
 var _pending_match_config = {}
 var _required_region_count = 3
 var _updating_radios = false
@@ -475,7 +480,7 @@ func _build_region_picker_ui():
 	_region_picker_box.visible = false
 	_region_picker_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_region_picker_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_region_picker_box.add_theme_constant_override("separation", 14)
+	_region_picker_box.add_theme_constant_override("separation", 12)
 	_panel.add_child(_region_picker_box)
 
 	_region_picker_title = Label.new()
@@ -484,22 +489,56 @@ func _build_region_picker_ui():
 	_region_picker_title.add_theme_font_size_override("font_size", 24)
 	_region_picker_box.add_child(_region_picker_title)
 
-	_region_picker_status = Label.new()
-	_region_picker_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_region_picker_status.add_theme_font_size_override("font_size", 16)
-	_region_picker_box.add_child(_region_picker_status)
+	var split_row = HBoxContainer.new()
+	split_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split_row.add_theme_constant_override("separation", 18)
+	_region_picker_box.add_child(split_row)
+
+	var left_column = VBoxContainer.new()
+	left_column.custom_minimum_size = Vector2(260, 0)
+	left_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_column.add_theme_constant_override("separation", 10)
+	split_row.add_child(left_column)
 
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	VW.Chrome.configure_scroll_container(scroll, false, true)
-	_region_picker_box.add_child(scroll)
+	left_column.add_child(scroll)
 
-	_region_buttons_flow = HFlowContainer.new()
-	_region_buttons_flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_region_buttons_flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	_region_buttons_flow.add_theme_constant_override("h_separation", 12)
-	_region_buttons_flow.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(_region_buttons_flow)
+	_region_buttons_list = VBoxContainer.new()
+	_region_buttons_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_region_buttons_list.add_theme_constant_override("separation", 8)
+	scroll.add_child(_region_buttons_list)
+
+	_region_picker_warning = Label.new()
+	_region_picker_warning.text = ""
+	_region_picker_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_region_picker_warning.custom_minimum_size = Vector2(0, 42)
+	_region_picker_warning.add_theme_font_size_override("font_size", 14)
+	_region_picker_warning.add_theme_color_override("font_color", Color(0.98, 0.55, 0.35))
+	left_column.add_child(_region_picker_warning)
+
+	var right_column = VBoxContainer.new()
+	right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_column.add_theme_constant_override("separation", 8)
+	split_row.add_child(right_column)
+
+	_region_picker_status = Label.new()
+	_region_picker_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_region_picker_status.add_theme_font_size_override("font_size", 18)
+	right_column.add_child(_region_picker_status)
+
+	var map_frame = VW.Chrome.panel_container(Vector2(320, 320), Color(0.06, 0.08, 0.11, 0.96), Color(0.32, 0.38, 0.48, 0.85))
+	map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_column.add_child(map_frame)
+
+	_region_picker_map = RegionPickerMapView.new()
+	_region_picker_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_region_picker_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_frame.add_child(_region_picker_map)
 
 	var picker_buttons = HBoxContainer.new()
 	picker_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -518,48 +557,92 @@ func _build_region_picker_ui():
 	)
 	picker_buttons.add_child(_launch_match_button)
 
+func _region_display_name(map_definition, region_id):
+	if map_definition != null and map_definition.regions.has(region_id):
+		var region_info = map_definition.regions[region_id]
+		return str(region_info.get("name", str(region_id).capitalize()))
+	return str(region_id).capitalize()
+
+func _show_region_warning(message):
+	_region_warning_seq += 1
+	var warning_token = _region_warning_seq
+	_region_picker_warning.text = message
+	if message != "" and is_inside_tree():
+		get_tree().create_timer(3.5).timeout.connect(func():
+			if _region_warning_seq == warning_token and is_instance_valid(_region_picker_warning):
+				_region_picker_warning.text = ""
+		)
+
+func _on_region_button_toggled(pressed, region_id, region_button, map_definition):
+	var region_name = _region_display_name(map_definition, region_id)
+	if pressed:
+		if _chosen_regions.is_empty():
+			_chosen_regions.append(region_id)
+			_show_region_warning("")
+		elif _chosen_regions.size() >= _required_region_count:
+			region_button.set_pressed_no_signal(false)
+			_apply_segment_visual(region_button, false)
+			_show_region_warning("Already selected " + str(_chosen_regions.size()) + " / " + str(_required_region_count) + " regions.")
+			return
+		elif MatchSetupRules.is_region_adjacent_to_any(map_definition, region_id, _chosen_regions):
+			if not _chosen_regions.has(region_id):
+				_chosen_regions.append(region_id)
+			_show_region_warning("")
+		else:
+			region_button.set_pressed_no_signal(false)
+			_apply_segment_visual(region_button, false)
+			_show_region_warning(region_name + " is not adjacent to an active region.")
+			return
+	else:
+		var remaining = []
+		for active_id in _chosen_regions:
+			if str(active_id) != str(region_id):
+				remaining.append(active_id)
+		if remaining.size() <= 1 or MatchSetupRules.are_regions_connected(map_definition, remaining):
+			_chosen_regions.erase(region_id)
+			_show_region_warning("")
+		else:
+			region_button.set_pressed_no_signal(true)
+			_apply_segment_visual(region_button, true)
+			_show_region_warning("Cannot disable " + region_name + ": remaining regions must stay connected.")
+			return
+	_apply_segment_visual(region_button, pressed)
+	_refresh_region_picker_status(map_definition)
+	if _region_picker_map != null:
+		_region_picker_map.set_map_and_regions(map_definition, _chosen_regions)
+
 func _open_region_picker(map_id, seat_count):
-	var map_def = VW.Database.get_map(map_id)
-	var count_info = MatchSetupRules._player_count_info(map_def, seat_count)
-	_required_region_count = min(int(count_info.get("regions", 3)), map_def.regions.size() if map_def != null else 3)
+	var map_definition = VW.Database.get_map(map_id)
+	var count_info = MatchSetupRules._player_count_info(map_definition, seat_count)
+	_required_region_count = min(int(count_info.get("regions", 3)), map_definition.regions.size() if map_definition != null else 3)
 	_chosen_regions.clear()
-	_region_picker_title.text = "Select " + str(_required_region_count) + " Contiguous Regions (" + (map_def.display_name if map_def != null else map_id) + ")"
-	for child in _region_buttons_flow.get_children():
-		_region_buttons_flow.remove_child(child)
+	_region_buttons.clear()
+	_show_region_warning("")
+	_region_picker_title.text = "Select " + str(_required_region_count) + " Contiguous Regions (" + (map_definition.display_name if map_definition != null else map_id) + ")"
+	for child in _region_buttons_list.get_children():
+		_region_buttons_list.remove_child(child)
 		child.queue_free()
 	var first_region_button = null
-	if map_def != null:
-		var region_keys = map_def.regions.keys()
+	if map_definition != null:
+		var region_keys = map_definition.regions.keys()
 		region_keys.sort()
 		for region_id in region_keys:
-			var region_info = map_def.regions[region_id]
-			var region_name = str(region_info.get("name", str(region_id).capitalize()))
-			var neighbors = []
-			for pair in map_def.region_connections:
-				if pair.size() >= 2:
-					if str(pair[0]) == str(region_id):
-						neighbors.append(str(pair[1]).capitalize())
-					elif str(pair[1]) == str(region_id):
-						neighbors.append(str(pair[0]).capitalize())
-			var btn = Button.new()
-			btn.toggle_mode = true
-			btn.custom_minimum_size = Vector2(220, 64)
-			btn.text = region_name + "\n(Adj: " + ", ".join(neighbors) + ")"
-			VW.Chrome.attach_focus_ring(btn)
-			btn.toggled.connect(func(pressed):
-				if pressed:
-					if not _chosen_regions.has(region_id):
-						_chosen_regions.append(region_id)
-				else:
-					_chosen_regions.erase(region_id)
-				_apply_segment_visual(btn, pressed)
-				_refresh_region_picker_status(map_def)
-			)
-			_apply_segment_visual(btn, false)
-			_region_buttons_flow.add_child(btn)
+			var region_name = _region_display_name(map_definition, region_id)
+			var region_button = Button.new()
+			region_button.toggle_mode = true
+			region_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			region_button.custom_minimum_size = Vector2(220, 48)
+			region_button.text = region_name
+			VW.Chrome.attach_focus_ring(region_button)
+			region_button.toggled.connect(_on_region_button_toggled.bind(region_id, region_button, map_definition))
+			_apply_segment_visual(region_button, false)
+			_region_buttons_list.add_child(region_button)
+			_region_buttons[region_id] = region_button
 			if first_region_button == null:
-				first_region_button = btn
-	_refresh_region_picker_status(map_def)
+				first_region_button = region_button
+	_refresh_region_picker_status(map_definition)
+	if _region_picker_map != null:
+		_region_picker_map.set_map_and_regions(map_definition, _chosen_regions)
 	_setup_box.visible = false
 	_region_picker_box.visible = true
 	if first_region_button != null:
@@ -581,19 +664,12 @@ func _unhandled_input(event):
 		else:
 			VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 
-func _refresh_region_picker_status(map_def):
+func _refresh_region_picker_status(map_definition):
 	var count_ok = _chosen_regions.size() == _required_region_count
-	var connected_ok = not _chosen_regions.is_empty() and MatchSetupRules.are_regions_connected(map_def, _chosen_regions)
-	if _chosen_regions.size() < _required_region_count:
-		_region_picker_status.text = "Selected " + str(_chosen_regions.size()) + " / " + str(_required_region_count) + " regions"
-		_region_picker_status.add_theme_color_override("font_color", Color(0.88, 0.90, 0.96))
-	elif _chosen_regions.size() > _required_region_count:
-		_region_picker_status.text = "Too many regions selected (" + str(_chosen_regions.size()) + " / " + str(_required_region_count) + ")"
-		_region_picker_status.add_theme_color_override("font_color", Color(0.98, 0.45, 0.35))
-	elif not connected_ok:
-		_region_picker_status.text = "Selected regions must be contiguous (connected)"
-		_region_picker_status.add_theme_color_override("font_color", Color(0.98, 0.45, 0.35))
-	else:
-		_region_picker_status.text = "Valid contiguous selection (" + str(_required_region_count) + " / " + str(_required_region_count) + ")"
+	var connected_ok = not _chosen_regions.is_empty() and MatchSetupRules.are_regions_connected(map_definition, _chosen_regions)
+	_region_picker_status.text = str(_chosen_regions.size()) + " / " + str(_required_region_count) + " Regions Enabled"
+	if count_ok and connected_ok:
 		_region_picker_status.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55))
+	else:
+		_region_picker_status.add_theme_color_override("font_color", Color(0.88, 0.90, 0.96))
 	_launch_match_button.disabled = not (count_ok and connected_ok)

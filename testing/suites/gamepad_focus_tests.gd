@@ -158,6 +158,37 @@ func _test_match_setup_line_edit_and_region_cancel(runner):
 	setup._open_region_picker("germany", 2)
 	await _wait_frames(runner, 2)
 	runner.assert_true(setup._region_picker_box.visible, "MATCH_SETUP opens region picker")
+	runner.assert_true(setup._region_picker_map != null, "MATCH_SETUP region picker includes map preview")
+	runner.assert_true(setup._region_picker_status.text.find("0 / 3") >= 0, "MATCH_SETUP region picker starts at 0 / 3")
+	runner.assert_true(setup._launch_match_button.disabled, "MATCH_SETUP launch button disabled until enough regions enabled")
+
+	var region_one_button = setup._region_buttons["region_1"]
+	var region_two_button = setup._region_buttons["region_2"]
+	var region_four_button = setup._region_buttons["region_4"]
+	var region_five_button = setup._region_buttons["region_5"]
+	var region_six_button = setup._region_buttons["region_6"]
+
+	region_one_button.button_pressed = true
+	await _wait_frames(runner, 1)
+	runner.assert_true(setup._chosen_regions == ["region_1"], "MATCH_SETUP enables first region regardless")
+	runner.assert_true(setup._region_picker_status.text.find("1 / 3") >= 0, "MATCH_SETUP updates status to 1 / 3")
+
+	region_six_button.button_pressed = true
+	await _wait_frames(runner, 1)
+	runner.assert_true(not region_six_button.button_pressed and setup._chosen_regions.size() == 1, "MATCH_SETUP blocks non-adjacent region")
+	runner.assert_true(setup._region_picker_warning.text != "", "MATCH_SETUP shows warning for non-adjacent region")
+
+	region_two_button.button_pressed = true
+	region_four_button.button_pressed = true
+	await _wait_frames(runner, 1)
+	runner.assert_true(setup._chosen_regions.size() == 3, "MATCH_SETUP enables adjacent regions up to required count")
+	runner.assert_true(setup._region_picker_status.text.find("3 / 3") >= 0, "MATCH_SETUP updates status to 3 / 3")
+	runner.assert_true(not setup._launch_match_button.disabled, "MATCH_SETUP enables launch button when enough regions selected")
+
+	region_five_button.button_pressed = true
+	await _wait_frames(runner, 1)
+	runner.assert_true(not region_five_button.button_pressed and setup._chosen_regions.size() == 3, "MATCH_SETUP blocks selecting beyond required region count")
+
 	_press_ui_action(runner, "ui_cancel")
 	await _wait_frames(runner, 2)
 	runner.assert_true(not setup._region_picker_box.visible and setup._setup_box.visible, "MATCH_SETUP ui_cancel steps back from Region Picker to Setup")

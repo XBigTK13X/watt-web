@@ -135,6 +135,23 @@ static func _player_count_info(map_definition, seat_count):
 		refill = [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]]
 	}
 
+static func is_region_adjacent_to_any(map_definition, candidate_region_id, active_region_ids):
+	if map_definition == null or active_region_ids.is_empty():
+		return false
+	var candidate = str(candidate_region_id)
+	var active_lookup = {}
+	for active_id in active_region_ids:
+		active_lookup[str(active_id)] = true
+	for pair in map_definition.region_connections:
+		if pair.size() >= 2:
+			var reg_a = str(pair[0])
+			var reg_b = str(pair[1])
+			if reg_a == candidate and active_lookup.has(reg_b):
+				return true
+			if reg_b == candidate and active_lookup.has(reg_a):
+				return true
+	return false
+
 static func are_regions_connected(map_definition, region_ids):
 	if map_definition == null or region_ids.is_empty():
 		return false
