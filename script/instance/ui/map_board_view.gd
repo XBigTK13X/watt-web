@@ -1,7 +1,6 @@
 extends "res://script/instance/ui/map_canvas_view.gd"
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
-const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 
 signal city_selected(city_id)
 signal purchase_cities_requested(city_ids)
@@ -18,16 +17,12 @@ var _last_cart_seat = -1
 var _last_cart_phase = -1
 var _cursor_world_pos = Vector2.ZERO
 var _hovered_city_id = ""
-var _city_list_panel = null
-var _city_list_box = null
-var _city_list_toggle = null
-var _city_list_sort_button = null
-var _city_list_visible = false
-var _city_list_sort_by_cost = false
 
 func _on_canvas_ready():
+	_create_city_list_column(240.0, 10.0, 10.0, 10.0)
+
 	_tooltip_label = Label.new()
-	_tooltip_label.position = Vector2(12, 12)
+	_tooltip_label.position = Vector2(262, 12)
 	_tooltip_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45))
 	add_child(_tooltip_label)
 
@@ -67,62 +62,6 @@ func _on_canvas_ready():
 		pass_phase_requested.emit()
 	)
 	cart_row.add_child(_done_button)
-
-	_city_list_toggle = VW.Chrome.styled_button("City List", 14)
-	_city_list_toggle.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_city_list_toggle.offset_left = -126
-	_city_list_toggle.offset_top = 10
-	_city_list_toggle.offset_right = -12
-	_city_list_toggle.offset_bottom = 48
-	_city_list_toggle.focus_mode = Control.FOCUS_ALL
-	VW.Chrome.attach_focus_ring(_city_list_toggle)
-	_city_list_toggle.pressed.connect(_toggle_city_list_panel)
-	add_child(_city_list_toggle)
-
-	_city_list_panel = VW.Chrome.panel_container(Vector2(260, 0), Color(0.08, 0.10, 0.15, 0.94), Color(0.45, 0.56, 0.72, 0.85))
-	_city_list_panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	_city_list_panel.offset_left = -272
-	_city_list_panel.offset_top = 56
-	_city_list_panel.offset_right = -12
-	_city_list_panel.offset_bottom = -74
-	_city_list_panel.visible = false
-	add_child(_city_list_panel)
-
-	var list_vbox = VBoxContainer.new()
-	list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list_vbox.add_theme_constant_override("separation", 6)
-	_city_list_panel.add_child(list_vbox)
-
-	var list_header = HBoxContainer.new()
-	list_header.add_theme_constant_override("separation", 6)
-	list_vbox.add_child(list_header)
-
-	var list_title = Label.new()
-	list_title.text = "Cities"
-	list_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_title.add_theme_font_size_override("font_size", 15)
-	list_header.add_child(list_title)
-
-	_city_list_sort_button = VW.Chrome.styled_button("Sort: A-Z", 12)
-	_city_list_sort_button.custom_minimum_size = Vector2(92, 30)
-	_city_list_sort_button.pressed.connect(func():
-		_city_list_sort_by_cost = not _city_list_sort_by_cost
-		_city_list_sort_button.text = "Sort: Cost" if _city_list_sort_by_cost else "Sort: A-Z"
-		_rebuild_city_list()
-	)
-	list_header.add_child(_city_list_sort_button)
-
-	var list_scroll = ScrollContainer.new()
-	list_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	VW.Chrome.configure_scroll_container(list_scroll, false, true)
-	list_vbox.add_child(list_scroll)
-
-	_city_list_box = VBoxContainer.new()
-	_city_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_city_list_box.add_theme_constant_override("separation", 4)
-	list_scroll.add_child(_city_list_box)
 
 func set_state(map_definition, game_state):
 	_map_definition = map_definition
@@ -182,13 +121,13 @@ func _toggle_stage_city(city_id):
 		if restored_btn != null and is_instance_valid(restored_btn):
 			restored_btn.call_deferred("grab_focus")
 		else:
-			VW.Chrome.ensure_valid_focus(_city_list_panel, _city_list_toggle)
+			VW.Chrome.ensure_valid_focus(_city_list_panel, _done_button)
 	elif was_on_plaque:
 		var plaque_btn = _city_buttons.get(city_id, null)
 		if VW.Chrome.is_control_focusable(plaque_btn):
 			plaque_btn.call_deferred("grab_focus")
 		else:
-			VW.Chrome.ensure_valid_focus(self, _city_list_toggle)
+			VW.Chrome.ensure_valid_focus(self, _done_button)
 	city_selected.emit(city_id)
 
 func _refresh_cart_bar():
@@ -196,6 +135,8 @@ func _refresh_cart_bar():
 		return
 	if _map_definition == null or _state_data == null:
 		_cart_bar.visible = false
+		if _city_list_panel != null and is_instance_valid(_city_list_panel):
+			_city_list_panel.offset_bottom = -10
 		return
 	var players = _state_data.get("players", [])
 	var current_phase = int(_state_data.get("phase", 1))
@@ -204,6 +145,8 @@ func _refresh_cart_bar():
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
 	var is_human_build = current_phase == 4 and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	_cart_bar.visible = is_human_build
+	if _city_list_panel != null and is_instance_valid(_city_list_panel):
+		_city_list_panel.offset_bottom = -74 if is_human_build else -10
 	if not is_human_build:
 		return
 	var existing_cities = active_player.get("built_cities", [])
@@ -230,10 +173,9 @@ func _process(delta):
 		return
 	var viewport = get_viewport()
 	var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
-	var reticle_mode = not _city_list_visible and (
+	var reticle_mode = (
 		focus_owner == null or not is_instance_valid(focus_owner) or (
-			focus_owner != _city_list_toggle
-			and not (_city_list_panel != null and _city_list_panel.is_ancestor_of(focus_owner))
+			not (_city_list_panel != null and _city_list_panel.is_ancestor_of(focus_owner))
 			and not (_cart_bar != null and _cart_bar.is_ancestor_of(focus_owner))
 			and not (focus_owner is TabBar)
 			and is_ancestor_of(focus_owner)
@@ -322,96 +264,51 @@ func _update_hovered_city_from_cursor():
 	if _hovered_city_id != "":
 		_on_city_focused(_hovered_city_id)
 
-func is_city_list_open():
-	return _city_list_visible
-
-func close_city_list():
-	if not _city_list_visible:
-		return
-	_city_list_visible = false
-	if _city_list_panel != null and is_instance_valid(_city_list_panel):
-		_city_list_panel.visible = false
-	if _city_list_toggle != null and is_instance_valid(_city_list_toggle):
-		_city_list_toggle.call_deferred("grab_focus")
-
-func _toggle_city_list_panel():
-	_city_list_visible = not _city_list_visible
-	if _city_list_panel != null and is_instance_valid(_city_list_panel):
-		_city_list_panel.visible = _city_list_visible
-	if _city_list_visible:
-		_rebuild_city_list()
-		if _city_list_box != null and _city_list_box.get_child_count() > 0:
-			var first = _city_list_box.get_child(0)
-			if first is Control and first.focus_mode != Control.FOCUS_NONE:
-				first.call_deferred("grab_focus")
-
 func focus_default_control():
 	if not is_visible_in_tree():
 		return false
-	if _city_list_toggle != null and is_instance_valid(_city_list_toggle):
-		_city_list_toggle.grab_focus()
+	if _city_list_box != null and is_instance_valid(_city_list_box) and _city_list_box.get_child_count() > 0:
+		var first_city = _city_list_box.get_child(0)
+		if first_city is Control and first_city.focus_mode != Control.FOCUS_NONE:
+			first_city.grab_focus()
+			return true
+	if _done_button != null and is_instance_valid(_done_button) and _cart_bar != null and _cart_bar.visible:
+		_done_button.grab_focus()
 		return true
 	return false
 
+func _on_city_list_button_focused(city_id):
+	_on_city_focus_entered(city_id)
+	if _map_definition == null:
+		return
+	var city_object = _map_definition.cities.get(city_id, null)
+	if city_object != null:
+		_cursor_world_pos = city_object.position
+		_hovered_city_id = city_id
+		queue_redraw()
+
+func _on_city_list_button_pressed(city_id):
+	if _city_buttons.has(city_id) and not _city_buttons[city_id].disabled:
+		_toggle_stage_city(city_id)
+	else:
+		_on_city_focus_entered(city_id)
+
 func _rebuild_city_list():
-	if _city_list_box == null or not is_instance_valid(_city_list_box):
-		return
-	for child in _city_list_box.get_children():
-		_city_list_box.remove_child(child)
-		child.queue_free()
 	if _map_definition == null or _state_data == null:
+		_populate_city_list([], _staged_cities, -1, false, Callable(), Callable())
 		return
-	var active_regions = _state_data.get("active_regions", [])
-	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 	var players = _state_data.get("players", [])
 	var active_seat_index = GameEngine.active_seat(_state_data)
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var existing_cities = active_player.get("built_cities", []) if active_player != null else []
-	var entries = []
-	for city_id in _map_definition.cities.keys():
-		var city = _map_definition.cities[city_id]
-		var region_active = active_regions.is_empty() or active_regions.has(city.region_id)
-		if not region_active and not show_inactive:
-			continue
-		var cost = MapGraph.next_staged_city_cost(_map_definition, _state_data, active_seat_index, existing_cities, _staged_cities, city_id)
-		entries.append({
-			city_id = city_id,
-			name = str(city.name),
-			cost = cost,
-			staged = _staged_cities.has(city_id)
-		})
-	entries.sort_custom(func(a, b):
-		if _city_list_sort_by_cost:
-			var cost_a = int(a.cost) if int(a.cost) >= 0 else 99999
-			var cost_b = int(b.cost) if int(b.cost) >= 0 else 99999
-			if cost_a != cost_b:
-				return cost_a < cost_b
-		return str(a.name).naturalnocasecmp_to(str(b.name)) < 0
+	_populate_city_list(
+		existing_cities,
+		_staged_cities,
+		active_seat_index,
+		true,
+		Callable(self, "_on_city_list_button_focused"),
+		Callable(self, "_on_city_list_button_pressed")
 	)
-	for entry in entries:
-		var cid = str(entry.city_id)
-		var suffix = " [Staged]" if bool(entry.staged) else (" (" + str(entry.cost) + " elektro)" if int(entry.cost) >= 0 else "")
-		var btn = VW.Chrome.styled_button(str(entry.name) + suffix, 13)
-		btn.set_meta("city_id", cid)
-		btn.custom_minimum_size = Vector2(0, 32)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		VW.Chrome.pass_drag_to_scroll(btn)
-		btn.focus_entered.connect(func():
-			_on_city_focus_entered(cid)
-			var city_obj = _map_definition.cities.get(cid, null)
-			if city_obj != null:
-				_cursor_world_pos = city_obj.position
-				_hovered_city_id = cid
-				queue_redraw()
-		)
-		btn.pressed.connect(func():
-			if _city_buttons.has(cid) and not _city_buttons[cid].disabled:
-				_toggle_stage_city(cid)
-			else:
-				_on_city_focus_entered(cid)
-		)
-		_city_list_box.add_child(btn)
 
 func _rebuild_nodes():
 	_clear_city_nodes()
@@ -462,15 +359,7 @@ func _rebuild_nodes():
 
 func _on_city_focus_entered(city_id):
 	_on_city_focused(city_id)
-	if _map_definition == null:
-		return
-	var city = _map_definition.cities.get(city_id, null)
-	if city == null or size.x <= 0 or size.y <= 0:
-		return
-	var screen_pos = city.position * _camera_zoom + _camera_offset
-	if screen_pos.x < 40.0 or screen_pos.x > size.x - 40.0 or screen_pos.y < 40.0 or screen_pos.y > size.y - 40.0:
-		_camera_offset = size * 0.5 - city.position * _camera_zoom
-		_apply_transform()
+	_pan_to_city_if_outside(city_id, 268.0)
 
 func _on_city_focused(city_id):
 	if _map_definition == null or _state_data == null:

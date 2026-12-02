@@ -248,10 +248,6 @@ func _unhandled_input(event):
 		_switching_tab_via_shoulder = false
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") and not event.is_echo():
-		if _map_view != null and _map_view.visible and _map_view.has_method("is_city_list_open") and _map_view.is_city_list_open():
-			_map_view.close_city_list()
-			get_viewport().set_input_as_handled()
-			return
 		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
 		var tab_bar = _tab_container.get_tab_bar()
 		if focus_owner != null and is_instance_valid(focus_owner) and focus_owner != tab_bar and _tab_container.is_ancestor_of(focus_owner):
@@ -471,8 +467,7 @@ func _update_turn_banner_and_controls():
 		_phase_action_button.visible = false
 	elif phase == 4:
 		instruction = "Click a green city on map or finish Phase 4"
-		_phase_action_button.text = "Done Building Cities"
-		_phase_action_button.visible = true
+		_phase_action_button.visible = false
 	elif phase == 5:
 		instruction = "Select plants to power or pass Phase 5"
 		_phase_action_button.visible = false

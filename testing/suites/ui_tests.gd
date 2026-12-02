@@ -335,6 +335,22 @@ func _test_ui_button_eligibility(runner):
 	runner.assert_true(client_map._build_button.visible and client_map._build_button.disabled, "ClientMapView disables Build button when player cannot afford city")
 	client_map.update_state(public_phase_four, { seat_index = 0, elektro = 50, built_cities = [] })
 	runner.assert_true(client_map._build_button.visible and not client_map._build_button.disabled, "ClientMapView enables Build button when player can afford city")
+	client_map.update_state(public_phase_four, { seat_index = 0, elektro = 50, built_cities = [target_city_id] })
+	runner.assert_true(client_map._city_list_panel.visible, "ClientMapView left city list column is always visible")
+	var client_list_excludes_built = true
+	var client_list_sorted = true
+	var client_prev_name = ""
+	for child in client_map._city_list_box.get_children():
+		var cid = str(child.get_meta("city_id", ""))
+		if cid == target_city_id:
+			client_list_excludes_built = false
+		var city_obj = germany.cities.get(cid, null)
+		if city_obj != null:
+			if client_prev_name != "" and client_prev_name.naturalnocasecmp_to(str(city_obj.name)) > 0:
+				client_list_sorted = false
+			client_prev_name = str(city_obj.name)
+	runner.assert_true(client_list_excludes_built, "ClientMapView city list excludes cities built by seated client")
+	runner.assert_true(client_list_sorted, "ClientMapView city list is alphabetically sorted")
 	client_map.queue_free()
 
 	var main_menu_script = load("res://script/scene/game/main_menu.gd")

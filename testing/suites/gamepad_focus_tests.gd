@@ -241,16 +241,35 @@ func _test_host_board_tabs_and_panels(runner):
 	runner.assert_true(uranium_btn != null and uranium_btn.focus_mode == Control.FOCUS_NONE, "ResourceMarketPanel disabled row button has FOCUS_NONE")
 
 	state.phase = 4
+	board._game_state = state
+	board._refresh_all()
 	board._tab_container.current_tab = 0
+	var active_player = state.players[active_seat]
+	active_player.built_cities = ["berlin"]
 	board._map_view.set_state(VW.Database.get_map("germany"), state)
-	board._map_view._toggle_city_list_panel()
 	await _wait_frames(runner, 2)
+	runner.assert_true(not board._phase_action_button.visible, "HostBoard hides top-right Finish Building button in Phase 4")
+	runner.assert_true(board._map_view._done_button.visible, "MapBoardView keeps Done Building button in bottom cart bar")
+	runner.assert_true(board._map_view._city_list_panel.visible, "MapBoardView left city list column is always visible")
 	runner.assert_true(board._map_view._canvas.focus_mode == Control.FOCUS_NONE, "MapCanvasView root has FOCUS_NONE")
 	var city_list_focusable = board._map_view._city_list_box.get_child_count() > 0
+	var list_sorted = true
+	var excludes_built = true
+	var previous_name = ""
 	for child in board._map_view._city_list_box.get_children():
 		if child.focus_mode != Control.FOCUS_ALL:
 			city_list_focusable = false
+		var cid = str(child.get_meta("city_id", ""))
+		if cid == "berlin":
+			excludes_built = false
+		var city_obj = VW.Database.get_map("germany").cities.get(cid, null)
+		if city_obj != null:
+			if previous_name != "" and previous_name.naturalnocasecmp_to(str(city_obj.name)) > 0:
+				list_sorted = false
+			previous_name = str(city_obj.name)
 	runner.assert_true(city_list_focusable, "MapBoardView City List entries have FOCUS_ALL")
+	runner.assert_true(list_sorted, "MapBoardView City List entries are alphabetically sorted")
+	runner.assert_true(excludes_built, "MapBoardView City List excludes cities built by viewing player")
 
 	var disabled_plaque_ok = true
 	for city_btn in board._map_view._city_buttons.values():

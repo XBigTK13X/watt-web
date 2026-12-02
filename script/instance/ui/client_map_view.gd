@@ -1,7 +1,5 @@
 extends "res://script/instance/ui/map_canvas_view.gd"
 
-const MapGraph = preload("res://script/instance/rules/map_graph.gd")
-
 signal city_build_requested(city_id)
 signal cities_purchase_requested(city_ids)
 signal pass_phase_requested()
@@ -29,8 +27,10 @@ var _last_fitted_regions_key = ""
 func _on_canvas_ready():
 	_backdrop_rect.color = Color(0.06, 0.08, 0.11, 1.0)
 
+	_create_city_list_column(220.0, 10.0, 10.0, 90.0)
+
 	_zoom_controls = HBoxContainer.new()
-	_zoom_controls.position = Vector2(12, 12)
+	_zoom_controls.position = Vector2(242, 12)
 	_zoom_controls.add_theme_constant_override("separation", 8)
 	add_child(_zoom_controls)
 
@@ -110,8 +110,9 @@ func _on_canvas_ready():
 
 	resized.connect(_on_view_resized)
 	VW.Chrome.connect_layout_listener(self, _on_layout_changed)
+	_sync_city_list_layout()
 
-static func compute_fit_transform(viewport_size, map_definition, active_regions = [], show_inactive = false, top_inset = 68.0, bottom_inset = 90.0, side_inset = 24.0):
+static func compute_fit_transform(viewport_size, map_definition, active_regions = [], show_inactive = false, top_inset = 68.0, bottom_inset = 90.0, side_inset = 24.0, left_inset = -1.0):
 	if map_definition == null or map_definition.cities.is_empty():
 		return { zoom = 1.0, offset = Vector2(24, 24) }
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -141,18 +142,35 @@ static func compute_fit_transform(viewport_size, map_definition, active_regions 
 
 	var content_size = Vector2(max(120.0, max_pos.x - min_pos.x), max(60.0, max_pos.y - min_pos.y))
 	var content_center = (min_pos + max_pos) * 0.5
-	var safe_width = max(120.0, viewport_size.x - side_inset * 2.0)
+	var actual_left_inset = left_inset if left_inset >= 0.0 else side_inset
+	var safe_width = max(120.0, viewport_size.x - actual_left_inset - side_inset)
 	var safe_height = max(120.0, viewport_size.y - top_inset - bottom_inset)
-	var safe_center = Vector2(viewport_size.x * 0.5, top_inset + safe_height * 0.5)
+	var safe_center = Vector2(actual_left_inset + safe_width * 0.5, top_inset + safe_height * 0.5)
 	var fit_zoom = clamp(min(safe_width / content_size.x, safe_height / content_size.y), 0.25, 2.2)
 	var fit_offset = safe_center - content_center * fit_zoom
 	return { zoom = fit_zoom, offset = fit_offset }
 
+func _sync_city_list_layout():
+	if _city_list_panel == null or not is_instance_valid(_city_list_panel):
+		return
+	var is_portrait = VW.is_portrait()
+	var left_margin = 8.0 if is_portrait else 10.0
+	var column_width = 156.0 if is_portrait else 220.0
+	_city_list_panel.offset_left = left_margin
+	_city_list_panel.offset_top = left_margin
+	_city_list_panel.offset_right = left_margin + column_width
+	var bottom_height = _bottom_bar.size.y if (_bottom_bar != null and _bottom_bar.size.y > 0.0) else (120.0 if _can_build_turn else 82.0)
+	_city_list_panel.offset_bottom = -(bottom_height + 10.0)
+	if _zoom_controls != null and is_instance_valid(_zoom_controls):
+		_zoom_controls.position = Vector2(_city_list_panel.offset_right + 12.0, 12.0)
+
 func _on_view_resized():
+	_sync_city_list_layout()
 	if _map_definition != null:
 		_fit_camera_to_map()
 
 func _on_layout_changed():
+	_sync_city_list_layout()
 	if _inspect_label != null and is_instance_valid(_inspect_label):
 		_inspect_label.add_theme_font_size_override("font_size", 14 if VW.is_portrait() else 16)
 	if _map_definition != null:
@@ -168,7 +186,8 @@ func _fit_camera_to_map():
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 	var top_inset = (_zoom_controls.size.y + 20.0) if _zoom_controls != null and _zoom_controls.size.y > 0.0 else 68.0
 	var bottom_inset = (_bottom_bar.size.y + 16.0) if _bottom_bar != null and _bottom_bar.size.y > 0.0 else 90.0
-	var fit = compute_fit_transform(viewport_size, _map_definition, active_regions, show_inactive, top_inset, bottom_inset)
+	var left_inset = (_city_list_panel.offset_right + 14.0) if (_city_list_panel != null and is_instance_valid(_city_list_panel)) else 24.0
+	var fit = compute_fit_transform(viewport_size, _map_definition, active_regions, show_inactive, top_inset, bottom_inset, 24.0, left_inset)
 	_camera_zoom = float(fit.zoom)
 	_camera_offset = fit.offset
 	_apply_transform()
@@ -192,7 +211,9 @@ func update_state(public_state, private_state = {}):
 	var regions_key = ",".join(public_state.get("active_regions", []))
 	_map_definition = VW.Database.get_map(map_id)
 	_rebuild_cities()
+	_rebuild_city_list()
 	_refresh_cart_bar()
+	_sync_city_list_layout()
 	_process_unseen_build_feedback(public_state)
 	if _last_fitted_map_id != map_id or _last_fitted_regions_key != regions_key:
 		_last_fitted_map_id = map_id
@@ -207,6 +228,7 @@ func update_state(public_state, private_state = {}):
 func reset_cart():
 	_staged_cities.clear()
 	_rebuild_cities()
+	_rebuild_city_list()
 	_refresh_cart_bar()
 	if _selected_city_id != "":
 		_refresh_selected_city_ui()
@@ -222,6 +244,7 @@ func _toggle_stage_city(city_id):
 		if next_cost >= 0 and (_client_elektro - int(cart.total_cost)) >= next_cost:
 			_staged_cities.append(city_id)
 	_rebuild_cities()
+	_rebuild_city_list()
 	_refresh_cart_bar()
 	_refresh_selected_city_ui()
 
@@ -231,10 +254,46 @@ func _on_purchase_pressed():
 	var cities_to_build = _staged_cities.duplicate()
 	_staged_cities.clear()
 	_rebuild_cities()
+	_rebuild_city_list()
 	_refresh_cart_bar()
 	if _selected_city_id != "":
 		_refresh_selected_city_ui()
 	cities_purchase_requested.emit(cities_to_build)
+
+func focus_default_control():
+	if not is_visible_in_tree():
+		return false
+	if _city_list_box != null and is_instance_valid(_city_list_box) and _city_list_box.get_child_count() > 0:
+		var first_city = _city_list_box.get_child(0)
+		if first_city is Control and first_city.focus_mode != Control.FOCUS_NONE:
+			first_city.grab_focus()
+			return true
+	return false
+
+func _on_city_list_button_focused(city_id):
+	_on_city_tapped(city_id)
+	var left_margin = (_city_list_panel.offset_right + 20.0) if (_city_list_panel != null and is_instance_valid(_city_list_panel)) else 240.0
+	_pan_to_city_if_outside(city_id, left_margin)
+
+func _on_city_list_button_pressed(city_id):
+	_on_city_tapped(city_id)
+	if _can_build_turn:
+		var is_staged = _staged_cities.has(city_id)
+		var build_cost = _client_city_build_cost(city_id)
+		var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
+		var remaining_elektro = _client_elektro - int(cart.total_cost)
+		if is_staged or (build_cost >= 0 and remaining_elektro >= build_cost):
+			_toggle_stage_city(city_id)
+
+func _rebuild_city_list():
+	_populate_city_list(
+		_client_built_cities,
+		_staged_cities,
+		_client_seat,
+		_can_build_turn,
+		Callable(self, "_on_city_list_button_focused"),
+		Callable(self, "_on_city_list_button_pressed")
+	)
 
 func _refresh_cart_bar():
 	if _cart_row == null or not is_instance_valid(_cart_row):
