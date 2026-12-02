@@ -19,7 +19,7 @@
 - `./regenerate_assets.sh [--graphics|--sound|--music|--all]`: Generates clean-room SVG/PNG graphics, synthesized SFX, and music via `tools/build_assets.py`, re-imports into Godot, and runs `tools/validate_repo.py`.
 - `./debug.sh`: Verifies generated audio assets exist and launches Godot.
 - `./build_dist.sh [--release]`: Exports Linux (`dist/watt-web.x86_64`) and Android (`dist/watt-web.apk`) builds.
-- `godot --headless --script res://testing/run_tests.gd`: Runs the automated headless test suite (exits `0` on pass, `1` on failure).
+- `python3 testing/run_tests.py`: Runs the full automated headless test suite in an isolated data directory (exits `0` on pass, `1` on failure). Always use this script to run the test suite; never run `testing/RunTests.tscn` or `res://testing/run_tests.gd` with `godot` directly.
 - `python3 tools/validate_repo.py`: Checks clean-room boundaries and GDScript naming rules.
 
 

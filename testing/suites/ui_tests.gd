@@ -549,6 +549,12 @@ func _test_resources_and_plants_ui(runner):
 	var has_payments_in_plant_market = plant_panel.find_child("PAYMENTS (Bureaucracy Income)", true, false) != null
 	runner.assert_true(not has_payments_in_plant_market, "PlantMarketPanel no longer contains PAYMENTS table")
 	runner.assert_true(plant_panel._owned_plants_row.get_child_count() == 2 and plant_panel._owned_plants_row.get_child(0) is OwnedPlantCard, "PlantMarketPanel renders OwnedPlantCard widgets beneath market")
+	runner.assert_true(plant_panel._owned_content_row.get_child(0) == plant_panel._pass_phase_button and plant_panel._owned_content_row.get_child(1) == plant_panel._owned_plants_row, "PlantMarketPanel places Pass Phase 2 button to the left of owned plants")
+	runner.assert_true(not plant_panel._pass_phase_button.visible, "PlantMarketPanel hides Pass Phase 2 button in Round 1")
+	market_state.round_number = 2
+	plant_panel.set_state(market_state)
+	runner.assert_true(plant_panel._pass_phase_button.visible and not plant_panel._pass_phase_button.disabled, "PlantMarketPanel shows Pass Phase 2 button in Round 2+")
+	market_state.round_number = 1
 	plant_panel.queue_free()
 
 	market_state.phase = 3

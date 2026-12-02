@@ -112,6 +112,7 @@ func _build_gui():
 
 	_phase_action_button = VW.Chrome.styled_button("Done", 14)
 	_phase_action_button.custom_minimum_size = Vector2(200, 36)
+	_phase_action_button.visible = false
 	_phase_action_button.pressed.connect(_on_phase_action_pressed)
 	top_buttons_row.add_child(_phase_action_button)
 
@@ -180,6 +181,7 @@ func _build_gui():
 	_plant_market_panel.bid_placed.connect(_on_bid_placed)
 	_plant_market_panel.auction_passed.connect(_on_auction_passed)
 	_plant_market_panel.plant_replacement_selected.connect(_on_plant_replacement_selected)
+	_plant_market_panel.pass_phase_requested.connect(_on_phase_action_pressed)
 	_tab_container.add_child(_plant_market_panel)
 
 	_resource_market_panel = ResourceMarketPanel.new()
@@ -460,8 +462,7 @@ func _update_turn_banner_and_controls():
 			_phase_action_button.visible = false
 		else:
 			instruction = "Select a plant in Actual Market or Pass Phase 2"
-			_phase_action_button.text = "Pass Phase 2"
-			_phase_action_button.visible = true
+			_phase_action_button.visible = false
 	elif phase == 3:
 		instruction = "Buy resources or pass Phase 3"
 		_phase_action_button.visible = false

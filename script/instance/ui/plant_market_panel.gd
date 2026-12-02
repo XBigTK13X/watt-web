@@ -9,6 +9,7 @@ signal plant_nominated(plant_number)
 signal bid_placed(amount)
 signal auction_passed()
 signal plant_replacement_selected(discard_plant_number)
+signal pass_phase_requested()
 
 var _actual_row = null
 var _futures_row = null
@@ -34,6 +35,8 @@ var _game_state = null
 var _plant_cards = {}
 var _owned_summary_panel = null
 var _owned_summary_label = null
+var _owned_content_row = null
+var _pass_phase_button = null
 var _owned_plants_row = null
 var _replacement_banner = null
 var _replacement_label = null
@@ -163,11 +166,27 @@ func _ready():
 	_replacement_label.add_theme_color_override("font_color", Color(0.98, 0.86, 0.34))
 	replacement_row.add_child(_replacement_label)
 
+	_owned_content_row = BoxContainer.new()
+	_owned_content_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_owned_content_row.add_theme_constant_override("separation", 14)
+	owned_vbox.add_child(_owned_content_row)
+
+	_pass_phase_button = VW.Chrome.styled_button("Pass Phase 2", 14)
+	_pass_phase_button.custom_minimum_size = Vector2(150, 36)
+	_pass_phase_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_pass_phase_button.icon = VW.Assets.get_icon_texture("action_pass")
+	_pass_phase_button.expand_icon = true
+	_pass_phase_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_pass_phase_button)
+	_pass_phase_button.pressed.connect(func(): pass_phase_requested.emit())
+	_pass_phase_button.visible = false
+	_owned_content_row.add_child(_pass_phase_button)
+
 	_owned_plants_row = HFlowContainer.new()
 	_owned_plants_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_owned_plants_row.add_theme_constant_override("h_separation", 14)
 	_owned_plants_row.add_theme_constant_override("v_separation", 10)
-	owned_vbox.add_child(_owned_plants_row)
+	_owned_content_row.add_child(_owned_plants_row)
 
 	var auction_layout = VBoxContainer.new()
 	auction_layout.add_theme_constant_override("separation", 8)
@@ -266,6 +285,9 @@ func focus_default_control():
 			if child is BaseButton and not child.disabled and child.focus_mode != Control.FOCUS_NONE:
 				child.grab_focus()
 				return true
+	if _pass_phase_button != null and is_instance_valid(_pass_phase_button) and _pass_phase_button.visible and not _pass_phase_button.disabled:
+		_pass_phase_button.grab_focus()
+		return true
 	return false
 
 func _update_responsive_layout():
@@ -274,12 +296,15 @@ func _update_responsive_layout():
 	var is_portrait = VW.is_portrait()
 	_markets_row.vertical = is_portrait
 	_markets_divider.visible = not is_portrait
+	if _owned_content_row != null and is_instance_valid(_owned_content_row):
+		_owned_content_row.vertical = is_portrait
 
 func set_state(game_state):
 	_game_state = game_state
 	_deck_id = str(game_state.get("deck_id", "base_game"))
 	var step = int(game_state.get("step", 1))
 	var phase = int(game_state.get("phase", 1))
+	var round_number = int(game_state.get("round_number", 1))
 	var auction = game_state.get("auction", {})
 	var auction_active = bool(auction.get("active", false))
 	var pending_replacement = game_state.get("pending_plant_replacement", {})
@@ -329,6 +354,11 @@ func set_state(game_state):
 		_futures_row.add_child(card_node)
 
 	_refresh_owned_summary(game_state, active_seat_index)
+	if _pass_phase_button != null and is_instance_valid(_pass_phase_button):
+		var can_pass_phase = phase == 2 and round_number > 1 and not auction_active and not replacement_active and is_local_turn
+		_pass_phase_button.visible = can_pass_phase
+		_pass_phase_button.disabled = not can_pass_phase
+		_pass_phase_button.focus_mode = Control.FOCUS_ALL if can_pass_phase else Control.FOCUS_NONE
 
 	_auction_box.visible = auction_active
 	if _auction_box.visible:

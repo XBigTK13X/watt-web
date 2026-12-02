@@ -489,7 +489,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 			open_market_button.pressed.connect(func(): view_requested.emit(2))
 			_phase_actions_box.add_child(open_market_button)
 			if round_number > 1:
-				var pass_phase_button = _make_action_button("Pass Phase 2", 152, null, 15)
+				var pass_phase_button = _make_action_button("Pass", 152, null, 15)
 				pass_phase_button.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 				_phase_actions_box.add_child(pass_phase_button)
 			return

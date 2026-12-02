@@ -5,8 +5,10 @@
 Run the automated headless suite (maps and decks, base Power Grid v1 rules, end-to-end v1 rules enforcement, Frida & Robots full-match simulations, real ENet loopback multiplayer, save/resume, multi-gamepad routing, responsive scene layout, logging, and UI eligibility) from the project root:
 
 ```bash
-godot --headless --path . testing/RunTests.tscn
+python3 testing/run_tests.py
 ```
+
+Always run the full test suite via `testing/run_tests.py` (which isolates `XDG_DATA_HOME` in a temporary directory and summarizes results). Never invoke `testing/RunTests.tscn` or `res://testing/run_tests.gd` with `godot` directly.
 
 Exits with code `0` when all assertions pass and `1` on any failure.
 

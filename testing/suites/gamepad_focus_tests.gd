@@ -229,6 +229,13 @@ func _test_host_board_tabs_and_panels(runner):
 		if card_node != null and not card_node.disabled and card_node.focus_mode != Control.FOCUS_ALL:
 			clickable_cards_focusable = false
 	runner.assert_true(clickable_cards_focusable, "PlantMarketPanel clickable actual market cards have FOCUS_ALL")
+	state.round_number = 2
+	board._game_state = state
+	board._refresh_all()
+	await _wait_frames(runner, 2)
+	runner.assert_true(not board._phase_action_button.visible, "HostBoard hides top-right Pass Phase 2 button in Phase 2")
+	runner.assert_true(board._plant_market_panel._pass_phase_button.visible and board._plant_market_panel._pass_phase_button.focus_mode == Control.FOCUS_ALL, "PlantMarketPanel shows focusable Pass Phase 2 button in Round 2+")
+	state.round_number = 1
 
 	state.phase = 3
 	var active_seat = GameEngine.active_seat(state)
