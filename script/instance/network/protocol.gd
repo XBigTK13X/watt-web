@@ -86,3 +86,22 @@ static func build_state_sync(public_state, private_state):
 		public_state = public_state.duplicate(true),
 		private_state = private_state.duplicate(true)
 	}
+
+static func normalize_json_numbers(value):
+	var value_type = typeof(value)
+	if value_type == TYPE_FLOAT:
+		var integer_value = int(value)
+		if value == float(integer_value):
+			return integer_value
+		return value
+	if value_type == TYPE_ARRAY:
+		var normalized_array = []
+		for item in value:
+			normalized_array.append(normalize_json_numbers(item))
+		return normalized_array
+	if value_type == TYPE_DICTIONARY:
+		var normalized_dictionary = {}
+		for key in value.keys():
+			normalized_dictionary[key] = normalize_json_numbers(value[key])
+		return normalized_dictionary
+	return value

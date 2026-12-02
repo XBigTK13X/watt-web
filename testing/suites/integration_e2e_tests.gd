@@ -34,7 +34,7 @@ func _test_save_and_resume_integrity(runner):
 
 	var saved_ok = VW.GameLibrary.save_active_game()
 	runner.assert_true(saved_ok, "VW.GameLibrary saves mid-match state to disk")
-	var expected_json = JSON.stringify(JSON.parse_string(JSON.stringify(VW.GameLibrary.active_game)))
+	var expected_json = JSON.stringify(VW.GameLibrary.active_game)
 
 	VW.GameLibrary.suspend_active_game()
 	runner.assert_true(VW.GameLibrary.active_game == null, "suspend_active_game clears in-memory active_game")

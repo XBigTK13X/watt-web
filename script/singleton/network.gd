@@ -364,14 +364,14 @@ func _receive_client_packet(json_text):
 	if mode != Mode.HOST:
 		return
 	var sender_id = multiplayer.get_remote_sender_id()
-	var parsed = JSON.parse_string(json_text)
+	var parsed = NetworkProtocol.normalize_json_numbers(JSON.parse_string(json_text))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	handle_host_message(sender_id, parsed)
 
 @rpc("authority", "reliable")
 func _receive_host_packet(json_text):
-	var parsed = JSON.parse_string(json_text)
+	var parsed = NetworkProtocol.normalize_json_numbers(JSON.parse_string(json_text))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var message_type = str(parsed.get("type", ""))
@@ -476,7 +476,7 @@ func _poll_discovery_client():
 	while _discovery_client.get_available_packet_count() > 0:
 		var packet_text = _discovery_client.get_packet().get_string_from_utf8()
 		var remote_ip = _discovery_client.get_packet_ip()
-		var parsed = JSON.parse_string(packet_text)
+		var parsed = NetworkProtocol.normalize_json_numbers(JSON.parse_string(packet_text))
 		if typeof(parsed) == TYPE_DICTIONARY:
 			parsed["address"] = remote_ip
 			lan_host_discovered.emit(parsed)

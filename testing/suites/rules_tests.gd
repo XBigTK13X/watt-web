@@ -14,6 +14,7 @@ func run(runner):
 	_test_base_game_v1(runner)
 	_test_frida_automa(runner)
 	_test_robots_expansion(runner)
+	_test_json_resume_normalization(runner)
 
 func _test_maps_and_decks(runner):
 	var germany = VW.Database.get_map("germany")
@@ -161,3 +162,21 @@ func _test_robots_expansion(runner):
 				distinct_subsets[",".join(sorted_copy)] = true
 			runner.assert_true(all_valid, map_id + " (" + str(target_count) + " regions) selections are all valid and connected")
 			runner.assert_true(distinct_subsets.size() >= 3, map_id + " (" + str(target_count) + " regions) produces multiple distinct subsets across 32 trials")
+
+func _test_json_resume_normalization(runner):
+	var created_game = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	var game_id = str(created_game.game_id)
+	VW.GameLibrary.suspend_active_game()
+	var resumed_game = VW.GameLibrary.resume_game(game_id)
+	runner.assert_true(resumed_game != null and typeof(resumed_game.actual_market[0]) == TYPE_INT, "Resumed game normalizes actual_market entries to int")
+	var nomination = GameEngine.apply_action(resumed_game, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = int(resumed_game.actual_market[0]) })
+	runner.assert_true(bool(nomination.get("accepted", false)), "Resumed game accepts plant nomination from actual_market")
+	VW.GameLibrary.delete_saved_game(game_id)

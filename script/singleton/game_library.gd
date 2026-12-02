@@ -1,6 +1,7 @@
 extends Node
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 const GAMES_DIRECTORY = "user://games/"
 
@@ -25,7 +26,7 @@ func list_saved_games():
 		if not directory.current_is_dir() and entry.ends_with(".json"):
 			var file = FileAccess.open(GAMES_DIRECTORY + entry, FileAccess.READ)
 			if file != null:
-				var parsed = JSON.parse_string(file.get_as_text())
+				var parsed = NetworkProtocol.normalize_json_numbers(JSON.parse_string(file.get_as_text()))
 				if typeof(parsed) == TYPE_DICTIONARY and parsed.has("game_id"):
 					games.append(parsed)
 		entry = directory.get_next()
@@ -56,7 +57,7 @@ func resume_game(game_id):
 	var file = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return null
-	var parsed = JSON.parse_string(file.get_as_text())
+	var parsed = NetworkProtocol.normalize_json_numbers(JSON.parse_string(file.get_as_text()))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return null
 	active_game = parsed
