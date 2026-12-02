@@ -8,6 +8,7 @@ func run(runner):
 	_test_orientation_and_responsive_config(runner)
 	_test_rich_action_visual_feedback(runner)
 	_test_ui_button_eligibility(runner)
+	_test_phase_five_bureaucracy_cart(runner)
 	_test_round3_settings_audio_and_menus(runner)
 
 func _test_orientation_and_responsive_config(runner):
@@ -398,3 +399,76 @@ func _test_round3_settings_audio_and_menus(runner):
 	runner.assert_true(client_screen.get("_connection_panel") == null and client_screen.get("_seat_selection_panel") == null, "ClientScreen excludes connection and seat selection panels")
 	runner.assert_true(client_screen._log_tab_button != null and client_screen._log_view != null, "ClientScreen exposes Action Log tab and embedded log view")
 	client_screen.queue_free()
+
+func _test_phase_five_bureaucracy_cart(runner):
+	const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
+	const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
+
+	var match_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	match_state.phase = 5
+	match_state.turn_order = [0, 1]
+	match_state.active_turn_position = 0
+	match_state.players[0].plants = [4, 8, 9]
+	match_state.players[0].built_cities = ["berlin", "hamburg", "munich"]
+	match_state.players[0].stored_resources = { coal = 3, oil = 0, garbage = 0, uranium = 0 }
+
+	var panel = BureaucracyPanel.new()
+	runner.add_child(panel)
+	panel.set_state(match_state)
+	runner.assert_true(not panel._plant_buttons[4].disabled and not panel._plant_buttons[8].disabled and panel._plant_buttons[9].disabled, "BureaucracyPanel enables plants with sufficient fuel and disables plants without fuel")
+	runner.assert_true(panel._power_button.disabled and panel._clear_button.disabled and not panel._pass_button.disabled, "BureaucracyPanel disables Power and Clear until at least one plant is selected")
+
+	panel._on_plant_toggled(4)
+	runner.assert_true(int(panel._resource_overlay_counts.get("coal", 0)) == 2, "BureaucracyPanel marks 2 coal tokens for removal when Plant #4 is selected")
+	runner.assert_true(panel._plant_buttons[8].disabled, "BureaucracyPanel disables Plant #8 once remaining coal drops below 3")
+	runner.assert_true(not panel._power_button.disabled and not panel._clear_button.disabled and panel._cart_summary_label.text.contains("+22 elektro"), "BureaucracyPanel enables Power and shows +22 elektro payout")
+
+	panel._on_clear_pressed()
+	runner.assert_true(int(panel._resource_overlay_counts.get("coal", 0)) == 0 and panel._power_button.disabled and not panel._plant_buttons[8].disabled, "BureaucracyPanel Clear resets selected plants and red X overlays")
+
+	var emitted_plants = []
+	var passed_signal = [false]
+	panel.power_plants_requested.connect(func(plants):
+		emitted_plants.clear()
+		emitted_plants.append_array(plants)
+	)
+	panel.pass_requested.connect(func():
+		passed_signal[0] = true
+	)
+	panel._on_plant_toggled(8)
+	panel._on_power_pressed()
+	runner.assert_true(emitted_plants == [8], "BureaucracyPanel Power emits selected plants")
+	panel._on_pass_pressed()
+	runner.assert_true(passed_signal[0], "BureaucracyPanel Pass emits pass_requested")
+	panel.queue_free()
+
+	var dashboard = ClientDashboardView.new()
+	runner.add_child(dashboard)
+	var public_phase_five = {
+		phase = 5,
+		step = 1,
+		deck_id = "base_game",
+		active_seat = 0,
+		end_game_triggered = false
+	}
+	var private_phase_five = {
+		seat_index = 0,
+		player_name = "Alice",
+		color = "red",
+		elektro = 40,
+		plants = [4, 9],
+		built_cities = ["berlin"],
+		stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }
+	}
+	dashboard.update_state(public_phase_five, private_phase_five)
+	dashboard._on_phase_five_plant_toggled(4)
+	runner.assert_true(dashboard._phase_hint_label.text.contains("+22 elektro"), "ClientDashboardView Phase 5 cart displays payout for selected plants")
+	dashboard.queue_free()

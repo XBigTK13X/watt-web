@@ -266,3 +266,16 @@ func _test_phase_five_and_endgame_rules(runner):
 	runner.assert_true(bool(tie_state.finished), "End game finalizes after final Bureaucracy")
 	runner.assert_true(int(tie_state.standings[0].seat_index) == 2, "End game tie-breaker 2: higher Elektro wins on tied powered cities")
 	runner.assert_true(int(tie_state.standings[1].seat_index) == 0, "End game tie-breaker 3: more built cities breaks Elektro tie")
+
+	var pass_state = GameEngine.create_match(_three_seat_config())
+	pass_state.phase = 5
+	pass_state.turn_order = [0, 1, 2]
+	pass_state.active_turn_position = 0
+	pass_state.players[0].plants = [4, 13]
+	pass_state.players[0].built_cities = ["berlin"]
+	pass_state.players[0].stored_resources = { coal = 3, oil = 0, garbage = 0, uranium = 0 }
+	pass_state.players[0].elektro = 25
+	var preview = BureaucracyRules.preview_power_plants(pass_state, 0, [4])
+	runner.assert_true(int(preview.used_resources.coal) == 2 and int(preview.remaining_resources.coal) == 1 and int(preview.capped_powered) == 1 and int(preview.payout) == 22, "BureaucracyRules.preview_power_plants computes used resources, remaining fuel, capped cities, and payout")
+	var pass_bureaucracy = GameEngine.apply_action(pass_state, 0, NetworkProtocol.ACTION_PASS_PHASE, {})
+	runner.assert_true(pass_bureaucracy.accepted and int(pass_state.players[0].elektro) == 35 and int(pass_state.players[0].stored_resources.coal) == 3, "Passing Phase 5 awards 10 Elektro and preserves stored resources")

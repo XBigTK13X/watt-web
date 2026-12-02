@@ -385,7 +385,7 @@ static func _handle_pass_phase(state, seat_index):
 		AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
 		return { accepted = true, error_code = "", message = "Passed Phase 2", history_recorded = true }
 	if phase == 5:
-		return BureaucracyRules._handle_power_plants(state, seat_index, { plants = [] }, load("res://script/instance/rules/game_engine.gd"))
+		return BureaucracyRules._handle_pass_bureaucracy(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
 	var summary_text = "Ended Phase 3 (Resource Market)" if phase == 3 else "Ended Phase 4 (Building)"
 	var detail_text = (
 		"Elektro: " + str(player.elektro) + " elektro; stored: " + _format_stored_resources(player.stored_resources)

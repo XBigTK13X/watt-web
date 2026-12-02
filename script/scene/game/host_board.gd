@@ -9,6 +9,7 @@ const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const MapBoardView = preload("res://script/instance/ui/map_board_view.gd")
 const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
 const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
+const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
 const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
 const ActionArrowOverlay = preload("res://script/instance/ui/action_arrow_overlay.gd")
@@ -23,6 +24,7 @@ var _switching_tab_via_shoulder = false
 var _map_view = null
 var _plant_market_panel = null
 var _resource_market_panel = null
+var _bureaucracy_panel = null
 var _player_strip = null
 var _rules_log_tab = null
 var _stage_label = null
@@ -187,6 +189,14 @@ func _build_gui():
 	_resource_market_panel.pass_requested.connect(_on_resource_pass_requested)
 	_tab_container.add_child(_resource_market_panel)
 
+	_bureaucracy_panel = BureaucracyPanel.new()
+	_bureaucracy_panel.name = "Bureaucracy"
+	_bureaucracy_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bureaucracy_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_bureaucracy_panel.power_plants_requested.connect(_on_power_plants_requested)
+	_bureaucracy_panel.pass_requested.connect(_on_bureaucracy_pass_requested)
+	_tab_container.add_child(_bureaucracy_panel)
+
 	_player_strip = PlayerSummaryStrip.new()
 	_player_strip.name = "Players"
 	_player_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -261,6 +271,9 @@ func _unhandled_input(event):
 		elif phase == 4:
 			_on_phase_action_pressed()
 			get_viewport().set_input_as_handled()
+		elif phase == 5:
+			_on_bureaucracy_pass_requested()
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("confirm_action"):
 		if int(_game_state.get("phase", 1)) == 5 and _phase_action_button != null and _phase_action_button.visible:
 			_on_phase_action_pressed()
@@ -305,6 +318,7 @@ func _refresh_all():
 	_map_view.set_state(_map_definition, _game_state)
 	_plant_market_panel.set_state(_game_state)
 	_resource_market_panel.set_state(_game_state)
+	_bureaucracy_panel.set_state(_game_state)
 	_player_strip.set_state(_game_state)
 	if _rules_log_tab != null and is_instance_valid(_rules_log_tab):
 		_rules_log_tab.set_state(_game_state, current_seat)
@@ -459,9 +473,8 @@ func _update_turn_banner_and_controls():
 		_phase_action_button.text = "Done Building Cities"
 		_phase_action_button.visible = true
 	elif phase == 5:
-		instruction = "Power plants to collect Bureaucracy income"
-		_phase_action_button.text = "Power Plants & Collect"
-		_phase_action_button.visible = true
+		instruction = "Select plants to power or pass Phase 5"
+		_phase_action_button.visible = false
 	else:
 		_phase_action_button.visible = false
 
@@ -637,7 +650,7 @@ func _legal_actions_for_seat(seat_index):
 	if phase == 4:
 		return [NetworkProtocol.ACTION_BUILD_CITY, NetworkProtocol.ACTION_PASS_PHASE]
 	if phase == 5:
-		return [NetworkProtocol.ACTION_POWER_PLANTS]
+		return [NetworkProtocol.ACTION_POWER_PLANTS, NetworkProtocol.ACTION_PASS_PHASE]
 	return []
 
 func _on_cities_purchase_requested(city_ids):
@@ -699,6 +712,12 @@ func _on_resource_purchase_requested(cart):
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
 func _on_resource_pass_requested():
+	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
+
+func _on_power_plants_requested(plant_numbers):
+	_commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, { plants = plant_numbers })
+
+func _on_bureaucracy_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
 func _on_phase_action_pressed():

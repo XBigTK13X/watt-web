@@ -1,0 +1,376 @@
+extends PanelContainer
+
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
+
+signal power_plants_requested(plant_numbers)
+signal pass_requested
+
+const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
+
+class RedCrossOverlay:
+	extends Control
+
+	func _init():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func _draw():
+		var padding = 3.0
+		var top_left = Vector2(padding, padding)
+		var bottom_right = size - Vector2(padding, padding)
+		var top_right = Vector2(size.x - padding, padding)
+		var bottom_left = Vector2(padding, size.y - padding)
+		var cross_color = Color(0.96, 0.18, 0.18, 0.96)
+		draw_line(top_left, bottom_right, cross_color, 3.5, true)
+		draw_line(top_right, bottom_left, cross_color, 3.5, true)
+
+var _header_label = null
+var _resources_box = null
+var _plants_grid = null
+var _cart_summary_label = null
+var _clear_button = null
+var _power_button = null
+var _pass_button = null
+
+var _current_game_state = null
+var _selected_plants = []
+var _last_phase = -1
+var _last_active_seat = -1
+var _plant_buttons = {}
+var _resource_count_labels = {}
+var _resource_overlay_counts = {}
+
+func _ready():
+	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
+	if panel_alt != null:
+		var style_box = StyleBoxTexture.new()
+		style_box.texture = panel_alt
+		style_box.texture_margin_left = 16
+		style_box.texture_margin_right = 16
+		style_box.texture_margin_top = 16
+		style_box.texture_margin_bottom = 16
+		style_box.set_content_margin_all(16)
+		add_theme_stylebox_override("panel", style_box)
+
+	var layout = VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_theme_constant_override("separation", 12)
+	add_child(layout)
+
+	_header_label = Label.new()
+	_header_label.text = "Bureaucracy (Phase 5)"
+	_header_label.add_theme_font_size_override("font_size", 20)
+	_header_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	layout.add_child(_header_label)
+
+	var resources_panel = VW.Chrome.panel_container(Vector2(0, 76), Color(0.10, 0.13, 0.18, 0.96), Color(0.45, 0.56, 0.72, 0.85))
+	resources_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(resources_panel)
+
+	_resources_box = HFlowContainer.new()
+	_resources_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_box.add_theme_constant_override("h_separation", 20)
+	_resources_box.add_theme_constant_override("v_separation", 10)
+	resources_panel.add_child(_resources_box)
+
+	var plants_scroll = ScrollContainer.new()
+	plants_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plants_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(plants_scroll, false, true)
+	layout.add_child(plants_scroll)
+
+	_plants_grid = HFlowContainer.new()
+	_plants_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plants_grid.add_theme_constant_override("h_separation", 16)
+	_plants_grid.add_theme_constant_override("v_separation", 16)
+	plants_scroll.add_child(_plants_grid)
+
+	var cart_panel = VW.Chrome.panel_container(Vector2(0, 88), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
+	cart_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(cart_panel)
+
+	var cart_row = HFlowContainer.new()
+	cart_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart_row.add_theme_constant_override("h_separation", 12)
+	cart_row.add_theme_constant_override("v_separation", 8)
+	cart_panel.add_child(cart_row)
+
+	var cart_title = Label.new()
+	cart_title.text = "Power Cart"
+	cart_title.add_theme_font_size_override("font_size", 18)
+	cart_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	cart_row.add_child(cart_title)
+
+	_cart_summary_label = Label.new()
+	_cart_summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cart_summary_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cart_summary_label.add_theme_font_size_override("font_size", 16)
+	cart_row.add_child(_cart_summary_label)
+
+	_clear_button = VW.Chrome.styled_button("Clear", 14)
+	_clear_button.custom_minimum_size = Vector2(96, 38)
+	_clear_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_clear_button)
+	_clear_button.pressed.connect(_on_clear_pressed)
+	cart_row.add_child(_clear_button)
+
+	_power_button = VW.Chrome.styled_button("Power", 16)
+	_power_button.custom_minimum_size = Vector2(128, 38)
+	_power_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_power_button)
+	_power_button.pressed.connect(_on_power_pressed)
+	cart_row.add_child(_power_button)
+
+	_pass_button = VW.Chrome.styled_button("Pass", 16)
+	_pass_button.custom_minimum_size = Vector2(96, 38)
+	_pass_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_pass_button)
+	_pass_button.pressed.connect(_on_pass_pressed)
+	cart_row.add_child(_pass_button)
+
+	visibility_changed.connect(_on_visibility_changed)
+
+func _on_visibility_changed():
+	if not is_visible_in_tree():
+		return
+	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree():
+		call_deferred("focus_default_control")
+
+func focus_default_control():
+	if not is_visible_in_tree():
+		return false
+	for plant_number in _plant_buttons.keys():
+		var plant_button = _plant_buttons[plant_number]
+		if plant_button != null and is_instance_valid(plant_button) and not plant_button.disabled and plant_button.focus_mode != Control.FOCUS_NONE and plant_button.is_visible_in_tree():
+			plant_button.grab_focus()
+			return true
+	for button in [_pass_button, _power_button, _clear_button]:
+		if button != null and is_instance_valid(button) and not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
+			button.grab_focus()
+			return true
+	return false
+
+func _unhandled_input(event):
+	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed("quick_bid") and _power_button != null and not _power_button.disabled:
+		_on_power_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel") and _pass_button != null and not _pass_button.disabled:
+		_on_pass_pressed()
+		get_viewport().set_input_as_handled()
+
+func set_state(game_state):
+	_current_game_state = game_state
+	if _current_game_state == null:
+		return
+	var phase = int(_current_game_state.get("phase", 1))
+	var active_seat = GameEngine.active_seat(_current_game_state)
+	if phase != _last_phase or active_seat != _last_active_seat:
+		_selected_plants.clear()
+		_last_phase = phase
+		_last_active_seat = active_seat
+	_rebuild_view()
+
+func _is_interactive(phase, active_player):
+	if phase != 5 or active_player == null:
+		return false
+	var control_mode = str(active_player.get("control_mode", "local"))
+	return control_mode != "automa_frida" and control_mode != "automa_robots"
+
+func _rebuild_view():
+	if _current_game_state == null:
+		return
+	var phase = int(_current_game_state.get("phase", 1))
+	var active_seat = GameEngine.active_seat(_current_game_state)
+	var players = _current_game_state.get("players", [])
+	var active_player = players[active_seat] if active_seat >= 0 and active_seat < players.size() else null
+	var interactive = _is_interactive(phase, active_player)
+
+	if active_player == null:
+		_header_label.text = "Bureaucracy (Phase 5) - No active player"
+	else:
+		var built_count = active_player.get("built_cities", []).size()
+		var status_suffix = "" if phase == 5 else " (Active during Phase 5)"
+		_header_label.text = str(active_player.get("player_name", "Player")) + " | Elektro: " + str(int(active_player.get("elektro", 0))) + " | Cities Built: " + str(built_count) + status_suffix
+
+	var preview = BureaucracyRules.preview_power_plants(_current_game_state, active_seat, _selected_plants)
+	_selected_plants = preview.fired_plants.duplicate()
+
+	_rebuild_resources(active_player, preview.used_resources)
+	_rebuild_plants(active_player, preview.remaining_resources, interactive)
+	_update_cart_bar(preview, interactive)
+
+func _rebuild_resources(active_player, used_resources):
+	for child in _resources_box.get_children():
+		child.queue_free()
+	_resource_count_labels.clear()
+	_resource_overlay_counts.clear()
+	var stored = active_player.get("stored_resources", {}) if active_player != null else {}
+	populate_resource_tokens(_resources_box, stored, used_resources, _resource_count_labels, _resource_overlay_counts, 30)
+
+static func populate_resource_tokens(target_container, stored_resources, used_resources, count_labels_output = {}, overlay_counts_output = {}, icon_size = 28):
+	for resource_type in RESOURCE_TYPES:
+		var total_amount = int(stored_resources.get(resource_type, 0))
+		var remove_amount = min(total_amount, int(used_resources.get(resource_type, 0)))
+		overlay_counts_output[resource_type] = remove_amount
+
+		var item_box = HBoxContainer.new()
+		item_box.add_theme_constant_override("separation", 6)
+		target_container.add_child(item_box)
+
+		var count_label = Label.new()
+		var removal_suffix = (" (-" + str(remove_amount) + ")") if remove_amount > 0 else ""
+		count_label.text = resource_type.capitalize() + ": " + str(total_amount) + removal_suffix
+		count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		count_label.add_theme_font_size_override("font_size", 15)
+		if remove_amount > 0:
+			count_label.add_theme_color_override("font_color", Color(0.98, 0.45, 0.40))
+		item_box.add_child(count_label)
+		count_labels_output[resource_type] = count_label
+
+		if total_amount <= 0:
+			var empty_icon = TextureRect.new()
+			empty_icon.texture = VW.Assets.get_resource_texture(resource_type)
+			empty_icon.custom_minimum_size = Vector2(icon_size, icon_size)
+			empty_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			empty_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			empty_icon.modulate = Color(1, 1, 1, 0.35)
+			item_box.add_child(empty_icon)
+		else:
+			for ii in range(total_amount):
+				var token_holder = Control.new()
+				token_holder.custom_minimum_size = Vector2(icon_size, icon_size)
+				item_box.add_child(token_holder)
+
+				var token_icon = TextureRect.new()
+				token_icon.texture = VW.Assets.get_resource_texture(resource_type)
+				token_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+				token_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				token_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				token_holder.add_child(token_icon)
+
+				if ii < remove_amount:
+					token_icon.modulate = Color(1.0, 0.72, 0.72, 0.9)
+					var overlay = RedCrossOverlay.new()
+					token_holder.add_child(overlay)
+
+func _rebuild_plants(active_player, remaining_resources, interactive):
+	for child in _plants_grid.get_children():
+		child.queue_free()
+	_plant_buttons.clear()
+	if active_player == null:
+		return
+	var owned_plants = active_player.get("plants", [])
+	if owned_plants.is_empty():
+		var empty_label = Label.new()
+		empty_label.text = "No power plants owned."
+		empty_label.add_theme_font_size_override("font_size", 16)
+		_plants_grid.add_child(empty_label)
+		return
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	for plant_number in owned_plants:
+		var numeric_plant = int(plant_number)
+		var plant_definition = VW.Database.get_plant(deck_id, numeric_plant)
+		if plant_definition == null:
+			continue
+		var is_selected = _selected_plants.has(numeric_plant)
+		var has_fuel = BureaucracyRules.can_power_plant_with_resources(plant_definition, remaining_resources)
+		var clickable = interactive and (is_selected or has_fuel)
+
+		var card_button = build_selectable_plant_card(plant_definition, deck_id, is_selected, clickable, has_fuel, Vector2(156, 204))
+		if clickable:
+			card_button.pressed.connect(_on_plant_toggled.bind(numeric_plant))
+		_plant_buttons[numeric_plant] = card_button
+		_plants_grid.add_child(card_button)
+
+static func build_selectable_plant_card(plant_definition, deck_id, is_selected, clickable, has_fuel, card_size = Vector2(156, 204)):
+	var border_color = Color(0.28, 0.92, 0.45, 1.0) if is_selected else (Color(0.55, 0.65, 0.78, 0.9) if clickable else Color(0.32, 0.35, 0.42, 0.7))
+	var background_color = Color(0.14, 0.24, 0.18, 0.96) if is_selected else Color(0.11, 0.14, 0.19, 0.96)
+	var card_button = Button.new()
+	card_button.custom_minimum_size = card_size + Vector2(16, 34)
+	card_button.disabled = not clickable
+	card_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
+	card_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+	VW.Chrome.attach_focus_ring(card_button)
+	VW.Chrome.pass_drag_to_scroll(card_button)
+
+	var normal_style = StyleBoxFlat.new()
+	normal_style.bg_color = background_color
+	normal_style.border_color = border_color
+	normal_style.set_border_width_all(3 if is_selected else 2)
+	normal_style.set_corner_radius_all(8)
+	normal_style.set_content_margin_all(6)
+	card_button.add_theme_stylebox_override("normal", normal_style)
+	card_button.add_theme_stylebox_override("hover", normal_style)
+	card_button.add_theme_stylebox_override("pressed", normal_style)
+	card_button.add_theme_stylebox_override("disabled", normal_style)
+
+	var card_box = VBoxContainer.new()
+	card_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_box.add_theme_constant_override("separation", 4)
+	card_button.add_child(card_box)
+
+	var card_visual = VW.Assets.build_plant_card(plant_definition, deck_id, card_size)
+	card_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_visual.modulate = Color(1, 1, 1, 1.0 if (is_selected or has_fuel) else 0.42)
+	card_box.add_child(card_visual)
+
+	var status_label = Label.new()
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_label.add_theme_font_size_override("font_size", 13)
+	if is_selected:
+		status_label.text = "SELECTED"
+		status_label.add_theme_color_override("font_color", Color(0.35, 0.96, 0.50))
+	elif not has_fuel:
+		status_label.text = "No Fuel"
+		status_label.add_theme_color_override("font_color", Color(0.75, 0.50, 0.50))
+	else:
+		status_label.text = "Powers " + str(plant_definition.cities_powered)
+		status_label.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
+	card_box.add_child(status_label)
+	return card_button
+
+func _update_cart_bar(preview, interactive):
+	var fired = preview.fired_plants
+	var capped = int(preview.capped_powered)
+	var built = int(preview.built_cities)
+	var payout = int(preview.payout)
+	var end_game = bool(_current_game_state.get("end_game_triggered", false)) if _current_game_state != null else false
+	var plant_tags = []
+	for plant_number in fired:
+		plant_tags.append("#" + str(plant_number))
+	var plants_text = (", ".join(plant_tags)) if not plant_tags.is_empty() else "none"
+	var payout_text = "Final Round (0 elektro)" if end_game else ("+" + str(payout) + " elektro")
+	_cart_summary_label.text = "Powering " + str(capped) + " / " + str(built) + " cities (" + plants_text + ") | Payout: " + payout_text
+
+	_clear_button.disabled = not interactive or fired.is_empty()
+	_power_button.disabled = not interactive or fired.is_empty()
+	_pass_button.disabled = not interactive
+
+func _on_plant_toggled(plant_number):
+	if _selected_plants.has(plant_number):
+		_selected_plants.erase(plant_number)
+	else:
+		_selected_plants.append(plant_number)
+	_rebuild_view()
+
+func _on_clear_pressed():
+	_selected_plants.clear()
+	_rebuild_view()
+
+func _on_power_pressed():
+	if _selected_plants.is_empty():
+		return
+	var selected_copy = _selected_plants.duplicate()
+	_selected_plants.clear()
+	power_plants_requested.emit(selected_copy)
+
+func _on_pass_pressed():
+	_selected_plants.clear()
+	pass_requested.emit()

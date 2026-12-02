@@ -2,6 +2,8 @@ extends VBoxContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
+const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 signal action_requested(action_name, parameters)
@@ -11,6 +13,7 @@ var _status_label = null
 var _elektro_label = null
 var _plants_container = null
 var _resources_label = null
+var _storage_tokens_box = null
 var _actions_title = null
 var _phase_hint_label = null
 var _phase_actions_box = null
@@ -26,6 +29,11 @@ var _last_elektro = -1
 var _last_stored = {}
 var _last_plants = []
 var _was_my_turn = false
+var _selected_plants = []
+var _last_phase = -1
+var _last_active_seat = -1
+var _last_public_state = {}
+var _last_private_state = {}
 
 func _ready():
 	add_theme_constant_override("separation", 12)
@@ -85,10 +93,21 @@ func _ready():
 	_storage_panel = VW.Chrome.panel_container(Vector2(0, 60), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 	_left_column.add_child(_storage_panel)
 
+	var storage_box = VBoxContainer.new()
+	storage_box.add_theme_constant_override("separation", 6)
+	_storage_panel.add_child(storage_box)
+
 	_resources_label = Label.new()
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_storage_panel.add_child(_resources_label)
+	storage_box.add_child(_resources_label)
+
+	_storage_tokens_box = HFlowContainer.new()
+	_storage_tokens_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_storage_tokens_box.add_theme_constant_override("h_separation", 12)
+	_storage_tokens_box.add_theme_constant_override("v_separation", 6)
+	_storage_tokens_box.visible = false
+	storage_box.add_child(_storage_tokens_box)
 
 	_plants_panel = VW.Chrome.panel_container(Vector2(0, 186), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 	_plants_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -155,6 +174,8 @@ func _update_responsive_layout():
 			child.custom_minimum_size = Vector2(base_width if is_portrait else max(base_width, 180.0), 54 if is_portrait else 60)
 
 func update_state(public_state, private_state):
+	_last_public_state = public_state
+	_last_private_state = private_state
 	var seat_index = int(private_state.get("seat_index", -1))
 	var bound_seat = VW.Network.local_seat_index if VW.Network != null else seat_index
 	if bound_seat >= 0 and seat_index != bound_seat:
@@ -164,6 +185,10 @@ func update_state(public_state, private_state):
 	var active_seat = int(public_state.get("active_seat", -1))
 	var phase = int(public_state.get("phase", 1))
 	var step = int(public_state.get("step", 1))
+	if phase != _last_phase or active_seat != _last_active_seat:
+		_selected_plants.clear()
+		_last_phase = phase
+		_last_active_seat = active_seat
 	var is_my_turn = not is_spectator and seat_index >= 0 and seat_index == active_seat
 	var turn_badge = "Read-Only" if is_spectator else ("YOUR TURN" if is_my_turn else ("Select a Seat" if seat_index < 0 else "Waiting"))
 
@@ -171,12 +196,32 @@ func update_state(public_state, private_state):
 	_elektro_label.text = "-" if is_spectator else (str(private_state.get("elektro", 0)) if seat_index >= 0 else "0")
 
 	var stored = private_state.get("stored_resources", {}) if seat_index >= 0 else {}
-	_resources_label.text = "Stored Fuel -> Coal: " + str(stored.get("coal", 0)) + " | Oil: " + str(stored.get("oil", 0)) + " | Garbage: " + str(stored.get("garbage", 0)) + " | Uranium: " + str(stored.get("uranium", 0))
+	var deck_id = str(public_state.get("deck_id", "base_game"))
+	var preview = null
+	if phase == 5 and is_my_turn and seat_index >= 0:
+		var simulation_state = {
+			deck_id = deck_id,
+			end_game_triggered = bool(public_state.get("end_game_triggered", false)),
+			players = [private_state]
+		}
+		preview = BureaucracyRules.preview_power_plants(simulation_state, 0, _selected_plants)
+		_selected_plants = preview.fired_plants.duplicate()
+
+	if _storage_tokens_box != null:
+		for child in _storage_tokens_box.get_children():
+			child.queue_free()
+		if preview != null:
+			_storage_tokens_box.visible = true
+			_resources_label.visible = false
+			BureaucracyPanel.populate_resource_tokens(_storage_tokens_box, stored, preview.used_resources, {}, {}, 24)
+		else:
+			_storage_tokens_box.visible = false
+			_resources_label.visible = true
+			_resources_label.text = "Stored Fuel -> Coal: " + str(stored.get("coal", 0)) + " | Oil: " + str(stored.get("oil", 0)) + " | Garbage: " + str(stored.get("garbage", 0)) + " | Uranium: " + str(stored.get("uranium", 0))
 
 	for child in _plants_container.get_children():
 		child.queue_free()
 
-	var deck_id = str(public_state.get("deck_id", "base_game"))
 	var owned_plants = private_state.get("plants", []) if seat_index >= 0 else []
 	var plant_cards_by_num = {}
 	if owned_plants.is_empty():
@@ -185,14 +230,32 @@ func update_state(public_state, private_state):
 		_plants_container.add_child(empty_label)
 	else:
 		for plant_number in owned_plants:
-			var plant_def = VW.Database.get_plant(deck_id, int(plant_number))
+			var numeric_plant = int(plant_number)
+			var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
 			if plant_def != null:
-				var card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(128, 168))
-				plant_cards_by_num[int(plant_number)] = card_node
-				_plants_container.add_child(card_node)
+				if preview != null:
+					var is_selected = _selected_plants.has(numeric_plant)
+					var has_fuel = BureaucracyRules.can_power_plant_with_resources(plant_def, preview.remaining_resources)
+					var clickable = is_selected or has_fuel
+					var selectable_card = BureaucracyPanel.build_selectable_plant_card(plant_def, deck_id, is_selected, clickable, has_fuel, Vector2(120, 156))
+					if clickable:
+						selectable_card.pressed.connect(_on_phase_five_plant_toggled.bind(numeric_plant))
+					plant_cards_by_num[numeric_plant] = selectable_card
+					_plants_container.add_child(selectable_card)
+				else:
+					var card_node = VW.Assets.build_plant_card(plant_def, deck_id, Vector2(128, 168))
+					plant_cards_by_num[numeric_plant] = card_node
+					_plants_container.add_child(card_node)
 
-	_rebuild_phase_actions(public_state, private_state, is_my_turn)
+	_rebuild_phase_actions(public_state, private_state, is_my_turn, preview)
 	_apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num)
+
+func _on_phase_five_plant_toggled(plant_number):
+	if _selected_plants.has(plant_number):
+		_selected_plants.erase(plant_number)
+	else:
+		_selected_plants.append(plant_number)
+	update_state(_last_public_state, _last_private_state)
 
 func _apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num):
 	if is_spectator or seat_index < 0:
@@ -268,7 +331,7 @@ func _make_nominate_plant_card(deck_id, plant_number, clickable):
 		fallback_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
 	return fallback_button
 
-func _rebuild_phase_actions(public_state, private_state, is_my_turn):
+func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = null):
 	for child in _phase_actions_box.get_children():
 		child.queue_free()
 	_phase_hint_label.visible = false
@@ -359,6 +422,34 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn):
 		_phase_actions_box.add_child(done_build)
 		return
 	elif phase == 5:
-		var power_button = _make_action_button("Power Plants & Collect", 220, VW.Assets.get_icon_texture("power_bolt"), 16)
-		power_button.pressed.connect(func(): action_requested.emit("power_plants", {}))
+		var capped = int(preview.capped_powered) if preview != null else 0
+		var built = int(preview.built_cities) if preview != null else private_state.get("built_cities", []).size()
+		var payout = int(preview.payout) if preview != null else 0
+		var end_game = bool(public_state.get("end_game_triggered", false))
+		var payout_text = "Final Round (0 elektro)" if end_game else ("+" + str(payout) + " elektro")
+		_phase_hint_label.text = "Tap plants to power (" + str(capped) + " / " + str(built) + " cities) | Payout: " + payout_text
+		_phase_hint_label.visible = true
+
+		var clear_button = _make_action_button("Clear", 120, null, 15)
+		clear_button.disabled = _selected_plants.is_empty()
+		clear_button.pressed.connect(func():
+			_selected_plants.clear()
+			update_state(_last_public_state, _last_private_state)
+		)
+		_phase_actions_box.add_child(clear_button)
+
+		var power_button = _make_action_button("Power", 160, VW.Assets.get_icon_texture("power_bolt"), 16)
+		power_button.disabled = _selected_plants.is_empty()
+		power_button.pressed.connect(func():
+			var selected_copy = _selected_plants.duplicate()
+			_selected_plants.clear()
+			action_requested.emit("power_plants", { plants = selected_copy })
+		)
 		_phase_actions_box.add_child(power_button)
+
+		var pass_button = _make_action_button("Pass", 130, VW.Assets.get_icon_texture("action_pass"), 15)
+		pass_button.pressed.connect(func():
+			_selected_plants.clear()
+			action_requested.emit("pass_phase", {})
+		)
+		_phase_actions_box.add_child(pass_button)

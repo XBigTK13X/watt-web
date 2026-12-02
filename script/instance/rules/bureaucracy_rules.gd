@@ -97,46 +97,127 @@ static func _handle_power_plants(state, seat_index, parameters, engine):
 	engine._advance_reverse_or_forward_turn(state)
 	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
 
-static func _consume_fuel_for_plant_with_detail(player, plant):
+static func _resolve_plant_fuel(plant, available_resources):
+	if plant == null:
+		return { fired = false, used = {} }
 	if plant.is_ecological:
 		return { fired = true, used = {} }
 	var needed = int(plant.fuel_cost)
-	var stored = player.stored_resources
 	if plant.fuel_type == "hybrid_oil_coal":
-		var oil_avail = int(stored.get("oil", 0))
-		var coal_avail = int(stored.get("coal", 0))
-		if oil_avail + coal_avail < needed:
+		var oil_available = int(available_resources.get("oil", 0))
+		var coal_available = int(available_resources.get("coal", 0))
+		if oil_available + coal_available < needed:
 			return { fired = false, used = {} }
-		var use_oil = min(oil_avail, needed)
+		var use_oil = min(oil_available, needed)
 		var use_coal = needed - use_oil
-		stored["oil"] = oil_avail - use_oil
-		stored["coal"] = coal_avail - use_coal
-		var used_map = {}
+		var used_hybrid_coal = {}
 		if use_oil > 0:
-			used_map["oil"] = use_oil
+			used_hybrid_coal["oil"] = use_oil
 		if use_coal > 0:
-			used_map["coal"] = use_coal
-		return { fired = true, used = used_map }
+			used_hybrid_coal["coal"] = use_coal
+		return { fired = true, used = used_hybrid_coal }
 	if plant.fuel_type == "hybrid_oil_garbage":
-		var oil_avail = int(stored.get("oil", 0))
-		var garbage_avail = int(stored.get("garbage", 0))
-		if oil_avail + garbage_avail < needed:
+		var oil_available = int(available_resources.get("oil", 0))
+		var garbage_available = int(available_resources.get("garbage", 0))
+		if oil_available + garbage_available < needed:
 			return { fired = false, used = {} }
-		var use_oil = min(oil_avail, needed)
+		var use_oil = min(oil_available, needed)
 		var use_garbage = needed - use_oil
-		stored["oil"] = oil_avail - use_oil
-		stored["garbage"] = garbage_avail - use_garbage
-		var used_map = {}
+		var used_hybrid_garbage = {}
 		if use_oil > 0:
-			used_map["oil"] = use_oil
+			used_hybrid_garbage["oil"] = use_oil
 		if use_garbage > 0:
-			used_map["garbage"] = use_garbage
-		return { fired = true, used = used_map }
-	var avail = int(stored.get(plant.fuel_type, 0))
-	if avail < needed:
+			used_hybrid_garbage["garbage"] = use_garbage
+		return { fired = true, used = used_hybrid_garbage }
+	var fuel_available = int(available_resources.get(plant.fuel_type, 0))
+	if fuel_available < needed:
 		return { fired = false, used = {} }
-	stored[plant.fuel_type] = avail - needed
 	return { fired = true, used = { str(plant.fuel_type): needed } }
+
+static func can_power_plant_with_resources(plant, available_resources):
+	return bool(_resolve_plant_fuel(plant, available_resources).fired)
+
+static func preview_power_plants(state, seat_index, selected_plants):
+	var players = state.get("players", [])
+	if seat_index < 0 or seat_index >= players.size():
+		return {
+			fired_plants = [],
+			used_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+			remaining_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+			powered_cities_raw = 0,
+			capped_powered = 0,
+			built_cities = 0,
+			payout = 0
+		}
+	var player = players[seat_index]
+	var stored = player.get("stored_resources", {})
+	var remaining = {
+		coal = int(stored.get("coal", 0)),
+		oil = int(stored.get("oil", 0)),
+		garbage = int(stored.get("garbage", 0)),
+		uranium = int(stored.get("uranium", 0))
+	}
+	var used_total = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	var fired_plants = []
+	var powered_cities_raw = 0
+	var owned_plants = player.get("plants", [])
+	var deck_id = str(state.get("deck_id", "base_game"))
+	for plant_number in selected_plants:
+		var numeric_plant = int(plant_number)
+		if not owned_plants.has(numeric_plant) or fired_plants.has(numeric_plant):
+			continue
+		var plant = VW.Database.get_plant(deck_id, numeric_plant)
+		var resolved = _resolve_plant_fuel(plant, remaining)
+		if bool(resolved.fired):
+			fired_plants.append(numeric_plant)
+			powered_cities_raw += int(plant.cities_powered)
+			for fuel_key in resolved.used.keys():
+				var amount = int(resolved.used[fuel_key])
+				remaining[fuel_key] = int(remaining.get(fuel_key, 0)) - amount
+				used_total[fuel_key] = int(used_total.get(fuel_key, 0)) + amount
+	var built_cities_count = player.get("built_cities", []).size()
+	var capped_powered = min(powered_cities_raw, built_cities_count)
+	var payout = 0
+	if not bool(state.get("end_game_triggered", false)) and not fired_plants.is_empty():
+		var has_income_bonus = str(player.get("control_mode", "")) == "automa_robots" and RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_INCOME_PLUS_1)
+		var bonus = 1 if has_income_bonus else 0
+		var payout_index = clamp(capped_powered + bonus, 0, BUREAUCRACY_PAYOUTS.size() - 1)
+		payout = BUREAUCRACY_PAYOUTS[payout_index]
+	return {
+		fired_plants = fired_plants,
+		used_resources = used_total,
+		remaining_resources = remaining,
+		powered_cities_raw = powered_cities_raw,
+		capped_powered = capped_powered,
+		built_cities = built_cities_count,
+		payout = payout
+	}
+
+static func _handle_pass_bureaucracy(state, seat_index, engine):
+	var player = state.players[seat_index]
+	player["last_powered_cities"] = 0
+	var before_elektro = int(player.elektro)
+	var payout = 0 if bool(state.get("end_game_triggered", false)) else BUREAUCRACY_PAYOUTS[0]
+	player.elektro += payout
+	var summary_text = "Passed Phase 5" + (" (end game)" if bool(state.get("end_game_triggered", false)) else " (+" + str(payout) + " elektro)")
+	var detail_text = "Passed Bureaucracy; Powered 0 cities; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro"
+	engine.record_history(state, seat_index, summary_text, detail_text, "pass_phase", {
+		powered_plants = [],
+		powered_cities = 0,
+		elektro_delta = payout,
+		resources_delta = {}
+	})
+	engine._advance_reverse_or_forward_turn(state)
+	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
+
+static func _consume_fuel_for_plant_with_detail(player, plant):
+	var stored = player.stored_resources
+	var resolved = _resolve_plant_fuel(plant, stored)
+	if not bool(resolved.fired):
+		return { fired = false, used = {} }
+	for fuel_key in resolved.used.keys():
+		stored[fuel_key] = int(stored.get(fuel_key, 0)) - int(resolved.used[fuel_key])
+	return resolved
 
 static func _consume_fuel_for_plant(player, plant):
 	return bool(_consume_fuel_for_plant_with_detail(player, plant).fired)
