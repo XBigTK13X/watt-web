@@ -181,8 +181,12 @@ func _update_responsive_layout():
 			row_entry.delete_button.custom_minimum_size = Vector2(0 if is_portrait else 96, 40)
 
 func _refresh_games_list():
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var had_focus_in_list = current_focus != null and is_instance_valid(current_focus) and (_games_list == current_focus or _games_list.is_ancestor_of(current_focus))
 	_game_rows.clear()
 	for child in _games_list.get_children():
+		_games_list.remove_child(child)
 		child.queue_free()
 	var saved_games = VW.GameLibrary.list_saved_games()
 	if saved_games.is_empty():
@@ -190,6 +194,8 @@ func _refresh_games_list():
 		empty_label.text = "No stored games yet. Click 'New Match' to start."
 		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_games_list.add_child(empty_label)
+		if had_focus_in_list and not _menu_buttons.is_empty():
+			_menu_buttons[0].call_deferred("grab_focus")
 		return
 	var is_portrait = VW.is_portrait()
 	for game_entry in saved_games:
@@ -241,6 +247,9 @@ func _refresh_games_list():
 			resume_button = resume_button,
 			delete_button = delete_button
 		})
+	if had_focus_in_list:
+		var fallback = _menu_buttons[0] if not _menu_buttons.is_empty() else null
+		VW.Chrome.ensure_valid_focus(_games_list, fallback)
 
 func _on_resume_pressed(game_id):
 	if VW.GameLibrary.resume_game(game_id) != null:
@@ -259,11 +268,27 @@ func _on_delete_pressed(game_id, game_title = "Match"):
 		_refresh_games_list()
 		if is_instance_valid(dialog):
 			dialog.queue_free()
+		var fallback = _menu_buttons[0] if not _menu_buttons.is_empty() else null
+		VW.Chrome.ensure_valid_focus(self, fallback)
 	)
 	dialog.canceled.connect(func():
 		if is_instance_valid(dialog):
 			dialog.queue_free()
+		var fallback = _menu_buttons[0] if not _menu_buttons.is_empty() else null
+		VW.Chrome.ensure_valid_focus(self, fallback)
+	)
+	dialog.window_input.connect(func(event):
+		if event.is_action_pressed("ui_cancel") and not event.is_echo():
+			dialog.get_viewport().set_input_as_handled()
+			dialog.canceled.emit()
 	)
 	add_child(dialog)
 	_delete_dialog = dialog
 	dialog.popup_centered()
+	var cancel_btn = dialog.get_cancel_button()
+	if cancel_btn != null:
+		VW.Chrome.attach_focus_ring(cancel_btn)
+		cancel_btn.call_deferred("grab_focus")
+	var ok_btn = dialog.get_ok_button()
+	if ok_btn != null:
+		VW.Chrome.attach_focus_ring(ok_btn)

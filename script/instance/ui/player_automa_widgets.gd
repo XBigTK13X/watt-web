@@ -170,6 +170,7 @@ static func show_end_game_modal(parent_node, game_state):
 		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 	)
 	layout.add_child(menu_button)
+	menu_button.call_deferred("grab_focus")
 
 static func _allocate_resources_to_plants(player, deck_id):
 	var allocations = {}

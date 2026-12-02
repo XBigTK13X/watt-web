@@ -37,6 +37,7 @@ var _last_public_state = {}
 var _last_action_seq = -1
 var _was_my_turn = false
 var _was_backgrounded = false
+var _active_view_index = 0
 
 func _ready():
 	VW.set_layout_policy(VW.LayoutPolicy.CLIENT_RESPONSIVE)
@@ -247,14 +248,31 @@ func _update_responsive_layout():
 	if _exit_button != null and is_instance_valid(_exit_button):
 		_exit_button.custom_minimum_size = Vector2(90 if is_portrait else 120, 48)
 
+func _unhandled_input(event):
+	if event.is_action_pressed("next_panel"):
+		_switch_view((_active_view_index + 1) % 6)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("previous_panel"):
+		_switch_view((_active_view_index - 1 + 6) % 6)
+		get_viewport().set_input_as_handled()
+
 func _switch_view(view_index):
+	_active_view_index = clampi(int(view_index), 0, 5)
 	var views = [_dashboard_view, _map_view, _plant_market_panel, _resource_market_panel, _player_strip, _log_view]
 	var tab_buttons = [_dashboard_tab_button, _map_tab_button, _plants_tab_button, _resources_tab_button, _players_tab_button, _log_tab_button]
 	for idx in range(views.size()):
 		if views[idx] != null and is_instance_valid(views[idx]):
-			views[idx].visible = (idx == view_index)
+			views[idx].visible = (idx == _active_view_index)
 		if tab_buttons[idx] != null and is_instance_valid(tab_buttons[idx]):
-			tab_buttons[idx].modulate = Color(1.0, 1.0, 1.0) if idx == view_index else Color(0.68, 0.72, 0.78)
+			tab_buttons[idx].modulate = Color(1.0, 1.0, 1.0) if idx == _active_view_index else Color(0.68, 0.72, 0.78)
+	var active_view = views[_active_view_index]
+	var focused = false
+	if active_view != null and is_instance_valid(active_view) and active_view.has_method("focus_default_control"):
+		var focus_result = active_view.focus_default_control()
+		focused = focus_result if typeof(focus_result) == TYPE_BOOL else (focus_result != null)
+	if not focused:
+		var fallback_tab = tab_buttons[_active_view_index]
+		VW.Chrome.ensure_valid_focus(active_view, fallback_tab)
 
 func _build_merged_client_state(public_state, private_state):
 	var merged = public_state.duplicate(true)

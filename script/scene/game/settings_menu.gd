@@ -86,23 +86,28 @@ func _on_reset_bindings_pressed():
 	_gamepad_binds = VW.Settings.get_gamepad_binds()
 	_refresh_binding_buttons()
 
+func _cancel_listening():
+	_restore_listening_button_text()
+	_listening_action = null
+	_listening_mode = ""
+
 func _input(event):
 	if _listening_action == null:
 		return
 	if _listening_mode == "gamepad":
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-			_restore_listening_button_text()
-			_listening_action = null
-			_listening_mode = ""
+			_cancel_listening()
 			get_viewport().set_input_as_handled()
 			return
 		if event is InputEventJoypadButton and event.pressed:
+			if event.button_index == JOY_BUTTON_START or event.button_index == JOY_BUTTON_BACK:
+				_cancel_listening()
+				get_viewport().set_input_as_handled()
+				return
 			_gamepad_binds[_listening_action] = event.button_index
 			VW.Settings.change("gamepad_controls", _listening_action, int(event.button_index))
 			VW.Settings.apply_keybinds()
-			_restore_listening_button_text()
-			_listening_action = null
-			_listening_mode = ""
+			_cancel_listening()
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -110,10 +115,15 @@ func _input(event):
 			_keybinds[_listening_action] = event.keycode
 			VW.Settings.change("controls", _listening_action, int(event.keycode))
 			VW.Settings.apply_keybinds()
-		_restore_listening_button_text()
-		_listening_action = null
-		_listening_mode = ""
+		_cancel_listening()
 		get_viewport().set_input_as_handled()
+
+func _unhandled_input(event):
+	if _listening_action != null:
+		return
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 
 func _ready():
 	VW.Chrome.add_backdrop(self)

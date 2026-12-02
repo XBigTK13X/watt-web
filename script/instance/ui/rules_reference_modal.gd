@@ -17,14 +17,20 @@ var _log_container = null
 var _rules_label = null
 var _filter_buttons = {}
 var _embedded = false
+var _previous_focus = null
+var _close_button = null
 
 static func open_modal(parent_node, game_state, viewer_seat = -1):
 	var modal = new()
 	modal.set_anchors_preset(Control.PRESET_FULL_RECT)
 	modal.color = Color(0.02, 0.03, 0.05, 0.80)
+	modal.mouse_filter = Control.MOUSE_FILTER_STOP
+	var viewport = parent_node.get_viewport()
+	modal._previous_focus = viewport.gui_get_focus_owner() if viewport != null else null
 	parent_node.add_child(modal)
 	modal._viewer_seat = int(viewer_seat)
 	modal._build(game_state)
+	modal.focus_default_control()
 	return modal
 
 static func create_embedded_panel(game_state, viewer_seat = -1):
@@ -126,9 +132,41 @@ func _build(game_state):
 	_render_log_entries()
 
 	if not _embedded:
-		var close_button = VW.Chrome.styled_button("Close", 15)
-		close_button.pressed.connect(func(): queue_free())
-		layout.add_child(close_button)
+		_close_button = VW.Chrome.styled_button("Close", 15)
+		_close_button.pressed.connect(close_modal)
+		layout.add_child(_close_button)
+		var viewport = get_viewport()
+		if viewport != null:
+			var focus_trap = func(focused_node):
+				if is_instance_valid(self) and is_visible_in_tree() and focused_node != null and not is_ancestor_of(focused_node) and focused_node != self:
+					focus_default_control()
+			viewport.gui_focus_changed.connect(focus_trap)
+			tree_exited.connect(func():
+				if is_instance_valid(viewport) and viewport.gui_focus_changed.is_connected(focus_trap):
+					viewport.gui_focus_changed.disconnect(focus_trap)
+			)
+
+func focus_default_control():
+	if not _embedded and _close_button != null and is_instance_valid(_close_button):
+		_close_button.call_deferred("grab_focus")
+		return true
+	var active_btn = _filter_buttons.get(_active_filter, null)
+	if active_btn != null and is_instance_valid(active_btn):
+		active_btn.call_deferred("grab_focus")
+		return true
+	return false
+
+func close_modal():
+	if _previous_focus != null and is_instance_valid(_previous_focus) and _previous_focus is Control and _previous_focus.is_visible_in_tree():
+		_previous_focus.call_deferred("grab_focus")
+	queue_free()
+
+func _input(event):
+	if _embedded or not is_visible_in_tree():
+		return
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		close_modal()
 
 func _refresh_rules_summary():
 	if _rules_label == null or not is_instance_valid(_rules_label):

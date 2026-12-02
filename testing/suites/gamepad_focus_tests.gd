@@ -1,0 +1,192 @@
+extends RefCounted
+
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+
+func run(runner):
+	await _test_chrome_focus_helpers_and_line_edit(runner)
+	await _test_settings_menu_focus_and_cancel(runner)
+	await _test_main_menu_saved_game_focus(runner)
+	await _test_match_setup_line_edit_and_region_cancel(runner)
+	await _test_host_board_tabs_and_panels(runner)
+
+func _press_ui_action(root_node, action_name):
+	var event = InputEventAction.new()
+	event.action = action_name
+	event.pressed = true
+	Input.parse_input_event(event)
+	root_node.get_viewport().push_input(event)
+	var release = InputEventAction.new()
+	release.action = action_name
+	release.pressed = false
+	Input.parse_input_event(release)
+	root_node.get_viewport().push_input(release)
+
+func _wait_frames(root_node, count = 2):
+	for _step in range(count):
+		await root_node.get_tree().process_frame
+
+func _test_chrome_focus_helpers_and_line_edit(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var scroll = ScrollContainer.new()
+	VW.Chrome.configure_scroll_container(scroll, false, true)
+	runner.assert_true(scroll.follow_focus, "configure_scroll_container enables follow_focus")
+
+	var btn = VW.Chrome.styled_button("Test", 14)
+	VW.Chrome.pass_drag_to_scroll(btn)
+	runner.assert_true(btn.focus_mode == Control.FOCUS_ALL, "pass_drag_to_scroll preserves FOCUS_ALL")
+	runner.assert_true(btn.mouse_filter == Control.MOUSE_FILTER_PASS, "pass_drag_to_scroll sets MOUSE_FILTER_PASS")
+	scroll.free()
+	btn.free()
+
+func _test_settings_menu_focus_and_cancel(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var SettingsMenu = load("res://script/scene/game/settings_menu.gd")
+	var menu = SettingsMenu.new()
+	runner.get_tree().root.add_child(menu)
+	await _wait_frames(runner, 3)
+
+	var reached_binding = false
+	for _step in range(18):
+		var focus_owner = runner.get_viewport().gui_get_focus_owner()
+		if focus_owner != null and (menu._keybind_buttons.values().has(focus_owner) or menu._gamepad_buttons.values().has(focus_owner)):
+			reached_binding = true
+			break
+		_press_ui_action(runner, "ui_down")
+		await _wait_frames(runner, 1)
+	runner.assert_true(reached_binding, "SETTINGS_MENU ui_down traverses into keybind/gamepad binding buttons")
+
+	var all_bindings_focusable = true
+	for key_btn in menu._keybind_buttons.values():
+		if key_btn.focus_mode != Control.FOCUS_ALL:
+			all_bindings_focusable = false
+	for pad_btn in menu._gamepad_buttons.values():
+		if pad_btn.focus_mode != Control.FOCUS_ALL:
+			all_bindings_focusable = false
+	runner.assert_true(all_bindings_focusable, "SETTINGS_MENU all keyboard and gamepad binding buttons have FOCUS_ALL")
+
+	menu.queue_free()
+	await _wait_frames(runner, 2)
+
+func _test_main_menu_saved_game_focus(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var MainMenu = load("res://script/scene/game/main_menu.gd")
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "human" },
+			{ player_name = "Bob", color = "blue", control_mode = "human" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	VW.GameLibrary.suspend_active_game()
+	var menu = MainMenu.new()
+	runner.get_tree().root.add_child(menu)
+	await _wait_frames(runner, 3)
+
+	runner.assert_true(menu._game_rows.size() > 0, "MAIN_MENU lists saved game row")
+	if menu._game_rows.size() > 0:
+		var row = menu._game_rows[0]
+		runner.assert_true(row.resume_button.focus_mode == Control.FOCUS_ALL, "MAIN_MENU saved game Resume button has FOCUS_ALL")
+		runner.assert_true(row.delete_button.focus_mode == Control.FOCUS_ALL, "MAIN_MENU saved game Delete button has FOCUS_ALL")
+
+	menu.queue_free()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _test_match_setup_line_edit_and_region_cancel(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var MatchSetup = load("res://script/scene/game/match_setup.gd")
+	var setup = MatchSetup.new()
+	runner.get_tree().root.add_child(setup)
+	await _wait_frames(runner, 3)
+
+	runner.assert_true(setup._seat_rows.size() > 0, "MATCH_SETUP builds seat rows")
+	if setup._seat_rows.size() > 0:
+		var name_input = setup._seat_rows[0].name_input
+		name_input.grab_focus()
+		await _wait_frames(runner, 2)
+		runner.assert_true(not name_input.is_editing(), "MATCH_SETUP LineEdit does not auto-enter edit() in gamepad mode")
+		_press_ui_action(runner, "ui_right")
+		await _wait_frames(runner, 2)
+		var after_right = runner.get_viewport().gui_get_focus_owner()
+		runner.assert_true(after_right != name_input, "MATCH_SETUP LineEdit allows ui_right traversal out when not editing")
+
+	setup._open_region_picker("germany", 2)
+	await _wait_frames(runner, 2)
+	runner.assert_true(setup._region_picker_box.visible, "MATCH_SETUP opens region picker")
+	_press_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._region_picker_box.visible and setup._setup_box.visible, "MATCH_SETUP ui_cancel steps back from Region Picker to Setup")
+
+	setup.queue_free()
+	await _wait_frames(runner, 2)
+
+func _test_host_board_tabs_and_panels(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "human" },
+			{ player_name = "Bob", color = "blue", control_mode = "human" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	runner.get_tree().root.add_child(board)
+	await _wait_frames(runner, 3)
+
+	var all_tabs_valid_focus = true
+	for _tab_step in range(board._tab_container.get_tab_count()):
+		_press_ui_action(runner, "next_panel")
+		await _wait_frames(runner, 2)
+		var owner = runner.get_viewport().gui_get_focus_owner()
+		if owner == null or not is_instance_valid(owner) or not owner.is_visible_in_tree():
+			all_tabs_valid_focus = false
+	runner.assert_true(all_tabs_valid_focus, "HOST_BOARD switching tabs with next_panel never leaves focus null or hidden")
+
+	board._tab_container.current_tab = 1
+	await _wait_frames(runner, 2)
+	var clickable_cards_focusable = true
+	for card_num in state.get("actual_market", []):
+		var card_node = board._plant_market_panel._plant_cards.get(int(card_num), null)
+		if card_node != null and not card_node.disabled and card_node.focus_mode != Control.FOCUS_ALL:
+			clickable_cards_focusable = false
+	runner.assert_true(clickable_cards_focusable, "PlantMarketPanel clickable actual market cards have FOCUS_ALL")
+
+	state.phase = 3
+	var active_seat = GameEngine.active_seat(state)
+	state.players[active_seat].plants = [3]
+	board._resource_market_panel.set_state(state)
+	await _wait_frames(runner, 2)
+	var oil_btn = board._resource_market_panel._track_grid.find_child("row_button_oil", true, false)
+	var uranium_btn = board._resource_market_panel._track_grid.find_child("row_button_uranium", true, false)
+	runner.assert_true(oil_btn != null and oil_btn.focus_mode == Control.FOCUS_ALL, "ResourceMarketPanel enabled row button has FOCUS_ALL")
+	runner.assert_true(uranium_btn != null and uranium_btn.focus_mode == Control.FOCUS_NONE, "ResourceMarketPanel disabled row button has FOCUS_NONE")
+
+	state.phase = 4
+	board._tab_container.current_tab = 0
+	board._map_view.set_state(VW.Database.get_map("germany"), state)
+	board._map_view._toggle_city_list_panel()
+	await _wait_frames(runner, 2)
+	runner.assert_true(board._map_view._canvas.focus_mode == Control.FOCUS_NONE, "MapCanvasView root has FOCUS_NONE")
+	var city_list_focusable = board._map_view._city_list_box.get_child_count() > 0
+	for child in board._map_view._city_list_box.get_children():
+		if child.focus_mode != Control.FOCUS_ALL:
+			city_list_focusable = false
+	runner.assert_true(city_list_focusable, "MapBoardView City List entries have FOCUS_ALL")
+
+	var disabled_plaque_ok = true
+	for city_btn in board._map_view._city_buttons.values():
+		if city_btn.disabled and city_btn.focus_mode != Control.FOCUS_NONE:
+			disabled_plaque_ok = false
+	runner.assert_true(disabled_plaque_ok, "MapBoardView disabled city plaques have FOCUS_NONE")
+
+	board.queue_free()
+	VW.GameLibrary.suspend_active_game()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)

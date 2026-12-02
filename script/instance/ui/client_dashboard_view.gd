@@ -256,12 +256,14 @@ func _make_nominate_plant_card(deck_id, plant_number, clickable):
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.55)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 		VW.Chrome.attach_focus_ring(texture_button)
+		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		VW.Chrome.pass_drag_to_scroll(texture_button)
 		if clickable:
 			texture_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
 		return texture_button
 	var fallback_button = _make_action_button("Nominate #" + str(plant_number), 152, null, 15)
 	fallback_button.disabled = not clickable
+	fallback_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 	if clickable:
 		fallback_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
 	return fallback_button

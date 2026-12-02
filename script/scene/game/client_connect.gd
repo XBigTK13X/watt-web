@@ -85,7 +85,7 @@ func _build_gui():
 	var scroll_container = ScrollContainer.new()
 	scroll_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll_container.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	VW.Chrome.configure_scroll_container(scroll_container, false, true)
 	_root_margin.add_child(scroll_container)
 
 	var root_box = VBoxContainer.new()
@@ -207,13 +207,7 @@ func _build_gui():
 
 	var disconnect_button = VW.Chrome.styled_button("Disconnect", 14)
 	disconnect_button.custom_minimum_size = Vector2(118, 42)
-	disconnect_button.pressed.connect(func():
-		VW.Network.stop_network()
-		_connection_panel.visible = true
-		_seat_selection_panel.visible = false
-		_update_reconnect_button()
-		_feedback_label.text = "Disconnected. Enter a Host IP or scan LAN to connect."
-	)
+	disconnect_button.pressed.connect(_disconnect_to_connection_panel)
 	seat_header_row.add_child(disconnect_button)
 
 	_seat_buttons_row = HFlowContainer.new()
@@ -259,11 +253,31 @@ func _enter_client_screen():
 	_navigating_to_client = true
 	VW.Scenes.goto(VW.Scenes.CLIENT_SCREEN)
 
+func _disconnect_to_connection_panel():
+	VW.Network.stop_network()
+	_connection_panel.visible = true
+	_seat_selection_panel.visible = false
+	_update_reconnect_button()
+	_feedback_label.text = "Disconnected. Enter a Host IP or scan LAN to connect."
+	VW.Chrome.ensure_valid_focus(_connection_panel, _host_ip_input)
+
+func _unhandled_input(event):
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		if _seat_selection_panel != null and _seat_selection_panel.visible:
+			_disconnect_to_connection_panel()
+		else:
+			if VW.Network != null:
+				VW.Network.stop_lan_discovery()
+				VW.Network.stop_network()
+			VW.Scenes.goto(VW.Scenes.MAIN_MENU)
+
 func _on_connected():
 	_connection_panel.visible = false
 	_seat_selection_panel.visible = true
 	_rebuild_seat_buttons([])
 	_feedback_label.text = "Connected to host. Waiting for seat roster..."
+	VW.Chrome.ensure_valid_focus(_seat_buttons_row, _seat_selection_panel)
 
 func _on_disconnected():
 	_connection_panel.visible = true
@@ -273,9 +287,11 @@ func _on_disconnected():
 		_feedback_label.text = "Disconnected from host. Tap Reconnect or choose another host."
 	else:
 		_feedback_label.text = "Disconnected from host."
+	VW.Chrome.ensure_valid_focus(_connection_panel, _host_ip_input)
 
 func _rebuild_seat_buttons(seats):
 	for child in _seat_buttons_row.get_children():
+		_seat_buttons_row.remove_child(child)
 		child.queue_free()
 	for seat in seats:
 		var seat_index = int(seat.get("seat_index", -1))
@@ -288,6 +304,7 @@ func _rebuild_seat_buttons(seats):
 		var seat_button = VW.Chrome.styled_button(player_name + label_suffix, 15)
 		seat_button.custom_minimum_size = Vector2(220 if VW.is_portrait() else 260, 52)
 		seat_button.disabled = not available
+		seat_button.focus_mode = Control.FOCUS_ALL if available else Control.FOCUS_NONE
 		if available:
 			seat_button.pressed.connect(func():
 				VW.Network.claim_seat(seat_index)
@@ -301,6 +318,8 @@ func _rebuild_seat_buttons(seats):
 		_feedback_label.text = "Joining as spectator..."
 	)
 	_seat_buttons_row.add_child(spectator_button)
+	if _seat_selection_panel != null and _seat_selection_panel.visible:
+		VW.Chrome.ensure_valid_focus(_seat_buttons_row, spectator_button)
 
 func _on_seat_roster_received(seats, assigned_seat, host_title):
 	if assigned_seat == NetworkProtocol.SPECTATOR_SEAT_INDEX or assigned_seat >= 0:

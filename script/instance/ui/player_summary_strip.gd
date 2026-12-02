@@ -35,6 +35,15 @@ func _ready():
 	tab_bar.max_tab_width = 0
 	tab_bar.focus_mode = Control.FOCUS_ALL
 	tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
+	tab_bar.gui_input.connect(func(event):
+		if event.is_action_pressed("ui_down") and not event.is_echo():
+			var current_page = _player_tabs.get_current_tab_control()
+			if current_page != null:
+				var target = _find_first_focusable(current_page)
+				if target != null:
+					target.grab_focus()
+					tab_bar.accept_event()
+	)
 	_player_tabs.add_theme_constant_override("icon_max_width", 20)
 	tab_bar.add_theme_constant_override("icon_max_width", 20)
 	add_child(_player_tabs)
@@ -59,18 +68,6 @@ func _find_first_focusable(node):
 			return nested
 	return null
 
-func _unhandled_input(event):
-	if not is_visible_in_tree() or _player_tabs == null:
-		return
-	var tab_bar = _player_tabs.get_tab_bar()
-	if tab_bar != null and tab_bar.has_focus() and event.is_action_pressed("ui_down"):
-		var current_page = _player_tabs.get_current_tab_control()
-		if current_page != null:
-			var target = _find_first_focusable(current_page)
-			if target != null:
-				target.grab_focus()
-				get_viewport().set_input_as_handled()
-
 func _update_responsive_layout():
 	var is_portrait = VW.is_portrait()
 	for row_box in _responsive_rows:
@@ -92,6 +89,9 @@ func _on_player_tab_changed(tab_index):
 			_selected_seat_index = int(tab_control.get_meta("seat_index"))
 
 func set_state(game_state):
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var had_focus_inside = current_focus != null and is_instance_valid(current_focus) and (self == current_focus or is_ancestor_of(current_focus))
 	_responsive_rows.clear()
 	_plants_panels.clear()
 	_robot_panels.clear()
@@ -370,6 +370,8 @@ func set_state(game_state):
 	if _player_tabs.get_tab_count() > 0:
 		_player_tabs.current_tab = clamp(restore_tab_index, 0, _player_tabs.get_tab_count() - 1)
 	_apply_player_feedback(game_state)
+	if had_focus_inside and is_visible_in_tree():
+		VW.Chrome.ensure_valid_focus(self, _player_tabs.get_tab_bar())
 
 func _apply_player_feedback(game_state):
 	if game_state == null:

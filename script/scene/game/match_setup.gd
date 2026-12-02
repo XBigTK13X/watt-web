@@ -344,7 +344,12 @@ func _rebuild_seat_rows():
 			if frida_seen > 2:
 				_row_modes[seat_index] = SeatRegistry.CONTROL_HUMAN
 
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var had_focus_in_seats = current_focus != null and is_instance_valid(current_focus) and (_seats_container == current_focus or _seats_container.is_ancestor_of(current_focus))
+
 	for child in _seats_container.get_children():
+		_seats_container.remove_child(child)
 		child.queue_free()
 	_seat_rows.clear()
 	if _feedback_label != null:
@@ -415,6 +420,8 @@ func _rebuild_seat_rows():
 		})
 
 	_sync_radio_states()
+	if had_focus_in_seats:
+		VW.Chrome.ensure_valid_focus(_seats_container, _seats_option)
 
 func _on_start_match():
 	var map_id = str(_map_option.get_item_metadata(_map_option.selected))
@@ -500,10 +507,7 @@ func _build_region_picker_ui():
 	_region_picker_box.add_child(picker_buttons)
 
 	var back_button = VW.Chrome.styled_button("Back")
-	back_button.pressed.connect(func():
-		_region_picker_box.visible = false
-		_setup_box.visible = true
-	)
+	back_button.pressed.connect(_close_region_picker)
 	picker_buttons.add_child(back_button)
 
 	_launch_match_button = VW.Chrome.styled_button("Launch Match")
@@ -521,7 +525,9 @@ func _open_region_picker(map_id, seat_count):
 	_chosen_regions.clear()
 	_region_picker_title.text = "Select " + str(_required_region_count) + " Contiguous Regions (" + (map_def.display_name if map_def != null else map_id) + ")"
 	for child in _region_buttons_flow.get_children():
+		_region_buttons_flow.remove_child(child)
 		child.queue_free()
+	var first_region_button = null
 	if map_def != null:
 		var region_keys = map_def.regions.keys()
 		region_keys.sort()
@@ -551,9 +557,29 @@ func _open_region_picker(map_id, seat_count):
 			)
 			_apply_segment_visual(btn, false)
 			_region_buttons_flow.add_child(btn)
+			if first_region_button == null:
+				first_region_button = btn
 	_refresh_region_picker_status(map_def)
 	_setup_box.visible = false
 	_region_picker_box.visible = true
+	if first_region_button != null:
+		first_region_button.call_deferred("grab_focus")
+	else:
+		VW.Chrome.ensure_valid_focus(_region_picker_box, _launch_match_button)
+
+func _close_region_picker():
+	_region_picker_box.visible = false
+	_setup_box.visible = true
+	if _start_button != null and is_instance_valid(_start_button):
+		_start_button.call_deferred("grab_focus")
+
+func _unhandled_input(event):
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		if _region_picker_box != null and _region_picker_box.visible:
+			_close_region_picker()
+		else:
+			VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 
 func _refresh_region_picker_status(map_def):
 	var count_ok = _chosen_regions.size() == _required_region_count

@@ -151,7 +151,7 @@ func _unhandled_input(event):
 	if event.is_action_pressed("quick_bid") and _purchase_button != null and not _purchase_button.disabled:
 		_on_purchase_pressed()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pass_action") and _pass_button != null and not _pass_button.disabled:
+	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel") and _pass_button != null and not _pass_button.disabled:
 		_on_pass_pressed()
 		get_viewport().set_input_as_handled()
 
@@ -162,11 +162,16 @@ func set_read_only(read_only):
 	_read_only = bool(read_only)
 
 func set_state(game_state):
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var had_focus_inside = current_focus != null and is_instance_valid(current_focus) and (self == current_focus or is_ancestor_of(current_focus))
 	_current_game_state = game_state
 	_reset_cart()
 	_rebuild_market_grid()
 	_refresh_cart_ui()
 	_apply_resource_feedback(game_state)
+	if had_focus_inside and is_visible_in_tree():
+		VW.Chrome.ensure_valid_focus(self, _pass_button)
 
 func _reset_cart():
 	for resource_type in RESOURCE_TYPES:
@@ -174,10 +179,19 @@ func _reset_cart():
 	_warning_text = ""
 
 func _rebuild_market_grid():
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var focused_name = current_focus.name if current_focus != null and is_instance_valid(current_focus) and _track_grid.is_ancestor_of(current_focus) else ""
 	var row_enabled = {}
 	for resource_type in RESOURCE_TYPES:
 		row_enabled[resource_type] = _can_add_resource(resource_type)
 	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled)
+	if focused_name != "":
+		var restored = _track_grid.find_child(focused_name, true, false)
+		if VW.Chrome.is_control_focusable(restored):
+			restored.call_deferred("grab_focus")
+		else:
+			VW.Chrome.ensure_valid_focus(self, _purchase_button)
 
 func _can_add_resource(resource_type):
 	if _current_game_state == null:

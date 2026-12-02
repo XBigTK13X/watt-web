@@ -21,7 +21,7 @@ var _last_feedback_seq = -1
 
 func _ready():
 	clip_contents = true
-	focus_mode = Control.FOCUS_ALL
+	focus_mode = Control.FOCUS_NONE
 
 	_backdrop_rect = ColorRect.new()
 	_backdrop_rect.show_behind_parent = true

@@ -212,7 +212,7 @@ func _unhandled_input(event):
 				_add_ante(1)
 			_commit_ante_bid()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("pass_action"):
+		elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel"):
 			auction_passed.emit()
 			get_viewport().set_input_as_handled()
 		return
@@ -388,9 +388,15 @@ func set_state(game_state):
 
 	_step_label.text = "Step " + str(step) + (" (6-card market)" if step == 3 else "")
 
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var had_focus_inside = current_focus != null and is_instance_valid(current_focus) and (self == current_focus or is_ancestor_of(current_focus))
+
 	for child in _actual_row.get_children():
+		_actual_row.remove_child(child)
 		child.queue_free()
 	for child in _futures_row.get_children():
+		_futures_row.remove_child(child)
 		child.queue_free()
 	_plant_cards.clear()
 
@@ -431,6 +437,9 @@ func set_state(game_state):
 		_is_local_turn = is_local_turn
 		_refresh_bid_controls()
 	_apply_plant_market_feedback(game_state)
+	if had_focus_inside and is_visible_in_tree():
+		if not focus_default_control():
+			VW.Chrome.ensure_valid_focus(self)
 
 func _apply_plant_market_feedback(game_state):
 	var current_plants = []
@@ -484,11 +493,19 @@ func _commit_ante_bid():
 func _refresh_bid_controls():
 	var new_price = _current_bid_base + _pending_ante
 	_pending_bid_label.text = "Ante: +" + str(_pending_ante) + " | New Price: " + str(new_price) + " Elektro"
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
 	_bid_plus_five_button.disabled = not _is_local_turn or _active_player_elektro < new_price + 5
 	_bid_plus_one_button.disabled = not _is_local_turn or _active_player_elektro < new_price + 1
 	_bid_reset_button.disabled = not _is_local_turn or _pending_ante <= 0
 	_bid_commit_button.disabled = not _is_local_turn or _pending_ante <= 0 or _active_player_elektro < new_price
 	_pass_button.disabled = not _is_local_turn
+	var bid_buttons = [_bid_plus_five_button, _bid_plus_one_button, _bid_reset_button, _bid_commit_button, _pass_button]
+	for btn in bid_buttons:
+		if btn != null and is_instance_valid(btn):
+			btn.focus_mode = Control.FOCUS_NONE if btn.disabled else Control.FOCUS_ALL
+	if current_focus != null and is_instance_valid(current_focus) and current_focus in bid_buttons and current_focus.disabled:
+		VW.Chrome.focus_first_valid([_bid_commit_button, _bid_plus_one_button, _bid_plus_five_button, _bid_reset_button, _pass_button])
 
 func _refresh_owned_summary(game_state, active_seat_index):
 	if _owned_summary_panel == null or not is_instance_valid(_owned_summary_panel):
@@ -540,10 +557,10 @@ func _make_market_card(plant_number, clickable):
 		texture_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		texture_button.custom_minimum_size = Vector2(142, 186)
 		texture_button.disabled = not clickable
-		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.72)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 		VW.Chrome.attach_focus_ring(texture_button)
+		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		VW.Chrome.pass_drag_to_scroll(texture_button)
 		if clickable:
 			texture_button.pressed.connect(func(): plant_nominated.emit(plant_number))

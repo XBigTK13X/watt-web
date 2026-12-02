@@ -161,6 +161,10 @@ func _on_purchase_pressed():
 	purchase_cities_requested.emit(cities_to_build)
 
 func _toggle_stage_city(city_id):
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var was_in_city_list = current_focus != null and is_instance_valid(current_focus) and _city_list_panel != null and _city_list_panel.is_ancestor_of(current_focus)
+	var was_on_plaque = current_focus != null and is_instance_valid(current_focus) and _canvas != null and _canvas.is_ancestor_of(current_focus)
 	if _staged_cities.has(city_id):
 		_staged_cities.erase(city_id)
 	else:
@@ -168,6 +172,23 @@ func _toggle_stage_city(city_id):
 	_rebuild_nodes()
 	_rebuild_city_list()
 	_refresh_cart_bar()
+	if was_in_city_list:
+		var restored_btn = null
+		if _city_list_box != null and is_instance_valid(_city_list_box):
+			for child in _city_list_box.get_children():
+				if child.has_meta("city_id") and str(child.get_meta("city_id")) == str(city_id):
+					restored_btn = child
+					break
+		if restored_btn != null and is_instance_valid(restored_btn):
+			restored_btn.call_deferred("grab_focus")
+		else:
+			VW.Chrome.ensure_valid_focus(_city_list_panel, _city_list_toggle)
+	elif was_on_plaque:
+		var plaque_btn = _city_buttons.get(city_id, null)
+		if VW.Chrome.is_control_focusable(plaque_btn):
+			plaque_btn.call_deferred("grab_focus")
+		else:
+			VW.Chrome.ensure_valid_focus(self, _city_list_toggle)
 	city_selected.emit(city_id)
 
 func _refresh_cart_bar():
@@ -199,28 +220,42 @@ func _refresh_cart_bar():
 			names.append(city_label + " (" + str(item.cost) + " elektro)")
 		_cart_label.text = "Staged (" + str(cart.items.size()) + "): " + ", ".join(names) + " | Total: " + str(cart.total_cost) + " elektro"
 	_purchase_button.disabled = not can_purchase
+	_purchase_button.focus_mode = Control.FOCUS_NONE if _purchase_button.disabled else Control.FOCUS_ALL
 	_reset_cart_button.disabled = _staged_cities.is_empty()
+	_reset_cart_button.focus_mode = Control.FOCUS_NONE if _reset_cart_button.disabled else Control.FOCUS_ALL
 
 func _process(delta):
 	_tick_map_effects(delta)
 	if not is_visible_in_tree():
 		return
+	var viewport = get_viewport()
+	var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
+	var reticle_mode = not _city_list_visible and (
+		focus_owner == null or not is_instance_valid(focus_owner) or (
+			focus_owner != _city_list_toggle
+			and not (_city_list_panel != null and _city_list_panel.is_ancestor_of(focus_owner))
+			and not (_cart_bar != null and _cart_bar.is_ancestor_of(focus_owner))
+			and not (focus_owner is TabBar)
+			and is_ancestor_of(focus_owner)
+		)
+	)
 	var pan_speed = 420.0 * delta
 	var cursor_speed = 380.0 * delta
 	var moved = false
 	var cursor_moved = false
-	if Input.is_action_pressed("pan_left"):
-		_camera_offset.x += pan_speed
-		moved = true
-	if Input.is_action_pressed("pan_right"):
-		_camera_offset.x -= pan_speed
-		moved = true
-	if Input.is_action_pressed("pan_up"):
-		_camera_offset.y += pan_speed
-		moved = true
-	if Input.is_action_pressed("pan_down"):
-		_camera_offset.y -= pan_speed
-		moved = true
+	if reticle_mode:
+		if Input.is_action_pressed("pan_left"):
+			_camera_offset.x += pan_speed
+			moved = true
+		if Input.is_action_pressed("pan_right"):
+			_camera_offset.x -= pan_speed
+			moved = true
+		if Input.is_action_pressed("pan_up"):
+			_camera_offset.y += pan_speed
+			moved = true
+		if Input.is_action_pressed("pan_down"):
+			_camera_offset.y -= pan_speed
+			moved = true
 	for device_id in Input.get_connected_joypads():
 		var right_x = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X)
 		var right_y = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_Y)
@@ -230,14 +265,15 @@ func _process(delta):
 		if abs(right_y) > 0.2:
 			_camera_offset.y -= right_y * pan_speed
 			moved = true
-		var left_x = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X)
-		var left_y = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
-		if abs(left_x) > 0.22:
-			_cursor_world_pos.x += left_x * cursor_speed
-			cursor_moved = true
-		if abs(left_y) > 0.22:
-			_cursor_world_pos.y += left_y * cursor_speed
-			cursor_moved = true
+		if reticle_mode:
+			var left_x = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X)
+			var left_y = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
+			if abs(left_x) > 0.22:
+				_cursor_world_pos.x += left_x * cursor_speed
+				cursor_moved = true
+			if abs(left_y) > 0.22:
+				_cursor_world_pos.y += left_y * cursor_speed
+				cursor_moved = true
 	if Input.is_action_just_pressed("zoom_in"):
 		_set_zoom(_camera_zoom + 0.12)
 	if Input.is_action_just_pressed("zoom_out"):
@@ -286,6 +322,18 @@ func _update_hovered_city_from_cursor():
 	if _hovered_city_id != "":
 		_on_city_focused(_hovered_city_id)
 
+func is_city_list_open():
+	return _city_list_visible
+
+func close_city_list():
+	if not _city_list_visible:
+		return
+	_city_list_visible = false
+	if _city_list_panel != null and is_instance_valid(_city_list_panel):
+		_city_list_panel.visible = false
+	if _city_list_toggle != null and is_instance_valid(_city_list_toggle):
+		_city_list_toggle.call_deferred("grab_focus")
+
 func _toggle_city_list_panel():
 	_city_list_visible = not _city_list_visible
 	if _city_list_panel != null and is_instance_valid(_city_list_panel):
@@ -309,6 +357,7 @@ func _rebuild_city_list():
 	if _city_list_box == null or not is_instance_valid(_city_list_box):
 		return
 	for child in _city_list_box.get_children():
+		_city_list_box.remove_child(child)
 		child.queue_free()
 	if _map_definition == null or _state_data == null:
 		return
@@ -343,6 +392,7 @@ func _rebuild_city_list():
 		var cid = str(entry.city_id)
 		var suffix = " [Staged]" if bool(entry.staged) else (" (" + str(entry.cost) + " elektro)" if int(entry.cost) >= 0 else "")
 		var btn = VW.Chrome.styled_button(str(entry.name) + suffix, 13)
+		btn.set_meta("city_id", cid)
 		btn.custom_minimum_size = Vector2(0, 32)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -401,6 +451,7 @@ func _rebuild_nodes():
 
 		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(100, 40), border_color, name_color, step)
 		hit_button.disabled = not is_buildable
+		hit_button.focus_mode = Control.FOCUS_ALL if is_buildable else Control.FOCUS_NONE
 		hit_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if is_buildable else Control.CURSOR_ARROW
 		if is_buildable:
 			hit_button.pressed.connect(func(): _toggle_stage_city(city_id))

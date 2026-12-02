@@ -19,6 +19,7 @@ static func init_container():
 var _game_state = null
 var _map_definition = null
 var _tab_container = null
+var _switching_tab_via_shoulder = false
 var _map_view = null
 var _plant_market_panel = null
 var _resource_market_panel = null
@@ -150,7 +151,15 @@ func _build_gui():
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tab_container.add_theme_font_size_override("font_size", 16)
-	_tab_container.get_tab_bar().add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
+	var tab_bar = _tab_container.get_tab_bar()
+	tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
+	tab_bar.gui_input.connect(func(event):
+		if event.is_action_pressed("ui_down") and not event.is_echo():
+			var tab_control = _tab_container.get_current_tab_control()
+			if tab_control != null and tab_control.has_method("focus_default_control"):
+				if tab_control.focus_default_control():
+					tab_bar.accept_event()
+	)
 	root_box.add_child(_tab_container)
 
 	_map_view = MapBoardView.new()
@@ -218,17 +227,27 @@ func _unhandled_input(event):
 	if tab_count <= 0:
 		return
 	if event.is_action_pressed("next_panel"):
+		_switching_tab_via_shoulder = true
 		_tab_container.current_tab = (_tab_container.current_tab + 1) % tab_count
+		_switching_tab_via_shoulder = false
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("previous_panel"):
+		_switching_tab_via_shoulder = true
 		_tab_container.current_tab = (_tab_container.current_tab - 1 + tab_count) % tab_count
+		_switching_tab_via_shoulder = false
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_down") and _tab_container.get_tab_bar().has_focus():
-		var tab_control = _tab_container.get_current_tab_control()
-		if tab_control != null and tab_control.has_method("focus_default_control"):
-			if tab_control.focus_default_control():
-				get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pass_action"):
+	elif event.is_action_pressed("ui_cancel") and not event.is_echo():
+		if _map_view != null and _map_view.visible and _map_view.has_method("is_city_list_open") and _map_view.is_city_list_open():
+			_map_view.close_city_list()
+			get_viewport().set_input_as_handled()
+			return
+		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+		var tab_bar = _tab_container.get_tab_bar()
+		if focus_owner != null and is_instance_valid(focus_owner) and focus_owner != tab_bar and _tab_container.is_ancestor_of(focus_owner):
+			tab_bar.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
+	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel"):
 		var phase = int(_game_state.get("phase", 1))
 		if phase == 2:
 			if bool(_game_state.get("auction", {}).get("active", false)):
@@ -650,12 +669,17 @@ func _on_seat_roster_changed(_seats):
 func _on_tab_changed(tab_index):
 	if _tab_container == null or tab_index < 0 or tab_index >= _tab_container.get_tab_count():
 		return
+	var tab_bar = _tab_container.get_tab_bar()
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
-	if focus_owner != null and is_instance_valid(focus_owner) and focus_owner.is_visible_in_tree() and focus_owner != _tab_container.get_tab_bar():
-		return
-	var tab_control = _tab_container.get_tab_control(tab_index)
-	if tab_control != null and tab_control.has_method("focus_default_control"):
-		tab_control.call_deferred("focus_default_control")
+	var should_focus_tab = _switching_tab_via_shoulder or focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree() or focus_owner == tab_bar or _tab_container.is_ancestor_of(focus_owner)
+	if should_focus_tab:
+		var tab_control = _tab_container.get_tab_control(tab_index)
+		var focused = false
+		if tab_control != null and tab_control.has_method("focus_default_control"):
+			var focus_result = tab_control.focus_default_control()
+			focused = focus_result if typeof(focus_result) == TYPE_BOOL else (focus_result != null)
+		if not focused and tab_bar != null and is_instance_valid(tab_bar):
+			tab_bar.call_deferred("grab_focus")
 	_update_turn_banner_and_controls()
 
 func _on_plant_nominated(plant_number):

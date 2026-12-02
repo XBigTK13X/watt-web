@@ -77,11 +77,11 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 		row_button.custom_minimum_size = Vector2(180, 62)
 		row_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		VW.Chrome.pass_drag_to_scroll(row_button)
-		row_button.focus_mode = Control.FOCUS_ALL
 		var row_enabled = bool(row_enabled_by_resource.get(resource_type, true))
 		row_button.disabled = not row_enabled
 		row_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if row_enabled else Control.CURSOR_ARROW
 		VW.Chrome.attach_focus_ring(row_button)
+		row_button.focus_mode = Control.FOCUS_ALL if row_enabled else Control.FOCUS_NONE
 		row_button.pressed.connect(func(): on_row_activated.call(resource_type))
 		row_header_box.add_child(row_button)
 

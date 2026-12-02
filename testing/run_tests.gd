@@ -9,6 +9,7 @@ const IntegrationE2ETests = preload("res://testing/suites/integration_e2e_tests.
 const PlatformTests = preload("res://testing/suites/platform_tests.gd")
 const LoggingTests = preload("res://testing/suites/logging_tests.gd")
 const UiTests = preload("res://testing/suites/ui_tests.gd")
+const GamepadFocusTests = preload("res://testing/suites/gamepad_focus_tests.gd")
 
 var _failures = 0
 
@@ -35,7 +36,8 @@ func _run_all():
 		IntegrationE2ETests.new(),
 		PlatformTests.new(),
 		LoggingTests.new(),
-		UiTests.new()
+		UiTests.new(),
+		GamepadFocusTests.new()
 	]
 	for suite in suites:
 		await suite.run(self)
