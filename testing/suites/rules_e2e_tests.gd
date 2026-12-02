@@ -177,7 +177,9 @@ func _test_phase_four_rules(runner):
 	var expected_path = MapGraph.shortest_connection_path(sample_map, ["alpha"], target_city, state.active_regions)
 	runner.assert_true(target_city != "" and direct_path_cost >= 10 and direct_path_cost == int(expected_path.cost) + 10, "Dijkstra connection cost matches shortest path + slot cost")
 
-	var step_state = GameEngine.create_match(_three_seat_config())
+	var step_config = _three_seat_config()
+	step_config["active_regions"] = ["region_1", "region_2", "region_3"]
+	var step_state = GameEngine.create_match(step_config)
 	step_state.phase = 4
 	step_state.step = 1
 	step_state.turn_order = [0, 1, 2]
