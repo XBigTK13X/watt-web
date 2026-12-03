@@ -21,6 +21,39 @@ var _city_list_panel = null
 var _city_list_box = null
 var _active_map_effects = []
 var _last_feedback_seq = -1
+var _reticle_overlay = null
+
+class MapReticleOverlay extends Control:
+	var reticle_position = Vector2.ZERO
+	var reticle_visible = false
+	var is_buildable = false
+	var is_hovered = false
+
+	func _init():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+		z_index = 20
+
+	func _draw():
+		if not reticle_visible:
+			return
+		var draw_position = reticle_position - position
+		var outline_color = Color(0.05, 0.06, 0.09, 0.92)
+		var main_color = Color(0.35, 0.96, 0.50, 0.98) if is_buildable else (Color(0.98, 0.84, 0.30, 0.96) if is_hovered else Color(0.92, 0.88, 0.72, 0.90))
+		var radius = 28.0
+		draw_arc(draw_position, radius, 0.0, TAU, 32, outline_color, 5.5, true)
+		draw_arc(draw_position, radius, 0.0, TAU, 32, main_color, 2.6, true)
+		var inner_gap = 12.0
+		var outer_arm = 36.0
+		var arms = [
+			[Vector2(-outer_arm, 0), Vector2(-inner_gap, 0)],
+			[Vector2(inner_gap, 0), Vector2(outer_arm, 0)],
+			[Vector2(0, -outer_arm), Vector2(0, -inner_gap)],
+			[Vector2(0, inner_gap), Vector2(0, outer_arm)]
+		]
+		for arm in arms:
+			draw_line(draw_position + arm[0], draw_position + arm[1], outline_color, 4.8, true)
+			draw_line(draw_position + arm[0], draw_position + arm[1], main_color, 2.2, true)
 
 func _ready():
 	clip_contents = true
@@ -205,6 +238,7 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 			slots_row.add_child(empty_slot)
 
 	var hit_button = VW.Chrome.invisible_button()
+	hit_button.focus_mode = Control.FOCUS_NONE
 	hit_button.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plaque.add_child(hit_button)
 

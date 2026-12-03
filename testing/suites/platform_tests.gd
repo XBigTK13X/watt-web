@@ -52,6 +52,21 @@ func _test_multi_gamepad_input(runner):
 		button_dpad.pressed = true
 		runner.assert_true(button_dpad.is_action_pressed("pan_up"), "Gamepad device " + str(device_id) + " triggers pan_up")
 
+		var button_y = InputEventJoypadButton.new()
+		button_y.device = device_id
+		button_y.button_index = JOY_BUTTON_Y
+		button_y.pressed = true
+		runner.assert_true(button_y.is_action_pressed("reset_action"), "Gamepad device " + str(device_id) + " triggers reset_action")
+
+	var keybinds = VW.Settings.get_keybinds()
+	var gamepad_binds = VW.Settings.get_gamepad_binds()
+	runner.assert_true(int(keybinds.get("reset_action", -1)) == KEY_R, "Settings defaults reset_action keyboard bind to KEY_R")
+	runner.assert_true(int(gamepad_binds.get("reset_action", -1)) == JOY_BUTTON_Y, "Settings defaults reset_action gamepad bind to JOY_BUTTON_Y")
+	runner.assert_true(int(keybinds.get("quick_bid", -1)) == KEY_C, "Settings defaults quick_bid keyboard bind to KEY_C")
+	runner.assert_true(int(gamepad_binds.get("quick_bid", -1)) == JOY_BUTTON_X, "Settings defaults quick_bid gamepad bind to JOY_BUTTON_X")
+	runner.assert_true(int(keybinds.get("pass_action", -1)) == KEY_P, "Settings defaults pass_action keyboard bind to KEY_P")
+	runner.assert_true(int(gamepad_binds.get("pass_action", -1)) == JOY_BUTTON_B, "Settings defaults pass_action gamepad bind to JOY_BUTTON_B")
+
 func _test_audio_music_cycling(runner):
 	runner.assert_true(VW.Audio.format_music_prefix("menu") == "Menu", "Audio prefix formats menu")
 	runner.assert_true(VW.Audio.format_music_prefix("united_states") == "United States", "Audio prefix formats united_states")

@@ -10,7 +10,7 @@
 
 ## Checklist Workflow
 - Project action items are tracked in round directories under `checklist/round-N/*.md` in numerical order (e.g., `checklist/round-1/` for archived Round 1 items, `checklist/round-2/01-architecture-and-modularity.md`, ...).
-- Before starting implementation work, check the latest active `checklist/round-N/` directory (currently `checklist/round-2/`) to find the earliest ordered file with unchecked `[ ]` items and work on the top-most unchecked item.
+- Before starting implementation work, check the latest active `checklist/round-N/` directory (currently `checklist/round-3/`) to find the earliest ordered file with unchecked `[ ]` items and work on the top-most unchecked item.
 - Each checklist item defines both the requirement to complete and how to test that it is complete and ready for verification.
 - When an item is completed, always check it off (`[x]`) in its `checklist/round-N/*.md` file and report how to verify it.
 - When finishing an item, make sure `script/singleton/scenes.gd` `var FIRST_SCENE = <scene>` points to the correct scene for human verification.
@@ -35,5 +35,4 @@
 - `airef/physical/component` contains various photos of game components
 - `airef/game-rules/md` contains markdown rulebooks for the base game, expansion maps, and automa variants (`automa-frida.md`, `automa-robots.md`, `ruleset-base-game-v1.md`, etc.)
 - `airef/game-rules/pdf` contains the corresponding original PDF rulebooks
-- `airef/automa` contains a mostly correct implementation of many rules of the game in python for the base game maps.
-- `airef/dredmor` contains a reference godot game implementation to borrow code from and serve as an architecture example
+- `airef/archive/` holds superseded historical references (original `dredmor` baseline, Python `automa` reference, completed specs, graphic refs, and music generation prompts). Do not traverse `airef/archive/` to understand the current Watt Web architecture; inspect the live `script/`, `scene/`, and `data/` trees instead.

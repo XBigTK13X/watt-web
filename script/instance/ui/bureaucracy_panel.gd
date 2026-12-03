@@ -96,48 +96,59 @@ func _ready():
 	_plants_grid.add_theme_constant_override("v_separation", 16)
 	plants_panel.add_child(_plants_grid)
 
-	var cart_panel = VW.Chrome.panel_container(Vector2(0, 88), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
+	var cart_panel = VW.Chrome.panel_container(Vector2(0, 104), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
 	cart_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(cart_panel)
 
-	var cart_row = HFlowContainer.new()
-	cart_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cart_row.add_theme_constant_override("h_separation", 12)
-	cart_row.add_theme_constant_override("v_separation", 8)
-	cart_panel.add_child(cart_row)
+	var cart_box = VBoxContainer.new()
+	cart_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart_box.add_theme_constant_override("separation", 8)
+	cart_panel.add_child(cart_box)
+
+	var cart_header_row = HBoxContainer.new()
+	cart_header_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart_header_row.add_theme_constant_override("separation", 12)
+	cart_box.add_child(cart_header_row)
 
 	var cart_title = Label.new()
 	cart_title.text = "Power Cart"
 	cart_title.add_theme_font_size_override("font_size", 18)
 	cart_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	cart_row.add_child(cart_title)
+	cart_header_row.add_child(cart_title)
 
 	_cart_summary_label = Label.new()
 	_cart_summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cart_summary_label.custom_minimum_size = Vector2(180, 0)
+	_cart_summary_label.clip_text = true
 	_cart_summary_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cart_summary_label.add_theme_font_size_override("font_size", 16)
-	cart_row.add_child(_cart_summary_label)
+	cart_header_row.add_child(_cart_summary_label)
+
+	var cart_buttons_row = HBoxContainer.new()
+	cart_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart_buttons_row.add_theme_constant_override("separation", 12)
+	cart_box.add_child(cart_buttons_row)
 
 	_clear_button = VW.Chrome.styled_button("Reset", 14)
-	_clear_button.custom_minimum_size = Vector2(96, 38)
+	_clear_button.custom_minimum_size = Vector2(118, 38)
 	_clear_button.focus_mode = Control.FOCUS_ALL
-	VW.Chrome.attach_focus_ring(_clear_button)
+	VW.Chrome.bind_action_hotkey_label(_clear_button, "Reset", "reset_action")
 	_clear_button.pressed.connect(_on_clear_pressed)
-	cart_row.add_child(_clear_button)
+	cart_buttons_row.add_child(_clear_button)
 
 	_power_button = VW.Chrome.styled_button("Power", 16)
-	_power_button.custom_minimum_size = Vector2(128, 38)
+	_power_button.custom_minimum_size = Vector2(142, 38)
 	_power_button.focus_mode = Control.FOCUS_ALL
-	VW.Chrome.attach_focus_ring(_power_button)
+	VW.Chrome.bind_action_hotkey_label(_power_button, "Power", "quick_bid")
 	_power_button.pressed.connect(_on_power_pressed)
-	cart_row.add_child(_power_button)
+	cart_buttons_row.add_child(_power_button)
 
 	_pass_button = VW.Chrome.styled_button("Pass", 16)
-	_pass_button.custom_minimum_size = Vector2(96, 38)
+	_pass_button.custom_minimum_size = Vector2(118, 38)
 	_pass_button.focus_mode = Control.FOCUS_ALL
-	VW.Chrome.attach_focus_ring(_pass_button)
+	VW.Chrome.bind_action_hotkey_label(_pass_button, "Pass", "pass_action")
 	_pass_button.pressed.connect(_on_pass_pressed)
-	cart_row.add_child(_pass_button)
+	cart_buttons_row.add_child(_pass_button)
 
 	layout.add_child(_build_payments_card())
 	VW.Chrome.connect_layout_listener(self, _update_payments_columns)
@@ -294,12 +305,17 @@ func focus_default_control():
 	return false
 
 func _unhandled_input(event):
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or event.is_echo():
+		return
+	if VW.Chrome.is_text_input_focused():
 		return
 	if event.is_action_pressed("quick_bid") and _power_button != null and not _power_button.disabled:
 		_on_power_pressed()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel") and _pass_button != null and not _pass_button.disabled:
+	elif event.is_action_pressed("reset_action") and _clear_button != null and not _clear_button.disabled:
+		_on_clear_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action") and _pass_button != null and not _pass_button.disabled:
 		_on_pass_pressed()
 		get_viewport().set_input_as_handled()
 
@@ -414,6 +430,7 @@ static func populate_resource_tokens(target_container, stored_resources, used_re
 
 func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 	for child in _plants_grid.get_children():
+		_plants_grid.remove_child(child)
 		child.queue_free()
 	_plant_buttons.clear()
 	_plant_cards.clear()
@@ -573,8 +590,11 @@ func _update_cart_bar(preview, interactive):
 	_cart_summary_label.text = "Powering " + str(capped) + " / " + str(built) + " cities (" + plants_text + ") | Payout: " + payout_text
 
 	_clear_button.disabled = not interactive or fired.is_empty()
+	_clear_button.focus_mode = Control.FOCUS_NONE if _clear_button.disabled else Control.FOCUS_ALL
 	_power_button.disabled = not interactive or fired.is_empty()
+	_power_button.focus_mode = Control.FOCUS_NONE if _power_button.disabled else Control.FOCUS_ALL
 	_pass_button.disabled = not interactive
+	_pass_button.focus_mode = Control.FOCUS_NONE if _pass_button.disabled else Control.FOCUS_ALL
 
 func _on_plant_toggled(plant_number):
 	if _selected_plants.has(plant_number):
@@ -583,6 +603,11 @@ func _on_plant_toggled(plant_number):
 	else:
 		_selected_plants.append(plant_number)
 	_rebuild_view()
+	var rebuilt_button = _plant_buttons.get(int(plant_number), null)
+	if rebuilt_button != null and is_instance_valid(rebuilt_button) and not rebuilt_button.disabled and rebuilt_button.focus_mode != Control.FOCUS_NONE:
+		rebuilt_button.grab_focus()
+	else:
+		VW.Chrome.ensure_valid_focus(self, _pass_button)
 
 func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 	if _current_game_state == null:
@@ -611,6 +636,7 @@ func _on_clear_pressed():
 	_selected_plants.clear()
 	_selected_pip_indices.clear()
 	_rebuild_view()
+	focus_default_control()
 
 func _on_power_pressed():
 	if _selected_plants.is_empty():

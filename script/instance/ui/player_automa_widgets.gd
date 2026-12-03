@@ -129,10 +129,13 @@ static func _format_robot_token(token_value):
 	return raw.replace("_", " ").capitalize()
 
 static func show_end_game_modal(parent_node, game_state):
+	var viewport = parent_node.get_viewport()
+	var previous_focus = viewport.gui_get_focus_owner() if viewport != null else null
 	var overlay = ColorRect.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.02, 0.03, 0.05, 0.80)
 	parent_node.add_child(overlay)
+	VW.Chrome.push_focus_scope(overlay, previous_focus)
 
 	var center = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

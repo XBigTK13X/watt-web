@@ -44,8 +44,8 @@ func _on_canvas_ready():
 	zoom_out_button.pressed.connect(func(): _set_zoom(_camera_zoom - 0.2))
 	_zoom_controls.add_child(zoom_out_button)
 
-	var reset_button = VW.Chrome.styled_button("Reset", 14)
-	reset_button.custom_minimum_size = Vector2(76, 44)
+	var reset_button = VW.Chrome.styled_button("Fit View", 14)
+	reset_button.custom_minimum_size = Vector2(88, 44)
 	reset_button.pressed.connect(_reset_camera)
 	_zoom_controls.add_child(reset_button)
 
@@ -90,18 +90,18 @@ func _on_canvas_ready():
 	_cart_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_cart_row.add_child(_cart_label)
 
-	_purchase_button = VW.Chrome.styled_button("Purchase", 14)
-	_purchase_button.custom_minimum_size = Vector2(106, 40)
-	_purchase_button.pressed.connect(_on_purchase_pressed)
-	_cart_row.add_child(_purchase_button)
-
 	_reset_cart_button = VW.Chrome.styled_button("Reset", 14)
 	_reset_cart_button.custom_minimum_size = Vector2(82, 40)
 	_reset_cart_button.pressed.connect(reset_cart)
 	_cart_row.add_child(_reset_cart_button)
 
-	_done_button = VW.Chrome.styled_button("Done Building", 14)
-	_done_button.custom_minimum_size = Vector2(128, 40)
+	_purchase_button = VW.Chrome.styled_button("Purchase", 14)
+	_purchase_button.custom_minimum_size = Vector2(106, 40)
+	_purchase_button.pressed.connect(_on_purchase_pressed)
+	_cart_row.add_child(_purchase_button)
+
+	_done_button = VW.Chrome.styled_button("Pass", 14)
+	_done_button.custom_minimum_size = Vector2(96, 40)
 	_done_button.pressed.connect(func():
 		reset_cart()
 		pass_phase_requested.emit()
@@ -109,8 +109,12 @@ func _on_canvas_ready():
 	_cart_row.add_child(_done_button)
 
 	resized.connect(_on_view_resized)
+	resized.connect(_sync_reticle_overlay)
 	VW.Chrome.connect_layout_listener(self, _on_layout_changed)
 	_sync_city_list_layout()
+
+	_reticle_overlay = MapReticleOverlay.new()
+	add_child(_reticle_overlay)
 
 static func compute_fit_transform(viewport_size, map_definition, active_regions = [], show_inactive = false, top_inset = 68.0, bottom_inset = 90.0, side_inset = 24.0, left_inset = -1.0):
 	if map_definition == null or map_definition.cities.is_empty():
@@ -270,6 +274,37 @@ func focus_default_control():
 			return true
 	return false
 
+func _get_visible_map_rect():
+	var map_left = 0.0
+	if _city_list_panel != null and is_instance_valid(_city_list_panel) and _city_list_panel.visible:
+		map_left = _city_list_panel.position.x + _city_list_panel.size.x
+	var map_bottom = size.y
+	if _bottom_bar != null and is_instance_valid(_bottom_bar) and _bottom_bar.visible and _bottom_bar.position.y > 0.0:
+		map_bottom = _bottom_bar.position.y
+	return Rect2(map_left, 0.0, max(1.0, size.x - map_left), max(1.0, map_bottom))
+
+func _sync_reticle_overlay():
+	if _reticle_overlay == null or not is_instance_valid(_reticle_overlay):
+		return
+	var map_rect = _get_visible_map_rect()
+	_reticle_overlay.position = map_rect.position
+	_reticle_overlay.size = map_rect.size
+	var selected_city = _map_definition.cities.get(_selected_city_id, null) if (_map_definition != null and _selected_city_id != "") else null
+	if selected_city == null:
+		_reticle_overlay.reticle_visible = false
+	else:
+		_reticle_overlay.reticle_visible = true
+		_reticle_overlay.reticle_position = selected_city.position * _camera_zoom + _camera_offset
+		_reticle_overlay.is_hovered = true
+		var city_button = _city_buttons.get(_selected_city_id, null)
+		var buildable_now = _can_build_turn and (_staged_cities.has(_selected_city_id) or (_client_city_build_cost(_selected_city_id) >= 0))
+		_reticle_overlay.is_buildable = city_button != null and is_instance_valid(city_button) and buildable_now
+	_reticle_overlay.queue_redraw()
+
+func _apply_transform():
+	super._apply_transform()
+	_sync_reticle_overlay()
+
 func _on_city_list_button_focused(city_id):
 	_on_city_tapped(city_id)
 	var left_margin = (_city_list_panel.offset_right + 20.0) if (_city_list_panel != null and is_instance_valid(_city_list_panel)) else 240.0
@@ -342,6 +377,7 @@ func _rebuild_cities():
 		var border_color = Color(0.98, 0.80, 0.22) if is_staged else (Color(0.35, 0.92, 0.45) if is_buildable else region_color)
 		var name_color = Color(0.98, 0.86, 0.35) if is_staged else (Color(0.55, 0.96, 0.62) if is_buildable else (Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62)))
 		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), border_color, name_color)
+		hit_button.focus_mode = Control.FOCUS_NONE
 		hit_button.pressed.connect(_on_city_tapped.bind(city_id))
 
 	_apply_transform()
@@ -349,6 +385,7 @@ func _rebuild_cities():
 func _on_city_tapped(city_id):
 	_selected_city_id = city_id
 	_refresh_selected_city_ui()
+	_sync_reticle_overlay()
 
 func _refresh_selected_city_ui():
 	if _map_definition == null or _state_data == null or _selected_city_id == "":

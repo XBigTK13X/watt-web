@@ -19,8 +19,6 @@ var _cycle_music_button = null
 var _fullscreen_toggle = null
 var _reset_button = null
 var _back_button = null
-var _first_input_control = null
-var _last_input_controls = []
 
 func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	var row = HBoxContainer.new()
@@ -254,9 +252,6 @@ func _build_game_tab(layout):
 	)
 	music_row.add_child(_cycle_music_button)
 
-	delay_slider.focus_neighbor_bottom = delay_slider.get_path_to(_cycle_music_button)
-	_cycle_music_button.focus_neighbor_top = _cycle_music_button.get_path_to(delay_slider)
-
 func _build_input_tab(layout):
 	var bindings_header = Label.new()
 	bindings_header.text = "Bindings (click to rebind, Esc to cancel)"
@@ -285,7 +280,7 @@ func _build_input_tab(layout):
 	for action_index in range(actions.size()):
 		var action_name = actions[action_index]
 		var action_label = Label.new()
-		action_label.text = action_name.replace("_", " ").capitalize()
+		action_label.text = VW.Settings.action_display_name(action_name)
 		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_bindings_grid.add_child(action_label)
@@ -303,22 +298,6 @@ func _build_input_tab(layout):
 		gamepad_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "gamepad"))
 		_bindings_grid.add_child(gamepad_button)
 		_gamepad_buttons[action_name] = gamepad_button
-
-		if action_index == 0:
-			_first_input_control = key_button
-			key_button.focus_neighbor_top = key_button.get_path_to(_tab_bar)
-			gamepad_button.focus_neighbor_top = gamepad_button.get_path_to(_tab_bar)
-		if action_index == actions.size() - 1:
-			_last_input_controls = [key_button, gamepad_button]
-
-func _wire_focus_neighbors():
-	if _fullscreen_toggle != null and _tab_bar != null:
-		_fullscreen_toggle.focus_neighbor_top = _fullscreen_toggle.get_path_to(_tab_bar)
-	if _cycle_music_button != null and _reset_button != null:
-		_cycle_music_button.focus_neighbor_bottom = _cycle_music_button.get_path_to(_reset_button)
-	for control in _last_input_controls:
-		if control != null and _reset_button != null:
-			control.focus_neighbor_bottom = control.get_path_to(_reset_button)
 
 func _focus_initial_control():
 	if _fullscreen_toggle != null and is_instance_valid(_fullscreen_toggle) and _fullscreen_toggle.is_visible_in_tree():
@@ -357,15 +336,6 @@ func _ready():
 	_tab_bar = _tab_container.get_tab_bar()
 	_tab_bar.focus_mode = Control.FOCUS_ALL
 	_tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
-	_tab_bar.gui_input.connect(func(event):
-		if event.is_action_pressed("ui_down") and not event.is_echo():
-			var current_page = _tab_container.get_current_tab_control()
-			if current_page != null:
-				var target = VW.Chrome.find_first_focusable(current_page)
-				if target != null:
-					target.grab_focus()
-					_tab_bar.accept_event()
-	)
 	_tab_container.tab_changed.connect(_on_tab_changed)
 	outer_layout.add_child(_tab_container)
 
@@ -389,7 +359,6 @@ func _ready():
 	_back_button.pressed.connect(func(): VW.Scenes.goto(VW.Scenes.MAIN_MENU))
 	footer_row.add_child(_back_button)
 
-	_wire_focus_neighbors()
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 	if not VW.Audio.music_track_changed.is_connected(_on_music_track_changed):
 		VW.Audio.music_track_changed.connect(_on_music_track_changed)

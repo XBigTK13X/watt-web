@@ -22,6 +22,7 @@ const TRACKED_ACTIONS = [
 	"confirm_action",
 	"pass_action",
 	"quick_bid",
+	"reset_action",
 	"zoom_in",
 	"zoom_out"
 ]

@@ -81,6 +81,10 @@ quick_bid={
 "deadzone": 0.5,
 "events": []
 }
+reset_action={
+"deadzone": 0.5,
+"events": []
+}
 zoom_in={
 "deadzone": 0.5,
 "events": []

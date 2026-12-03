@@ -12,6 +12,8 @@ const DEFAULT_KEYBINDS = {
 	"next_panel": KEY_TAB,
 	"confirm_action": KEY_SPACE,
 	"pass_action": KEY_P,
+	"quick_bid": KEY_C,
+	"reset_action": KEY_R,
 	"zoom_in": KEY_EQUAL,
 	"zoom_out": KEY_MINUS
 }
@@ -25,7 +27,14 @@ const DEFAULT_GAMEPAD_BINDS = {
 	"previous_panel": JOY_BUTTON_LEFT_SHOULDER,
 	"confirm_action": JOY_BUTTON_A,
 	"pass_action": JOY_BUTTON_B,
-	"quick_bid": JOY_BUTTON_X
+	"quick_bid": JOY_BUTTON_X,
+	"reset_action": JOY_BUTTON_Y
+}
+
+const ACTION_DISPLAY_NAMES = {
+	"quick_bid": "Purchase / Bid / Power",
+	"reset_action": "Reset",
+	"pass_action": "Pass"
 }
 
 const GAMEPAD_BUTTON_NAMES = {
@@ -160,6 +169,11 @@ func gamepad_button_name(button_index):
 		return GAMEPAD_BUTTON_NAMES[idx]
 	return "Button " + str(idx)
 
+func action_display_name(action_name):
+	if ACTION_DISPLAY_NAMES.has(action_name):
+		return ACTION_DISPLAY_NAMES[action_name]
+	return str(action_name).replace("_", " ").capitalize()
+
 func reset_bindings_to_default():
 	if _settings == null:
 		return
@@ -195,6 +209,8 @@ func apply_keybinds():
 	_sync_ui_gamepad_action("ui_accept", int(gamepad_binds.get("confirm_action", -1)))
 	_sync_ui_gamepad_action("ui_cancel", int(gamepad_binds.get("pass_action", -1)))
 	_ensure_ui_all_gamepad_devices()
+	if VW != null and VW.Chrome != null and VW.Chrome.has_method("refresh_hotkey_labels"):
+		VW.Chrome.refresh_hotkey_labels()
 
 func _ensure_ui_all_gamepad_devices():
 	for ui_action_name in ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept", "ui_cancel"]:

@@ -37,15 +37,6 @@ func _ready():
 	tab_bar.max_tab_width = 0
 	tab_bar.focus_mode = Control.FOCUS_ALL
 	tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
-	tab_bar.gui_input.connect(func(event):
-		if event.is_action_pressed("ui_down") and not event.is_echo():
-			var current_page = _player_tabs.get_current_tab_control()
-			if current_page != null:
-				var target = _find_first_focusable(current_page)
-				if target != null:
-					target.grab_focus()
-					tab_bar.accept_event()
-	)
 	_player_tabs.add_theme_constant_override("icon_max_width", 20)
 	tab_bar.add_theme_constant_override("icon_max_width", 20)
 	add_child(_player_tabs)
@@ -59,16 +50,6 @@ func focus_default_control():
 		tab_bar.grab_focus()
 		return true
 	return false
-
-func _find_first_focusable(node):
-	for child in node.get_children():
-		if child is Control and child.focus_mode != Control.FOCUS_NONE and child.is_visible_in_tree():
-			if not (child is BaseButton and child.disabled):
-				return child
-		var nested = _find_first_focusable(child)
-		if nested != null:
-			return nested
-	return null
 
 func _update_responsive_layout():
 	var is_portrait = VW.is_portrait()

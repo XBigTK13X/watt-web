@@ -30,6 +30,7 @@ static func open_modal(parent_node, game_state, viewer_seat = -1):
 	parent_node.add_child(modal)
 	modal._viewer_seat = int(viewer_seat)
 	modal._build(game_state)
+	VW.Chrome.push_focus_scope(modal, modal._previous_focus)
 	modal.focus_default_control()
 	return modal
 
@@ -135,16 +136,6 @@ func _build(game_state):
 		_close_button = VW.Chrome.styled_button("Close", 15)
 		_close_button.pressed.connect(close_modal)
 		layout.add_child(_close_button)
-		var viewport = get_viewport()
-		if viewport != null:
-			var focus_trap = func(focused_node):
-				if is_instance_valid(self) and is_visible_in_tree() and focused_node != null and not is_ancestor_of(focused_node) and focused_node != self:
-					focus_default_control()
-			viewport.gui_focus_changed.connect(focus_trap)
-			tree_exited.connect(func():
-				if is_instance_valid(viewport) and viewport.gui_focus_changed.is_connected(focus_trap):
-					viewport.gui_focus_changed.disconnect(focus_trap)
-			)
 
 func focus_default_control():
 	if not _embedded and _close_button != null and is_instance_valid(_close_button):
@@ -157,6 +148,7 @@ func focus_default_control():
 	return false
 
 func close_modal():
+	VW.Chrome.pop_focus_scope(self)
 	if _previous_focus != null and is_instance_valid(_previous_focus) and _previous_focus is Control and _previous_focus.is_visible_in_tree():
 		_previous_focus.call_deferred("grab_focus")
 	queue_free()

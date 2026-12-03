@@ -156,13 +156,6 @@ func _build_gui():
 	_tab_container.add_theme_font_size_override("font_size", 16)
 	var tab_bar = _tab_container.get_tab_bar()
 	tab_bar.add_theme_stylebox_override("tab_focus", StyleBoxEmpty.new())
-	tab_bar.gui_input.connect(func(event):
-		if event.is_action_pressed("ui_down") and not event.is_echo():
-			var tab_control = _tab_container.get_current_tab_control()
-			if tab_control != null and tab_control.has_method("focus_default_control"):
-				if tab_control.focus_default_control():
-					tab_bar.accept_event()
-	)
 	root_box.add_child(_tab_container)
 
 	_map_view = MapBoardView.new()
@@ -249,14 +242,16 @@ func _unhandled_input(event):
 		_tab_container.current_tab = (_tab_container.current_tab - 1 + tab_count) % tab_count
 		_switching_tab_via_shoulder = false
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_cancel") and not event.is_echo():
+	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.is_action_pressed("ui_cancel") and not event.is_echo():
 		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
 		var tab_bar = _tab_container.get_tab_bar()
 		if focus_owner != null and is_instance_valid(focus_owner) and focus_owner != tab_bar and _tab_container.is_ancestor_of(focus_owner):
 			tab_bar.grab_focus()
 			get_viewport().set_input_as_handled()
 			return
-	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel"):
+	elif event.is_action_pressed("pass_action") and not event.is_echo():
+		if VW.Chrome.is_text_input_focused() or VW.Chrome.get_focus_manager().get_active_scope() != get_viewport():
+			return
 		var phase = int(_game_state.get("phase", 1))
 		if phase == 2:
 			if bool(_game_state.get("auction", {}).get("active", false)):
@@ -689,7 +684,7 @@ func _on_tab_changed(tab_index):
 		return
 	var tab_bar = _tab_container.get_tab_bar()
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
-	var should_focus_tab = _switching_tab_via_shoulder or focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree() or focus_owner == tab_bar or _tab_container.is_ancestor_of(focus_owner)
+	var should_focus_tab = _switching_tab_via_shoulder or focus_owner == null or not is_instance_valid(focus_owner) or not focus_owner.is_visible_in_tree() or (focus_owner != tab_bar and _tab_container.is_ancestor_of(focus_owner))
 	if should_focus_tab:
 		var tab_control = _tab_container.get_tab_control(tab_index)
 		var focused = false

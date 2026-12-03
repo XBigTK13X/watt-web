@@ -93,23 +93,26 @@ func _ready():
 	cart_header_row.add_child(_cart_summary_row)
 
 	_clear_button = VW.Chrome.styled_button("Reset", 14)
-	_clear_button.custom_minimum_size = Vector2(96, 36)
+	_clear_button.custom_minimum_size = Vector2(118, 36)
 	_clear_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_clear_button)
+	VW.Chrome.bind_action_hotkey_label(_clear_button, "Reset", "reset_action")
 	_clear_button.pressed.connect(_on_clear_pressed)
 	cart_header_row.add_child(_clear_button)
 
 	_purchase_button = VW.Chrome.styled_button("Purchase", 16)
-	_purchase_button.custom_minimum_size = Vector2(140, 36)
+	_purchase_button.custom_minimum_size = Vector2(156, 36)
 	_purchase_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_purchase_button)
+	VW.Chrome.bind_action_hotkey_label(_purchase_button, "Purchase", "quick_bid")
 	_purchase_button.pressed.connect(_on_purchase_pressed)
 	cart_header_row.add_child(_purchase_button)
 
 	_pass_button = VW.Chrome.styled_button("Pass", 16)
-	_pass_button.custom_minimum_size = Vector2(96, 36)
+	_pass_button.custom_minimum_size = Vector2(118, 36)
 	_pass_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_pass_button)
+	VW.Chrome.bind_action_hotkey_label(_pass_button, "Pass", "pass_action")
 	_pass_button.pressed.connect(_on_pass_pressed)
 	cart_header_row.add_child(_pass_button)
 
@@ -150,12 +153,17 @@ func focus_default_control():
 	return false
 
 func _unhandled_input(event):
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or event.is_echo():
+		return
+	if VW.Chrome.is_text_input_focused():
 		return
 	if event.is_action_pressed("quick_bid") and _purchase_button != null and not _purchase_button.disabled:
 		_on_purchase_pressed()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel") and _pass_button != null and not _pass_button.disabled:
+	elif event.is_action_pressed("reset_action") and _clear_button != null and not _clear_button.disabled:
+		_on_clear_pressed()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pass_action") and _pass_button != null and not _pass_button.disabled:
 		_on_pass_pressed()
 		get_viewport().set_input_as_handled()
 

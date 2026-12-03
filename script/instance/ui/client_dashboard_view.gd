@@ -36,6 +36,7 @@ var _last_phase = -1
 var _last_active_seat = -1
 var _last_public_state = {}
 var _last_private_state = {}
+var _phase_five_plant_cards = {}
 
 func _ready():
 	add_theme_constant_override("separation", 12)
@@ -241,6 +242,7 @@ func update_state(public_state, private_state):
 			_resources_label.text = "Stored Fuel -> Coal: " + str(stored.get("coal", 0)) + " | Oil: " + str(stored.get("oil", 0)) + " | Garbage: " + str(stored.get("garbage", 0)) + " | Uranium: " + str(stored.get("uranium", 0))
 
 	for child in _plants_container.get_children():
+		_plants_container.remove_child(child)
 		child.queue_free()
 
 	var plant_cards_by_num = {}
@@ -298,6 +300,7 @@ func update_state(public_state, private_state):
 					plant_cards_by_num[numeric_plant] = owned_card
 					_plants_container.add_child(owned_card)
 
+	_phase_five_plant_cards = plant_cards_by_num
 	_rebuild_phase_actions(public_state, private_state, is_my_turn, preview)
 	_apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state, stored, owned_plants, plant_cards_by_num)
 
@@ -328,6 +331,11 @@ func _on_phase_five_plant_toggled(plant_number):
 	else:
 		_selected_plants.append(plant_number)
 	update_state(_last_public_state, _last_private_state)
+	var rebuilt_card = _phase_five_plant_cards.get(int(plant_number), null)
+	if rebuilt_card != null and is_instance_valid(rebuilt_card):
+		var card_button = rebuilt_card.get_card_button()
+		if card_button != null and is_instance_valid(card_button) and not card_button.disabled and card_button.focus_mode != Control.FOCUS_NONE:
+			card_button.grab_focus()
 
 func _on_phase_five_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 	var numeric_plant = int(plant_number)
@@ -465,15 +473,17 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 
 			var bid_one = _make_action_button("Bid +1", 136, VW.Assets.get_icon_texture("action_bid_plus1"), 16)
 			bid_one.disabled = elektro < current_bid + 1
+			bid_one.focus_mode = Control.FOCUS_NONE if bid_one.disabled else Control.FOCUS_ALL
 			bid_one.pressed.connect(func(): action_requested.emit("place_bid", { increment = 1 }))
 			_phase_actions_box.add_child(bid_one)
 
 			var bid_five = _make_action_button("Bid +5", 136, VW.Assets.get_icon_texture("action_bid_plus5"), 16)
 			bid_five.disabled = elektro < current_bid + 5
+			bid_five.focus_mode = Control.FOCUS_NONE if bid_five.disabled else Control.FOCUS_ALL
 			bid_five.pressed.connect(func(): action_requested.emit("place_bid", { increment = 5 }))
 			_phase_actions_box.add_child(bid_five)
 
-			var pass_bid = _make_action_button("Pass Bid", 136, VW.Assets.get_icon_texture("action_pass"), 16)
+			var pass_bid = _make_action_button("Pass", 136, VW.Assets.get_icon_texture("action_pass"), 16)
 			pass_bid.pressed.connect(func(): action_requested.emit("pass_auction", {}))
 			_phase_actions_box.add_child(pass_bid)
 			return
@@ -505,12 +515,13 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 			var buy_button = _make_action_button("Buy " + resource_type.capitalize() + price_suffix, 180, VW.Assets.get_resource_texture(resource_type), 15)
 			var can_store = ResourceMarket.can_store_resource(private_state, deck_id, resource_type, 1)
 			buy_button.disabled = next_price < 0 or elektro < next_price or not can_store
+			buy_button.focus_mode = Control.FOCUS_NONE if buy_button.disabled else Control.FOCUS_ALL
 			buy_button.pressed.connect(func(): action_requested.emit("buy_resource", { resource = resource_type, amount = 1 }))
 			_phase_actions_box.add_child(buy_button)
 		var open_resources_button = _make_action_button("Full Resource Market", 176, null, 15)
 		open_resources_button.pressed.connect(func(): view_requested.emit(3))
 		_phase_actions_box.add_child(open_resources_button)
-		var done_resources = _make_action_button("Done Buying", 148, null, 15)
+		var done_resources = _make_action_button("Pass", 148, null, 15)
 		done_resources.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 		_phase_actions_box.add_child(done_resources)
 		return
@@ -520,7 +531,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 		var open_map_button = _make_action_button("Open Map", 156, null, 15)
 		open_map_button.pressed.connect(func(): view_requested.emit(1))
 		_phase_actions_box.add_child(open_map_button)
-		var done_build = _make_action_button("Done Building", 156, null, 15)
+		var done_build = _make_action_button("Pass", 156, null, 15)
 		done_build.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 		_phase_actions_box.add_child(done_build)
 		return
@@ -535,6 +546,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 
 		var clear_button = _make_action_button("Reset", 120, null, 15)
 		clear_button.disabled = _selected_plants.is_empty()
+		clear_button.focus_mode = Control.FOCUS_NONE if clear_button.disabled else Control.FOCUS_ALL
 		clear_button.pressed.connect(func():
 			_selected_plants.clear()
 			_selected_pip_indices.clear()
@@ -544,6 +556,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 
 		var power_button = _make_action_button("Power", 160, VW.Assets.get_icon_texture("power_bolt"), 16)
 		power_button.disabled = _selected_plants.is_empty()
+		power_button.focus_mode = Control.FOCUS_NONE if power_button.disabled else Control.FOCUS_ALL
 		power_button.pressed.connect(func():
 			var player_snapshot = {
 				plants = private_state.get("plants", []).duplicate(),

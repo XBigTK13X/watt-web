@@ -171,8 +171,9 @@ func _ready():
 	_owned_content_row.add_theme_constant_override("separation", 14)
 	owned_vbox.add_child(_owned_content_row)
 
-	_pass_phase_button = VW.Chrome.styled_button("Pass Phase 2", 14)
-	_pass_phase_button.custom_minimum_size = Vector2(150, 36)
+	_pass_phase_button = VW.Chrome.styled_button("Pass", 14)
+	_pass_phase_button.custom_minimum_size = Vector2(130, 36)
+	VW.Chrome.bind_action_hotkey_label(_pass_phase_button, "Pass", "pass_action")
 	_pass_phase_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_pass_phase_button.icon = VW.Assets.get_icon_texture("action_pass")
 	_pass_phase_button.expand_icon = true
@@ -217,27 +218,30 @@ func _ready():
 	bid_controls.add_child(_bid_plus_one_button)
 
 	_bid_reset_button = VW.Chrome.styled_button("Reset", 14)
-	_bid_reset_button.custom_minimum_size = Vector2(88, 36)
+	_bid_reset_button.custom_minimum_size = Vector2(116, 36)
 	_bid_reset_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_bid_reset_button)
+	VW.Chrome.bind_action_hotkey_label(_bid_reset_button, "Reset", "reset_action")
 	_bid_reset_button.pressed.connect(_reset_ante)
 	bid_controls.add_child(_bid_reset_button)
 
+	_bid_commit_button = VW.Chrome.styled_button("Bid", 16)
+	_bid_commit_button.custom_minimum_size = Vector2(116, 36)
+	_bid_commit_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_bid_commit_button)
+	VW.Chrome.bind_action_hotkey_label(_bid_commit_button, "Bid", "quick_bid")
+	_bid_commit_button.pressed.connect(_commit_ante_bid)
+	bid_controls.add_child(_bid_commit_button)
+
 	_pass_button = VW.Chrome.styled_button("Pass", 14)
-	_pass_button.custom_minimum_size = Vector2(96, 36)
+	_pass_button.custom_minimum_size = Vector2(116, 36)
 	_pass_button.icon = VW.Assets.get_icon_texture("action_pass")
 	_pass_button.expand_icon = true
 	_pass_button.focus_mode = Control.FOCUS_ALL
 	VW.Chrome.attach_focus_ring(_pass_button)
+	VW.Chrome.bind_action_hotkey_label(_pass_button, "Pass", "pass_action")
 	_pass_button.pressed.connect(func(): auction_passed.emit())
 	bid_controls.add_child(_pass_button)
-
-	_bid_commit_button = VW.Chrome.styled_button("Bid", 16)
-	_bid_commit_button.custom_minimum_size = Vector2(104, 36)
-	_bid_commit_button.focus_mode = Control.FOCUS_ALL
-	VW.Chrome.attach_focus_ring(_bid_commit_button)
-	_bid_commit_button.pressed.connect(_commit_ante_bid)
-	bid_controls.add_child(_bid_commit_button)
 
 	_pending_bid_label = Label.new()
 	_pending_bid_label.add_theme_font_size_override("font_size", 15)
@@ -247,17 +251,27 @@ func _ready():
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
 
 func _unhandled_input(event):
-	if not is_visible_in_tree() or not _is_local_turn:
+	if not is_visible_in_tree() or not _is_local_turn or event.is_echo():
+		return
+	if VW.Chrome.is_text_input_focused():
 		return
 	if _auction_box != null and _auction_box.visible:
 		if event.is_action_pressed("quick_bid"):
 			if _pending_ante <= 0:
 				_add_ante(1)
-			_commit_ante_bid()
+			if _bid_commit_button != null and not _bid_commit_button.disabled:
+				_commit_ante_bid()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("pass_action") and not event.is_action_pressed("ui_cancel"):
+		elif event.is_action_pressed("reset_action") and _bid_reset_button != null and not _bid_reset_button.disabled:
+			_reset_ante()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("pass_action") and _pass_button != null and not _pass_button.disabled:
 			auction_passed.emit()
 			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("pass_action") and _pass_phase_button != null and _pass_phase_button.visible and not _pass_phase_button.disabled:
+		pass_phase_requested.emit()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("confirm_action"):
 		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
@@ -332,21 +346,12 @@ func set_state(game_state):
 		child.queue_free()
 	_plant_cards.clear()
 
-	var focusable_cards = []
 	for plant_number in game_state.get("actual_market", []):
 		var num = int(plant_number)
 		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= num + surcharge
 		var card_node = _make_market_card(num, can_nominate)
 		_plant_cards[num] = card_node
 		_actual_row.add_child(card_node)
-		if can_nominate:
-			focusable_cards.append(card_node)
-	for idx in range(focusable_cards.size()):
-		var card = focusable_cards[idx]
-		if idx > 0:
-			card.focus_neighbor_left = card.get_path_to(focusable_cards[idx - 1])
-		if idx + 1 < focusable_cards.size():
-			card.focus_neighbor_right = card.get_path_to(focusable_cards[idx + 1])
 	for plant_number in game_state.get("futures_market", []):
 		var num = int(plant_number)
 		var card_node = _make_market_card(num, false)

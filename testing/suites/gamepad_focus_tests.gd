@@ -8,6 +8,8 @@ func run(runner):
 	await _test_main_menu_saved_game_focus(runner)
 	await _test_match_setup_line_edit_and_region_cancel(runner)
 	await _test_host_board_tabs_and_panels(runner)
+	await _test_bureaucracy_focus_retention_and_overlay(runner)
+	await _test_map_plaques_non_focusable_reticle_and_hotkeys(runner)
 
 func _press_ui_action(root_node, action_name):
 	var event = InputEventAction.new()
@@ -209,6 +211,8 @@ func _test_host_board_tabs_and_panels(runner):
 	var saved_id = str(state.get("game_id", ""))
 	var HostBoard = load("res://script/scene/game/host_board.gd")
 	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
 	runner.get_tree().root.add_child(board)
 	await _wait_frames(runner, 3)
 
@@ -256,7 +260,7 @@ func _test_host_board_tabs_and_panels(runner):
 	board._map_view.set_state(VW.Database.get_map("germany"), state)
 	await _wait_frames(runner, 2)
 	runner.assert_true(not board._phase_action_button.visible, "HostBoard hides top-right Finish Building button in Phase 4")
-	runner.assert_true(board._map_view._done_button.visible, "MapBoardView keeps Done Building button in bottom cart bar")
+	runner.assert_true(board._map_view._done_button.visible, "MapBoardView keeps Pass button in bottom cart bar")
 	runner.assert_true(board._map_view._city_list_panel.visible, "MapBoardView left city list column is always visible")
 	runner.assert_true(board._map_view._canvas.focus_mode == Control.FOCUS_NONE, "MapCanvasView root has FOCUS_NONE")
 	var city_list_focusable = board._map_view._city_list_box.get_child_count() > 0
@@ -284,6 +288,179 @@ func _test_host_board_tabs_and_panels(runner):
 			disabled_plaque_ok = false
 	runner.assert_true(disabled_plaque_ok, "MapBoardView disabled city plaques have FOCUS_NONE")
 
+	board.queue_free()
+	VW.GameLibrary.suspend_active_game()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _test_bureaucracy_focus_retention_and_overlay(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "human" },
+			{ player_name = "Bob", color = "blue", control_mode = "human" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
+	runner.get_tree().root.add_child(board)
+	VW.Chrome.push_focus_scope(board)
+	await _wait_frames(runner, 3)
+
+	var active_seat = GameEngine.active_seat(state)
+	state.phase = 5
+	state.players[active_seat].plants = [4]
+	state.players[active_seat].built_cities = ["berlin"]
+	state.players[active_seat].stored_resources = { coal = 4, oil = 0, garbage = 0, uranium = 0 }
+	board._game_state = state
+	board._refresh_all()
+	board._tab_container.current_tab = 3
+	await _wait_frames(runner, 2)
+
+	var bureaucracy = board._bureaucracy_panel
+	var focus_manager = VW.Chrome.get_focus_manager()
+	var plant_button = bureaucracy._plant_buttons.get(4, null)
+	runner.assert_true(plant_button != null and is_instance_valid(plant_button), "BureaucracyPanel builds focusable card button for plant #4")
+	plant_button.grab_focus()
+	await _wait_frames(runner, 1)
+	plant_button.pressed.emit()
+	await _wait_frames(runner, 2)
+
+	var rebuilt_button = bureaucracy._plant_buttons.get(4, null)
+	runner.assert_true(rebuilt_button != null and runner.get_viewport().gui_get_focus_owner() == rebuilt_button, "Toggling plant in BureaucracyPanel retains focus on the rebuilt plant card button")
+	runner.assert_true(focus_manager._focus_overlay.visible, "Focus overlay remains visible after toggling plant in BureaucracyPanel")
+
+	_press_ui_action(runner, "ui_down")
+	await _wait_frames(runner, 2)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == bureaucracy._clear_button, "ui_down from plant card lands on Reset button in BureaucracyPanel")
+	runner.assert_true(focus_manager._focus_overlay.visible, "Focus overlay is visible on BureaucracyPanel Reset button")
+
+	var right_press = InputEventAction.new()
+	right_press.action = "ui_right"
+	right_press.pressed = true
+	runner.get_viewport().push_input(right_press)
+	var right_release = InputEventAction.new()
+	right_release.action = "ui_right"
+	right_release.pressed = false
+	runner.get_viewport().push_input(right_release)
+	await _wait_frames(runner, 2)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == bureaucracy._power_button, "ui_right from Reset lands on Power button in BureaucracyPanel")
+	runner.assert_true(focus_manager._focus_overlay.visible, "Focus overlay is visible on BureaucracyPanel Power button")
+
+	bureaucracy._clear_button.pressed.emit()
+	await _wait_frames(runner, 2)
+	var after_clear_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(after_clear_focus != null and after_clear_focus != bureaucracy._clear_button and VW.Chrome.is_control_focusable(after_clear_focus), "Pressing Reset in BureaucracyPanel moves focus cleanly to a valid focusable control")
+
+	VW.Chrome.pop_focus_scope(board)
+	board.queue_free()
+	VW.GameLibrary.suspend_active_game()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "human" },
+			{ player_name = "Bob", color = "blue", control_mode = "human" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
+	runner.get_tree().root.add_child(board)
+	VW.Chrome.push_focus_scope(board)
+	await _wait_frames(runner, 3)
+
+	var active_seat = GameEngine.active_seat(state)
+	state.phase = 4
+	state.players[active_seat].elektro = 100
+	board._game_state = state
+	board._refresh_all()
+	board._tab_container.current_tab = 0
+	await _wait_frames(runner, 2)
+
+	var map_view = board._map_view
+	var all_plaques_non_focusable = true
+	for city_button in map_view._city_buttons.values():
+		if city_button.focus_mode != Control.FOCUS_NONE:
+			all_plaques_non_focusable = false
+			break
+	runner.assert_true(all_plaques_non_focusable, "All MapBoardView city plaques have FOCUS_NONE")
+	runner.assert_true(map_view._reticle_overlay != null and map_view._reticle_overlay.get_index() > map_view._canvas.get_index() and map_view._reticle_overlay.z_index > 0, "MapBoardView reticle overlay renders above canvas and city plaques")
+
+	var ClientMapView = load("res://script/instance/ui/client_map_view.gd")
+	var client_map = ClientMapView.new()
+	runner.get_tree().root.add_child(client_map)
+	await _wait_frames(runner, 2)
+	var germany_map = VW.Database.get_map("germany")
+	client_map.set_state(germany_map, { phase = 4, step = 1, active_regions = state.active_regions, city_occupancy = {}, players = state.players }, 0, true)
+	await _wait_frames(runner, 2)
+	var client_plaques_non_focusable = true
+	for city_button in client_map._city_buttons.values():
+		if city_button.focus_mode != Control.FOCUS_NONE:
+			client_plaques_non_focusable = false
+			break
+	runner.assert_true(client_plaques_non_focusable, "All ClientMapView city plaques have FOCUS_NONE")
+	runner.assert_true(client_map._reticle_overlay != null and client_map._reticle_overlay.get_index() > client_map._canvas.get_index() and client_map._reticle_overlay.z_index > 0, "ClientMapView reticle overlay renders above canvas")
+	client_map.queue_free()
+
+	var first_city_entry = map_view._city_list_box.get_child(0)
+	var target_city_id = str(first_city_entry.get_meta("city_id", ""))
+	first_city_entry.grab_focus()
+	await _wait_frames(runner, 1)
+	runner.assert_true(map_view._hovered_city_id == target_city_id, "Focusing City List entry updates MapBoardView hovered city")
+
+	map_view._map_reticle_active = true
+	first_city_entry.release_focus()
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == null, "Reticle mode clears UI focus")
+	runner.assert_true(map_view._get_reticle_screen_position().distance_to(map_view._get_visible_map_center()) < 1.0, "Reticle mode centers reticle on visible map area")
+
+	_press_ui_action(runner, "confirm_action")
+	await _wait_frames(runner, 1)
+	runner.assert_true(map_view._staged_cities.has(target_city_id), "confirm_action in reticle mode stages hovered city")
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == null, "confirm_action in reticle mode does not steal UI focus")
+
+	_press_ui_action(runner, "ui_down")
+	await _wait_frames(runner, 2)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() != null and not map_view._map_reticle_active, "Directional input exits reticle mode and restores UI focus")
+
+	runner.assert_true(map_view._reset_cart_button.text.begins_with("Reset"), "MapBoardView reset button uses Reset label")
+	runner.assert_true(map_view._purchase_button.text.begins_with("Purchase"), "MapBoardView purchase button uses Purchase label")
+	runner.assert_true(map_view._done_button.text.begins_with("Pass"), "MapBoardView pass button uses Pass label")
+	runner.assert_true(board._resource_market_panel._clear_button.text.begins_with("Reset"), "ResourceMarketPanel reset button uses Reset label")
+	runner.assert_true(board._resource_market_panel._purchase_button.text.begins_with("Purchase"), "ResourceMarketPanel purchase button uses Purchase label")
+	runner.assert_true(board._resource_market_panel._pass_button.text.begins_with("Pass"), "ResourceMarketPanel pass button uses Pass label")
+	runner.assert_true(board._bureaucracy_panel._clear_button.text.begins_with("Reset"), "BureaucracyPanel reset button uses Reset label")
+	runner.assert_true(board._bureaucracy_panel._power_button.text.begins_with("Power"), "BureaucracyPanel power button uses Power label")
+	runner.assert_true(board._bureaucracy_panel._pass_button.text.begins_with("Pass"), "BureaucracyPanel pass button uses Pass label")
+	runner.assert_true(board._plant_market_panel._pass_phase_button.text.begins_with("Pass"), "PlantMarketPanel pass phase button uses Pass label")
+
+	_press_ui_action(runner, "reset_action")
+	await _wait_frames(runner, 1)
+	runner.assert_true(map_view._staged_cities.is_empty(), "reset_action hotkey clears staged cities in MapBoardView")
+
+	var gamepad_pass_event = InputEventJoypadButton.new()
+	gamepad_pass_event.button_index = JOY_BUTTON_B
+	gamepad_pass_event.pressed = true
+	runner.get_viewport().push_input(gamepad_pass_event)
+	await _wait_frames(runner, 2)
+	runner.assert_true(int(board._game_state.get("phase", 4)) == 5, "Gamepad JOY_BUTTON_B triggers pass_action in Phase 4")
+
+	VW.Chrome.pop_focus_scope(board)
 	board.queue_free()
 	VW.GameLibrary.suspend_active_game()
 	if saved_id != "":

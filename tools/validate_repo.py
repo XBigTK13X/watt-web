@@ -5,6 +5,7 @@ import sys
 FORBIDDEN_PATHS = [
     "airef/physical",
     "airef/dredmor/asset",
+    "airef/archive",
 ]
 
 SINGLE_CHAR_VAR_PATTERN = re.compile(r"\bvar\s+([A-Za-z_])\b")
