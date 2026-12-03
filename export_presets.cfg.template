@@ -16,8 +16,8 @@ encrypt_directory=false
 
 [preset.0.options]
 
-version/code=4
-version/name="1.2.0"
+version/code=5
+version/name="1.2.1"
 package/unique_name="org.wattweb.client"
 package/name="Watt Web"
 screen/support_small=true
