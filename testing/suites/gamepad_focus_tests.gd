@@ -237,7 +237,6 @@ func _test_host_board_tabs_and_panels(runner):
 	board._game_state = state
 	board._refresh_all()
 	await _wait_frames(runner, 2)
-	runner.assert_true(not board._phase_action_button.visible, "HostBoard hides top-right Pass Phase 2 button in Phase 2")
 	runner.assert_true(board._plant_market_panel._pass_phase_button.visible and board._plant_market_panel._pass_phase_button.focus_mode == Control.FOCUS_ALL, "PlantMarketPanel shows focusable Pass Phase 2 button in Round 2+")
 	state.round_number = 1
 
@@ -259,7 +258,6 @@ func _test_host_board_tabs_and_panels(runner):
 	active_player.built_cities = ["berlin"]
 	board._map_view.set_state(VW.Database.get_map("germany"), state)
 	await _wait_frames(runner, 2)
-	runner.assert_true(not board._phase_action_button.visible, "HostBoard hides top-right Finish Building button in Phase 4")
 	runner.assert_true(board._map_view._done_button.visible, "MapBoardView keeps Pass button in bottom cart bar")
 	runner.assert_true(board._map_view._city_list_panel.visible, "MapBoardView left city list column is always visible")
 	runner.assert_true(board._map_view._canvas.focus_mode == Control.FOCUS_NONE, "MapCanvasView root has FOCUS_NONE")

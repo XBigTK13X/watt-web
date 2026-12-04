@@ -29,7 +29,6 @@ var _player_strip = null
 var _rules_log_tab = null
 var _stage_label = null
 var _turn_label = null
-var _phase_action_button = null
 var _turn_order_houses_row = null
 var _turn_order_house_nodes = {}
 var _banner_label = null
@@ -109,12 +108,6 @@ func _build_gui():
 	top_buttons_row.add_theme_constant_override("h_separation", 8)
 	top_buttons_row.add_theme_constant_override("v_separation", 8)
 	_top_bar.add_child(top_buttons_row)
-
-	_phase_action_button = VW.Chrome.styled_button("Done", 14)
-	_phase_action_button.custom_minimum_size = Vector2(200, 36)
-	_phase_action_button.visible = false
-	_phase_action_button.pressed.connect(_on_phase_action_pressed)
-	top_buttons_row.add_child(_phase_action_button)
 
 	var menu_button = VW.Chrome.styled_button("Main Menu (Pause)", 14)
 	menu_button.custom_minimum_size = Vector2(160, 36)
@@ -267,10 +260,6 @@ func _unhandled_input(event):
 			get_viewport().set_input_as_handled()
 		elif phase == 5:
 			_on_bureaucracy_pass_requested()
-			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("confirm_action"):
-		if int(_game_state.get("phase", 1)) == 5 and _phase_action_button != null and _phase_action_button.visible:
-			_on_phase_action_pressed()
 			get_viewport().set_input_as_handled()
 
 func _refresh_all():
@@ -439,7 +428,6 @@ func _update_turn_banner_and_controls():
 
 	if active_player == null:
 		_turn_label.text = "Match Complete"
-		_phase_action_button.visible = false
 		return
 
 	var money_tag = (" [" + str(int(active_player.get("elektro", 0))) + " elektro]") if str(active_player.get("control_mode", "")) != "automa_frida" else ""
@@ -447,28 +435,19 @@ func _update_turn_banner_and_controls():
 	var instruction = ""
 	if not is_human:
 		instruction = "Automa taking turn..."
-		_phase_action_button.visible = false
 	elif phase == 2:
 		if auction_active:
 			instruction = "Bid or Pass on Plant #" + str(_game_state.auction.plant_number)
-			_phase_action_button.visible = false
 		elif round_num == 1:
 			instruction = "Select a plant in Actual Market (Round 1 mandatory buy)"
-			_phase_action_button.visible = false
 		else:
 			instruction = "Select a plant in Actual Market or Pass Phase 2"
-			_phase_action_button.visible = false
 	elif phase == 3:
 		instruction = "Buy resources or pass Phase 3"
-		_phase_action_button.visible = false
 	elif phase == 4:
 		instruction = "Click a green city on map or finish Phase 4"
-		_phase_action_button.visible = false
 	elif phase == 5:
 		instruction = "Select plants to power or pass Phase 5"
-		_phase_action_button.visible = false
-	else:
-		_phase_action_button.visible = false
 
 	_turn_label.text = "Turn: " + player_label + " - " + instruction
 	_refresh_turn_order_houses(phase, seat)

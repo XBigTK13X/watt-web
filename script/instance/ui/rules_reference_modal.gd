@@ -36,7 +36,7 @@ static func open_modal(parent_node, game_state, viewer_seat = -1):
 
 static func create_embedded_panel(game_state, viewer_seat = -1):
 	var view = new()
-	view.name = "Rules & Log"
+	view.name = "System"
 	view.color = Color(0.0, 0.0, 0.0, 0.0)
 	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
