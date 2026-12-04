@@ -12,6 +12,7 @@ const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_pa
 const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
 const PlayerSummaryStrip = preload("res://script/instance/ui/player_summary_strip.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
+const ActionLogModal = preload("res://script/instance/ui/action_log_modal.gd")
 const ActionArrowOverlay = preload("res://script/instance/ui/action_arrow_overlay.gd")
 
 static func init_container():
@@ -27,12 +28,14 @@ var _resource_market_panel = null
 var _bureaucracy_panel = null
 var _player_strip = null
 var _rules_log_tab = null
+var _status_bar = null
+var _action_log_button = null
+var _action_log_modal = null
+var _l2_pressed = false
 var _stage_label = null
 var _turn_label = null
 var _turn_order_houses_row = null
 var _turn_order_house_nodes = {}
-var _banner_label = null
-var _top_bar = null
 var _status_row = null
 var _action_arrow_overlay = null
 var _last_action_seq = 0
@@ -92,34 +95,17 @@ func _build_gui():
 	root_box.add_theme_constant_override("separation", 8)
 	root_margin.add_child(root_box)
 
-	_top_bar = BoxContainer.new()
-	_top_bar.add_theme_constant_override("separation", 10)
-	root_box.add_child(_top_bar)
-
-	var match_label = Label.new()
-	match_label.text = str(_game_state.get("title", "Watt Web Match"))
-	match_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	match_label.clip_text = true
-	match_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	match_label.add_theme_font_size_override("font_size", 20)
-	_top_bar.add_child(match_label)
-
-	var top_buttons_row = HFlowContainer.new()
-	top_buttons_row.add_theme_constant_override("h_separation", 8)
-	top_buttons_row.add_theme_constant_override("v_separation", 8)
-	_top_bar.add_child(top_buttons_row)
-
-	var menu_button = VW.Chrome.styled_button("Main Menu (Pause)", 14)
-	menu_button.custom_minimum_size = Vector2(160, 36)
-	menu_button.pressed.connect(_on_return_to_menu)
-	top_buttons_row.add_child(menu_button)
-
-	var status_bar = VW.Chrome.panel_container(Vector2(0, 48), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
-	root_box.add_child(status_bar)
+	_status_bar = VW.Chrome.panel_container(Vector2(0, 48), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.9))
+	root_box.add_child(_status_bar)
 
 	_status_row = BoxContainer.new()
 	_status_row.add_theme_constant_override("separation", 10)
-	status_bar.add_child(_status_row)
+	_status_bar.add_child(_status_row)
+
+	_action_log_button = VW.Chrome.styled_button("Action Log (L2)", 13)
+	_action_log_button.custom_minimum_size = Vector2(132, 34)
+	_action_log_button.pressed.connect(_toggle_action_log_modal)
+	_status_row.add_child(_action_log_button)
 
 	_stage_label = Label.new()
 	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -192,16 +178,14 @@ func _build_gui():
 	_player_strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tab_container.add_child(_player_strip)
 
-	_rules_log_tab = RulesReferenceModal.create_embedded_panel(_game_state, _active_seat())
+	_rules_log_tab = RulesReferenceModal.create_embedded_panel(_game_state, _active_seat(), _on_return_to_menu, false)
 	_tab_container.add_child(_rules_log_tab)
 	_tab_container.tab_changed.connect(_on_tab_changed)
 
-	_banner_label = Label.new()
-	_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_label.clip_text = true
-	_banner_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_banner_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	root_box.add_child(_banner_label)
+	_action_log_modal = ActionLogModal.new()
+	_action_log_modal.visible = false
+	_action_log_modal.closed.connect(_on_action_log_modal_closed)
+	add_child(_action_log_modal)
 
 	_action_arrow_overlay = ActionArrowOverlay.new()
 	add_child(_action_arrow_overlay)
@@ -211,15 +195,49 @@ func _build_gui():
 	_tab_container.get_tab_bar().call_deferred("grab_focus")
 
 func _update_responsive_layout():
-	if _top_bar == null or not is_instance_valid(_top_bar):
+	if _status_row == null or not is_instance_valid(_status_row):
 		return
 	var is_portrait = VW.is_portrait()
-	_top_bar.vertical = is_portrait
 	_status_row.vertical = is_portrait
 	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_LEFT
 	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_RIGHT
+	_update_action_log_modal_bounds()
+
+func _update_action_log_modal_bounds():
+	if _action_log_modal == null or not is_instance_valid(_action_log_modal):
+		return
+	if _status_bar == null or not is_instance_valid(_status_bar):
+		return
+	var header_bottom = _status_bar.get_global_rect().end.y - get_global_rect().position.y
+	if header_bottom <= 0.0:
+		header_bottom = _status_bar.position.y + _status_bar.size.y
+	var board_size = get_rect().size
+	_action_log_modal.position = Vector2(0.0, header_bottom)
+	_action_log_modal.size = Vector2(board_size.x, max(0.0, board_size.y - header_bottom))
+
+func _toggle_action_log_modal():
+	if _action_log_modal == null or not is_instance_valid(_action_log_modal):
+		return
+	if _action_log_modal.visible:
+		_action_log_modal.close_modal()
+		return
+	_update_action_log_modal_bounds()
+	_action_log_modal.open_modal(_game_state, _active_seat())
+	call_deferred("_update_action_log_modal_bounds")
+
+func _on_action_log_modal_closed():
+	pass
 
 func _unhandled_input(event):
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_LEFT:
+		if event.axis_value >= 0.5:
+			if not _l2_pressed:
+				_l2_pressed = true
+				_toggle_action_log_modal()
+				get_viewport().set_input_as_handled()
+		elif event.axis_value < 0.35:
+			_l2_pressed = false
+		return
 	if _tab_container == null:
 		return
 	var tab_count = _tab_container.get_tab_count()
@@ -305,6 +323,8 @@ func _refresh_all():
 	_player_strip.set_state(_game_state)
 	if _rules_log_tab != null and is_instance_valid(_rules_log_tab):
 		_rules_log_tab.set_state(_game_state, current_seat)
+	if _action_log_modal != null and is_instance_valid(_action_log_modal):
+		_action_log_modal.set_state(_game_state, current_seat)
 	_update_turn_banner_and_controls()
 	_update_action_feed_and_toast()
 	if bool(_game_state.get("finished", false)):
@@ -509,8 +529,6 @@ func _commit_local_action(action_name, parameters = {}):
 		_refresh_all()
 	else:
 		VW.Audio.play_sound_effect("action_invalid")
-		if _banner_label != null:
-			_banner_label.text = str(result.get("message", "Invalid action"))
 	return result
 
 func _validate_and_apply_network_action(seat_index, action_name, parameters = {}):
@@ -643,15 +661,11 @@ func _on_cities_purchase_requested(city_ids):
 func _on_peer_connected(peer_id, device_info):
 	var msg = "Client connected (peer " + str(peer_id) + ": " + str(device_info.get("device_name", "Client")) + ")"
 	VW.EventLog.notify(msg)
-	if _banner_label != null:
-		_banner_label.text = msg
 	_update_turn_banner_and_controls()
 
 func _on_peer_disconnected(peer_id, seat_index):
 	var msg = "Client disconnected (peer " + str(peer_id) + ", seat " + str(seat_index) + ") - awaiting reconnect"
 	VW.EventLog.notify(msg)
-	if _banner_label != null:
-		_banner_label.text = msg
 	_update_turn_banner_and_controls()
 	VW.Network.broadcast_state()
 

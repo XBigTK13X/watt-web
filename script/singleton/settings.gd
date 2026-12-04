@@ -127,7 +127,7 @@ func apply_display_settings():
 	if fullscreen():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 	if VW != null and VW.has_method("apply_ui_scale"):
 		VW.apply_ui_scale()
 

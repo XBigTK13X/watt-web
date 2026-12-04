@@ -1,9 +1,12 @@
 ## DONE
-
-## DOING
 - Action log should be a toggleable overlay that left trigger shows or hides
   - also have a clickable icon on screen for keyboard mouse
+  - (scrapped) Right third of the screen always action log?
+- Should always start action log at top
+- Cannot scroll action log with dpad
 
+## DOING
+- Don't draw any color square for system operations like refill
 
 ## TODO
 - Player view Friday with 3 plants, pushed stuff off bottom of acres, left side doesn't need so much space
@@ -19,12 +22,11 @@
 - Refill rates shown in the market don't match the refill rate rule
 - Plant market, little money symbols under player colors showing bids
 - Have a bobbing arrow over current player taking turn
-- Right third of the screen always action log?
+
 - Make plant power output easier to see
 - Bottom of plant market, show who won what for how much that round
-- Don't draw any color square for system operations like refill
-- Should always start action log at top
-- Cannot scroll action log with dpad
+
+
 - During bureaucracy, you should be able to click resources and move between plants
 - When no money, show something obvious
 - Auto pass building (or anything else) of out of cash
@@ -39,6 +41,7 @@
 - Final standings screen is ugly
 - Client overflows portrait width
 - When host screen progressed turn, focus gets lost on component update
+  - It should reset focus to the element on that same page for the next player
 
 - Top right should be top left notice and vice versa
 - Left stick flings focus way too fast ok city list

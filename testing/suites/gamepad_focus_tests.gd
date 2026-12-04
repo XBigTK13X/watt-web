@@ -286,6 +286,34 @@ func _test_host_board_tabs_and_panels(runner):
 			disabled_plaque_ok = false
 	runner.assert_true(disabled_plaque_ok, "MapBoardView disabled city plaques have FOCUS_NONE")
 
+	runner.assert_true(board._rules_log_tab._log_container == null, "HostBoard System tab excludes action log container")
+	runner.assert_true(board._action_log_button != null and is_instance_valid(board._action_log_button), "HostBoard header includes Action Log button")
+	runner.assert_true(not board._action_log_modal.visible, "ActionLogModal starts hidden")
+
+	board._action_log_button.emit_signal("pressed")
+	await _wait_frames(runner, 2)
+	runner.assert_true(board._action_log_modal.visible, "Action Log button opens ActionLogModal")
+	runner.assert_true(board._action_log_modal._scroll_container.scroll_vertical == 0, "ActionLogModal scrollbar starts at top")
+	runner.assert_true(board._action_log_modal.position.y >= board._status_bar.get_global_rect().end.y - 1.0, "ActionLogModal starts below top header")
+
+	var l2_press = InputEventJoypadMotion.new()
+	l2_press.axis = JOY_AXIS_TRIGGER_LEFT
+	l2_press.axis_value = 0.9
+	board._unhandled_input(l2_press)
+	await _wait_frames(runner, 1)
+	runner.assert_true(not board._action_log_modal.visible, "L2 trigger closes ActionLogModal when open")
+
+	var l2_release = InputEventJoypadMotion.new()
+	l2_release.axis = JOY_AXIS_TRIGGER_LEFT
+	l2_release.axis_value = 0.0
+	board._unhandled_input(l2_release)
+	board._unhandled_input(l2_press)
+	await _wait_frames(runner, 2)
+	runner.assert_true(board._action_log_modal.visible, "L2 trigger reopens ActionLogModal")
+	runner.assert_true(board._action_log_modal._scroll_container.scroll_vertical == 0, "ActionLogModal resets scrollbar to top on reopen")
+	board._action_log_modal.close_modal()
+	await _wait_frames(runner, 1)
+
 	board.queue_free()
 	VW.GameLibrary.suspend_active_game()
 	if saved_id != "":

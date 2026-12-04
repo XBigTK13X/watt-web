@@ -3,10 +3,6 @@ extends RefCounted
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 static func update_action_feed_and_toast(board):
-	var history = board._game_state.get("history", [])
-	if not history.is_empty() and board._banner_label != null:
-		var recent = history.slice(-2)
-		board._banner_label.text = "  |  ".join(recent)
 	var unseen = VisualFeedbackHelpers.collect_unseen_events(board._game_state, board._last_action_seq)
 	if not unseen.events.is_empty():
 		board._last_action_seq = int(unseen.next_seq)
