@@ -4,9 +4,11 @@
   - (scrapped) Right third of the screen always action log?
 - Should always start action log at top
 - Cannot scroll action log with dpad
+- Don't draw any color square for system operations like refill
+- Refill rates shown in the market don't match the refill rate rule
 
 ## DOING
-- Don't draw any color square for system operations like refill
+
 
 ## TODO
 - Player view Friday with 3 plants, pushed stuff off bottom of acres, left side doesn't need so much space
@@ -19,7 +21,7 @@
 - Need to show building slot cost in cities
 - Connection dots too small
 - City button borders should mean something, not march region
-- Refill rates shown in the market don't match the refill rate rule
+
 - Plant market, little money symbols under player colors showing bids
 - Have a bobbing arrow over current player taking turn
 

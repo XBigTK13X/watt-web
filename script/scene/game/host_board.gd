@@ -318,7 +318,7 @@ func _refresh_all():
 				VW.Audio.play_sound_effect("turn_alert")
 	_map_view.set_state(_map_definition, _game_state)
 	_plant_market_panel.set_state(_game_state)
-	_resource_market_panel.set_state(_game_state)
+	_resource_market_panel.set_state(_map_definition,_game_state)
 	_bureaucracy_panel.set_state(_game_state)
 	_player_strip.set_state(_game_state)
 	if _rules_log_tab != null and is_instance_valid(_rules_log_tab):

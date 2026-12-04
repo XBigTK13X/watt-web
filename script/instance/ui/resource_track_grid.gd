@@ -1,9 +1,11 @@
 extends RefCounted
 
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+
 const ALL_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
 
-static func rebuild_market_grid(grid_container, current_game_state, pending_cart, on_row_activated, row_enabled_by_resource = {}):
+static func rebuild_market_grid(map_definition, grid_container, current_game_state, pending_cart, on_row_activated, row_enabled_by_resource = {}):
 	var bin_cells = {}
 	if current_game_state == null:
 		return bin_cells
@@ -13,7 +15,7 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 		child.queue_free()
 
 	var corner = Label.new()
-	corner.text = "Price"
+	corner.text = ""
 	corner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	corner.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	grid_container.add_child(corner)
@@ -44,11 +46,10 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 		grid_container.add_child(price_cell)
 
 	var market = current_game_state.get("resource_market", {})
-	var map_definition = VW.Database.get_map(current_game_state.get("map_id", "germany"))
 	var seat_count = current_game_state.get("players", []).size()
-	var refill_table = [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]]
-	if map_definition != null and map_definition.player_count_info.has(seat_count):
-		refill_table = map_definition.player_count_info[seat_count].get("refill", refill_table)
+	var count_info = GameEngine._player_count_info(map_definition, seat_count)
+	var refill_table = count_info.get("refill")
+
 	var current_step = clamp(int(current_game_state.get("step", 1)), 1, 3)
 
 	for resource_index in range(RESOURCE_TYPES.size()):
@@ -96,7 +97,7 @@ static func rebuild_market_grid(grid_container, current_game_state, pending_cart
 			rate_square.modulate = Color(1, 1, 1, 1.0) if is_active_step else Color(1, 1, 1, 0.32)
 			var rate_label = Label.new()
 			var rate_value = int(refill_table[step_index][resource_index]) if step_index < refill_table.size() and resource_index < refill_table[step_index].size() else 0
-			rate_label.text = str(rate_value)
+			rate_label.text = "+" + str(rate_value)
 			rate_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			rate_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			rate_label.add_theme_font_size_override("font_size", 14)
@@ -173,4 +174,3 @@ static func _make_slot_icon(resource_type, icon_size, is_filled, is_checked = fa
 		check_label.add_theme_constant_override("outline_size", 6)
 		token_icon.add_child(check_label)
 	return token_icon
-

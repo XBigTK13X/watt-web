@@ -21,6 +21,7 @@ var _clear_button = null
 var _pass_button = null
 
 var _current_game_state = null
+var _map_definition = null
 var _restricted_seat_index = -1
 var _read_only = false
 var _pending_cart = {
@@ -173,11 +174,12 @@ func set_restricted_seat_index(seat_index):
 func set_read_only(read_only):
 	_read_only = bool(read_only)
 
-func set_state(game_state):
+func set_state(map_definition, game_state):
 	var viewport = get_viewport()
 	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
 	var had_focus_inside = current_focus != null and is_instance_valid(current_focus) and (self == current_focus or is_ancestor_of(current_focus))
 	_current_game_state = game_state
+	_map_definition = map_definition
 	_reset_cart()
 	_rebuild_market_grid()
 	_refresh_cart_ui()
@@ -205,7 +207,7 @@ func _rebuild_market_grid():
 	var row_enabled = {}
 	for resource_type in RESOURCE_TYPES:
 		row_enabled[resource_type] = _can_add_resource(resource_type)
-	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled)
+	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_map_definition, _track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled)
 	if focused_name != "":
 		var restored = _track_grid.find_child(focused_name, true, false)
 		if VW.Chrome.is_control_focusable(restored):
