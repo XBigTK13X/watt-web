@@ -29,8 +29,11 @@ var _resources_tab_button = null
 var _players_tab_button = null
 var _log_tab_button = null
 var _spectate_button = null
+var _undo_button = null
 var _rules_button = null
 var _exit_button = null
+var _confirmation_dialog = null
+var _pending_confirmation_payload = {}
 var _action_ribbon_panel = null
 var _action_ribbon_label = null
 var _last_public_state = {}
@@ -109,6 +112,14 @@ func _build_gui():
 		_feedback_label.text = "Joining as spectator..."
 	)
 	top_bar.add_child(_spectate_button)
+
+	_undo_button = VW.Chrome.styled_button("Undo", 14)
+	_undo_button.custom_minimum_size = Vector2(76, 48)
+	_undo_button.disabled = true
+	_undo_button.visible = false
+	_undo_button.tooltip_text = "Nothing to undo"
+	_undo_button.pressed.connect(_on_undo_pressed)
+	top_bar.add_child(_undo_button)
 
 	_rules_button = VW.Chrome.styled_button("Rules", 14)
 	_rules_button.custom_minimum_size = Vector2(86, 48)
@@ -245,6 +256,8 @@ func _update_responsive_layout():
 	_log_tab_button.text = "Log" if is_portrait else "Action Log"
 	if _spectate_button != null and is_instance_valid(_spectate_button):
 		_spectate_button.custom_minimum_size = Vector2(88 if is_portrait else 120, 48)
+	if _undo_button != null and is_instance_valid(_undo_button):
+		_undo_button.custom_minimum_size = Vector2(76 if is_portrait else 110, 48)
 	if _rules_button != null and is_instance_valid(_rules_button):
 		_rules_button.custom_minimum_size = Vector2(86 if is_portrait else 120, 48)
 	if _exit_button != null and is_instance_valid(_exit_button):
@@ -316,9 +329,21 @@ func _on_cities_purchase_requested(city_ids):
 	_on_action_requested("build_city", { city_ids = city_ids })
 
 func apply_state(public_state, private_state):
+	var previous_seq = int(_last_public_state.get("action_seq", -1))
+	var previous_phase = int(_last_public_state.get("phase", -1))
+	var next_seq = int(public_state.get("action_seq", -1))
+	var next_phase = int(public_state.get("phase", -1))
+	if not _pending_confirmation_payload.is_empty() and (previous_seq != next_seq or previous_phase != next_phase):
+		_clear_pending_confirmation()
 	_last_public_state = public_state.duplicate(true)
 	var client_seat = int(private_state.get("seat_index", -1))
 	var is_spectator = (VW.Network != null and VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX) or bool(private_state.get("spectator", false))
+	var can_undo = not is_spectator and bool(private_state.get("can_undo", false))
+	var undo_summary = str(private_state.get("undo_summary", ""))
+	if _undo_button != null and is_instance_valid(_undo_button):
+		_undo_button.visible = not is_spectator
+		_undo_button.disabled = not can_undo
+		_undo_button.tooltip_text = ("Undo: " + undo_summary) if can_undo and undo_summary != "" else ("Undo last action" if can_undo else "Nothing to undo")
 	var merged_state = _build_merged_client_state(public_state, private_state)
 	_dashboard_view.update_state(public_state, private_state)
 	_map_view.update_state(public_state, private_state)
@@ -354,6 +379,20 @@ func _update_client_visual_feedback(public_state, client_seat, is_spectator):
 	var current_seq = int(public_state.get("action_seq", 0))
 	if _last_action_seq < 0:
 		_last_action_seq = current_seq
+		return
+	var last_event = public_state.get("last_action_event", {})
+	var is_undo_event = typeof(last_event) == TYPE_DICTIONARY and str(last_event.get("action_type", "")) == "undo"
+	if current_seq < _last_action_seq or (is_undo_event and current_seq > _last_action_seq):
+		_last_action_seq = current_seq
+		if _action_ribbon_panel != null and is_instance_valid(_action_ribbon_panel):
+			_action_ribbon_panel.visible = true
+			var undo_style = _action_ribbon_panel.get_theme_stylebox("panel")
+			if undo_style is StyleBoxFlat:
+				undo_style.border_color = Color(0.86, 0.72, 0.34, 1.0)
+			var undo_text = str(last_event.get("summary", last_event.get("message", ""))) if typeof(last_event) == TYPE_DICTIONARY else ""
+			_action_ribbon_label.text = undo_text if undo_text != "" else "Action undone"
+			_action_ribbon_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.62, 1.0))
+			VisualFeedbackHelpers.pulse_control(_action_ribbon_panel, Vector2(1.02, 1.02), Color(0.95, 0.85, 0.55, 1.0), 0.45)
 		return
 	var unseen = VisualFeedbackHelpers.collect_unseen_events(public_state, _last_action_seq)
 	_last_action_seq = int(unseen.next_seq)
@@ -392,8 +431,80 @@ func _on_state_received(public_state, private_state):
 func _on_action_result(result):
 	if bool(result.get("accepted", false)):
 		_feedback_label.text = "Action accepted."
-	else:
-		_feedback_label.text = "Rejected (" + str(result.get("error_code", "")) + "): " + str(result.get("message", ""))
+		return
+	var error_code = str(result.get("error_code", ""))
+	if error_code == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED:
+		_open_hidden_info_confirmation_dialog(result)
+		return
+	_feedback_label.text = "Rejected (" + error_code + "): " + str(result.get("message", ""))
+
+func _on_undo_pressed():
+	_on_action_requested(NetworkProtocol.ACTION_UNDO, {})
+
+func _clear_pending_confirmation():
+	_pending_confirmation_payload = {}
+	if _confirmation_dialog != null and is_instance_valid(_confirmation_dialog):
+		_confirmation_dialog.queue_free()
+	_confirmation_dialog = null
+
+func _open_hidden_info_confirmation_dialog(result):
+	_clear_pending_confirmation()
+	var details = result.get("details", {})
+	var action_name = str(details.get("action_name", ""))
+	var parameters = details.get("parameters", {})
+	if typeof(parameters) != TYPE_DICTIONARY:
+		parameters = {}
+	var reasons = details.get("confirmation_reasons", [])
+	if typeof(reasons) != TYPE_ARRAY:
+		reasons = []
+	_pending_confirmation_payload = {
+		action_name = action_name,
+		parameters = parameters.duplicate(true)
+	}
+	var lines = []
+	for reason in reasons:
+		lines.append("- " + str(reason))
+	if lines.is_empty() and str(result.get("message", "")) != "":
+		lines.append("- " + str(result.get("message", "")))
+	lines.append("")
+	lines.append("Confirming will reveal hidden information and lock undo.")
+	var dialog = ConfirmationDialog.new()
+	dialog.name = "HiddenInfoConfirmDialog"
+	dialog.title = "Confirm Hidden Information"
+	dialog.ok_button_text = "Confirm"
+	dialog.dialog_text = "\n".join(lines)
+	dialog.confirmed.connect(func():
+		var payload = _pending_confirmation_payload.duplicate(true)
+		_clear_pending_confirmation()
+		var confirmed_action = str(payload.get("action_name", ""))
+		if confirmed_action == "":
+			return
+		var confirmed_parameters = payload.get("parameters", {})
+		if typeof(confirmed_parameters) != TYPE_DICTIONARY:
+			confirmed_parameters = {}
+		confirmed_parameters["confirm_hidden_info"] = true
+		VW.Network.send_action_request(confirmed_action, confirmed_parameters, VW.Network.local_seat_index)
+		_feedback_label.text = "Sent confirmed action: " + confirmed_action
+	)
+	dialog.canceled.connect(func():
+		_clear_pending_confirmation()
+		_feedback_label.text = "Action cancelled."
+	)
+	dialog.window_input.connect(func(event):
+		if event.is_action_pressed("ui_cancel") and not event.is_echo():
+			dialog.get_viewport().set_input_as_handled()
+			dialog.canceled.emit()
+	)
+	add_child(dialog)
+	_confirmation_dialog = dialog
+	dialog.popup_centered()
+	var cancel_button = dialog.get_cancel_button()
+	if cancel_button != null:
+		VW.Chrome.attach_focus_ring(cancel_button)
+		cancel_button.call_deferred("grab_focus")
+	var ok_button = dialog.get_ok_button()
+	if ok_button != null:
+		VW.Chrome.attach_focus_ring(ok_button)
 
 func _on_action_requested(action_name, parameters):
 	if VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:
@@ -402,7 +513,7 @@ func _on_action_requested(action_name, parameters):
 	if VW.Network.local_seat_index < 0:
 		_feedback_label.text = "Select a seat before submitting actions."
 		return
-	if int(VW.Network.last_public_state.get("active_seat", -1)) != VW.Network.local_seat_index:
+	if str(action_name) != NetworkProtocol.ACTION_UNDO and int(VW.Network.last_public_state.get("active_seat", -1)) != VW.Network.local_seat_index:
 		_feedback_label.text = "Not your turn."
 		return
 	VW.Network.send_action_request(action_name, parameters, VW.Network.local_seat_index)

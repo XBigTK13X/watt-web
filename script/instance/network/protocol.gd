@@ -8,6 +8,7 @@ const ACTION_BUY_RESOURCE = "buy_resource"
 const ACTION_BUILD_CITY = "build_city"
 const ACTION_POWER_PLANTS = "power_plants"
 const ACTION_PASS_PHASE = "pass_phase"
+const ACTION_UNDO = "undo"
 
 const VALID_ACTIONS = [
 	ACTION_SELECT_PLANT_FOR_AUCTION,
@@ -17,7 +18,8 @@ const VALID_ACTIONS = [
 	ACTION_BUY_RESOURCE,
 	ACTION_BUILD_CITY,
 	ACTION_POWER_PLANTS,
-	ACTION_PASS_PHASE
+	ACTION_PASS_PHASE,
+	ACTION_UNDO
 ]
 
 const MESSAGE_HANDSHAKE = "handshake"
@@ -74,14 +76,17 @@ static func build_seat_assigned(seat_index, accepted, message = "", seats = []):
 		seats = seats.duplicate(true)
 	}
 
-static func build_action_result(request_id, accepted, error_code = "", message = ""):
-	return {
+static func build_action_result(request_id, accepted, error_code = "", message = "", details = {}):
+	var payload = {
 		type = MESSAGE_ACTION_RESULT,
 		request_id = str(request_id),
 		accepted = bool(accepted),
 		error_code = str(error_code),
 		message = str(message)
 	}
+	if typeof(details) == TYPE_DICTIONARY and not details.is_empty():
+		payload["details"] = details.duplicate(true)
+	return payload
 
 static func build_state_sync(public_state, private_state):
 	return {

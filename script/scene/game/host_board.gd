@@ -4,6 +4,7 @@ const HostHudHelpers = preload("res://script/instance/ui/host_hud_helpers.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const MapBoardView = preload("res://script/instance/ui/map_board_view.gd")
@@ -40,6 +41,7 @@ var _status_row = null
 var _action_arrow_overlay = null
 var _last_action_seq = 0
 var _automa_pending = false
+var _automa_generation = 0
 var _last_phase = -1
 var _last_step = -1
 var _last_turn_seat = -1
@@ -343,11 +345,18 @@ func _schedule_next_automa_step_if_needed():
 	if mode != "automa_frida" and mode != "automa_robots":
 		return
 	_automa_pending = true
+	var scheduled_generation = _automa_generation
 	var base_delay = VW.Settings.action_transition_delay_seconds() if VW.Settings != null else 1.2
 	var timer = get_tree().create_timer(max(0.55, base_delay * 0.75))
-	timer.timeout.connect(_on_automa_step_timeout)
+	timer.timeout.connect(_on_automa_step_timeout.bind(scheduled_generation))
 
-func _on_automa_step_timeout():
+func _cancel_pending_automa_timer():
+	_automa_pending = false
+	_automa_generation += 1
+
+func _on_automa_step_timeout(scheduled_generation = -1):
+	if scheduled_generation != -1 and scheduled_generation != _automa_generation:
+		return
 	_automa_pending = false
 	if not is_inside_tree() or _game_state == null or bool(_game_state.get("finished", false)):
 		return
@@ -534,7 +543,31 @@ func _commit_local_action(action_name, parameters = {}):
 func _validate_and_apply_network_action(seat_index, action_name, parameters = {}):
 	if _game_state == null:
 		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No active match" }
-	var result = GameEngine.apply_action(_game_state, int(seat_index), str(action_name), parameters)
+	var normalized_action = str(action_name)
+	if normalized_action == NetworkProtocol.ACTION_UNDO:
+		var undo_result = UndoManager.undo_last_action(_game_state, int(seat_index))
+		if bool(undo_result.get("accepted", false)):
+			_cancel_pending_automa_timer()
+			VW.GameLibrary.save_active_game()
+			call_deferred("_refresh_all")
+			return { accepted = true, message = str(undo_result.get("message", "Action undone")) }
+		return {
+			accepted = false,
+			error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION,
+			message = str(undo_result.get("message", "Nothing to undo"))
+		}
+	var result = GameEngine.submit_player_action(_game_state, int(seat_index), normalized_action, parameters, true)
+	if str(result.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED:
+		return {
+			accepted = false,
+			error_code = NetworkProtocol.ERROR_CONFIRMATION_REQUIRED,
+			message = str(result.get("message", "")),
+			details = {
+				confirmation_reasons = result.get("confirmation_reasons", []).duplicate(),
+				action_name = normalized_action,
+				parameters = parameters.duplicate(true)
+			}
+		}
 	if bool(result.get("accepted", false)):
 		VW.GameLibrary.save_active_game()
 		call_deferred("_refresh_all")
@@ -569,6 +602,7 @@ func _provide_network_state(seat_index):
 	var recent_history = history.slice(max(0, history.size() - 25), history.size())
 	var structured_history = _game_state.get("structured_history", [])
 	var recent_structured = structured_history.slice(max(0, structured_history.size() - 60), structured_history.size())
+	var undo_info = UndoManager.top_undo_info(_game_state)
 	var public_state = {
 		host_title = str(_game_state.get("title", "Watt Web Match")),
 		game_id = str(_game_state.get("game_id", "")),
@@ -594,12 +628,14 @@ func _provide_network_state(seat_index):
 		action_seq = int(_game_state.get("action_seq", 0)),
 		last_action_event = _game_state.get("last_action_event", {}).duplicate(true),
 		recent_action_events = _game_state.get("recent_action_events", []).duplicate(true),
+		undo_info = undo_info,
 		seats = seats_roster,
 		players = public_players
 	}
 	if int(seat_index) < 0 or int(seat_index) >= players.size():
 		return { public_state = public_state }
 	var target_player = players[int(seat_index)]
+	var seat_can_undo = UndoManager.can_undo(_game_state, int(seat_index))
 	var private_state = {
 		seat_index = int(seat_index),
 		player_name = str(target_player.get("player_name", "")),
@@ -610,6 +646,8 @@ func _provide_network_state(seat_index):
 		plant_resources = target_player.get("plant_resources", {}).duplicate(true),
 		stored_resources = target_player.get("stored_resources", {}).duplicate(true),
 		built_cities = target_player.get("built_cities", []).duplicate(),
+		can_undo = seat_can_undo,
+		undo_summary = str(undo_info.get("summary", "")) if seat_can_undo else "",
 		legal_actions = _legal_actions_for_seat(int(seat_index))
 	}
 	return {
@@ -620,35 +658,44 @@ func _provide_network_state(seat_index):
 func _legal_actions_for_seat(seat_index):
 	if _game_state == null or bool(_game_state.get("finished", false)):
 		return []
+	var actions = []
+	if UndoManager.can_undo(_game_state, seat_index):
+		actions.append(NetworkProtocol.ACTION_UNDO)
 	if seat_index != _active_seat():
-		return []
+		return actions
 	var phase = int(_game_state.get("phase", 1))
 	if phase == 2:
 		var pending_replacement = _game_state.get("pending_plant_replacement", {})
 		if bool(pending_replacement.get("active", false)):
 			if int(pending_replacement.get("seat_index", -1)) == seat_index:
-				return [NetworkProtocol.ACTION_REPLACE_PLANT]
-			return []
+				actions.append(NetworkProtocol.ACTION_REPLACE_PLANT)
+			return actions
 		var auction = _game_state.get("auction", {})
 		if bool(auction.get("active", false)):
 			var players = _game_state.get("players", [])
 			var elektro = int(players[seat_index].get("elektro", 0)) if seat_index < players.size() else 0
 			var current_bid = int(auction.get("current_bid", 0))
-			var actions = [NetworkProtocol.ACTION_PASS_AUCTION]
+			actions.append(NetworkProtocol.ACTION_PASS_AUCTION)
 			if elektro >= current_bid + 1:
 				actions.append(NetworkProtocol.ACTION_PLACE_BID)
 			return actions
-		var phase_two_actions = [NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION]
+		actions.append(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION)
 		if int(_game_state.get("round_number", 1)) > 1:
-			phase_two_actions.append(NetworkProtocol.ACTION_PASS_PHASE)
-		return phase_two_actions
+			actions.append(NetworkProtocol.ACTION_PASS_PHASE)
+		return actions
 	if phase == 3:
-		return [NetworkProtocol.ACTION_BUY_RESOURCE, NetworkProtocol.ACTION_PASS_PHASE]
+		actions.append(NetworkProtocol.ACTION_BUY_RESOURCE)
+		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
+		return actions
 	if phase == 4:
-		return [NetworkProtocol.ACTION_BUILD_CITY, NetworkProtocol.ACTION_PASS_PHASE]
+		actions.append(NetworkProtocol.ACTION_BUILD_CITY)
+		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
+		return actions
 	if phase == 5:
-		return [NetworkProtocol.ACTION_POWER_PLANTS, NetworkProtocol.ACTION_PASS_PHASE]
-	return []
+		actions.append(NetworkProtocol.ACTION_POWER_PLANTS)
+		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
+		return actions
+	return actions
 
 func _on_cities_purchase_requested(city_ids):
 	if int(_game_state.phase) != 4:

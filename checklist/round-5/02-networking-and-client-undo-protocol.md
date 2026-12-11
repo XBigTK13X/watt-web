@@ -24,7 +24,7 @@ Extends the host-authoritative network protocol and thin client UI (Android & de
 
 ## Checklist
 
-- [ ] **Extend `NetworkProtocol` and `VW.Network` for Undo and Confirmation responses**
+- [x] **Extend `NetworkProtocol` and `VW.Network` for Undo and Confirmation responses**
   - *Requirement*:
     - In `script/instance/network/protocol.gd`:
       - Add `const ACTION_UNDO = "undo"` and include it in `VALID_ACTIONS`.
@@ -37,7 +37,7 @@ Extends the host-authoritative network protocol and thin client UI (Android & de
     - Only include the `details` key (or default to `{}`) in `build_action_result()` so existing tests asserting exact fields on `action_result` continue passing.
   - *Test*: Verify `NetworkProtocol.is_valid_action_name("undo")` is `true`, and `handle_host_action_from_seat()` preserves `error_code = "CONFIRMATION_REQUIRED"` and `details.confirmation_reasons` in the returned packet.
 
-- [ ] **Enforce seat-scoped Undo and Hidden-Info Confirmation in `host_board.gd` network handlers**
+- [x] **Enforce seat-scoped Undo and Hidden-Info Confirmation in `host_board.gd` network handlers**
   - *Requirement*:
     - Update `host_board.gd:_validate_and_apply_network_action(seat_index, action_name, parameters)`:
       - When `action_name == NetworkProtocol.ACTION_UNDO`:
@@ -56,7 +56,7 @@ Extends the host-authoritative network protocol and thin client UI (Android & de
     - Keep `_legal_actions_for_seat()` checking `UndoManager.can_undo()` before the `if seat_index != _active_seat(): return []` early exit, so a player who just passed Phase 3 still sees `undo` as a legal action until the next player acts or hidden info is revealed.
   - *Test*: Simulate two remote clients in a headless network test: Seat 0 buys resources and ends Phase 3 (`active_seat` moves to Seat 1). Confirm Seat 0 has `private_state.can_undo == true`, Seat 1 has `can_undo == false`, Seat 1's `ACTION_UNDO` is rejected, and Seat 0's `ACTION_UNDO` succeeds and restores Phase 3 to Seat 0.
 
-- [ ] **Add Client Undo button and Hidden-Info Confirmation modal to `client_screen.gd`**
+- [x] **Add Client Undo button and Hidden-Info Confirmation modal to `client_screen.gd`**
   - *Requirement*:
     - In `script/scene/game/client_screen.gd`:
       - Add an `_undo_button` in the top bar (next to `_rules_button`), hidden for spectators, enabled only when `private_state.get("can_undo", false)` is `true`, and displaying a clear tooltip/status for the undoable action.

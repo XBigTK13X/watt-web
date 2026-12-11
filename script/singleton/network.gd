@@ -317,7 +317,8 @@ func handle_host_action_from_seat(seat_index, payload):
 		var accepted = bool(validation.get("accepted", false))
 		var error_code = str(validation.get("error_code", ""))
 		var message = str(validation.get("message", ""))
-		return NetworkProtocol.build_action_result(request_id, accepted, error_code, message)
+		var details = validation.get("details", {})
+		return NetworkProtocol.build_action_result(request_id, accepted, error_code, message, details)
 	return NetworkProtocol.build_action_result(request_id, true, "", "Action accepted")
 
 func build_state_payload_for_seat(seat_index):

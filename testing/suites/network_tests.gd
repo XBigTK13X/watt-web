@@ -8,6 +8,9 @@ func run(runner):
 	_test_networking_and_default_scene(runner)
 	_test_live_host_handshake_and_multi_seat(runner)
 	_test_spectator_client(runner)
+	_test_protocol_undo_and_confirmation_details(runner)
+	_test_seat_scoped_network_undo_and_state(runner)
+	_test_client_confirmation_dialog_and_undo_ui(runner)
 
 func _test_networking_and_default_scene(runner):
 	var registry = SeatRegistry.new()
@@ -129,3 +132,175 @@ func _test_spectator_client(runner):
 
 	VW.Network.stop_network()
 	host_board.queue_free()
+
+func _test_protocol_undo_and_confirmation_details(runner):
+	runner.assert_true(NetworkProtocol.is_valid_action_name("undo"), "NetworkProtocol recognizes undo as valid action")
+	var plain_result = NetworkProtocol.build_action_result("req_plain", true, "", "OK")
+	runner.assert_true(not plain_result.has("details"), "4-arg build_action_result omits empty details for backward compatibility")
+
+	var confirm_result = NetworkProtocol.build_action_result(
+		"req_conf",
+		false,
+		NetworkProtocol.ERROR_CONFIRMATION_REQUIRED,
+		"Draws a power plant",
+		{ confirmation_reasons = ["Draws a power plant"], action_name = "pass_auction", parameters = {} }
+	)
+	runner.assert_true(confirm_result.get("error_code", "") == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED, "build_action_result preserves ERROR_CONFIRMATION_REQUIRED")
+	runner.assert_true(confirm_result.get("details", {}).get("confirmation_reasons", []) == ["Draws a power plant"], "build_action_result preserves confirmation_reasons in details")
+
+	VW.Network.stop_network()
+	VW.Network.mode = VW.Network.Mode.HOST
+	VW.Network.seat_registry.configure_seats([
+		{ player_name = "SeatZero", color = "red", control_mode = SeatRegistry.CONTROL_REMOTE },
+		{ player_name = "SeatOne", color = "blue", control_mode = SeatRegistry.CONTROL_REMOTE }
+	])
+	VW.Network.seat_registry.assign_peer_to_seat(401, "dev_undo_a", 0)
+	VW.Network.handle_host_message(402, NetworkProtocol.build_handshake("dev_spec", "Spectator"))
+	VW.Network.handle_host_message(402, NetworkProtocol.build_seat_claim(NetworkProtocol.SPECTATOR_SEAT_INDEX))
+	VW.Network.set_action_validator(func(_seat, _action, _params):
+		return {
+			accepted = false,
+			error_code = NetworkProtocol.ERROR_CONFIRMATION_REQUIRED,
+			message = "Draws a power plant",
+			details = { confirmation_reasons = ["Draws a power plant"], action_name = "pass_auction", parameters = {} }
+		}
+	)
+	var forwarded = VW.Network.handle_host_action_from_seat(0, NetworkProtocol.build_action_request("req_fwd", NetworkProtocol.ACTION_PASS_AUCTION, {}))
+	runner.assert_true(str(forwarded.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED, "handle_host_action_from_seat preserves ERROR_CONFIRMATION_REQUIRED")
+	runner.assert_true(forwarded.get("details", {}).get("confirmation_reasons", []) == ["Draws a power plant"], "handle_host_action_from_seat preserves details.confirmation_reasons")
+
+	var spectator_undo = VW.Network.handle_host_message(402, NetworkProtocol.build_action_request("req_spec_undo", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(not bool(spectator_undo.get("accepted", true)) and str(spectator_undo.get("error_code", "")) == NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "Spectator ACTION_UNDO is rejected")
+	var unassigned_undo = VW.Network.handle_host_message(499, NetworkProtocol.build_action_request("req_unassigned_undo", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(not bool(unassigned_undo.get("accepted", true)) and str(unassigned_undo.get("error_code", "")) == NetworkProtocol.ERROR_NO_SEAT_ASSIGNED, "Unassigned peer ACTION_UNDO is rejected")
+
+	VW.Network.set_action_validator(Callable())
+	VW.Network.stop_network()
+
+func _test_seat_scoped_network_undo_and_state(runner):
+	VW.Network.stop_network()
+	var HostBoardScript = load("res://script/scene/game/host_board.gd")
+	var created_match = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "RemoteZero", color = "red", control_mode = SeatRegistry.CONTROL_REMOTE },
+			{ player_name = "RemoteOne", color = "blue", control_mode = SeatRegistry.CONTROL_REMOTE }
+		]
+	})
+	var host_board = HostBoardScript.new()
+	runner.add_child(host_board)
+
+	var match_state = host_board._game_state
+	match_state["phase"] = 3
+	match_state["turn_order"] = [0, 1]
+	match_state["active_turn_position"] = 0
+	match_state["players"][0]["plants"] = [4]
+	match_state["players"][1]["plants"] = [3]
+
+	VW.Network.handle_host_message(501, NetworkProtocol.build_handshake("dev_zero", "Phone Zero"))
+	VW.Network.handle_host_message(501, NetworkProtocol.build_seat_claim(0))
+	VW.Network.handle_host_message(502, NetworkProtocol.build_handshake("dev_one", "Phone One"))
+	VW.Network.handle_host_message(502, NetworkProtocol.build_seat_claim(1))
+
+	var buy_result = VW.Network.handle_host_message(501, NetworkProtocol.build_action_request("req_buy_zero", NetworkProtocol.ACTION_BUY_RESOURCE, {
+		placements = [{ resource = "coal", plant_number = 4 }],
+		end_phase = true
+	}))
+	runner.assert_true(bool(buy_result.get("accepted", false)), "Seat 0 buys coal and ends Phase 3")
+	runner.assert_true(GameEngine.active_seat(match_state) == 1, "Active seat advances to Seat 1 after Seat 0 ends Phase 3")
+
+	var sync_zero = VW.Network.build_state_payload_for_seat(0)
+	var sync_one = VW.Network.build_state_payload_for_seat(1)
+	runner.assert_true(bool(sync_zero.private_state.get("can_undo", false)), "Seat 0 has private_state.can_undo == true")
+	runner.assert_true(NetworkProtocol.ACTION_UNDO in sync_zero.private_state.get("legal_actions", []), "Seat 0 legal_actions includes undo even when not active seat")
+	runner.assert_true(not bool(sync_one.private_state.get("can_undo", true)), "Seat 1 has private_state.can_undo == false")
+	runner.assert_true(not (NetworkProtocol.ACTION_UNDO in sync_one.private_state.get("legal_actions", [])), "Seat 1 legal_actions does not include undo")
+
+	var seat_one_undo = VW.Network.handle_host_message(502, NetworkProtocol.build_action_request("req_undo_one", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(not bool(seat_one_undo.get("accepted", true)) and str(seat_one_undo.get("error_code", "")) == NetworkProtocol.ERROR_ILLEGAL_ACTION, "Seat 1 cannot undo Seat 0 action")
+
+	var seat_zero_undo = VW.Network.handle_host_message(501, NetworkProtocol.build_action_request("req_undo_zero", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(bool(seat_zero_undo.get("accepted", false)), "Seat 0 can undo own Phase 3 action after turn moved")
+	runner.assert_true(int(match_state.get("phase", 0)) == 3 and GameEngine.active_seat(match_state) == 0, "Seat 0 undo restores Phase 3 and active seat 0")
+
+	runner.remove_child(host_board)
+	host_board.free()
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
+	VW.GameLibrary.delete_saved_game(created_match.game_id)
+
+func _test_client_confirmation_dialog_and_undo_ui(runner):
+	VW.Network.stop_network()
+	var HostBoardScript = load("res://script/scene/game/host_board.gd")
+	var ClientScreenScript = load("res://script/scene/game/client_screen.gd")
+	var created_match = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "HostZero", color = "red", control_mode = SeatRegistry.CONTROL_LOCAL },
+			{ player_name = "ClientOne", color = "blue", control_mode = SeatRegistry.CONTROL_REMOTE }
+		]
+	})
+	var host_board = HostBoardScript.new()
+	runner.add_child(host_board)
+
+	VW.Network.handle_host_message(601, NetworkProtocol.build_handshake("dev_client_one", "Client One"))
+	VW.Network.handle_host_message(601, NetworkProtocol.build_seat_claim(1))
+
+	var nomination = VW.Network.handle_host_message(601, NetworkProtocol.build_action_request("req_nom", NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 }, 0))
+	runner.assert_true(not bool(nomination.get("accepted", true)), "Client One cannot nominate for Seat 0")
+	var host_nom = host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	runner.assert_true(bool(host_nom.get("accepted", false)), "Host nominates plant 3 for Seat 0")
+
+	var pass_without_confirm = VW.Network.handle_host_message(601, NetworkProtocol.build_action_request("req_pass_auction", NetworkProtocol.ACTION_PASS_AUCTION, {}))
+	runner.assert_true(not bool(pass_without_confirm.get("accepted", true)), "Auction-completing pass without confirmation is rejected")
+	runner.assert_true(str(pass_without_confirm.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED, "Host returns ERROR_CONFIRMATION_REQUIRED for plant draw")
+
+	var client_screen = ClientScreenScript.new()
+	runner.add_child(client_screen)
+	var initial_payload = VW.Network.build_state_payload_for_seat(1)
+	client_screen.apply_state(initial_payload.public_state, initial_payload.private_state)
+	runner.assert_true(client_screen._undo_button != null and client_screen._undo_button.disabled, "Client Undo button starts disabled when can_undo is false")
+
+	client_screen._on_action_result(pass_without_confirm)
+	runner.assert_true(client_screen._confirmation_dialog != null and is_instance_valid(client_screen._confirmation_dialog), "ClientScreen opens ConfirmationDialog on ERROR_CONFIRMATION_REQUIRED")
+	client_screen._confirmation_dialog.canceled.emit()
+	runner.assert_true(client_screen._feedback_label.text == "Action cancelled.", "Canceling confirmation dialog updates feedback without mutating host")
+	runner.assert_true(bool(host_board._game_state.auction.active), "Host auction remains active after client cancels confirmation")
+
+	client_screen._on_action_result(pass_without_confirm)
+	var confirmed_payload = client_screen._pending_confirmation_payload.duplicate(true)
+	runner.assert_true(str(confirmed_payload.get("action_name", "")) == NetworkProtocol.ACTION_PASS_AUCTION, "Pending confirmation payload stores action_name")
+	var merged_params = confirmed_payload.get("parameters", {}).duplicate(true)
+	merged_params["confirm_hidden_info"] = true
+	var pass_confirmed = VW.Network.handle_host_message(601, NetworkProtocol.build_action_request("req_pass_confirmed", NetworkProtocol.ACTION_PASS_AUCTION, merged_params))
+	runner.assert_true(bool(pass_confirmed.get("accepted", false)), "Host accepts auction-completing pass with confirm_hidden_info = true")
+	client_screen._clear_pending_confirmation()
+
+	var after_confirm_payload = VW.Network.build_state_payload_for_seat(1)
+	runner.assert_true(not bool(after_confirm_payload.private_state.get("can_undo", true)), "Host clears can_undo after hidden info reveal")
+	client_screen.apply_state(after_confirm_payload.public_state, after_confirm_payload.private_state)
+	runner.assert_true(client_screen._undo_button.disabled, "Client Undo button remains disabled after hidden info reveal")
+
+	var undo_public_state = after_confirm_payload.public_state.duplicate(true)
+	undo_public_state["action_seq"] = int(undo_public_state.get("action_seq", 0)) + 1
+	undo_public_state["last_action_event"] = {
+		seq = undo_public_state["action_seq"],
+		action_type = "undo",
+		summary = "Undid buy coal"
+	}
+	client_screen._update_client_visual_feedback(undo_public_state, 1, false)
+	runner.assert_true(client_screen._action_ribbon_label.text == "Undid buy coal", "Client action ribbon displays undo summary cleanly")
+
+	runner.remove_child(client_screen)
+	client_screen.free()
+	runner.remove_child(host_board)
+	host_board.free()
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
+	VW.GameLibrary.delete_saved_game(created_match.game_id)
