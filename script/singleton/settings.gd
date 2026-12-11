@@ -58,6 +58,15 @@ const GAMEPAD_BUTTON_NAMES = {
 	JOY_BUTTON_DPAD_RIGHT: "D-Pad Right"
 }
 
+const DEFAULT_GAMEPAD_ICON_STYLE = "steam"
+
+const GAMEPAD_ICON_STYLES = [
+	{ "id": "steam", "label": "Steam Controller", "folder": "Steam Controller" },
+	{ "id": "xbox", "label": "Xbox Series", "folder": "Xbox Series" },
+	{ "id": "playstation", "label": "PlayStation Series", "folder": "PlayStation Series" },
+	{ "id": "switch", "label": "Nintendo Switch", "folder": "Nintendo Switch" }
+]
+
 func load():
 	var config = ConfigFile.new()
 	var error = config.load(settings_path)
@@ -84,6 +93,8 @@ func load():
 		for action_name in DEFAULT_GAMEPAD_BINDS.keys():
 			if not config.has_section_key("gamepad_controls", action_name):
 				config.set_value("gamepad_controls", action_name, DEFAULT_GAMEPAD_BINDS[action_name])
+		if not config.has_section_key("gamepad_controls", "icon_style"):
+			config.set_value("gamepad_controls", "icon_style", DEFAULT_GAMEPAD_ICON_STYLE)
 		config.save(settings_path)
 	_settings = config
 	apply_display_settings()
@@ -176,6 +187,26 @@ func action_display_name(action_name):
 	if ACTION_DISPLAY_NAMES.has(action_name):
 		return ACTION_DISPLAY_NAMES[action_name]
 	return str(action_name).replace("_", " ").capitalize()
+
+func get_gamepad_icon_styles():
+	return GAMEPAD_ICON_STYLES.duplicate(true)
+
+func _normalize_gamepad_icon_style(style_id):
+	var cleaned = str(style_id).strip_edges().to_lower()
+	for style_entry in GAMEPAD_ICON_STYLES:
+		if style_entry["id"] == cleaned:
+			return cleaned
+	return DEFAULT_GAMEPAD_ICON_STYLE
+
+func gamepad_icon_style():
+	return _normalize_gamepad_icon_style(get_value("gamepad_controls", "icon_style", DEFAULT_GAMEPAD_ICON_STYLE))
+
+func set_gamepad_icon_style(style_id):
+	var normalized_style = _normalize_gamepad_icon_style(style_id)
+	change("gamepad_controls", "icon_style", normalized_style)
+	if VW != null and VW.Chrome != null and VW.Chrome.has_method("refresh_hotkey_labels"):
+		VW.Chrome.refresh_hotkey_labels()
+	return normalized_style
 
 func reset_bindings_to_default():
 	if _settings == null:

@@ -81,22 +81,72 @@ func format_action_hotkey_label(base_label, action_name):
 				return base_label + " [" + key_text + "]"
 	return base_label
 
+func _apply_button_glyph(button, glyph_texture):
+	button.icon = glyph_texture
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("icon_max_width", 22)
+	button.add_theme_constant_override("h_separation", 8)
+
+func _apply_button_hotkey_display(button):
+	if button == null or not is_instance_valid(button):
+		return
+	var base_label = str(button.get_meta("_hotkey_base_label", ""))
+	var trigger_side = str(button.get_meta("_hotkey_trigger_side", ""))
+	var action_name = str(button.get_meta("_hotkey_action_name", ""))
+	if trigger_side != "":
+		if is_gamepad_active() and VW.Assets != null:
+			var trigger_texture = VW.Assets.get_gamepad_trigger_texture(trigger_side)
+			if trigger_texture != null:
+				button.text = base_label
+				_apply_button_glyph(button, trigger_texture)
+				return
+		button.icon = null
+		button.text = base_label
+		return
+	if is_gamepad_active() and VW.Settings != null and action_name != "":
+		var gamepad_binds = VW.Settings.get_gamepad_binds()
+		var button_index = int(gamepad_binds.get(action_name, -1))
+		if button_index >= 0:
+			var glyph_texture = VW.Assets.get_gamepad_button_texture(button_index) if VW.Assets != null else null
+			if glyph_texture != null:
+				button.text = base_label
+				_apply_button_glyph(button, glyph_texture)
+				return
+			button.icon = null
+			button.text = base_label + " [" + VW.Settings.gamepad_button_name(button_index) + "]"
+			return
+		button.icon = null
+		button.text = base_label
+		return
+	button.icon = null
+	button.text = format_action_hotkey_label(base_label, action_name)
+
 func bind_action_hotkey_label(button, base_label, action_name):
 	if button == null or not is_instance_valid(button):
 		return
 	button.set_meta("_hotkey_base_label", str(base_label))
 	button.set_meta("_hotkey_action_name", str(action_name))
+	button.set_meta("_hotkey_trigger_side", "")
 	if not _hotkey_buttons.has(button):
 		_hotkey_buttons.append(button)
-	button.text = format_action_hotkey_label(str(base_label), str(action_name))
+	_apply_button_hotkey_display(button)
+
+func bind_trigger_hotkey_label(button, base_label, trigger_side):
+	if button == null or not is_instance_valid(button):
+		return
+	button.set_meta("_hotkey_base_label", str(base_label))
+	button.set_meta("_hotkey_action_name", "")
+	button.set_meta("_hotkey_trigger_side", str(trigger_side))
+	if not _hotkey_buttons.has(button):
+		_hotkey_buttons.append(button)
+	_apply_button_hotkey_display(button)
 
 func refresh_hotkey_labels():
 	var valid_buttons = []
 	for button in _hotkey_buttons:
 		if button != null and is_instance_valid(button):
-			var base_label = str(button.get_meta("_hotkey_base_label", ""))
-			var action_name = str(button.get_meta("_hotkey_action_name", ""))
-			button.text = format_action_hotkey_label(base_label, action_name)
+			_apply_button_hotkey_display(button)
 			valid_buttons.append(button)
 	_hotkey_buttons = valid_buttons
 

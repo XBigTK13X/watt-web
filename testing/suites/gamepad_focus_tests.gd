@@ -23,6 +23,16 @@ func _press_ui_action(root_node, action_name):
 	Input.parse_input_event(release)
 	root_node.get_viewport().push_input(release)
 
+func _press_single_ui_action(root_node, action_name):
+	var event = InputEventAction.new()
+	event.action = action_name
+	event.pressed = true
+	root_node.get_viewport().push_input(event)
+	var release = InputEventAction.new()
+	release.action = action_name
+	release.pressed = false
+	root_node.get_viewport().push_input(release)
+
 func _wait_frames(root_node, count = 2):
 	for _step in range(count):
 		await root_node.get_tree().process_frame
@@ -78,6 +88,12 @@ func _test_settings_menu_focus_and_cancel(runner):
 	_press_ui_action(runner, "ui_right")
 	await _wait_frames(runner, 1)
 	runner.assert_true(menu._tab_container.current_tab == 1, "SETTINGS_MENU ui_right on TabBar switches to Input Settings tab")
+	menu._tab_bar.grab_focus()
+	await _wait_frames(runner, 1)
+
+	_press_single_ui_action(runner, "ui_down")
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._gamepad_icon_style_selector, "SETTINGS_MENU ui_down from TabBar focuses Controller Icons selector on Input Settings tab")
 
 	var reached_binding = false
 	for _step in range(18):
@@ -85,13 +101,17 @@ func _test_settings_menu_focus_and_cancel(runner):
 		if focus_owner != null and (menu._keybind_buttons.values().has(focus_owner) or menu._gamepad_buttons.values().has(focus_owner)):
 			reached_binding = true
 			break
-		_press_ui_action(runner, "ui_down")
+		_press_single_ui_action(runner, "ui_down")
 		await _wait_frames(runner, 1)
 	runner.assert_true(reached_binding, "SETTINGS_MENU ui_down traverses into keybind/gamepad binding buttons on Input Settings tab")
 
-	_press_ui_action(runner, "ui_up")
+	_press_single_ui_action(runner, "ui_up")
 	await _wait_frames(runner, 1)
-	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._tab_bar, "SETTINGS_MENU ui_up from first Input Settings binding returns to TabBar")
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._gamepad_icon_style_selector, "SETTINGS_MENU ui_up from first Input Settings binding returns to Controller Icons selector")
+
+	_press_single_ui_action(runner, "ui_up")
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._tab_bar, "SETTINGS_MENU ui_up from Controller Icons selector returns to TabBar")
 
 	_press_ui_action(runner, "ui_left")
 	await _wait_frames(runner, 1)

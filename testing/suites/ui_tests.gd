@@ -10,6 +10,7 @@ func run(runner):
 	_test_ui_button_eligibility(runner)
 	_test_phase_five_bureaucracy_cart(runner)
 	_test_round3_settings_audio_and_menus(runner)
+	_test_controller_glyph_icons_and_settings(runner)
 
 func _test_orientation_and_responsive_config(runner):
 	runner.assert_true(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 1920, "Base viewport width is 1920")
@@ -609,3 +610,65 @@ func _test_resources_and_plants_ui(runner):
 	bureaucracy_panel._on_power_pressed()
 	runner.assert_true(hybrid_payload[0].get("fuel_allocations", {}).get("5", []) == ["coal", "coal"], "BureaucracyPanel hybrid pip allocation emits exact 2 coal selection")
 	bureaucracy_panel.queue_free()
+
+func _test_controller_glyph_icons_and_settings(runner):
+	runner.assert_true(VW.Settings.gamepad_icon_style() == "steam", "Controller icon style defaults to steam")
+	for style_id in ["xbox", "playstation", "switch", "steam"]:
+		VW.Settings.set_gamepad_icon_style(style_id)
+		VW.Settings.load()
+		runner.assert_true(VW.Settings.gamepad_icon_style() == style_id, "Controller icon style persists across reload: " + style_id)
+
+	for style_id in ["steam", "xbox", "playstation", "switch"]:
+		for button_index in VW.Settings.GAMEPAD_BUTTON_NAMES.keys():
+			var button_texture = VW.Assets.get_gamepad_button_texture(button_index, style_id)
+			runner.assert_true(button_texture is Texture2D, "Gamepad button glyph exists for " + style_id + " button " + str(button_index))
+		for trigger_side in ["left", "right"]:
+			var trigger_texture = VW.Assets.get_gamepad_trigger_texture(trigger_side, style_id)
+			runner.assert_true(trigger_texture is Texture2D, "Gamepad trigger glyph exists for " + style_id + " " + trigger_side)
+	runner.assert_true(VW.Assets.get_gamepad_button_texture(-1, "steam") == null, "Unbound gamepad button returns null glyph")
+
+	VW.Settings.set_gamepad_icon_style("steam")
+	VW.Chrome.set_gamepad_active(true)
+	var action_button = VW.Chrome.styled_button("Undo", 14)
+	var trigger_button = VW.Chrome.styled_button("Action Log", 14)
+	runner.add_child(action_button)
+	runner.add_child(trigger_button)
+	VW.Chrome.bind_action_hotkey_label(action_button, "Undo", "undo_action")
+	VW.Chrome.bind_trigger_hotkey_label(trigger_button, "Action Log", "left")
+	runner.assert_true(action_button.text == "Undo" and action_button.icon is Texture2D, "Gamepad mode shows glyph icon and plain text on action hotkey button")
+	runner.assert_true(trigger_button.text == "Action Log" and trigger_button.icon is Texture2D, "Gamepad mode shows trigger glyph icon and plain text on trigger hotkey button")
+	var steam_action_icon = action_button.icon
+	var steam_trigger_icon = trigger_button.icon
+
+	VW.Settings.set_gamepad_icon_style("xbox")
+	runner.assert_true(action_button.icon != steam_action_icon and action_button.icon is Texture2D, "Changing icon style swaps action hotkey button glyph")
+	runner.assert_true(trigger_button.icon != steam_trigger_icon and trigger_button.icon is Texture2D, "Changing icon style swaps trigger hotkey button glyph")
+
+	VW.Chrome.set_gamepad_active(false)
+	runner.assert_true(action_button.icon == null and action_button.text.contains("["), "Keyboard mode clears icon and restores key hint on action button")
+	runner.assert_true(trigger_button.icon == null and trigger_button.text == "Action Log", "Keyboard mode clears icon and leaves plain text on trigger button")
+	action_button.queue_free()
+	trigger_button.queue_free()
+
+	VW.Settings.set_gamepad_icon_style("steam")
+	var SettingsMenu = load("res://script/scene/game/settings_menu.gd")
+	var settings_menu = SettingsMenu.new()
+	runner.add_child(settings_menu)
+	runner.assert_true(settings_menu._gamepad_icon_style_selector != null and settings_menu._gamepad_icon_style_selector.selected == 0, "SettingsMenu mounts Controller Icons selector defaulting to Steam Controller")
+	var undo_pad_button = settings_menu._gamepad_buttons["undo_action"]
+	var steam_settings_icon = undo_pad_button.icon
+	runner.assert_true(undo_pad_button.text == "" and steam_settings_icon is Texture2D, "SettingsMenu bound gamepad button shows glyph icon with empty text")
+
+	settings_menu._gamepad_icon_style_selector.select(2)
+	settings_menu._on_gamepad_icon_style_selected(2)
+	runner.assert_true(VW.Settings.gamepad_icon_style() == "playstation", "Selecting PlayStation Series updates gamepad_icon_style")
+	runner.assert_true(undo_pad_button.icon != steam_settings_icon and undo_pad_button.icon is Texture2D, "Selecting PlayStation Series updates SettingsMenu gamepad icons live")
+
+	settings_menu._on_bind_button_pressed("undo_action", "gamepad")
+	runner.assert_true(undo_pad_button.icon == null and undo_pad_button.text == "Press a button...", "Listening for gamepad rebind clears icon and shows prompt")
+	settings_menu._cancel_listening()
+	runner.assert_true(undo_pad_button.text == "" and undo_pad_button.icon is Texture2D, "Canceling gamepad rebind restores glyph icon")
+	settings_menu.queue_free()
+
+	VW.Settings.set_gamepad_icon_style("steam")
+	VW.Chrome.set_gamepad_active(false)

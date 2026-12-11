@@ -19,6 +19,8 @@ var _cycle_music_button = null
 var _fullscreen_toggle = null
 var _reset_button = null
 var _back_button = null
+var _gamepad_icon_style_label = null
+var _gamepad_icon_style_selector = null
 
 func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 	var row = HBoxContainer.new()
@@ -59,17 +61,38 @@ func _keyboard_label(key_code):
 		return "Unbound"
 	return OS.get_keycode_string(int(key_code))
 
+func _apply_gamepad_binding_button(action_name):
+	if not _gamepad_buttons.has(action_name):
+		return
+	var button = _gamepad_buttons[action_name]
+	if button == null or not is_instance_valid(button):
+		return
+	var button_index = int(_gamepad_binds.get(action_name, -1))
+	var button_name = VW.Settings.gamepad_button_name(button_index)
+	var glyph_texture = VW.Assets.get_gamepad_button_texture(button_index) if (VW.Assets != null and button_index >= 0) else null
+	if glyph_texture != null:
+		button.icon = glyph_texture
+		button.text = ""
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		button.add_theme_constant_override("icon_max_width", 26)
+		button.tooltip_text = button_name
+	else:
+		button.icon = null
+		button.text = button_name
+		button.tooltip_text = ""
+
 func _refresh_binding_buttons():
 	for action_name in _keybind_buttons.keys():
 		_keybind_buttons[action_name].text = _keyboard_label(_keybinds.get(action_name, -1))
 	for action_name in _gamepad_buttons.keys():
-		_gamepad_buttons[action_name].text = VW.Settings.gamepad_button_name(_gamepad_binds.get(action_name, -1))
+		_apply_gamepad_binding_button(action_name)
 
 func _restore_listening_button_text():
 	if _listening_action == null:
 		return
 	if _listening_mode == "gamepad" and _gamepad_buttons.has(_listening_action):
-		_gamepad_buttons[_listening_action].text = VW.Settings.gamepad_button_name(_gamepad_binds.get(_listening_action, -1))
+		_apply_gamepad_binding_button(_listening_action)
 	elif _keybind_buttons.has(_listening_action):
 		_keybind_buttons[_listening_action].text = _keyboard_label(_keybinds.get(_listening_action, -1))
 
@@ -78,9 +101,22 @@ func _on_bind_button_pressed(action_name, mode):
 	_listening_action = action_name
 	_listening_mode = mode
 	if mode == "gamepad":
+		_gamepad_buttons[action_name].icon = null
 		_gamepad_buttons[action_name].text = "Press a button..."
+		_gamepad_buttons[action_name].tooltip_text = ""
 	else:
 		_keybind_buttons[action_name].text = "Press a key..."
+
+func _on_gamepad_icon_style_selected(selected_index):
+	if _gamepad_icon_style_selector == null or not is_instance_valid(_gamepad_icon_style_selector):
+		return
+	var style_id = str(_gamepad_icon_style_selector.get_item_metadata(selected_index))
+	VW.Settings.set_gamepad_icon_style(style_id)
+	_refresh_binding_buttons()
+	if _listening_action != null and _listening_mode == "gamepad" and _gamepad_buttons.has(_listening_action):
+		_gamepad_buttons[_listening_action].icon = null
+		_gamepad_buttons[_listening_action].text = "Press a button..."
+		_gamepad_buttons[_listening_action].tooltip_text = ""
 
 func _on_reset_bindings_pressed():
 	_restore_listening_button_text()
@@ -253,6 +289,34 @@ func _build_game_tab(layout):
 	music_row.add_child(_cycle_music_button)
 
 func _build_input_tab(layout):
+	var icon_style_row = HBoxContainer.new()
+	icon_style_row.add_theme_constant_override("separation", 12)
+	layout.add_child(icon_style_row)
+
+	_gamepad_icon_style_label = Label.new()
+	_gamepad_icon_style_label.text = "Controller Icons"
+	_gamepad_icon_style_label.custom_minimum_size = Vector2(200, 0)
+	icon_style_row.add_child(_gamepad_icon_style_label)
+
+	_gamepad_icon_style_selector = OptionButton.new()
+	_gamepad_icon_style_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gamepad_icon_style_selector.custom_minimum_size = Vector2(220, 38)
+	_gamepad_icon_style_selector.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var styles = VW.Settings.get_gamepad_icon_styles()
+	var current_style = VW.Settings.gamepad_icon_style()
+	var selected_style_index = 0
+	for style_index in range(styles.size()):
+		var style_entry = styles[style_index]
+		_gamepad_icon_style_selector.add_item(style_entry["label"])
+		_gamepad_icon_style_selector.set_item_metadata(style_index, style_entry["id"])
+		if style_entry["id"] == current_style:
+			selected_style_index = style_index
+	_gamepad_icon_style_selector.select(selected_style_index)
+	_gamepad_icon_style_selector.item_selected.connect(_on_gamepad_icon_style_selected)
+	VW.Chrome.attach_focus_ring(_gamepad_icon_style_selector)
+	VW.Chrome.pass_drag_to_scroll(_gamepad_icon_style_selector)
+	icon_style_row.add_child(_gamepad_icon_style_selector)
+
 	var bindings_header = Label.new()
 	bindings_header.text = "Bindings (click to rebind, Esc to cancel)"
 	bindings_header.add_theme_font_size_override("font_size", 20)
@@ -292,12 +356,13 @@ func _build_input_tab(layout):
 		_bindings_grid.add_child(key_button)
 		_keybind_buttons[action_name] = key_button
 
-		var gamepad_button = VW.Chrome.styled_button(VW.Settings.gamepad_button_name(_gamepad_binds.get(action_name, -1)), 15)
+		var gamepad_button = VW.Chrome.styled_button("", 15)
 		gamepad_button.custom_minimum_size = Vector2(180, 34)
 		VW.Chrome.pass_drag_to_scroll(gamepad_button)
 		gamepad_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "gamepad"))
 		_bindings_grid.add_child(gamepad_button)
 		_gamepad_buttons[action_name] = gamepad_button
+		_apply_gamepad_binding_button(action_name)
 
 func _focus_initial_control():
 	if _fullscreen_toggle != null and is_instance_valid(_fullscreen_toggle) and _fullscreen_toggle.is_visible_in_tree():
@@ -380,6 +445,10 @@ func _update_responsive_layout():
 	for volume_label in _volume_labels:
 		if is_instance_valid(volume_label):
 			volume_label.custom_minimum_size = Vector2(140 if is_portrait else 200, 0)
+	if _gamepad_icon_style_label != null and is_instance_valid(_gamepad_icon_style_label):
+		_gamepad_icon_style_label.custom_minimum_size = Vector2(140 if is_portrait else 200, 0)
+	if _gamepad_icon_style_selector != null and is_instance_valid(_gamepad_icon_style_selector):
+		_gamepad_icon_style_selector.custom_minimum_size = Vector2(160 if is_portrait else 220, 38)
 	var bind_width = 128 if is_portrait else 180
 	for key_button in _keybind_buttons.values():
 		if is_instance_valid(key_button):

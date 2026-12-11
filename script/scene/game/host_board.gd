@@ -108,8 +108,9 @@ func _build_gui():
 	_status_row.add_theme_constant_override("separation", 10)
 	_status_bar.add_child(_status_row)
 
-	_action_log_button = VW.Chrome.styled_button("Action Log (L2)", 13)
+	_action_log_button = VW.Chrome.styled_button("Action Log", 13)
 	_action_log_button.custom_minimum_size = Vector2(132, 34)
+	VW.Chrome.bind_trigger_hotkey_label(_action_log_button, "Action Log", "left")
 	_action_log_button.pressed.connect(_toggle_action_log_modal)
 	_status_row.add_child(_action_log_button)
 

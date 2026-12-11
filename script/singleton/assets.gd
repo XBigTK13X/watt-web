@@ -5,6 +5,103 @@ const GameConstants = preload("res://script/generated/game_constants.gd")
 const PLAYER_COLORS = GameConstants.PLAYER_COLORS
 const RESOURCE_COLORS = GameConstants.RESOURCE_COLORS
 
+const GAMEPAD_STYLE_FOLDERS = {
+	"steam": "Steam Controller",
+	"xbox": "Xbox Series",
+	"playstation": "PlayStation Series",
+	"switch": "Nintendo Switch"
+}
+
+const GAMEPAD_BUTTON_GLYPHS = {
+	"steam": {
+		JOY_BUTTON_A: "steam_button_color_a.png",
+		JOY_BUTTON_B: "steam_button_color_b.png",
+		JOY_BUTTON_X: "steam_button_color_x.png",
+		JOY_BUTTON_Y: "steam_button_color_y.png",
+		JOY_BUTTON_BACK: "steam_button_back_icon.png",
+		JOY_BUTTON_START: "steam_button_start_icon.png",
+		JOY_BUTTON_GUIDE: "controller_button_quickaccess.png",
+		JOY_BUTTON_LEFT_SHOULDER: "steam_lb.png",
+		JOY_BUTTON_RIGHT_SHOULDER: "steam_rb.png",
+		JOY_BUTTON_LEFT_STICK: "steam_stick_l_press.png",
+		JOY_BUTTON_RIGHT_STICK: "steam_pad_center.png",
+		JOY_BUTTON_DPAD_UP: "steam_dpad_up.png",
+		JOY_BUTTON_DPAD_DOWN: "steam_dpad_down.png",
+		JOY_BUTTON_DPAD_LEFT: "steam_dpad_left.png",
+		JOY_BUTTON_DPAD_RIGHT: "steam_dpad_right.png"
+	},
+	"xbox": {
+		JOY_BUTTON_A: "xbox_button_color_a.png",
+		JOY_BUTTON_B: "xbox_button_color_b.png",
+		JOY_BUTTON_X: "xbox_button_color_x.png",
+		JOY_BUTTON_Y: "xbox_button_color_y.png",
+		JOY_BUTTON_BACK: "xbox_button_view.png",
+		JOY_BUTTON_START: "xbox_button_menu.png",
+		JOY_BUTTON_GUIDE: "xbox_guide.png",
+		JOY_BUTTON_LEFT_SHOULDER: "xbox_lb.png",
+		JOY_BUTTON_RIGHT_SHOULDER: "xbox_rb.png",
+		JOY_BUTTON_LEFT_STICK: "xbox_stick_l_press.png",
+		JOY_BUTTON_RIGHT_STICK: "xbox_stick_r_press.png",
+		JOY_BUTTON_DPAD_UP: "xbox_dpad_up.png",
+		JOY_BUTTON_DPAD_DOWN: "xbox_dpad_down.png",
+		JOY_BUTTON_DPAD_LEFT: "xbox_dpad_left.png",
+		JOY_BUTTON_DPAD_RIGHT: "xbox_dpad_right.png"
+	},
+	"playstation": {
+		JOY_BUTTON_A: "playstation_button_color_cross.png",
+		JOY_BUTTON_B: "playstation_button_color_circle.png",
+		JOY_BUTTON_X: "playstation_button_color_square.png",
+		JOY_BUTTON_Y: "playstation_button_color_triangle.png",
+		JOY_BUTTON_BACK: "playstation5_button_create.png",
+		JOY_BUTTON_START: "playstation5_button_options.png",
+		JOY_BUTTON_GUIDE: "playstation_button_analog.png",
+		JOY_BUTTON_LEFT_SHOULDER: "playstation_trigger_l1.png",
+		JOY_BUTTON_RIGHT_SHOULDER: "playstation_trigger_r1.png",
+		JOY_BUTTON_LEFT_STICK: "playstation_button_l3.png",
+		JOY_BUTTON_RIGHT_STICK: "playstation_button_r3.png",
+		JOY_BUTTON_DPAD_UP: "playstation_dpad_up.png",
+		JOY_BUTTON_DPAD_DOWN: "playstation_dpad_down.png",
+		JOY_BUTTON_DPAD_LEFT: "playstation_dpad_left.png",
+		JOY_BUTTON_DPAD_RIGHT: "playstation_dpad_right.png"
+	},
+	"switch": {
+		JOY_BUTTON_A: "switch_button_b.png",
+		JOY_BUTTON_B: "switch_button_a.png",
+		JOY_BUTTON_X: "switch_button_y.png",
+		JOY_BUTTON_Y: "switch_button_x.png",
+		JOY_BUTTON_BACK: "switch_button_minus.png",
+		JOY_BUTTON_START: "switch_button_plus.png",
+		JOY_BUTTON_GUIDE: "switch_button_home.png",
+		JOY_BUTTON_LEFT_SHOULDER: "switch_button_l.png",
+		JOY_BUTTON_RIGHT_SHOULDER: "switch_button_r.png",
+		JOY_BUTTON_LEFT_STICK: "switch_stick_l_press.png",
+		JOY_BUTTON_RIGHT_STICK: "switch_stick_r_press.png",
+		JOY_BUTTON_DPAD_UP: "switch_dpad_up.png",
+		JOY_BUTTON_DPAD_DOWN: "switch_dpad_down.png",
+		JOY_BUTTON_DPAD_LEFT: "switch_dpad_left.png",
+		JOY_BUTTON_DPAD_RIGHT: "switch_dpad_right.png"
+	}
+}
+
+const GAMEPAD_TRIGGER_GLYPHS = {
+	"steam": {
+		"left": "steam_lt.png",
+		"right": "steam_rt.png"
+	},
+	"xbox": {
+		"left": "xbox_lt.png",
+		"right": "xbox_rt.png"
+	},
+	"playstation": {
+		"left": "playstation_trigger_l2.png",
+		"right": "playstation_trigger_r2.png"
+	},
+	"switch": {
+		"left": "switch_button_zl.png",
+		"right": "switch_button_zr.png"
+	}
+}
+
 var _house_textures = {}
 var _resource_textures = {}
 var _named_textures = {}
@@ -44,6 +141,36 @@ func get_icon_texture(asset_name):
 
 func get_token_texture(asset_name):
 	return _load_cached_texture("res://asset/generated/graphics/token/" + str(asset_name) + ".png")
+
+func _resolve_gamepad_style_id(style_id = ""):
+	var cleaned = str(style_id).strip_edges().to_lower()
+	if cleaned == "" and VW != null and VW.Settings != null and VW.Settings.has_method("gamepad_icon_style"):
+		cleaned = VW.Settings.gamepad_icon_style()
+	if GAMEPAD_STYLE_FOLDERS.has(cleaned):
+		return cleaned
+	return "steam"
+
+func get_gamepad_button_texture(button_index, style_id = ""):
+	var normalized_index = int(button_index)
+	if normalized_index < 0:
+		return null
+	var resolved_style = _resolve_gamepad_style_id(style_id)
+	var style_glyphs = GAMEPAD_BUTTON_GLYPHS.get(resolved_style, {})
+	if not style_glyphs.has(normalized_index):
+		return null
+	var folder_name = GAMEPAD_STYLE_FOLDERS[resolved_style]
+	var filename = style_glyphs[normalized_index]
+	return _load_cached_texture("res://asset/pad/" + folder_name + "/" + filename)
+
+func get_gamepad_trigger_texture(trigger_side, style_id = ""):
+	var normalized_side = str(trigger_side).strip_edges().to_lower()
+	var resolved_style = _resolve_gamepad_style_id(style_id)
+	var trigger_glyphs = GAMEPAD_TRIGGER_GLYPHS.get(resolved_style, {})
+	if not trigger_glyphs.has(normalized_side):
+		return null
+	var folder_name = GAMEPAD_STYLE_FOLDERS[resolved_style]
+	var filename = trigger_glyphs[normalized_side]
+	return _load_cached_texture("res://asset/pad/" + folder_name + "/" + filename)
 
 func get_map_base_texture(map_id):
 	return _load_cached_texture("res://asset/generated/graphics/map/map_" + str(map_id) + "_base.jpg")
