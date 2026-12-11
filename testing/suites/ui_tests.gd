@@ -268,7 +268,7 @@ func _test_ui_button_eligibility(runner):
 	match_state.players[0].elektro = 3
 	var resource_panel = ResourceMarketPanel.new()
 	runner.add_child(resource_panel)
-	resource_panel.set_state(match_state)
+	resource_panel.set_state(VW.Database.get_map("germany"), match_state)
 	var coal_button = resource_panel._track_grid.find_child("row_button_coal", true, false)
 	var oil_button = resource_panel._track_grid.find_child("row_button_oil", true, false)
 	var garbage_button = resource_panel._track_grid.find_child("row_button_garbage", true, false)
@@ -562,7 +562,7 @@ func _test_resources_and_plants_ui(runner):
 	market_state.active_turn_position = 0
 	var resource_panel = ResourceMarketPanel.new()
 	runner.add_child(resource_panel)
-	resource_panel.set_state(market_state)
+	resource_panel.set_state(VW.Database.get_map("germany"), market_state)
 	resource_panel._on_resource_row_activated("coal")
 	runner.assert_true(resource_panel._pending_placements.size() == 1 and int(resource_panel._pending_placements[0].plant_number) == 4, "ResourceMarketPanel stages first coal onto first valid plant #4")
 	var card_on_four = resource_panel._owned_plant_cards[4]

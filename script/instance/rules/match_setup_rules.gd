@@ -124,7 +124,8 @@ static func create_match(config):
 		recent_action_events = [],
 		end_game_triggered = false,
 		finished = false,
-		standings = []
+		standings = [],
+		undo_stack = []
 	}
 
 static func _player_count_info(map_definition, seat_count):

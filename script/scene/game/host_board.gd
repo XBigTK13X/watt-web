@@ -653,10 +653,9 @@ func _legal_actions_for_seat(seat_index):
 func _on_cities_purchase_requested(city_ids):
 	if int(_game_state.phase) != 4:
 		return
-	for city_id in city_ids:
-		var result = _commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
-		if not bool(result.get("accepted", false)):
-			break
+	if typeof(city_ids) != TYPE_ARRAY or city_ids.is_empty():
+		return
+	_commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_ids = city_ids })
 
 func _on_peer_connected(peer_id, device_info):
 	var msg = "Client connected (peer " + str(peer_id) + ": " + str(device_info.get("device_name", "Client")) + ")"
@@ -703,13 +702,17 @@ func _on_plant_replacement_selected(discard_plant_number):
 func _on_resource_purchase_requested(cart):
 	var placements = cart.get("placements", [])
 	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
-		_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = placements })
+		_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = placements, end_phase = true })
 	else:
+		var combined_placements = []
 		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
 			var amount = int(cart.get(resource_type, 0))
-			if amount > 0:
-				_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { resource = resource_type, amount = amount })
-	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
+			for _unit in range(amount):
+				combined_placements.append({ resource = resource_type, plant_number = 0 })
+		if not combined_placements.is_empty():
+			_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = combined_placements, end_phase = true })
+		else:
+			_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
 func _on_resource_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})

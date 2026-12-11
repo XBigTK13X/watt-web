@@ -6,6 +6,7 @@ const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
+const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
 
 const DIRECTION_VECTORS = {
 	"n": Vector2(0.0, -1.0),
@@ -98,6 +99,8 @@ static func take_turn_if_automa(state):
 
 	var phase_before = int(state.get("phase", 1))
 	var step_before = int(state.get("step", 1))
+	state.erase("_rng_revealed")
+	var before_snapshot_state = UndoManager._copy_state_without_undo_stack(state)
 	var acted = false
 	if mode == "automa_frida":
 		acted = _act_frida(state, seat_index)
@@ -105,6 +108,9 @@ static func take_turn_if_automa(state):
 		acted = _act_robots(state, seat_index)
 	if acted:
 		GameEngine._finalize_transition_flags(state, phase_before, step_before)
+		if UndoManager.detect_hidden_reveal_between(before_snapshot_state, state):
+			UndoManager.clear_undo_stack(state)
+	state.erase("_rng_revealed")
 	return acted
 
 static func _has_eligible_humans_in_phase_two(state):

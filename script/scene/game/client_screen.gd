@@ -298,17 +298,22 @@ func _build_merged_client_state(public_state, private_state):
 func _on_resource_purchase_requested(cart):
 	var placements = cart.get("placements", [])
 	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
-		_on_action_requested("buy_resource", { placements = placements })
+		_on_action_requested("buy_resource", { placements = placements, end_phase = true })
 	else:
+		var combined_placements = []
 		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
 			var amount = int(cart.get(resource_type, 0))
-			if amount > 0:
-				_on_action_requested("buy_resource", { resource = resource_type, amount = amount })
-	_on_action_requested("pass_phase", {})
+			for _unit in range(amount):
+				combined_placements.append({ resource = resource_type, plant_number = 0 })
+		if not combined_placements.is_empty():
+			_on_action_requested("buy_resource", { placements = combined_placements, end_phase = true })
+		else:
+			_on_action_requested("pass_phase", {})
 
 func _on_cities_purchase_requested(city_ids):
-	for city_id in city_ids:
-		_on_action_requested("build_city", { city_id = city_id })
+	if typeof(city_ids) != TYPE_ARRAY or city_ids.is_empty():
+		return
+	_on_action_requested("build_city", { city_ids = city_ids })
 
 func apply_state(public_state, private_state):
 	_last_public_state = public_state.duplicate(true)
@@ -320,14 +325,14 @@ func apply_state(public_state, private_state):
 	_plant_market_panel.set_read_only(is_spectator)
 	_plant_market_panel.set_restricted_seat_index(client_seat)
 	_plant_market_panel.set_state(merged_state)
+	var map_definition = VW.Database.get_map(str(public_state.get("map_id", "germany")))
 	_resource_market_panel.set_read_only(is_spectator)
 	_resource_market_panel.set_restricted_seat_index(client_seat)
-	_resource_market_panel.set_state(merged_state)
+	_resource_market_panel.set_state(map_definition, merged_state)
 	_player_strip.set_state(merged_state)
 	if _log_view != null and is_instance_valid(_log_view):
 		_log_view.set_state(merged_state, client_seat)
-	var map_def = VW.Database.get_map(str(public_state.get("map_id", "germany")))
-	var count_info = GameEngine._player_count_info(map_def, public_state.get("players", []).size())
+	var count_info = GameEngine._player_count_info(map_definition, public_state.get("players", []).size())
 	var role_prefix = "Spectating" if is_spectator else ("Seat " + str(client_seat + 1) if client_seat >= 0 else "Connected")
 	_feedback_label.text = role_prefix + " | Step 2: " + str(count_info.get("step_two_cities", 7)) + " | End: " + str(count_info.get("end_game_cities", 17))
 	_update_client_visual_feedback(public_state, client_seat, is_spectator)

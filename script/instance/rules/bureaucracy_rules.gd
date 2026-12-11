@@ -353,7 +353,9 @@ static func _finalize_phase_four(state, engine):
 			"step_two"
 		)
 		if removed_lowest > 0:
+			state["_triggering_step_two"] = true
 			PlantMarket.draw_replacement(state, max_cities, engine)
+			state.erase("_triggering_step_two")
 	PlantMarket.finalize_step_three_if_pending(state, engine)
 	var end_game_cities = int(count_info.get("end_game_cities", 17))
 	if max_cities >= end_game_cities and not bool(state.end_game_triggered):

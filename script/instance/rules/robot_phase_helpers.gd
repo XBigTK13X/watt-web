@@ -390,6 +390,8 @@ static func pick_next_city_with_reason(state, player):
 	if int(state.round_number) == 1 and player.built_cities.is_empty():
 		var first_city_rule = str(profile.get("first_city", FIRST_CITY_RANDOM_CHOICE))
 		if first_city_rule == FIRST_CITY_RANDOM_CHOICE and not state.active_regions.is_empty():
+			if state.active_regions.size() > 1:
+				state["_rng_revealed"] = true
 			var region_id = state.active_regions[randi() % state.active_regions.size()]
 			var region_cities = []
 			for city_id in map_definition.cities.keys():
@@ -400,6 +402,8 @@ static func pick_next_city_with_reason(state, player):
 							continue
 						region_cities.append(city_id)
 			if not region_cities.is_empty():
+				if region_cities.size() > 1:
+					state["_rng_revealed"] = true
 				var picked_city = region_cities[randi() % region_cities.size()]
 				return { city_id = picked_city, reason = "random region " + str(region_id), tile_slot = "Slot 1", tile_id = first_city_rule }
 
@@ -418,6 +422,8 @@ static func pick_next_city_with_reason(state, player):
 			tied_cities.append(city_id)
 	if tied_cities.is_empty():
 		return { city_id = "", reason = "no affordable reachable cities (" + str(player.elektro) + " elektro left)", tile_slot = "Slot 4", tile_id = build_rule }
+	if tied_cities.size() > 1:
+		state["_rng_revealed"] = true
 	var chosen_city = tied_cities[randi() % tied_cities.size()]
 	var active_slot = "Slot 1" if (int(state.round_number) == 1 and player.built_cities.is_empty()) else "Slot 4"
 	var active_tile = str(profile.get("first_city", FIRST_CITY_RANDOM_CHOICE)) if active_slot == "Slot 1" else build_rule

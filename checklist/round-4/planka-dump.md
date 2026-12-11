@@ -11,7 +11,7 @@
 
 
 ## TODO
-- Player view Friday with 3 plants, pushed stuff off bottom of acres, left side doesn't need so much space
+- Player view Frida with 3 plants, pushed stuff off bottom of acres, left side doesn't need so much space
 - A button to remove one resource from the cart when buying resources
 - When buying a resource. Don't fill left to right. Fill lowest cost to highest output first and then downward on this metrics
 - Buearu payout preview wrong for  zero cities
@@ -21,14 +21,10 @@
 - Need to show building slot cost in cities
 - Connection dots too small
 - City button borders should mean something, not march region
-
 - Plant market, little money symbols under player colors showing bids
 - Have a bobbing arrow over current player taking turn
-
 - Make plant power output easier to see
 - Bottom of plant market, show who won what for how much that round
-
-
 - During bureaucracy, you should be able to click resources and move between plants
 - When no money, show something obvious
 - Auto pass building (or anything else) of out of cash
@@ -44,11 +40,9 @@
 - Client overflows portrait width
 - When host screen progressed turn, focus gets lost on component update
   - It should reset focus to the element on that same page for the next player
-
 - Top right should be top left notice and vice versa
 - Left stick flings focus way too fast ok city list
 - Left stick on map should be zoom instead of selection
-
 - Lots of shimmering on connections when right stick scrolling map
 - Top header step end numbers don't need float
 - Player action circle doesn't always end if le.player header icon

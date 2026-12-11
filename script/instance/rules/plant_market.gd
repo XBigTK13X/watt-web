@@ -83,6 +83,17 @@ static func draw_replacement(state, max_cities = 0, engine = null):
 		sort_market(state)
 		return false
 	var next_card = int(state.draw_pile.pop_front())
+	if not bool(state.get("_cycling_empty_draw_pile", false)) and state.has("_reveal_reasons"):
+		var reveal_reasons = state["_reveal_reasons"]
+		var reason_text = "Draws a new Power Plant from the deck"
+		if next_card == 0:
+			reason_text = "Draws the Step 3 card and shuffles the Power Plant deck"
+		elif bool(state.get("_triggering_step_two", false)):
+			reason_text = "Triggers Step 2 and draws a new Power Plant"
+		elif bool(state.get("_cycling_market", false)):
+			reason_text = "Cycles the Power Plant market and draws a new card"
+		if not reveal_reasons.has(reason_text):
+			reveal_reasons.append(reason_text)
 	if next_card == 0:
 		var phase = int(state.get("phase", 2))
 		state.draw_pile.shuffle()
@@ -202,14 +213,23 @@ static func cycle_bureaucracy_market(state, engine = null):
 			engine.record_history(state, -1, "Cycled plant market (Step 3)", "Removed lowest Plant #" + str(lowest) + " from game", "market_cycle", {
 				plant_number = lowest
 			})
+		state["_cycling_market"] = true
 		draw_replacement(state, 0, engine)
+		state.erase("_cycling_market")
 	else:
 		var highest = int(combined.pop_back())
 		state.actual_market = combined
 		state.futures_market.clear()
+		var was_draw_pile_empty = state.draw_pile.is_empty()
 		state.draw_pile.append(highest)
 		if engine != null:
 			engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(highest) + " to bottom of draw pile", "market_cycle", {
 				plant_number = highest
 			})
+		if was_draw_pile_empty:
+			state["_cycling_empty_draw_pile"] = true
+		else:
+			state["_cycling_market"] = true
 		draw_replacement(state, 0, engine)
+		state.erase("_cycling_empty_draw_pile")
+		state.erase("_cycling_market")

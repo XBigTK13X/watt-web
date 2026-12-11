@@ -8,6 +8,7 @@ const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
 const AuctionRules = preload("res://script/instance/rules/auction_rules.gd")
 const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
+const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
 
 const BUREAUCRACY_PAYOUTS = BureaucracyRules.BUREAUCRACY_PAYOUTS
 
@@ -171,7 +172,7 @@ static func record_history(state, seat_index, message, detail = "", action_type 
 	if recent_events.size() > 24:
 		recent_events.pop_front()
 	state["recent_action_events"] = recent_events
-	if VW != null and VW.EventLog != null:
+	if not bool(state.get("_dry_run", false)) and VW != null and VW.EventLog != null:
 		VW.EventLog.notify(entry, structured_entry)
 	return entry
 
@@ -250,6 +251,43 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 				result.get("visual_targets", {})
 			)
 		_finalize_transition_flags(state, phase, step_before)
+	return result
+
+static func submit_player_action(state, seat_index, action_name, parameters = {}, require_hidden_confirmation = true):
+	var prediction = UndoManager.predict_hidden_info_reveal(state, seat_index, action_name, parameters)
+	if not bool(prediction.get("valid", false)):
+		return {
+			accepted = false,
+			error_code = str(prediction.get("error_code", NetworkProtocol.ERROR_ILLEGAL_ACTION)),
+			message = str(prediction.get("message", "Illegal action"))
+		}
+	var reveals_hidden_info = bool(prediction.get("reveals_hidden_info", false))
+	if require_hidden_confirmation and reveals_hidden_info and not bool(parameters.get("confirm_hidden_info", false)):
+		var reasons = prediction.get("reasons", [])
+		return {
+			accepted = false,
+			error_code = NetworkProtocol.ERROR_CONFIRMATION_REQUIRED,
+			message = "; ".join(reasons),
+			confirmation_reasons = reasons.duplicate(),
+			action_name = str(action_name),
+			parameters = parameters.duplicate(true)
+		}
+	var before_snapshot_state = UndoManager._copy_state_without_undo_stack(state)
+	var captured_snapshot = false
+	if not reveals_hidden_info:
+		UndoManager.capture_snapshot(state, seat_index, action_name, str(action_name))
+		captured_snapshot = true
+	var result = apply_action(state, seat_index, action_name, parameters)
+	if not bool(result.get("accepted", false)):
+		if captured_snapshot:
+			UndoManager.discard_top_snapshot(state)
+		return result
+	if captured_snapshot:
+		var undo_stack = state.get("undo_stack", [])
+		if typeof(undo_stack) == TYPE_ARRAY and not undo_stack.is_empty():
+			undo_stack[undo_stack.size() - 1]["summary"] = str(result.get("message", action_name))
+	if reveals_hidden_info or UndoManager.detect_hidden_reveal_between(before_snapshot_state, state):
+		UndoManager.clear_undo_stack(state)
 	return result
 
 
@@ -335,22 +373,34 @@ static func _handle_buy_resource(state, seat_index, parameters):
 			summary_parts.append(str(bought_count) + " " + resource_key)
 	var summary_label = ", ".join(summary_parts)
 	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + " elektro; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro; stored: " + _format_stored_resources(player.stored_resources)
+	var message_text = "Bought " + summary_label + " for " + str(spent_total) + " elektro"
+	var visual_targets = {
+		resources_delta = resources_delta,
+		resource_prices = price_bins,
+		elektro_delta = -spent_total
+	}
+	var should_end_phase = bool(parameters.get("end_phase", false))
+	if should_end_phase:
+		record_history(state, seat_index, message_text, detail_text, NetworkProtocol.ACTION_BUY_RESOURCE, visual_targets)
+		_advance_reverse_or_forward_turn(state)
+		return {
+			accepted = true,
+			error_code = "",
+			message = message_text,
+			detail = detail_text,
+			action_type = NetworkProtocol.ACTION_BUY_RESOURCE,
+			history_recorded = true
+		}
 	return {
 		accepted = true,
 		error_code = "",
-		message = "Bought " + summary_label + " for " + str(spent_total) + " elektro",
+		message = message_text,
 		detail = detail_text,
 		action_type = NetworkProtocol.ACTION_BUY_RESOURCE,
-		visual_targets = {
-			resources_delta = resources_delta,
-			resource_prices = price_bins,
-			elektro_delta = -spent_total
-		}
+		visual_targets = visual_targets
 	}
 
-static func _handle_build_city(state, seat_index, parameters):
-	var city_id = str(parameters.get("city_id", ""))
-	var map_definition = VW.Database.get_map(state.map_id)
+static func _build_single_city_step(state, seat_index, city_id, map_definition):
 	var player = state.players[seat_index]
 	var mode = str(player.control_mode)
 	var before_elektro = int(player.elektro)
@@ -411,10 +461,48 @@ static func _handle_build_city(state, seat_index, parameters):
 		connection_path = connection_path,
 		elektro_delta = -total_cost
 	})
+	return {
+		accepted = true,
+		error_code = "",
+		message = summary_text,
+		detail = detail_text
+	}
+
+static func _handle_build_city(state, seat_index, parameters):
+	var map_definition = VW.Database.get_map(state.map_id)
+	var target_cities = []
+	if parameters.has("city_ids") and typeof(parameters.get("city_ids")) == TYPE_ARRAY:
+		for raw_city_id in parameters.get("city_ids", []):
+			var city_text = str(raw_city_id)
+			if city_text != "":
+				target_cities.append(city_text)
+		if target_cities.is_empty():
+			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "No cities selected" }
+	else:
+		target_cities.append(str(parameters.get("city_id", "")))
+
+	if target_cities.size() > 1:
+		var simulated_state = state.duplicate(true)
+		simulated_state["_dry_run"] = true
+		for city_id in target_cities:
+			var simulated_result = _build_single_city_step(simulated_state, seat_index, city_id, map_definition)
+			if not bool(simulated_result.get("accepted", false)):
+				return simulated_result
+
+	var built_messages = []
+	var built_details = []
+	for city_id in target_cities:
+		var step_result = _build_single_city_step(state, seat_index, city_id, map_definition)
+		if not bool(step_result.get("accepted", false)):
+			return step_result
+		built_messages.append(str(step_result.get("message", "")))
+		built_details.append(str(step_result.get("detail", "")))
 
 	var max_cities = _max_connected_cities(state)
 	PlantMarket.remove_plants_at_or_below(state, max_cities, load("res://script/instance/rules/game_engine.gd"))
 
+	var summary_text = built_messages[0] if built_messages.size() == 1 else "Built " + str(target_cities.size()) + " cities"
+	var detail_text = built_details[0] if built_details.size() == 1 else "; ".join(built_messages)
 	return {
 		accepted = true,
 		error_code = "",

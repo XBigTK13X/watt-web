@@ -2,6 +2,7 @@ extends Node
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
+const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
 
 const GAMES_DIRECTORY = "user://games/"
 
@@ -43,6 +44,8 @@ func save_active_game():
 	if active_game == null:
 		return false
 	_ensure_directory()
+	UndoManager.ensure_undo_stack(active_game)
+	UndoManager.sanitize_for_persistence(active_game)
 	active_game["updated_at"] = int(Time.get_unix_time_from_system())
 	var file = FileAccess.open(_game_path(active_game.game_id), FileAccess.WRITE)
 	if file == null:
@@ -61,6 +64,8 @@ func resume_game(game_id):
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return null
 	active_game = parsed
+	UndoManager.ensure_undo_stack(active_game)
+	UndoManager.sanitize_for_persistence(active_game)
 	if VW.Network != null and active_game.has("players"):
 		VW.Network.seat_registry.configure_seats(active_game.players)
 		VW.Network.broadcast_state()
