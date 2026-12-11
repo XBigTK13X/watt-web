@@ -187,6 +187,11 @@ func set_state(map_definition, game_state):
 	if had_focus_inside and is_visible_in_tree():
 		VW.Chrome.ensure_valid_focus(self, _pass_button)
 
+func clear_staged_selection():
+	_reset_cart()
+	_rebuild_market_grid()
+	_refresh_cart_ui()
+
 func _reset_cart():
 	_pending_placements.clear()
 	_sync_pending_cart_from_placements()

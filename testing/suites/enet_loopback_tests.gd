@@ -158,7 +158,7 @@ func _test_enet_loopback_multiplayer(runner):
 
 	var before_guest_act_a = sync_count_a[0]
 	var before_guest_act_b = sync_count_b[0]
-	var host_for_guest = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
+	var host_for_guest = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, { confirm_hidden_info = true })
 	runner.assert_true(bool(host_for_guest.get("accepted", false)), "Host acts on behalf of Guest Seat 2")
 	var synced_after_guest = await _wait_until(runner, func():
 		return sync_count_a[0] > before_guest_act_a and sync_count_b[0] > before_guest_act_b and int(client_a.network.last_public_state.get("active_seat", -1)) == 1 and created_match.players[0].plants.has(3)

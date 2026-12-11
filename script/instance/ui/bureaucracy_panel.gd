@@ -632,6 +632,12 @@ func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 		if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
 			pip_control.grab_focus()
 
+func clear_staged_selection():
+	_selected_plants.clear()
+	_selected_pip_indices.clear()
+	if _current_game_state != null:
+		_rebuild_view()
+
 func _on_clear_pressed():
 	_selected_plants.clear()
 	_selected_pip_indices.clear()

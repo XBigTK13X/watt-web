@@ -23,6 +23,8 @@ func run(runner):
 	_test_hidden_info_prediction(runner)
 	_test_confirmation_gate_and_automa_tracking(runner)
 	_test_persistence_and_legacy_save(runner)
+	_test_network_undo_permissions(runner)
+	_test_host_ui_confirmation_and_hotkeys(runner)
 
 func _test_snapshot_stack_and_reference_preservation(runner):
 	var match_state = VW.GameLibrary.create_new_game({
@@ -259,3 +261,115 @@ func _test_persistence_and_legacy_save(runner):
 	var resumed_legacy = VW.GameLibrary.resume_game(legacy_id)
 	runner.assert_true(resumed_legacy != null and resumed_legacy.has("undo_stack") and typeof(resumed_legacy.undo_stack) == TYPE_ARRAY and resumed_legacy.undo_stack.is_empty(), "Legacy save without undo_stack resumes cleanly with empty undo_stack")
 	VW.GameLibrary.delete_saved_game(legacy_id)
+
+func _test_network_undo_permissions(runner):
+	VW.Network.stop_network()
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var host_board = HostBoard.new()
+	var created_match = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Host Seat", color = "red", control_mode = "local" },
+			{ player_name = "Client A", color = "blue", control_mode = "remote" },
+			{ player_name = "Client B", color = "green", control_mode = "remote" }
+		]
+	})
+	VW.GameLibrary.active_game = created_match
+	runner.add_child(host_board)
+
+	var claim_a = VW.Network.handle_host_message(201, NetworkProtocol.build_seat_claim(1))
+	var claim_b = VW.Network.handle_host_message(202, NetworkProtocol.build_seat_claim(2))
+	var spec_join = VW.Network.handle_host_message(203, NetworkProtocol.build_seat_claim(NetworkProtocol.SPECTATOR_SEAT_INDEX))
+	runner.assert_true(bool(claim_a.get("accepted", false)) and bool(claim_b.get("accepted", false)) and bool(spec_join.get("accepted", false)), "Network undo test binds Client A, Client B, and Spectator")
+
+	var nominate_result = host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	runner.assert_true(bool(nominate_result.get("accepted", false)) and GameEngine.active_seat(created_match) == 1, "Host nominates Plant 3 and advances turn to Client A")
+
+	var client_a_bid = VW.Network.handle_host_message(201, NetworkProtocol.build_action_request("u1", NetworkProtocol.ACTION_PLACE_BID, { increment = 1 }))
+	runner.assert_true(bool(client_a_bid.get("accepted", false)) and GameEngine.active_seat(created_match) == 2, "Client A places bid and turn advances to Client B")
+
+	var client_b_undo = VW.Network.handle_host_message(202, NetworkProtocol.build_action_request("u2", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(not bool(client_b_undo.get("accepted", true)), "Client B cannot undo Client A's action")
+
+	var spectator_undo = VW.Network.handle_host_message(203, NetworkProtocol.build_action_request("u3", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(not bool(spectator_undo.get("accepted", true)), "Spectator cannot undo")
+
+	var client_a_undo = VW.Network.handle_host_message(201, NetworkProtocol.build_action_request("u4", NetworkProtocol.ACTION_UNDO, {}))
+	runner.assert_true(bool(client_a_undo.get("accepted", false)) and int(created_match.auction.current_bid) == 3 and GameEngine.active_seat(created_match) == 1, "Client A can undo own last action even after turn advanced to Client B")
+
+	VW.Network.handle_host_message(201, NetworkProtocol.build_action_request("u5", NetworkProtocol.ACTION_PASS_AUCTION, {}))
+	var hidden_pass_ack = VW.Network.handle_host_message(202, NetworkProtocol.build_action_request("u6", NetworkProtocol.ACTION_PASS_AUCTION, {}))
+	var details = hidden_pass_ack.get("details", {})
+	runner.assert_true(not bool(hidden_pass_ack.get("accepted", true)) and str(hidden_pass_ack.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED and typeof(details) == TYPE_DICTIONARY and not details.get("confirmation_reasons", []).is_empty(), "ERROR_CONFIRMATION_REQUIRED details round-trip via VW.Network")
+
+	runner.remove_child(host_board)
+	host_board.free()
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
+	VW.GameLibrary.delete_saved_game(created_match.game_id)
+
+func _test_host_ui_confirmation_and_hotkeys(runner):
+	runner.assert_true(int(VW.Settings.DEFAULT_KEYBINDS.get("undo_action", -1)) == KEY_Z, "DEFAULT_KEYBINDS registers undo_action as KEY_Z")
+	runner.assert_true(int(VW.Settings.DEFAULT_GAMEPAD_BINDS.get("undo_action", -1)) == JOY_BUTTON_BACK, "DEFAULT_GAMEPAD_BINDS registers undo_action as JOY_BUTTON_BACK")
+	runner.assert_true(str(VW.Settings.ACTION_DISPLAY_NAMES.get("undo_action", "")) == "Undo", "ACTION_DISPLAY_NAMES registers undo_action as Undo")
+	runner.assert_true(InputMap.has_action("undo_action"), "InputMap contains undo_action")
+
+	VW.Network.stop_network()
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var host_board = HostBoard.new()
+	var created_match = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	VW.GameLibrary.active_game = created_match
+	runner.add_child(host_board)
+
+	runner.assert_true(host_board._undo_button != null and host_board._undo_button.disabled, "Host Undo button starts disabled")
+
+	var nominate = host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	runner.assert_true(bool(nominate.get("accepted", false)) and not host_board._undo_button.disabled, "Host Undo button enables after non-hidden action")
+
+	var stale_generation = host_board._automa_generation
+	host_board._request_local_undo()
+	runner.assert_true(not bool(created_match.auction.active) and host_board._undo_button.disabled and host_board._automa_generation > stale_generation, "Host local undo reverts state, disables Undo button, and bumps automa generation")
+
+	host_board._on_automa_step_timeout(stale_generation)
+	runner.assert_true(int(created_match.action_seq) == 2, "Stale automa generation callback is ignored after undo")
+
+	host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	var pass_result = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
+	runner.assert_true(str(pass_result.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED and host_board._is_hidden_info_dialog_open(), "Host hidden-info action opens confirmation dialog")
+
+	host_board._hidden_info_confirm_dialog.canceled.emit()
+	host_board._hidden_info_confirm_dialog.hide()
+	runner.assert_true(bool(created_match.auction.active) and not host_board._is_hidden_info_dialog_open(), "Canceling confirmation dialog leaves auction active")
+
+	host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
+	host_board._hidden_info_confirm_dialog.confirmed.emit()
+	host_board._hidden_info_confirm_dialog.hide()
+	runner.assert_true(not bool(created_match.auction.active) and created_match.players[0].plants.has(3) and host_board._undo_button.disabled, "Confirming hidden-info dialog completes auction and locks Undo button")
+
+	created_match.phase = 5
+	created_match.turn_order = [0, 1]
+	created_match.active_turn_position = 0
+	created_match.players[0].elektro = 10
+	created_match.undo_stack = []
+	var phase5_pass = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
+	runner.assert_true(bool(phase5_pass.get("accepted", false)) and int(created_match.players[0].elektro) == 20 and not host_board._undo_button.disabled, "Phase 5 non-last-player pass is undoable on host")
+	host_board._request_local_undo()
+	runner.assert_true(int(created_match.players[0].elektro) == 10 and int(created_match.active_turn_position) == 0, "Host undo in Phase 5 restores pre-payout elektro and turn")
+
+	runner.remove_child(host_board)
+	host_board.free()
+	VW.Network.set_action_validator(Callable())
+	VW.Network.set_state_provider(Callable())
+	VW.Network.stop_network()
+	VW.GameLibrary.delete_saved_game(created_match.game_id)

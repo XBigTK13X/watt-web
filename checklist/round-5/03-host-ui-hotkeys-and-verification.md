@@ -28,7 +28,7 @@ Adds the Host tabletop Undo button, keyboard/gamepad bindings, focus-safe hidden
 
 ## Checklist
 
-- [ ] **Add `undo_action` keyboard and gamepad bindings in `settings.gd` and `project.godot`**
+- [x] **Add `undo_action` keyboard and gamepad bindings in `settings.gd` and `project.godot`**
   - *Requirement*:
     - Add `"undo_action": KEY_Z` to `DEFAULT_KEYBINDS` and `"undo_action": JOY_BUTTON_BACK` to `DEFAULT_GAMEPAD_BINDS` in `script/singleton/settings.gd`.
     - Add `"undo_action": "Undo"` to `ACTION_DISPLAY_NAMES` in `script/singleton/settings.gd`.
@@ -37,7 +37,7 @@ Adds the Host tabletop Undo button, keyboard/gamepad bindings, focus-safe hidden
     - Verify `settings_menu.gd` displays `"Undo"` cleanly in the Controls tab and allows rebinding both keyboard and gamepad inputs as well as resetting to defaults.
   - *Test*: Launch `./debug.sh`, open Settings -> Controls, and verify `"Undo"` appears with default bindings (`Z` / `Back`) and can be rebound and reset to defaults.
 
-- [ ] **Add Host Undo button, hotkey handling, automa cancellation, and UI reset on `host_board.gd`**
+- [x] **Add Host Undo button, hotkey handling, automa cancellation, and UI reset on `host_board.gd`**
   - *Requirement*:
     - Add an `_undo_button` in `_status_row` (next to `_action_log_button`) labeled `"Undo"` (with dynamic hotkey hint and tooltip showing the top undoable action summary, or `"Undo locked (hidden info revealed)"` when disabled).
     - Add `undo_action` handling in `host_board.gd:_unhandled_input()`:
@@ -52,7 +52,7 @@ Adds the Host tabletop Undo button, keyboard/gamepad bindings, focus-safe hidden
     - Update `_update_turn_banner_and_controls()` to refresh `_undo_button.disabled` and `_undo_button.tooltip_text` from `UndoManager.top_undo_info(_game_state)`.
   - *Test*: Launch `./debug.sh`, start a match, place bids or buy resources (without revealing hidden info), press Undo via button, `Z`, and gamepad `Back`, and verify state, player elektro, turn banner, active tab, and staged carts revert cleanly with no stale action arrow or automa race.
 
-- [ ] **Add Host Hidden-Information Confirmation Modal on `host_board.gd`**
+- [x] **Add Host Hidden-Information Confirmation Modal on `host_board.gd`**
   - *Requirement*:
     - Update `host_board.gd:_commit_local_action(action_name, parameters = {})` to call `GameEngine.submit_player_action(_game_state, seat, action_name, parameters, true)`.
     - When `result.error_code == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED`:
@@ -71,7 +71,7 @@ Adds the Host tabletop Undo button, keyboard/gamepad bindings, focus-safe hidden
     3. Trigger the final pass again and select `Confirm` -> verify the plant is won, a new plant is drawn from the deck, and the Undo button becomes disabled.
     4. Repeat for Phase 4 city build triggering obsolete plant removal, Phase 4 last-player pass triggering Step 2, and Phase 5 last-player bureaucracy market cycle.
 
-- [ ] **Add comprehensive `testing/suites/undo_tests.gd` headless test suite and validate repo**
+- [x] **Add comprehensive `testing/suites/undo_tests.gd` headless test suite and validate repo**
   - *Requirement*:
     - Create `testing/suites/undo_tests.gd` and register it in `testing/run_tests.gd`.
     - Cover the following test cases:

@@ -77,7 +77,7 @@ func _test_live_host_handshake_and_multi_seat(runner):
 	runner.assert_true(bool(remote_bid.get("accepted", false)), "Client A commits action on its own turn")
 	runner.assert_true(GameEngine.active_seat(created_match) == 2, "Turn advances to Seat 2 (Guest B)")
 
-	var host_remote_pass = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
+	var host_remote_pass = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, { confirm_hidden_info = true })
 	runner.assert_true(bool(host_remote_pass.get("accepted", false)), "Host can act on behalf of Guest Seat 2")
 	runner.assert_true(GameEngine.active_seat(created_match) == 1, "Auction resolves to Seat 0 and turn advances to Seat 1")
 

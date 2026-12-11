@@ -95,6 +95,9 @@ func set_state(map_definition, game_state):
 	_sync_reticle_overlay()
 	queue_redraw()
 
+func clear_staged_selection():
+	reset_cart()
+
 func reset_cart():
 	_staged_cities.clear()
 	_rebuild_nodes()

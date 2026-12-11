@@ -14,6 +14,7 @@ const DEFAULT_KEYBINDS = {
 	"pass_action": KEY_P,
 	"quick_bid": KEY_C,
 	"reset_action": KEY_R,
+	"undo_action": KEY_Z,
 	"zoom_in": KEY_EQUAL,
 	"zoom_out": KEY_MINUS
 }
@@ -28,13 +29,15 @@ const DEFAULT_GAMEPAD_BINDS = {
 	"confirm_action": JOY_BUTTON_A,
 	"pass_action": JOY_BUTTON_B,
 	"quick_bid": JOY_BUTTON_X,
-	"reset_action": JOY_BUTTON_Y
+	"reset_action": JOY_BUTTON_Y,
+	"undo_action": JOY_BUTTON_BACK
 }
 
 const ACTION_DISPLAY_NAMES = {
 	"quick_bid": "Purchase / Bid / Power",
 	"reset_action": "Reset",
-	"pass_action": "Pass"
+	"pass_action": "Pass",
+	"undo_action": "Undo"
 }
 
 const GAMEPAD_BUTTON_NAMES = {

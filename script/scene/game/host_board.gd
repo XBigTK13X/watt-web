@@ -31,7 +31,11 @@ var _player_strip = null
 var _rules_log_tab = null
 var _status_bar = null
 var _action_log_button = null
+var _undo_button = null
 var _action_log_modal = null
+var _hidden_info_confirm_dialog = null
+var _pending_confirm_action = {}
+var _pre_confirm_focus_control = null
 var _l2_pressed = false
 var _stage_label = null
 var _turn_label = null
@@ -108,6 +112,12 @@ func _build_gui():
 	_action_log_button.custom_minimum_size = Vector2(132, 34)
 	_action_log_button.pressed.connect(_toggle_action_log_modal)
 	_status_row.add_child(_action_log_button)
+
+	_undo_button = VW.Chrome.styled_button("Undo", 13)
+	_undo_button.custom_minimum_size = Vector2(118, 34)
+	VW.Chrome.bind_action_hotkey_label(_undo_button, "Undo", "undo_action")
+	_undo_button.pressed.connect(_request_local_undo)
+	_status_row.add_child(_undo_button)
 
 	_stage_label = Label.new()
 	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -262,6 +272,17 @@ func _unhandled_input(event):
 			tab_bar.grab_focus()
 			get_viewport().set_input_as_handled()
 			return
+	elif event.is_action_pressed("undo_action") and not event.is_echo():
+		if VW.Chrome.is_text_input_focused():
+			return
+		if _action_log_modal != null and is_instance_valid(_action_log_modal) and _action_log_modal.visible:
+			return
+		if _is_hidden_info_dialog_open():
+			return
+		if VW.Chrome.get_focus_manager().get_active_scope() != get_viewport():
+			return
+		_request_local_undo()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pass_action") and not event.is_echo():
 		if VW.Chrome.is_text_input_focused() or VW.Chrome.get_focus_manager().get_active_scope() != get_viewport():
 			return
@@ -454,6 +475,7 @@ func _update_turn_banner_and_controls():
 		" | Step 2: " + str(count_info.get("step_two_cities", 7)) +
 		" | End: " + str(count_info.get("end_game_cities", 17))
 	)
+	_refresh_undo_button()
 
 	if active_player == null:
 		_turn_label.text = "Match Complete"
@@ -525,14 +547,153 @@ func _refresh_turn_order_houses(phase, active_seat):
 func _active_seat():
 	return GameEngine.active_seat(_game_state)
 
+func _refresh_undo_button():
+	if _undo_button == null or not is_instance_valid(_undo_button):
+		return
+	var undo_info = UndoManager.top_undo_info(_game_state)
+	var can_undo = bool(undo_info.get("available", false))
+	_undo_button.disabled = not can_undo
+	_undo_button.focus_mode = Control.FOCUS_NONE if _undo_button.disabled else Control.FOCUS_ALL
+	if can_undo:
+		var summary_text = str(undo_info.get("summary", ""))
+		_undo_button.tooltip_text = ("Undo: " + summary_text) if summary_text != "" else "Undo last action"
+	else:
+		_undo_button.tooltip_text = "Undo locked (hidden info revealed)"
+
+func _is_hidden_info_dialog_open():
+	return _hidden_info_confirm_dialog != null and is_instance_valid(_hidden_info_confirm_dialog) and _hidden_info_confirm_dialog.visible
+
+func _clear_pending_hidden_info_confirm():
+	_pending_confirm_action = {}
+	_pre_confirm_focus_control = null
+	if _hidden_info_confirm_dialog != null and is_instance_valid(_hidden_info_confirm_dialog):
+		_hidden_info_confirm_dialog.hide()
+
+func _ensure_hidden_info_confirm_dialog():
+	if _hidden_info_confirm_dialog != null and is_instance_valid(_hidden_info_confirm_dialog):
+		return _hidden_info_confirm_dialog
+	var dialog = ConfirmationDialog.new()
+	dialog.name = "HiddenInfoConfirmDialog"
+	dialog.title = "Confirm Hidden Information Reveal"
+	dialog.ok_button_text = "Confirm"
+	dialog.cancel_button_text = "Cancel"
+	dialog.confirmed.connect(_on_hidden_info_confirmed)
+	dialog.canceled.connect(_on_hidden_info_canceled)
+	dialog.window_input.connect(func(event):
+		if event.is_action_pressed("ui_cancel") and not event.is_echo():
+			dialog.get_viewport().set_input_as_handled()
+			dialog.canceled.emit()
+	)
+	add_child(dialog)
+	var cancel_button = dialog.get_cancel_button()
+	if cancel_button != null:
+		VW.Chrome.attach_focus_ring(cancel_button)
+	var ok_button = dialog.get_ok_button()
+	if ok_button != null:
+		VW.Chrome.attach_focus_ring(ok_button)
+	_hidden_info_confirm_dialog = dialog
+	return dialog
+
+func _open_hidden_info_confirmation_dialog(seat_index, action_name, parameters, result):
+	if _is_hidden_info_dialog_open():
+		return
+	_cancel_pending_automa_timer()
+	_pre_confirm_focus_control = get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	_pending_confirm_action = {
+		seat_index = int(seat_index),
+		action_name = str(action_name),
+		parameters = parameters.duplicate(true),
+		action_seq = int(_game_state.get("action_seq", 0))
+	}
+	var reasons = result.get("confirmation_reasons", [])
+	if typeof(reasons) != TYPE_ARRAY:
+		reasons = []
+	var lines = []
+	for reason in reasons:
+		lines.append("- " + str(reason))
+	if lines.is_empty() and str(result.get("message", "")) != "":
+		lines.append("- " + str(result.get("message", "")))
+	lines.append("")
+	lines.append("This action will reveal new hidden information and lock undo for previous actions. Apply this action?")
+	var dialog = _ensure_hidden_info_confirm_dialog()
+	dialog.dialog_text = "\n".join(lines)
+	dialog.popup_centered()
+	var cancel_button = dialog.get_cancel_button()
+	if cancel_button != null:
+		cancel_button.call_deferred("grab_focus")
+
+func _restore_focus_after_confirm_dialog():
+	var focus_target = _pre_confirm_focus_control
+	_pre_confirm_focus_control = null
+	if focus_target != null and is_instance_valid(focus_target) and focus_target.is_inside_tree() and focus_target.is_visible_in_tree():
+		focus_target.call_deferred("grab_focus")
+	elif _tab_container != null and is_instance_valid(_tab_container):
+		VW.Chrome.ensure_valid_focus(self, _tab_container.get_tab_bar())
+
+func _on_hidden_info_confirmed():
+	var pending = _pending_confirm_action.duplicate(true)
+	_pending_confirm_action = {}
+	var focus_target = _pre_confirm_focus_control
+	_pre_confirm_focus_control = null
+	if _game_state == null or pending.is_empty():
+		return
+	if int(_game_state.get("action_seq", 0)) != int(pending.get("action_seq", -1)):
+		return
+	var confirmed_action = str(pending.get("action_name", ""))
+	if confirmed_action == "":
+		return
+	var confirmed_parameters = pending.get("parameters", {})
+	if typeof(confirmed_parameters) != TYPE_DICTIONARY:
+		confirmed_parameters = {}
+	confirmed_parameters["confirm_hidden_info"] = true
+	_commit_local_action(confirmed_action, confirmed_parameters)
+	if focus_target != null and is_instance_valid(focus_target) and focus_target.is_inside_tree() and focus_target.is_visible_in_tree():
+		focus_target.call_deferred("grab_focus")
+
+func _on_hidden_info_canceled():
+	_pending_confirm_action = {}
+	_restore_focus_after_confirm_dialog()
+
+func _request_local_undo():
+	if _game_state == null or _is_hidden_info_dialog_open():
+		return
+	var undo_result = UndoManager.undo_last_action(_game_state, -1)
+	if not bool(undo_result.get("accepted", false)):
+		VW.Audio.play_sound_effect("action_invalid")
+		return
+	_cancel_pending_automa_timer()
+	VW.GameLibrary.save_active_game()
+	VW.Network.broadcast_state()
+	_apply_undo_ui_sync()
+
+func _apply_undo_ui_sync():
+	_clear_pending_hidden_info_confirm()
+	VW.Audio.play_sound_effect("ui_click")
+	_last_action_seq = int(_game_state.get("action_seq", 0))
+	_last_phase = int(_game_state.get("phase", 1))
+	_last_step = int(_game_state.get("step", 1))
+	_last_turn_seat = _active_seat()
+	_select_tab_for_phase(_last_phase)
+	if _map_view != null and _map_view.has_method("clear_staged_selection"):
+		_map_view.clear_staged_selection()
+	if _resource_market_panel != null and _resource_market_panel.has_method("clear_staged_selection"):
+		_resource_market_panel.clear_staged_selection()
+	if _bureaucracy_panel != null and _bureaucracy_panel.has_method("clear_staged_selection"):
+		_bureaucracy_panel.clear_staged_selection()
+	_refresh_all()
+
 func _commit_local_action(action_name, parameters = {}):
 	var seat = _active_seat()
 	var players = _game_state.get("players", [])
 	if seat < 0 or seat >= players.size() or not _is_human_player(players[seat]):
 		VW.Audio.play_sound_effect("action_invalid")
 		return { accepted = false, message = "Waiting for automa turn" }
-	var result = GameEngine.apply_action(_game_state, seat, action_name, parameters)
-	if result.accepted:
+	var result = GameEngine.submit_player_action(_game_state, seat, action_name, parameters, true)
+	if str(result.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED:
+		_open_hidden_info_confirmation_dialog(seat, action_name, parameters, result)
+		return result
+	if bool(result.get("accepted", false)):
+		_cancel_pending_automa_timer()
 		VW.GameLibrary.save_active_game()
 		VW.Network.broadcast_state()
 		_refresh_all()
@@ -549,7 +710,7 @@ func _validate_and_apply_network_action(seat_index, action_name, parameters = {}
 		if bool(undo_result.get("accepted", false)):
 			_cancel_pending_automa_timer()
 			VW.GameLibrary.save_active_game()
-			call_deferred("_refresh_all")
+			call_deferred("_apply_undo_ui_sync")
 			return { accepted = true, message = str(undo_result.get("message", "Action undone")) }
 		return {
 			accepted = false,
@@ -569,6 +730,8 @@ func _validate_and_apply_network_action(seat_index, action_name, parameters = {}
 			}
 		}
 	if bool(result.get("accepted", false)):
+		_cancel_pending_automa_timer()
+		call_deferred("_clear_pending_hidden_info_confirm")
 		VW.GameLibrary.save_active_game()
 		call_deferred("_refresh_all")
 	return result
