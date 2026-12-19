@@ -21,8 +21,6 @@ var _map_base_rect = null
 var _canvas = null
 var _city_buttons = {}
 var _city_plaques = {}
-var _city_list_panel = null
-var _city_list_box = null
 var _active_map_effects = []
 var _last_feedback_seq = -1
 var _reticle_overlay = null
@@ -109,15 +107,16 @@ func _gui_input(event):
 			var current_distance = _touch_points[keys[0]].distance_to(_touch_points[keys[1]])
 			if _last_pinch_distance > 0.0:
 				var ratio = current_distance / _last_pinch_distance
-				_set_zoom(_camera_zoom * ratio)
+				var pinch_center = (_touch_points[keys[0]] + _touch_points[keys[1]]) * 0.5
+				_set_zoom_around_screen_point(_camera_zoom * ratio, pinch_center)
 			_last_pinch_distance = current_distance
 	elif event is InputEventMagnifyGesture:
-		_set_zoom(_camera_zoom * event.factor)
+		_set_zoom_around_screen_point(_camera_zoom * event.factor, event.position)
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			_set_zoom(_camera_zoom + 0.1)
+			_set_zoom_around_screen_point(_camera_zoom + 0.1, event.position)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			_set_zoom(_camera_zoom - 0.1)
+			_set_zoom_around_screen_point(_camera_zoom - 0.1, event.position)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = event.pressed
 			_last_drag_position = event.position
@@ -215,6 +214,7 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	plaque.custom_minimum_size = plaque_size
 	plaque.position = city.position - plaque_size * 0.5
 	plaque.modulate = Color(1, 1, 1, 1.0 if is_active else 0.45)
+	plaque.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var plaque_style = StyleBoxFlat.new()
 	plaque_style.bg_color = Color(0.11, 0.14, 0.19, 0.94)
@@ -292,6 +292,7 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 
 	var hit_button = VW.Chrome.invisible_button()
 	hit_button.focus_mode = Control.FOCUS_NONE
+	hit_button.mouse_filter = Control.MOUSE_FILTER_PASS
 	hit_button.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plaque.add_child(hit_button)
 
@@ -480,91 +481,3 @@ func _overlaps_any_city(point, badge_margin):
 		if plaque_rect.intersects(badge_rect):
 			return true
 	return false
-
-func _create_city_list_column(width = 240.0, left_margin = 10.0, top_margin = 10.0, bottom_margin = 10.0):
-	_city_list_panel = VW.Chrome.panel_container(Vector2(width, 0), Color(0.08, 0.10, 0.15, 0.94), Color(0.45, 0.56, 0.72, 0.85))
-	_city_list_panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	_city_list_panel.offset_left = left_margin
-	_city_list_panel.offset_top = top_margin
-	_city_list_panel.offset_right = left_margin + width
-	_city_list_panel.offset_bottom = -bottom_margin
-	_city_list_panel.visible = true
-	add_child(_city_list_panel)
-
-	var list_vbox = VBoxContainer.new()
-	list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list_vbox.add_theme_constant_override("separation", 6)
-	_city_list_panel.add_child(list_vbox)
-
-	var list_title = Label.new()
-	list_title.text = "Cities"
-	list_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_title.add_theme_font_size_override("font_size", 15)
-	list_vbox.add_child(list_title)
-
-	var list_scroll = ScrollContainer.new()
-	list_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	VW.Chrome.configure_scroll_container(list_scroll, false, true)
-	list_vbox.add_child(list_scroll)
-
-	_city_list_box = VBoxContainer.new()
-	_city_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_city_list_box.add_theme_constant_override("separation", 4)
-	list_scroll.add_child(_city_list_box)
-
-func _populate_city_list(built_cities, staged_cities, seat_index, include_cost, on_focus_callable, on_press_callable):
-	if _city_list_box == null or not is_instance_valid(_city_list_box):
-		return
-	for child in _city_list_box.get_children():
-		_city_list_box.remove_child(child)
-		child.queue_free()
-	if _map_definition == null or _state_data == null:
-		return
-	var active_regions = _state_data.get("active_regions", [])
-	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
-	var entries = []
-	for city_id in _map_definition.cities.keys():
-		if built_cities.has(city_id):
-			continue
-		var city = _map_definition.cities[city_id]
-		var region_active = active_regions.is_empty() or active_regions.has(city.region_id)
-		if not region_active and not show_inactive:
-			continue
-		var cost = MapGraph.next_staged_city_cost(_map_definition, _state_data, seat_index, built_cities, staged_cities, city_id) if include_cost else -1
-		entries.append({
-			city_id = city_id,
-			name = str(city.name),
-			cost = cost,
-			staged = staged_cities.has(city_id)
-		})
-	entries.sort_custom(func(first_entry, second_entry):
-		return str(first_entry.name).naturalnocasecmp_to(str(second_entry.name)) < 0
-	)
-	for entry in entries:
-		var current_city_id = str(entry.city_id)
-		var suffix = " [Staged]" if bool(entry.staged) else (" (" + str(entry.cost) + " elektro)" if int(entry.cost) >= 0 else "")
-		var city_button = VW.Chrome.styled_button(str(entry.name) + suffix, 13)
-		city_button.set_meta("city_id", current_city_id)
-		city_button.custom_minimum_size = Vector2(0, 32)
-		city_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		city_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		VW.Chrome.pass_drag_to_scroll(city_button)
-		if on_focus_callable.is_valid():
-			city_button.focus_entered.connect(on_focus_callable.bind(current_city_id))
-		if on_press_callable.is_valid():
-			city_button.pressed.connect(on_press_callable.bind(current_city_id))
-		_city_list_box.add_child(city_button)
-
-func _pan_to_city_if_outside(city_id, left_margin = 260.0):
-	if _map_definition == null:
-		return
-	var city = _map_definition.cities.get(city_id, null)
-	if city == null or size.x <= 0 or size.y <= 0:
-		return
-	var screen_pos = city.position * _camera_zoom + _camera_offset
-	if screen_pos.x < left_margin or screen_pos.x > size.x - 40.0 or screen_pos.y < 40.0 or screen_pos.y > size.y - 40.0:
-		var visible_center_x = left_margin + max(40.0, size.x - left_margin - 40.0) * 0.5
-		_camera_offset = Vector2(visible_center_x, size.y * 0.5) - city.position * _camera_zoom
-		_apply_transform()

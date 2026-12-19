@@ -3,6 +3,9 @@ extends Control
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
 const ACTION_CIRCLE_PADDING = 4.0
+const MINIMUM_ARROW_LENGTH = 26.0
+const ARROW_HEAD_LENGTH = 14.0
+const ARROW_HEAD_WIDTH = 9.0
 const BOB_AMPLITUDE = 3.0
 const BOB_SPEED = 5.0
 const TURN_ARROW_HEIGHT = 11.0
@@ -96,19 +99,86 @@ func _circle_geometry_for_rect(target_rect):
 	var radius = target_rect.size.length() * 0.5 + ACTION_CIRCLE_PADDING
 	return { center = center, radius = radius }
 
+func _resolve_arrow_geometry(arrow):
+	var source_rect = _resolve_rect(arrow.get("source_rect_provider", Callable()), arrow.get("source_rect", Rect2()))
+	var target_rect = _resolve_rect(arrow.get("target_rect_provider", Callable()), arrow.get("target_rect", Rect2()))
+	if source_rect.size.x <= 0.0 or source_rect.size.y <= 0.0 or target_rect.size.x <= 0.0 or target_rect.size.y <= 0.0:
+		return { valid = false }
+	var geometry = _circle_geometry_for_rect(target_rect)
+	var target_center = geometry.center
+	var target_radius = float(geometry.radius)
+	var source_center = source_rect.get_center()
+	var item_size = arrow.item_size
+	var has_texture = arrow.texture != null
+	var end_offset = target_radius + 4.0
+	var is_aligned_below = abs(source_center.x - target_center.x) <= 1.0 and source_center.y >= target_center.y
+	var start_offset = (item_size.y * 0.5 + 7.0) if (is_aligned_below and has_texture) else (max(item_size.x, item_size.y) * 0.45 + 6.0 if has_texture else 14.0)
+	if is_aligned_below:
+		var minimum_source_y = target_center.y + end_offset + MINIMUM_ARROW_LENGTH + start_offset
+		if source_center.y < minimum_source_y:
+			source_center.y = minimum_source_y
+	var direction = target_center - source_center
+	var distance = direction.length()
+	var has_arrow = false
+	var line_start = Vector2.ZERO
+	var tip_position = Vector2.ZERO
+	var shaft_end = Vector2.ZERO
+	var unit_direction = Vector2.ZERO
+	if distance > 8.0 and distance >= start_offset + end_offset + 10.0:
+		unit_direction = direction / distance
+		line_start = source_center + unit_direction * start_offset
+		tip_position = target_center - unit_direction * end_offset
+		shaft_end = tip_position - unit_direction * (ARROW_HEAD_LENGTH * 0.75)
+		has_arrow = true
+	return {
+		valid = true,
+		source_rect = source_rect,
+		target_rect = target_rect,
+		source_center = source_center,
+		target_center = target_center,
+		target_radius = target_radius,
+		has_arrow = has_arrow,
+		line_start = line_start,
+		tip_position = tip_position,
+		shaft_end = shaft_end,
+		unit_direction = unit_direction,
+		icon_rect = Rect2(source_center - item_size * 0.5, item_size)
+	}
+
 func get_active_action_circle_info():
 	if _active_arrows.is_empty():
-		return { active = false, center = Vector2.ZERO, radius = 0.0, target_rect = Rect2() }
+		return {
+			active = false,
+			center = Vector2.ZERO,
+			radius = 0.0,
+			target_rect = Rect2(),
+			source_center = Vector2.ZERO,
+			has_arrow = false,
+			line_start = Vector2.ZERO,
+			tip_position = Vector2.ZERO
+		}
 	var arrow = _active_arrows[_active_arrows.size() - 1]
-	var target_rect = _resolve_rect(arrow.get("target_rect_provider", Callable()), arrow.get("target_rect", Rect2()))
-	if target_rect.size.x <= 0.0 or target_rect.size.y <= 0.0:
-		return { active = false, center = Vector2.ZERO, radius = 0.0, target_rect = Rect2() }
-	var geometry = _circle_geometry_for_rect(target_rect)
+	var resolved = _resolve_arrow_geometry(arrow)
+	if not bool(resolved.get("valid", false)):
+		return {
+			active = false,
+			center = Vector2.ZERO,
+			radius = 0.0,
+			target_rect = Rect2(),
+			source_center = Vector2.ZERO,
+			has_arrow = false,
+			line_start = Vector2.ZERO,
+			tip_position = Vector2.ZERO
+		}
 	return {
 		active = true,
-		center = geometry.center,
-		radius = geometry.radius,
-		target_rect = target_rect
+		center = resolved.target_center,
+		radius = resolved.target_radius,
+		target_rect = resolved.target_rect,
+		source_center = resolved.source_center,
+		has_arrow = resolved.has_arrow,
+		line_start = resolved.line_start,
+		tip_position = resolved.tip_position
 	}
 
 func get_active_turn_indicator_state():
@@ -155,51 +225,39 @@ func _draw():
 		if alpha <= 0.01:
 			continue
 
-		var source_rect = _resolve_rect(arrow.get("source_rect_provider", Callable()), arrow.get("source_rect", Rect2()))
-		var target_rect = _resolve_rect(arrow.get("target_rect_provider", Callable()), arrow.get("target_rect", Rect2()))
-		if source_rect.size.x <= 0.0 or target_rect.size.x <= 0.0:
+		var resolved = _resolve_arrow_geometry(arrow)
+		if not bool(resolved.get("valid", false)):
 			continue
 
 		var base_color = arrow.color
 		var draw_color = Color(base_color.r, base_color.g, base_color.b, alpha)
 		var outline_color = Color(0.05, 0.06, 0.09, alpha * 0.9)
-		var source_center = source_rect.get_center()
-		var geometry = _circle_geometry_for_rect(target_rect)
-		var target_center = geometry.center
-		var target_radius = float(geometry.radius)
+		var target_center = resolved.target_center
+		var target_radius = float(resolved.target_radius)
 
-		var direction = target_center - source_center
-		var distance = direction.length()
-		if distance > 8.0:
-			var unit_direction = direction / distance
-			var item_size = arrow.item_size
-			var start_offset = max(item_size.x, item_size.y) * 0.45 + 6.0 if arrow.texture != null else 14.0
-			var end_offset = target_radius + 4.0
-			if distance > start_offset + end_offset + 10.0:
-				var line_start = source_center + unit_direction * start_offset
-				var tip_position = target_center - unit_direction * end_offset
-				var head_length = 16.0
-				var head_width = 10.0
-				var shaft_end = tip_position - unit_direction * (head_length * 0.75)
+		if bool(resolved.has_arrow):
+			var line_start = resolved.line_start
+			var tip_position = resolved.tip_position
+			var shaft_end = resolved.shaft_end
+			var unit_direction = resolved.unit_direction
 
-				draw_line(line_start, shaft_end, outline_color, 7.0, true)
-				draw_line(line_start, shaft_end, draw_color, 4.0, true)
+			draw_line(line_start, shaft_end, outline_color, 7.0, true)
+			draw_line(line_start, shaft_end, draw_color, 4.0, true)
 
-				var perpendicular = Vector2(-unit_direction.y, unit_direction.x)
-				var head_points = PackedVector2Array([
-					tip_position,
-					tip_position - unit_direction * head_length + perpendicular * head_width,
-					tip_position - unit_direction * head_length - perpendicular * head_width
-				])
-				draw_colored_polygon(head_points, draw_color)
-				draw_polyline(PackedVector2Array([head_points[0], head_points[1], head_points[2], head_points[0]]), outline_color, 2.0, true)
+			var perpendicular = Vector2(-unit_direction.y, unit_direction.x)
+			var head_points = PackedVector2Array([
+				tip_position,
+				tip_position - unit_direction * ARROW_HEAD_LENGTH + perpendicular * ARROW_HEAD_WIDTH,
+				tip_position - unit_direction * ARROW_HEAD_LENGTH - perpendicular * ARROW_HEAD_WIDTH
+			])
+			draw_colored_polygon(head_points, draw_color)
+			draw_polyline(PackedVector2Array([head_points[0], head_points[1], head_points[2], head_points[0]]), outline_color, 2.0, true)
 
 		draw_arc(target_center, target_radius, 0.0, TAU, 36, outline_color, 6.0, true)
 		draw_arc(target_center, target_radius, 0.0, TAU, 36, draw_color, 3.5, true)
 
 		if arrow.texture != null:
-			var rect_size = arrow.item_size
-			var icon_rect = Rect2(source_center - rect_size * 0.5, rect_size)
+			var icon_rect = resolved.icon_rect
 			draw_rect(icon_rect.grow(3.0), outline_color, true)
 			draw_rect(icon_rect.grow(2.0), draw_color, false, 2.0)
 			draw_texture_rect(arrow.texture, icon_rect, false, Color(1, 1, 1, alpha))

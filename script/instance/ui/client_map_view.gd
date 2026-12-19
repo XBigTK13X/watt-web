@@ -32,21 +32,19 @@ var _last_fitted_regions_key = ""
 func _on_canvas_ready():
 	_backdrop_rect.color = Color(0.06, 0.08, 0.11, 1.0)
 
-	_create_city_list_column(220.0, 10.0, 10.0, 90.0)
-
 	_zoom_controls = HBoxContainer.new()
-	_zoom_controls.position = Vector2(242, 12)
+	_zoom_controls.position = Vector2(10, 10)
 	_zoom_controls.add_theme_constant_override("separation", 8)
 	add_child(_zoom_controls)
 
 	_zoom_in_button = VW.Chrome.styled_button("+", 18)
 	_zoom_in_button.custom_minimum_size = Vector2(48, 44)
-	_zoom_in_button.pressed.connect(func(): _set_zoom(_camera_zoom + 0.2))
+	_zoom_in_button.pressed.connect(func(): _set_zoom_around_screen_point(_camera_zoom + 0.2, _get_zoom_focal_point()))
 	_zoom_controls.add_child(_zoom_in_button)
 
 	_zoom_out_button = VW.Chrome.styled_button("-", 18)
 	_zoom_out_button.custom_minimum_size = Vector2(48, 44)
-	_zoom_out_button.pressed.connect(func(): _set_zoom(_camera_zoom - 0.2))
+	_zoom_out_button.pressed.connect(func(): _set_zoom_around_screen_point(_camera_zoom - 0.2, _get_zoom_focal_point()))
 	_zoom_controls.add_child(_zoom_out_button)
 
 	_reset_zoom_button = VW.Chrome.styled_button("Fit View", 14)
@@ -133,10 +131,16 @@ func _on_canvas_ready():
 	resized.connect(_on_view_resized)
 	resized.connect(_sync_reticle_overlay)
 	VW.Chrome.connect_layout_listener(self, _on_layout_changed)
-	_sync_city_list_layout()
+	_sync_responsive_layout()
 
 	_reticle_overlay = MapReticleOverlay.new()
 	add_child(_reticle_overlay)
+	if VW != null and VW.Chrome != null and not VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
+		VW.Chrome.input_mode_changed.connect(_on_input_mode_changed)
+
+func _exit_tree():
+	if VW != null and VW.Chrome != null and VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
+		VW.Chrome.input_mode_changed.disconnect(_on_input_mode_changed)
 
 static func compute_fit_transform(viewport_size, map_definition, active_regions = [], show_inactive = false, top_inset = 68.0, bottom_inset = 90.0, side_inset = 24.0, left_inset = -1.0):
 	if map_definition == null or map_definition.cities.is_empty():
@@ -176,16 +180,10 @@ static func compute_fit_transform(viewport_size, map_definition, active_regions 
 	var fit_offset = safe_center - content_center * fit_zoom
 	return { zoom = fit_zoom, offset = fit_offset }
 
-func _sync_city_list_layout():
-	if _city_list_panel == null or not is_instance_valid(_city_list_panel):
-		return
+func _sync_responsive_layout():
 	var is_portrait = VW.is_portrait()
 	var available_width = size.x if size.x > 0.0 else VW.get_viewport_size().x
 	var left_margin = 8.0 if is_portrait else 10.0
-	var column_width = clamp(available_width * 0.36, 108.0, 152.0) if is_portrait else 220.0
-	_city_list_panel.offset_left = left_margin
-	_city_list_panel.offset_top = left_margin
-	_city_list_panel.offset_right = left_margin + column_width
 	if _bottom_row != null and is_instance_valid(_bottom_row):
 		_bottom_row.vertical = is_portrait
 	if _cart_row != null and is_instance_valid(_cart_row):
@@ -216,18 +214,15 @@ func _sync_city_list_layout():
 		var zoom_min_size = _zoom_controls.get_combined_minimum_size()
 		_zoom_controls.size = zoom_min_size
 		var max_zoom_x = max(left_margin, available_width - zoom_min_size.x - left_margin)
-		var desired_zoom_x = _city_list_panel.offset_right + (8.0 if is_portrait else 12.0)
-		_zoom_controls.position = Vector2(min(desired_zoom_x, max_zoom_x), left_margin)
-	var bottom_height = _bottom_bar.size.y if (_bottom_bar != null and _bottom_bar.size.y > 0.0) else (120.0 if _can_build_turn else 82.0)
-	_city_list_panel.offset_bottom = -(bottom_height + 10.0)
+		_zoom_controls.position = Vector2(min(left_margin, max_zoom_x), left_margin)
 
 func _on_view_resized():
-	_sync_city_list_layout()
+	_sync_responsive_layout()
 	if _map_definition != null:
 		_fit_camera_to_map()
 
 func _on_layout_changed():
-	_sync_city_list_layout()
+	_sync_responsive_layout()
 	if _inspect_label != null and is_instance_valid(_inspect_label):
 		_inspect_label.add_theme_font_size_override("font_size", 14 if VW.is_portrait() else 16)
 	if _map_definition != null:
@@ -243,8 +238,7 @@ func _fit_camera_to_map():
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 	var top_inset = (_zoom_controls.size.y + 20.0) if _zoom_controls != null and _zoom_controls.size.y > 0.0 else 68.0
 	var bottom_inset = (_bottom_bar.size.y + 16.0) if _bottom_bar != null and _bottom_bar.size.y > 0.0 else 90.0
-	var left_inset = (_city_list_panel.offset_right + 14.0) if (_city_list_panel != null and is_instance_valid(_city_list_panel)) else 24.0
-	var fit = compute_fit_transform(viewport_size, _map_definition, active_regions, show_inactive, top_inset, bottom_inset, 24.0, left_inset)
+	var fit = compute_fit_transform(viewport_size, _map_definition, active_regions, show_inactive, top_inset, bottom_inset, 24.0, 24.0)
 	_camera_zoom = float(fit.zoom)
 	_camera_offset = fit.offset
 	_apply_transform()
@@ -268,9 +262,8 @@ func update_state(public_state, private_state = {}):
 	var regions_key = ",".join(public_state.get("active_regions", []))
 	_map_definition = VW.Database.get_map(map_id)
 	_rebuild_cities()
-	_rebuild_city_list()
 	_refresh_cart_bar()
-	_sync_city_list_layout()
+	_sync_responsive_layout()
 	_process_unseen_build_feedback(public_state)
 	if _last_fitted_map_id != map_id or _last_fitted_regions_key != regions_key:
 		_last_fitted_map_id = map_id
@@ -285,7 +278,6 @@ func update_state(public_state, private_state = {}):
 func reset_cart():
 	_staged_cities.clear()
 	_rebuild_cities()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 	if _selected_city_id != "":
 		_refresh_selected_city_ui()
@@ -301,7 +293,6 @@ func _toggle_stage_city(city_id):
 		if next_cost >= 0 and (_client_elektro - int(cart.total_cost)) >= next_cost:
 			_staged_cities.append(city_id)
 	_rebuild_cities()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 	_refresh_selected_city_ui()
 
@@ -315,7 +306,6 @@ func _on_purchase_pressed():
 			cities_to_build = cart.ordered_cities.duplicate()
 	_staged_cities.clear()
 	_rebuild_cities()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 	if _selected_city_id != "":
 		_refresh_selected_city_ui()
@@ -324,21 +314,32 @@ func _on_purchase_pressed():
 func focus_default_control():
 	if not is_visible_in_tree():
 		return false
-	if _city_list_box != null and is_instance_valid(_city_list_box) and _city_list_box.get_child_count() > 0:
-		var first_city = _city_list_box.get_child(0)
-		if first_city is Control and first_city.focus_mode != Control.FOCUS_NONE:
-			first_city.grab_focus()
-			return true
+	if _done_button != null and is_instance_valid(_done_button) and _cart_row != null and _cart_row.visible and _done_button.focus_mode != Control.FOCUS_NONE:
+		_done_button.grab_focus()
+		return true
+	if _zoom_in_button != null and is_instance_valid(_zoom_in_button) and _zoom_in_button.focus_mode != Control.FOCUS_NONE:
+		_zoom_in_button.grab_focus()
+		return true
 	return false
 
 func _get_visible_map_rect():
-	var map_left = 0.0
-	if _city_list_panel != null and is_instance_valid(_city_list_panel) and _city_list_panel.visible:
-		map_left = _city_list_panel.position.x + _city_list_panel.size.x
 	var map_bottom = size.y
 	if _bottom_bar != null and is_instance_valid(_bottom_bar) and _bottom_bar.visible and _bottom_bar.position.y > 0.0:
 		map_bottom = _bottom_bar.position.y
-	return Rect2(map_left, 0.0, max(1.0, size.x - map_left), max(1.0, map_bottom))
+	return Rect2(0.0, 0.0, max(1.0, size.x), max(1.0, map_bottom))
+
+func _is_gamepad_reticle_enabled():
+	return VW != null and VW.Chrome != null and VW.Chrome.is_gamepad_active()
+
+func _on_input_mode_changed(_gamepad_active):
+	_sync_reticle_overlay()
+
+func _get_zoom_focal_point():
+	if _is_gamepad_reticle_enabled() and _map_definition != null and _selected_city_id != "":
+		var selected_city = _map_definition.cities.get(_selected_city_id, null)
+		if selected_city != null:
+			return world_to_screen(selected_city.position)
+	return _get_visible_map_rect().get_center()
 
 func _sync_reticle_overlay():
 	if _reticle_overlay == null or not is_instance_valid(_reticle_overlay):
@@ -347,11 +348,11 @@ func _sync_reticle_overlay():
 	_reticle_overlay.position = map_rect.position
 	_reticle_overlay.size = map_rect.size
 	var selected_city = _map_definition.cities.get(_selected_city_id, null) if (_map_definition != null and _selected_city_id != "") else null
-	if selected_city == null:
+	if selected_city == null or not _is_gamepad_reticle_enabled():
 		_reticle_overlay.reticle_visible = false
 	else:
 		_reticle_overlay.reticle_visible = true
-		_reticle_overlay.reticle_position = selected_city.position * _camera_zoom + _camera_offset
+		_reticle_overlay.reticle_position = world_to_screen(selected_city.position)
 		_reticle_overlay.is_hovered = true
 		var city_button = _city_buttons.get(_selected_city_id, null)
 		var buildable_now = _can_build_turn and (_staged_cities.has(_selected_city_id) or (_client_city_build_cost(_selected_city_id) >= 0))
@@ -361,31 +362,6 @@ func _sync_reticle_overlay():
 func _apply_transform():
 	super._apply_transform()
 	_sync_reticle_overlay()
-
-func _on_city_list_button_focused(city_id):
-	_on_city_tapped(city_id)
-	var left_margin = (_city_list_panel.offset_right + 20.0) if (_city_list_panel != null and is_instance_valid(_city_list_panel)) else 240.0
-	_pan_to_city_if_outside(city_id, left_margin)
-
-func _on_city_list_button_pressed(city_id):
-	_on_city_tapped(city_id)
-	if _can_build_turn:
-		var is_staged = _staged_cities.has(city_id)
-		var build_cost = _client_city_build_cost(city_id)
-		var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
-		var remaining_elektro = _client_elektro - int(cart.total_cost)
-		if is_staged or (build_cost >= 0 and remaining_elektro >= build_cost):
-			_toggle_stage_city(city_id)
-
-func _rebuild_city_list():
-	_populate_city_list(
-		_client_built_cities,
-		_staged_cities,
-		_client_seat,
-		_can_build_turn,
-		Callable(self, "_on_city_list_button_focused"),
-		Callable(self, "_on_city_list_button_pressed")
-	)
 
 func _refresh_cart_bar():
 	if _cart_row == null or not is_instance_valid(_cart_row):

@@ -10,7 +10,7 @@ func run(runner):
 	await _test_host_board_tabs_and_panels(runner)
 	await _test_bureaucracy_focus_retention_and_overlay(runner)
 	await _test_map_plaques_non_focusable_reticle_and_hotkeys(runner)
-	await _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner)
+	await _test_map_zoom_focal_points_and_stable_pan(runner)
 	await _test_host_turn_progression_restores_focus_on_same_phase(runner)
 
 func _press_ui_action(root_node, action_name):
@@ -281,26 +281,8 @@ func _test_host_board_tabs_and_panels(runner):
 	board._map_view.set_state(VW.Database.get_map("germany"), state)
 	await _wait_frames(runner, 2)
 	runner.assert_true(board._map_view._done_button.visible, "MapBoardView keeps Pass button in bottom cart bar")
-	runner.assert_true(board._map_view._city_list_panel.visible, "MapBoardView left city list column is always visible")
+	runner.assert_true(not ("_city_list_panel" in board._map_view), "MapBoardView no longer creates a left city list column")
 	runner.assert_true(board._map_view._canvas.focus_mode == Control.FOCUS_NONE, "MapCanvasView root has FOCUS_NONE")
-	var city_list_focusable = board._map_view._city_list_box.get_child_count() > 0
-	var list_sorted = true
-	var excludes_built = true
-	var previous_name = ""
-	for child in board._map_view._city_list_box.get_children():
-		if child.focus_mode != Control.FOCUS_ALL:
-			city_list_focusable = false
-		var cid = str(child.get_meta("city_id", ""))
-		if cid == "berlin":
-			excludes_built = false
-		var city_obj = VW.Database.get_map("germany").cities.get(cid, null)
-		if city_obj != null:
-			if previous_name != "" and previous_name.naturalnocasecmp_to(str(city_obj.name)) > 0:
-				list_sorted = false
-			previous_name = str(city_obj.name)
-	runner.assert_true(city_list_focusable, "MapBoardView City List entries have FOCUS_ALL")
-	runner.assert_true(list_sorted, "MapBoardView City List entries are alphabetically sorted")
-	runner.assert_true(excludes_built, "MapBoardView City List excludes cities built by viewing player")
 
 	var disabled_plaque_ok = true
 	for city_btn in board._map_view._city_buttons.values():
@@ -465,17 +447,33 @@ func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
 	runner.assert_true(client_map._reticle_overlay != null and client_map._reticle_overlay.get_index() > client_map._canvas.get_index() and client_map._reticle_overlay.z_index > 0, "ClientMapView reticle overlay renders above canvas")
 	client_map.queue_free()
 
-	var first_city_entry = map_view._city_list_box.get_child(0)
-	var target_city_id = str(first_city_entry.get_meta("city_id", ""))
-	first_city_entry.grab_focus()
+	var target_city_id = ""
+	for city_id in map_view._city_buttons.keys():
+		if not map_view._city_buttons[city_id].disabled:
+			target_city_id = city_id
+			break
+	runner.assert_true(target_city_id != "", "Phase 4 map has at least one buildable city")
+	var target_city = germany_map.cities.get(target_city_id, null)
+	map_view._done_button.grab_focus()
 	await _wait_frames(runner, 1)
-	runner.assert_true(map_view._hovered_city_id == target_city_id, "Focusing City List entry updates MapBoardView hovered city")
+
+	VW.Chrome.set_gamepad_active(false)
+	await _wait_frames(runner, 1)
+	runner.assert_true(not map_view._reticle_overlay.reticle_visible, "MapBoardView hides target reticle when gamepad is inactive")
+
+	VW.Chrome.set_gamepad_active(true)
+	await _wait_frames(runner, 1)
+	runner.assert_true(map_view._reticle_overlay.reticle_visible, "MapBoardView shows target reticle when gamepad is active")
 
 	map_view._map_reticle_active = true
-	first_city_entry.release_focus()
+	map_view._done_button.release_focus()
+	map_view._cursor_world_pos = target_city.position
+	map_view._update_hovered_city_from_cursor()
+	map_view._sync_reticle_overlay()
 	await _wait_frames(runner, 1)
 	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == null, "Reticle mode clears UI focus")
 	runner.assert_true(map_view._get_reticle_screen_position().distance_to(map_view._get_visible_map_center()) < 1.0, "Reticle mode centers reticle on visible map area")
+	runner.assert_true(map_view._hovered_city_id == target_city_id, "Reticle cursor over buildable city sets hovered city")
 
 	_press_ui_action(runner, "confirm_action")
 	await _wait_frames(runner, 1)
@@ -515,7 +513,7 @@ func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
 		VW.GameLibrary.delete_saved_game(saved_id)
 	await _wait_frames(runner, 2)
 
-func _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner):
+func _test_map_zoom_focal_points_and_stable_pan(runner):
 	VW.Chrome.set_gamepad_active(true)
 	var focus_manager = VW.Chrome.get_focus_manager()
 	focus_manager.reset_left_stick_state()
@@ -545,39 +543,36 @@ func _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner):
 	await _wait_frames(runner, 2)
 
 	var map_view = board._map_view
-	var city_zero = map_view._city_list_box.get_child(0)
-	var city_one = map_view._city_list_box.get_child(1)
-	var city_two = map_view._city_list_box.get_child(2)
-	city_zero.grab_focus()
-	await _wait_frames(runner, 1)
-
-	var down_motion = InputEventJoypadMotion.new()
-	down_motion.axis = JOY_AXIS_LEFT_Y
-	down_motion.axis_value = 0.85
-	runner.get_viewport().push_input(down_motion)
-	await _wait_frames(runner, 1)
-	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_one, "Left stick down moves city list focus by one entry")
-
-	for jitter_value in [0.83, 0.86, 0.84]:
-		var jitter_event = InputEventJoypadMotion.new()
-		jitter_event.axis = JOY_AXIS_LEFT_Y
-		jitter_event.axis_value = jitter_value
-		runner.get_viewport().push_input(jitter_event)
-	await _wait_frames(runner, 1)
-	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_one, "City list left-stick focus is throttled against rapid stick motion")
-
-	focus_manager._tick_left_stick_repeat(0.32)
-	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_two, "City list left-stick focus repeats cleanly after initial delay")
-
-	var release_motion = InputEventJoypadMotion.new()
-	release_motion.axis = JOY_AXIS_LEFT_Y
-	release_motion.axis_value = 0.0
-	runner.get_viewport().push_input(release_motion)
-	await _wait_frames(runner, 1)
-
 	var germany_map = VW.Database.get_map("germany")
 	var berlin_city = germany_map.cities.get("berlin", null)
 	var hamburg_city = germany_map.cities.get("hamburg", null)
+
+	VW.Chrome.set_gamepad_active(false)
+	await _wait_frames(runner, 1)
+	var mouse_focal_point = Vector2(760.0, 310.0)
+	var world_under_mouse_before = (mouse_focal_point - map_view._camera_offset) / max(0.01, map_view._camera_zoom)
+	var zoom_before_mouse = map_view._camera_zoom
+	var wheel_up_event = InputEventMouseButton.new()
+	wheel_up_event.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel_up_event.pressed = true
+	wheel_up_event.position = mouse_focal_point
+	map_view._gui_input(wheel_up_event)
+	var screen_after_wheel_up = world_under_mouse_before * map_view._camera_zoom + map_view._camera_offset
+	runner.assert_true(
+		map_view._camera_zoom > zoom_before_mouse and screen_after_wheel_up.distance_to(mouse_focal_point) < 0.5,
+		"Mouse wheel scroll up zooms with current mouse position as focal point"
+	)
+	var wheel_down_event = InputEventMouseButton.new()
+	wheel_down_event.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel_down_event.pressed = true
+	wheel_down_event.position = mouse_focal_point
+	map_view._gui_input(wheel_down_event)
+	var screen_after_wheel_down = world_under_mouse_before * map_view._camera_zoom + map_view._camera_offset
+	runner.assert_true(
+		is_equal_approx(map_view._camera_zoom, zoom_before_mouse) and screen_after_wheel_down.distance_to(mouse_focal_point) < 0.5,
+		"Mouse wheel scroll down zooms out with current mouse position as focal point"
+	)
+
 	var initial_screen_delta = map_view.world_to_screen(hamburg_city.position) - map_view.world_to_screen(berlin_city.position)
 	var all_pan_steps_stable = true
 	for _pan_step in range(6):
@@ -588,21 +583,31 @@ func _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner):
 			all_pan_steps_stable = false
 			break
 	runner.assert_true(all_pan_steps_stable, "Right-stick map panning uses integer-snapped render transforms with invariant city/connection screen deltas")
-	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Right-stick panning activates map reticle mode and releases city list focus")
+	runner.assert_true(map_view._map_reticle_active and map_view._reticle_overlay.reticle_visible and runner.get_viewport().gui_get_focus_owner() == null, "Right-stick panning activates gamepad target reticle and releases UI focus")
 
 	var zoom_before = map_view._camera_zoom
+	var reticle_focal_point = map_view._get_reticle_screen_position()
+	var world_under_reticle_before = (reticle_focal_point - map_view._camera_offset) / max(0.01, map_view._camera_zoom)
 	var zoom_in_motion = InputEventJoypadMotion.new()
 	zoom_in_motion.axis = JOY_AXIS_LEFT_Y
 	zoom_in_motion.axis_value = -0.85
 	runner.get_viewport().push_input(zoom_in_motion)
 	await _wait_frames(runner, 1)
-	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Left stick vertical on map view does not steal focus back to city list")
+	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Left stick vertical on map view does not steal UI focus")
 	map_view.apply_left_stick_zoom(-0.85, 0.2)
 	var zoom_after_in = map_view._camera_zoom
-	runner.assert_true(zoom_after_in > zoom_before, "Left stick up zooms in while on map view")
+	var reticle_screen_after_in = world_under_reticle_before * map_view._camera_zoom + map_view._camera_offset
+	runner.assert_true(
+		zoom_after_in > zoom_before and reticle_screen_after_in.distance_to(reticle_focal_point) < 0.5,
+		"Gamepad left stick up zooms in around the target focal point"
+	)
 
 	map_view.apply_left_stick_zoom(0.85, 0.2)
-	runner.assert_true(map_view._camera_zoom < zoom_after_in, "Left stick down zooms out while on map view")
+	var reticle_screen_after_out = world_under_reticle_before * map_view._camera_zoom + map_view._camera_offset
+	runner.assert_true(
+		map_view._camera_zoom < zoom_after_in and reticle_screen_after_out.distance_to(reticle_focal_point) < 0.5,
+		"Gamepad left stick down zooms out around the target focal point"
+	)
 
 	var zoom_release_motion = InputEventJoypadMotion.new()
 	zoom_release_motion.axis = JOY_AXIS_LEFT_Y

@@ -24,10 +24,8 @@ var _hovered_city_id = ""
 var _map_reticle_active = false
 
 func _on_canvas_ready():
-	_create_city_list_column(240.0, 10.0, 10.0, 10.0)
-
 	_tooltip_label = Label.new()
-	_tooltip_label.position = Vector2(262, 12)
+	_tooltip_label.position = Vector2(14, 12)
 	_tooltip_label.add_theme_color_override("font_color", Color(0.96, 0.85, 0.45))
 	add_child(_tooltip_label)
 
@@ -80,8 +78,12 @@ func _on_canvas_ready():
 	var focus_manager = VW.Chrome.get_focus_manager() if VW != null and VW.Chrome != null else null
 	if focus_manager != null and focus_manager.has_method("register_left_stick_zoom_consumer"):
 		focus_manager.register_left_stick_zoom_consumer(self)
+	if VW != null and VW.Chrome != null and not VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
+		VW.Chrome.input_mode_changed.connect(_on_input_mode_changed)
 
 func _exit_tree():
+	if VW != null and VW.Chrome != null and VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
+		VW.Chrome.input_mode_changed.disconnect(_on_input_mode_changed)
 	var focus_manager = VW.Chrome.get_focus_manager() if VW != null and VW.Chrome != null else null
 	if focus_manager != null and focus_manager.has_method("unregister_left_stick_zoom_consumer"):
 		focus_manager.unregister_left_stick_zoom_consumer(self)
@@ -96,7 +98,6 @@ func set_state(map_definition, game_state):
 	_last_cart_phase = current_phase
 	_last_cart_seat = active_seat
 	_rebuild_nodes()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 	if _cursor_world_pos == Vector2.ZERO and _map_definition != null and not _map_definition.cities.is_empty():
 		var sum_pos = Vector2.ZERO
@@ -113,7 +114,6 @@ func clear_staged_selection():
 func reset_cart():
 	_staged_cities.clear()
 	_rebuild_nodes()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 
 func _on_purchase_pressed():
@@ -130,32 +130,16 @@ func _on_purchase_pressed():
 				cities_to_build = cart.ordered_cities.duplicate()
 	_staged_cities.clear()
 	_rebuild_nodes()
-	_rebuild_city_list()
 	_refresh_cart_bar()
 	purchase_cities_requested.emit(cities_to_build)
 
 func _toggle_stage_city(city_id):
-	var viewport = get_viewport()
-	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
-	var was_in_city_list = current_focus != null and is_instance_valid(current_focus) and _city_list_panel != null and _city_list_panel.is_ancestor_of(current_focus)
 	if _staged_cities.has(city_id):
 		_staged_cities.erase(city_id)
 	else:
 		_staged_cities.append(city_id)
 	_rebuild_nodes()
-	_rebuild_city_list()
 	_refresh_cart_bar()
-	if was_in_city_list:
-		var restored_btn = null
-		if _city_list_box != null and is_instance_valid(_city_list_box):
-			for child in _city_list_box.get_children():
-				if child.has_meta("city_id") and str(child.get_meta("city_id")) == str(city_id):
-					restored_btn = child
-					break
-		if restored_btn != null and is_instance_valid(restored_btn):
-			restored_btn.call_deferred("grab_focus")
-		else:
-			VW.Chrome.ensure_valid_focus(_city_list_panel, _done_button)
 	_sync_reticle_overlay()
 	city_selected.emit(city_id)
 
@@ -164,8 +148,6 @@ func _refresh_cart_bar():
 		return
 	if _map_definition == null or _state_data == null:
 		_cart_bar.visible = false
-		if _city_list_panel != null and is_instance_valid(_city_list_panel):
-			_city_list_panel.offset_bottom = -10
 		return
 	var players = _state_data.get("players", [])
 	var current_phase = int(_state_data.get("phase", 1))
@@ -174,8 +156,6 @@ func _refresh_cart_bar():
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
 	var is_human_build = current_phase == 4 and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots"
 	_cart_bar.visible = is_human_build
-	if _city_list_panel != null and is_instance_valid(_city_list_panel):
-		_city_list_panel.offset_bottom = -74 if is_human_build else -10
 	if not is_human_build:
 		return
 	var existing_cities = active_player.get("built_cities", [])
@@ -198,16 +178,21 @@ func _refresh_cart_bar():
 	_reset_cart_button.focus_mode = Control.FOCUS_NONE if _reset_cart_button.disabled else Control.FOCUS_ALL
 
 func _get_visible_map_rect():
-	var map_left = 0.0
-	if _city_list_panel != null and is_instance_valid(_city_list_panel) and _city_list_panel.visible:
-		map_left = _city_list_panel.position.x + _city_list_panel.size.x
 	var map_bottom = size.y
 	if _cart_bar != null and is_instance_valid(_cart_bar) and _cart_bar.visible and _cart_bar.position.y > 0.0:
 		map_bottom = _cart_bar.position.y
-	return Rect2(map_left, 0.0, max(1.0, size.x - map_left), max(1.0, map_bottom))
+	return Rect2(0.0, 0.0, max(1.0, size.x), max(1.0, map_bottom))
 
 func _get_visible_map_center():
 	return _get_visible_map_rect().get_center()
+
+func _is_gamepad_reticle_enabled():
+	return VW != null and VW.Chrome != null and VW.Chrome.is_gamepad_active()
+
+func _on_input_mode_changed(gamepad_active):
+	if not gamepad_active:
+		_map_reticle_active = false
+	_sync_reticle_overlay()
 
 func _get_reticle_screen_position():
 	if _map_reticle_active:
@@ -220,7 +205,7 @@ func _sync_reticle_overlay():
 	var map_rect = _get_visible_map_rect()
 	_reticle_overlay.position = map_rect.position
 	_reticle_overlay.size = map_rect.size
-	var has_target = _map_definition != null and (_map_reticle_active or _cursor_world_pos != Vector2.ZERO)
+	var has_target = _is_gamepad_reticle_enabled() and _map_definition != null and (_map_reticle_active or _cursor_world_pos != Vector2.ZERO)
 	_reticle_overlay.reticle_visible = has_target
 	if has_target:
 		_reticle_overlay.reticle_position = _get_reticle_screen_position()
@@ -241,7 +226,7 @@ func _apply_transform():
 func is_map_zoom_input_active():
 	if not is_visible_in_tree():
 		return false
-	return _map_reticle_active
+	return _map_reticle_active and _is_gamepad_reticle_enabled()
 
 func apply_right_stick_pan(right_stick_axes, delta):
 	if not is_visible_in_tree():
@@ -255,6 +240,8 @@ func apply_right_stick_pan(right_stick_axes, delta):
 		_camera_offset.y -= right_stick_axes.y * pan_speed
 		right_stick_moved = true
 	if right_stick_moved:
+		if VW != null and VW.Chrome != null:
+			VW.Chrome.set_gamepad_active(true)
 		var viewport = get_viewport()
 		var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
 		_map_reticle_active = true
@@ -273,9 +260,10 @@ func apply_left_stick_zoom(left_stick_y, delta):
 		return false
 	var previous_zoom = _camera_zoom
 	var zoom_delta = -left_stick_y * LEFT_STICK_ZOOM_SPEED * delta
-	_set_zoom_around_screen_point(_camera_zoom + zoom_delta, _get_visible_map_center())
+	var focal_point = _get_reticle_screen_position()
+	_set_zoom_around_screen_point(_camera_zoom + zoom_delta, focal_point)
 	if not is_equal_approx(_camera_zoom, previous_zoom):
-		_cursor_world_pos = (_get_visible_map_center() - _camera_offset) / max(0.01, _camera_zoom)
+		_cursor_world_pos = (focal_point - _camera_offset) / max(0.01, _camera_zoom)
 		_update_hovered_city_from_cursor()
 		_sync_reticle_overlay()
 		return true
@@ -304,9 +292,11 @@ func _process(delta):
 	apply_right_stick_pan(right_stick_axes, delta)
 	apply_left_stick_zoom(left_stick_y, delta)
 	if Input.is_action_just_pressed("zoom_in"):
-		_set_zoom(_camera_zoom + 0.12)
+		var zoom_focal_point = _get_reticle_screen_position() if _is_gamepad_reticle_enabled() else _get_visible_map_center()
+		_set_zoom_around_screen_point(_camera_zoom + 0.12, zoom_focal_point)
 	if Input.is_action_just_pressed("zoom_out"):
-		_set_zoom(_camera_zoom - 0.12)
+		var zoom_focal_point = _get_reticle_screen_position() if _is_gamepad_reticle_enabled() else _get_visible_map_center()
+		_set_zoom_around_screen_point(_camera_zoom - 0.12, zoom_focal_point)
 
 func _unhandled_input(event):
 	if not is_visible_in_tree() or event.is_echo():
@@ -361,49 +351,10 @@ func _update_hovered_city_from_cursor():
 func focus_default_control():
 	if not is_visible_in_tree():
 		return false
-	if _city_list_box != null and is_instance_valid(_city_list_box) and _city_list_box.get_child_count() > 0:
-		var first_city = _city_list_box.get_child(0)
-		if first_city is Control and first_city.focus_mode != Control.FOCUS_NONE:
-			first_city.grab_focus()
-			return true
 	if _done_button != null and is_instance_valid(_done_button) and _cart_bar != null and _cart_bar.visible:
 		_done_button.grab_focus()
 		return true
 	return false
-
-func _on_city_list_button_focused(city_id):
-	_map_reticle_active = false
-	_on_city_focus_entered(city_id)
-	if _map_definition == null:
-		return
-	var city_object = _map_definition.cities.get(city_id, null)
-	if city_object != null:
-		_cursor_world_pos = city_object.position
-		_hovered_city_id = city_id
-		_sync_reticle_overlay()
-
-func _on_city_list_button_pressed(city_id):
-	if _city_buttons.has(city_id) and not _city_buttons[city_id].disabled:
-		_toggle_stage_city(city_id)
-	else:
-		_on_city_focus_entered(city_id)
-
-func _rebuild_city_list():
-	if _map_definition == null or _state_data == null:
-		_populate_city_list([], _staged_cities, -1, false, Callable(), Callable())
-		return
-	var players = _state_data.get("players", [])
-	var active_seat_index = GameEngine.active_seat(_state_data)
-	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
-	var existing_cities = active_player.get("built_cities", []) if active_player != null else []
-	_populate_city_list(
-		existing_cities,
-		_staged_cities,
-		active_seat_index,
-		true,
-		Callable(self, "_on_city_list_button_focused"),
-		Callable(self, "_on_city_list_button_pressed")
-	)
 
 func _rebuild_nodes():
 	_clear_city_nodes()
@@ -461,10 +412,6 @@ func _rebuild_nodes():
 		hit_button.mouse_entered.connect(_on_city_focused.bind(city_id))
 
 	_apply_transform()
-
-func _on_city_focus_entered(city_id):
-	_on_city_focused(city_id)
-	_pan_to_city_if_outside(city_id, 268.0)
 
 func _on_city_focused(city_id):
 	if _map_definition == null or _state_data == null:

@@ -347,21 +347,14 @@ func _test_ui_button_eligibility(runner):
 	client_map.update_state(public_phase_four, { seat_index = 0, elektro = 50, built_cities = [] })
 	runner.assert_true(client_map._build_button.visible and not client_map._build_button.disabled, "ClientMapView enables Build button when player can afford city")
 	client_map.update_state(public_phase_four, { seat_index = 0, elektro = 50, built_cities = [target_city_id] })
-	runner.assert_true(client_map._city_list_panel.visible, "ClientMapView left city list column is always visible")
-	var client_list_excludes_built = true
-	var client_list_sorted = true
-	var client_prev_name = ""
-	for child in client_map._city_list_box.get_children():
-		var cid = str(child.get_meta("city_id", ""))
-		if cid == target_city_id:
-			client_list_excludes_built = false
-		var city_obj = germany.cities.get(cid, null)
-		if city_obj != null:
-			if client_prev_name != "" and client_prev_name.naturalnocasecmp_to(str(city_obj.name)) > 0:
-				client_list_sorted = false
-			client_prev_name = str(city_obj.name)
-	runner.assert_true(client_list_excludes_built, "ClientMapView city list excludes cities built by seated client")
-	runner.assert_true(client_list_sorted, "ClientMapView city list is alphabetically sorted")
+	runner.assert_true(not ("_city_list_panel" in client_map), "ClientMapView no longer has a left city list column")
+	VW.Chrome.set_gamepad_active(false)
+	client_map._on_city_tapped(target_city_id)
+	runner.assert_true(not client_map._reticle_overlay.reticle_visible, "ClientMapView hides target reticle when gamepad is inactive")
+	VW.Chrome.set_gamepad_active(true)
+	runner.assert_true(client_map._reticle_overlay.reticle_visible, "ClientMapView shows target reticle when gamepad is active")
+	VW.Chrome.set_gamepad_active(false)
+	runner.assert_true(not client_map._reticle_overlay.reticle_visible, "ClientMapView hides target reticle immediately when switching off gamepad")
 	client_map.queue_free()
 
 	var main_menu_script = load("res://script/scene/game/main_menu.gd")
@@ -1157,14 +1150,20 @@ func _test_host_header_thresholds_circle_arrow_and_swapped_notices(runner):
 
 	var active_seat = GameEngine.active_seat(four_player_match)
 	var icon_rect_large = host_board._get_turn_order_icon_local_rect(active_seat)
-	host_board._deferred_show_action_arrow(1, active_seat, "red", null, Vector2(36, 36))
+	var sample_house_texture = VW.Assets.get_house_texture("red")
+	host_board._deferred_show_action_arrow(1, active_seat, "red", sample_house_texture, Vector2(46, 60))
 	var circle_large = host_board._action_arrow_overlay.get_active_action_circle_info()
 	runner.assert_true(
 		circle_large.active
 		and icon_rect_large.size.x > 0.0
 		and circle_large.center.distance_to(icon_rect_large.get_center()) <= 0.5
-		and circle_large.radius >= icon_rect_large.size.length() * 0.5,
-		"Action circle accurately centers on and encircles active player header icon at 1920x1080"
+		and circle_large.radius >= icon_rect_large.size.length() * 0.5
+		and abs(circle_large.source_center.x - icon_rect_large.get_center().x) <= 0.5
+		and circle_large.source_center.y > icon_rect_large.get_center().y
+		and circle_large.has_arrow
+		and abs(circle_large.line_start.x - circle_large.tip_position.x) <= 0.5
+		and circle_large.tip_position.y < circle_large.line_start.y,
+		"Action circle centers on active player icon and aligns action indicator directly below it with an upward arrow at 1920x1080"
 	)
 
 	host_board.size = Vector2(1280, 720)
@@ -1175,8 +1174,11 @@ func _test_host_header_thresholds_circle_arrow_and_swapped_notices(runner):
 	runner.assert_true(
 		circle_resized.active
 		and circle_resized.center.distance_to(icon_rect_resized.get_center()) <= 0.5
-		and circle_resized.radius >= icon_rect_resized.size.length() * 0.5,
-		"Action circle remains centered on and encircles active player header icon after viewport resize"
+		and circle_resized.radius >= icon_rect_resized.size.length() * 0.5
+		and abs(circle_resized.source_center.x - icon_rect_resized.get_center().x) <= 0.5
+		and circle_resized.source_center.y > icon_rect_resized.get_center().y
+		and circle_resized.has_arrow,
+		"Action circle and aligned upward action indicator stay locked to active player header icon after viewport resize"
 	)
 
 	var indicator_before = host_board._action_arrow_overlay.get_active_turn_indicator_state()

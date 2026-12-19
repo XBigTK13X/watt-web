@@ -521,7 +521,7 @@ func _get_turn_order_icon_local_rect(seat_index):
 	var overlay_inverse = _action_arrow_overlay.get_global_transform().affine_inverse()
 	return overlay_inverse * icon_node.get_global_rect()
 
-func _get_action_source_local_rect():
+func _get_action_source_local_rect(seat_index = -1):
 	if _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
 		return Rect2()
 	if _tab_container == null or not is_instance_valid(_tab_container):
@@ -530,12 +530,18 @@ func _get_action_source_local_rect():
 	if tab_bar == null:
 		return Rect2()
 	var overlay_inverse = _action_arrow_overlay.get_global_transform().affine_inverse()
-	var tab_bar_global = tab_bar.get_global_rect()
-	var container_global = _tab_container.get_global_rect()
-	var right_edge_x = container_global.position.x + container_global.size.x
-	var header_height = max(36.0, tab_bar_global.size.y)
-	var source_global = Rect2(Vector2(right_edge_x - 84.0, tab_bar_global.position.y), Vector2(68.0, header_height))
-	return overlay_inverse * source_global
+	var tab_bar_local = overlay_inverse * tab_bar.get_global_rect()
+	var header_height = max(36.0, tab_bar_local.size.y)
+	var source_width = 68.0
+	var target_rect = _get_turn_order_icon_local_rect(seat_index) if int(seat_index) >= 0 else Rect2()
+	var source_center_x = target_rect.get_center().x
+	if target_rect.size.x <= 0.0:
+		var container_local = overlay_inverse * _tab_container.get_global_rect()
+		source_center_x = container_local.position.x + container_local.size.x - 50.0
+	var overlay_width = _action_arrow_overlay.size.x
+	if overlay_width > source_width:
+		source_center_x = clamp(source_center_x, source_width * 0.5, overlay_width - source_width * 0.5)
+	return Rect2(Vector2(source_center_x - source_width * 0.5, tab_bar_local.position.y), Vector2(source_width, header_height))
 
 func _update_active_turn_indicator(active_seat):
 	if _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
@@ -557,7 +563,7 @@ func _deferred_show_action_arrow(tab_index, seat_index, player_color, item_textu
 	if tab_bar == null or tab_index < 0 or tab_index >= tab_bar.tab_count:
 		return
 	var target_provider = Callable(self, "_get_turn_order_icon_local_rect").bind(int(seat_index))
-	var source_provider = Callable(self, "_get_action_source_local_rect")
+	var source_provider = Callable(self, "_get_action_source_local_rect").bind(int(seat_index))
 	var source_rect = source_provider.call()
 	var target_rect = target_provider.call()
 	if target_rect.size.x <= 0.0 or target_rect.size.y <= 0.0:
