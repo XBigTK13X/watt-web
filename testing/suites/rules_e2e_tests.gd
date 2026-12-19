@@ -11,6 +11,7 @@ func run(runner):
 	_test_phase_one_and_two_rules(runner)
 	_test_phase_three_rules(runner)
 	_test_phase_four_rules(runner)
+	_test_phase_four_multi_hop_cart_and_auto_complete(runner)
 	_test_phase_five_and_endgame_rules(runner)
 
 func _three_seat_config():
@@ -228,6 +229,48 @@ func _test_phase_four_rules(runner):
 		step_state.players[0].built_cities.append("synthetic_" + str(city_idx))
 	GameEngine.apply_action(step_state, 0, NetworkProtocol.ACTION_PASS_PHASE, {})
 	runner.assert_true(bool(step_state.end_game_triggered), "End game triggers when max_cities >= 17 in 3P")
+
+func _test_phase_four_multi_hop_cart_and_auto_complete(runner):
+	var match_config = _three_seat_config()
+	match_config["active_regions"] = ["region_1", "region_2", "region_3"]
+	var state = GameEngine.create_match(match_config)
+	state.phase = 4
+	state.step = 1
+	state.turn_order = [0, 1, 2]
+	state.active_turn_position = 2
+	state.players[0].elektro = 60
+	state.players[1].elektro = 50
+	state.players[2].elektro = 50
+
+	var seat_two_purchase = GameEngine.apply_action(state, 2, NetworkProtocol.ACTION_BUILD_CITY, {
+		city_ids = ["flensburg", "lubeck"],
+		end_phase = true
+	})
+	runner.assert_true(
+		bool(seat_two_purchase.accepted)
+		and int(state.players[2].elektro) == 22
+		and state.players[2].built_cities.has("flensburg")
+		and state.players[2].built_cities.has("lubeck")
+		and int(state.phase) == 4
+		and GameEngine.active_seat(state) == 1,
+		"E2E Phase 4: first-turn 2-hop cart (flensburg + lubeck = 28E) builds both cities and auto-advances turn to seat 1"
+	)
+
+	var seat_one_pass = GameEngine.apply_action(state, 1, NetworkProtocol.ACTION_PASS_PHASE, {})
+	runner.assert_true(bool(seat_one_pass.accepted) and GameEngine.active_seat(state) == 0, "E2E Phase 4: seat 1 pass advances turn to seat 0")
+
+	var seat_zero_purchase = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_BUILD_CITY, {
+		city_ids = ["bremen", "wilhelmshaven"],
+		end_phase = true
+	})
+	runner.assert_true(
+		bool(seat_zero_purchase.accepted)
+		and int(state.players[0].elektro) == 29
+		and state.players[0].built_cities.size() == 2
+		and int(state.phase) == 5
+		and GameEngine.active_seat(state) == 0,
+		"E2E Phase 4: last player purchase with end_phase=true exits Phase 4 into Phase 5 automatically"
+	)
 
 func _test_phase_five_and_endgame_rules(runner):
 	var expected_payouts = [10, 22, 33, 44, 54, 64, 73, 82, 90, 98, 105, 112, 118, 124, 129, 134, 138, 142, 145, 148, 150]

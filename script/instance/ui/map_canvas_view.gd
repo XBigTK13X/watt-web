@@ -3,6 +3,10 @@ extends Control
 const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
+const CONNECTION_BADGE_BASE_RADIUS = 24.0
+const CONNECTION_BADGE_MIN_RADIUS = 14.0
+const CITY_PLAQUE_HALF_EXTENT = Vector2(54.0, 25.0)
+
 var _map_definition = null
 var _state_data = null
 var _camera_offset = Vector2(20, 20)
@@ -24,6 +28,10 @@ var _last_feedback_seq = -1
 var _reticle_overlay = null
 
 class MapReticleOverlay extends Control:
+	const TARGET_RING_COLOR = Color(1.0, 0.94, 0.18, 1.0)
+	const TARGET_GLOW_COLOR = Color(1.0, 0.96, 0.42, 0.45)
+	const TARGET_SPECULAR_COLOR = Color(1.0, 1.0, 0.84, 0.95)
+
 	var reticle_position = Vector2.ZERO
 	var reticle_visible = false
 	var is_buildable = false
@@ -34,15 +42,20 @@ class MapReticleOverlay extends Control:
 		clip_contents = true
 		z_index = 20
 
+	func get_ring_color():
+		return TARGET_RING_COLOR
+
 	func _draw():
 		if not reticle_visible:
 			return
-		var draw_position = reticle_position - position
+		var draw_position = (reticle_position - position).round()
 		var outline_color = Color(0.05, 0.06, 0.09, 0.92)
-		var main_color = Color(0.35, 0.96, 0.50, 0.98) if is_buildable else (Color(0.98, 0.84, 0.30, 0.96) if is_hovered else Color(0.92, 0.88, 0.72, 0.90))
+		var main_color = get_ring_color()
 		var radius = 28.0
-		draw_arc(draw_position, radius, 0.0, TAU, 32, outline_color, 5.5, true)
-		draw_arc(draw_position, radius, 0.0, TAU, 32, main_color, 2.6, true)
+		draw_arc(draw_position, radius + 3.0, 0.0, TAU, 36, TARGET_GLOW_COLOR, 6.5, true)
+		draw_arc(draw_position, radius, 0.0, TAU, 36, outline_color, 5.8, true)
+		draw_arc(draw_position, radius, 0.0, TAU, 36, main_color, 3.2, true)
+		draw_arc(draw_position, radius - 1.5, -PI * 0.85, -PI * 0.15, 16, TARGET_SPECULAR_COLOR, 1.6, true)
 		var inner_gap = 12.0
 		var outer_arm = 36.0
 		var arms = [
@@ -53,7 +66,7 @@ class MapReticleOverlay extends Control:
 		]
 		for arm in arms:
 			draw_line(draw_position + arm[0], draw_position + arm[1], outline_color, 4.8, true)
-			draw_line(draw_position + arm[0], draw_position + arm[1], main_color, 2.2, true)
+			draw_line(draw_position + arm[0], draw_position + arm[1], main_color, 2.4, true)
 
 func _ready():
 	clip_contents = true
@@ -117,16 +130,31 @@ func _set_zoom(next_zoom):
 	_camera_zoom = clamp(next_zoom, 0.25, 2.5)
 	_apply_transform()
 
+func _set_zoom_around_screen_point(next_zoom, anchor_screen):
+	var clamped_zoom = clamp(next_zoom, 0.25, 2.5)
+	if is_equal_approx(clamped_zoom, _camera_zoom):
+		return
+	var world_anchor = (anchor_screen - _camera_offset) / max(0.01, _camera_zoom)
+	_camera_zoom = clamped_zoom
+	_camera_offset = anchor_screen - world_anchor * _camera_zoom
+	_apply_transform()
+
+func get_render_camera_offset():
+	return _camera_offset.round()
+
+func world_to_screen(world_position):
+	return (world_position * _camera_zoom).round() + get_render_camera_offset()
+
 func _apply_transform():
 	if _canvas != null:
-		_canvas.position = _camera_offset
+		_canvas.position = get_render_camera_offset()
 		_canvas.scale = Vector2(_camera_zoom, _camera_zoom)
 	queue_redraw()
 
 func _sync_map_base_rect():
 	var active_regions = _state_data.get("active_regions", []) if _state_data != null else []
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
-	VW.Assets.update_map_base_rect(_map_base_rect, _map_definition, active_regions, show_inactive, _camera_offset, _camera_zoom)
+	VW.Assets.update_map_base_rect(_map_base_rect, _map_definition, active_regions, show_inactive, get_render_camera_offset(), _camera_zoom)
 
 func _clear_city_nodes():
 	for child in _canvas.get_children():
@@ -182,7 +210,7 @@ func _process_unseen_build_feedback(game_state):
 				int(event_data.get("elektro_delta", 0))
 			)
 
-func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_size, border_color, name_color, step_slots = -1):
+func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_size, border_color, name_color, step_slots = -1, border_width = 2):
 	var plaque = PanelContainer.new()
 	plaque.custom_minimum_size = plaque_size
 	plaque.position = city.position - plaque_size * 0.5
@@ -191,13 +219,14 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	var plaque_style = StyleBoxFlat.new()
 	plaque_style.bg_color = Color(0.11, 0.14, 0.19, 0.94)
 	plaque_style.border_color = border_color
-	plaque_style.set_border_width_all(2)
+	plaque_style.set_border_width_all(border_width)
 	plaque_style.set_corner_radius_all(6)
 	plaque_style.content_margin_left = 6
 	plaque_style.content_margin_right = 6
 	plaque_style.content_margin_top = 4
 	plaque_style.content_margin_bottom = 4
 	plaque.add_theme_stylebox_override("panel", plaque_style)
+	plaque.set_meta("border_color", border_color)
 
 	var plaque_layout = VBoxContainer.new()
 	plaque_layout.add_theme_constant_override("separation", 2)
@@ -218,7 +247,8 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque_layout.add_child(slots_row)
 
-	var slot_count = step_slots if step_slots >= 0 else occupants.size()
+	var slot_count = step_slots if step_slots >= 0 else max(1, occupants.size())
+	var displayed_slot_costs = []
 	for slot_index in range(slot_count):
 		if slot_index < occupants.size():
 			var seat_index = int(occupants[slot_index])
@@ -231,11 +261,34 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 				house.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				slots_row.add_child(house)
 		else:
-			var empty_slot = ColorRect.new()
-			empty_slot.custom_minimum_size = Vector2(14, 14)
-			empty_slot.color = Color(0.22, 0.25, 0.30, 0.85)
-			empty_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			slots_row.add_child(empty_slot)
+			var slot_cost = 10 + slot_index * 5
+			displayed_slot_costs.append(slot_cost)
+			var is_next_slot = slot_index == occupants.size()
+			var slot_badge = PanelContainer.new()
+			slot_badge.custom_minimum_size = Vector2(22, 18)
+			slot_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color(0.18, 0.22, 0.30, 0.96) if is_next_slot else Color(0.14, 0.17, 0.22, 0.86)
+			badge_style.border_color = Color(0.95, 0.82, 0.36, 0.92) if is_next_slot else Color(0.45, 0.50, 0.58, 0.72)
+			badge_style.set_border_width_all(1)
+			badge_style.set_corner_radius_all(4)
+			badge_style.content_margin_left = 3
+			badge_style.content_margin_right = 3
+			badge_style.content_margin_top = 0
+			badge_style.content_margin_bottom = 0
+			slot_badge.add_theme_stylebox_override("panel", badge_style)
+			var cost_label = Label.new()
+			cost_label.name = "SlotCostLabel_" + str(slot_cost)
+			cost_label.text = str(slot_cost)
+			cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cost_label.add_theme_font_size_override("font_size", 11)
+			cost_label.add_theme_color_override("font_color", Color(0.98, 0.88, 0.45) if is_next_slot else Color(0.76, 0.80, 0.86))
+			cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_badge.add_child(cost_label)
+			slots_row.add_child(slot_badge)
+	plaque.set_meta("slot_costs", displayed_slot_costs)
+	plaque.set_meta("next_slot_cost", displayed_slot_costs[0] if not displayed_slot_costs.is_empty() else -1)
 
 	var hit_button = VW.Chrome.invisible_button()
 	hit_button.focus_mode = Control.FOCUS_NONE
@@ -247,6 +300,28 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	_city_plaques[city_id] = plaque
 	return hit_button
 
+func get_connection_badge_radius():
+	return max(CONNECTION_BADGE_MIN_RADIUS, CONNECTION_BADGE_BASE_RADIUS * _camera_zoom)
+
+func get_connection_layout(source_city, target_city, from_id, to_id):
+	var curve_points = _connection_curve_points(source_city.position, target_city.position, from_id, to_id)
+	var raw_midpoint = curve_points[curve_points.size() / 2] if curve_points.size() > 2 else (source_city.position + target_city.position) * 0.5
+	var badge_position = raw_midpoint
+	if _overlaps_any_city(badge_position, CONNECTION_BADGE_BASE_RADIUS):
+		badge_position = _clear_city_plaques_position(raw_midpoint, source_city.position, target_city.position, CONNECTION_BADGE_BASE_RADIUS)
+	if curve_points.size() == 2:
+		var segment_vector = target_city.position - source_city.position
+		var segment_length = segment_vector.length()
+		if segment_length > 0.001:
+			var perpendicular_distance = abs((badge_position - source_city.position).cross(segment_vector)) / segment_length
+			if perpendicular_distance > 4.0:
+				var control_point = badge_position * 2.0 - raw_midpoint
+				curve_points = _sample_quadratic_bezier(source_city.position, control_point, target_city.position, 18)
+	return {
+		curve_points = curve_points,
+		badge_position = badge_position
+	}
+
 func _draw():
 	_sync_map_base_rect()
 	if _map_definition == null:
@@ -255,6 +330,8 @@ func _draw():
 	var elektro_texture = VW.Assets.get_ui_texture("elektro_badge")
 	var active_regions = _state_data.get("active_regions", []) if _state_data != null else []
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
+	var badge_radius = get_connection_badge_radius()
+	var cost_font_size = max(12, int(round(15.0 * _camera_zoom)))
 	for edge in _map_definition.connections:
 		var source_city = _map_definition.cities.get(edge.from, null)
 		var target_city = _map_definition.cities.get(edge.to, null)
@@ -263,40 +340,43 @@ func _draw():
 		var both_active = active_regions.is_empty() or (active_regions.has(source_city.region_id) and active_regions.has(target_city.region_id))
 		if not both_active and not show_inactive:
 			continue
-		var start_pos = source_city.position * _camera_zoom + _camera_offset
-		var end_pos = target_city.position * _camera_zoom + _camera_offset
+		var start_position = world_to_screen(source_city.position)
+		var end_position = world_to_screen(target_city.position)
 		var line_color = Color(0.84, 0.75, 0.54, 0.90) if both_active else Color(0.28, 0.32, 0.38, 0.35)
-		var curve_points = _connection_curve_points(source_city.position, target_city.position, edge.from, edge.to)
+		var connection_layout = get_connection_layout(source_city, target_city, edge.from, edge.to)
+		var curve_points = connection_layout.curve_points
 		if curve_points.size() > 2:
 			var screen_points = PackedVector2Array()
 			for point in curve_points:
-				screen_points.append(point * _camera_zoom + _camera_offset)
+				screen_points.append(world_to_screen(point))
 			if both_active:
 				draw_polyline(screen_points, Color(0.10, 0.08, 0.06, 0.75), 6.0, true)
 			draw_polyline(screen_points, line_color, 2.6, true)
 		else:
 			if both_active:
-				draw_line(start_pos, end_pos, Color(0.10, 0.08, 0.06, 0.75), 6.0)
-			draw_line(start_pos, end_pos, line_color, 2.6)
-		var map_midpoint = curve_points[curve_points.size() / 2] if curve_points.size() > 2 else _clear_city_plaques_position((source_city.position + target_city.position) * 0.5, source_city.position, target_city.position, 20.0)
-		var midpoint = map_midpoint * _camera_zoom + _camera_offset
-		var badge_radius = 18.0 * _camera_zoom
-		var cost_font_size = max(10, int(round(12.0 * _camera_zoom)))
+				draw_line(start_position, end_position, Color(0.10, 0.08, 0.06, 0.75), 6.0, true)
+			draw_line(start_position, end_position, line_color, 2.6, true)
+		var map_midpoint = connection_layout.badge_position
+		var midpoint = world_to_screen(map_midpoint)
+		var badge_diameter = round(badge_radius * 2.0)
+		var badge_origin = (midpoint - Vector2(badge_diameter * 0.5, badge_diameter * 0.5)).round()
 		if badge_texture != null:
-			draw_texture_rect(badge_texture, Rect2(midpoint - Vector2(badge_radius, badge_radius), Vector2(badge_radius * 2.0, badge_radius * 2.0)), false)
+			draw_texture_rect(badge_texture, Rect2(badge_origin, Vector2(badge_diameter, badge_diameter)), false)
 		else:
-			draw_circle(midpoint, badge_radius, Color(0.12, 0.15, 0.21, 0.95))
+			draw_circle(midpoint, badge_radius, Color(0.12, 0.15, 0.21, 0.95), true, -1.0, true)
 		var cost_text = str(edge.cost)
 		if elektro_texture != null:
-			var icon_size = max(10.0, 13.0 * _camera_zoom)
+			var icon_size = round(max(12.0, 15.0 * _camera_zoom))
 			var text_width = ThemeDB.fallback_font.get_string_size(cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, cost_font_size).x
-			var total_width = text_width + 2.0 * _camera_zoom + icon_size
-			var text_pos = midpoint + Vector2(-total_width * 0.5, cost_font_size * 0.36)
-			draw_string(ThemeDB.fallback_font, text_pos, cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, cost_font_size, Color(0.96, 0.82, 0.35))
-			var icon_pos = midpoint + Vector2(-total_width * 0.5 + text_width + 2.0 * _camera_zoom, -icon_size * 0.5)
-			draw_texture_rect(elektro_texture, Rect2(icon_pos, Vector2(icon_size, icon_size)), false)
+			var icon_gap = round(2.0 * _camera_zoom)
+			var total_width = text_width + icon_gap + icon_size
+			var text_position = (midpoint + Vector2(-total_width * 0.5, cost_font_size * 0.36)).round()
+			draw_string(ThemeDB.fallback_font, text_position, cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, cost_font_size, Color(0.96, 0.82, 0.35))
+			var icon_position = (midpoint + Vector2(-total_width * 0.5 + text_width + icon_gap, -icon_size * 0.5)).round()
+			draw_texture_rect(elektro_texture, Rect2(icon_position, Vector2(icon_size, icon_size)), false)
 		else:
-			draw_string(ThemeDB.fallback_font, midpoint + Vector2(-badge_radius, cost_font_size * 0.38), cost_text, HORIZONTAL_ALIGNMENT_CENTER, badge_radius * 2.0, cost_font_size, Color(0.96, 0.82, 0.35))
+			var fallback_text_position = (midpoint + Vector2(-badge_radius, cost_font_size * 0.38)).round()
+			draw_string(ThemeDB.fallback_font, fallback_text_position, cost_text, HORIZONTAL_ALIGNMENT_CENTER, badge_radius * 2.0, cost_font_size, Color(0.96, 0.82, 0.35))
 	_draw_active_map_effects()
 
 func _draw_active_map_effects():
@@ -314,19 +394,19 @@ func _draw_active_map_effects():
 				var to_city = _map_definition.cities.get(str(path[idx + 1]), null)
 				if from_city != null and to_city != null:
 					var curve = _connection_curve_points(from_city.position, to_city.position, str(path[idx]), str(path[idx + 1]))
-					var screen_pts = PackedVector2Array()
-					for pt in curve:
-						screen_pts.append(pt * _camera_zoom + _camera_offset)
-					if screen_pts.size() >= 2:
-						draw_polyline(screen_pts, glow_color, 7.0 * _camera_zoom, true)
+					var screen_points = PackedVector2Array()
+					for curve_point in curve:
+						screen_points.append(world_to_screen(curve_point))
+					if screen_points.size() >= 2:
+						draw_polyline(screen_points, glow_color, 7.0 * _camera_zoom, true)
 		var target_city = _map_definition.cities.get(str(effect.get("city_id", "")), null)
 		if target_city != null:
-			var center = target_city.position * _camera_zoom + _camera_offset
+			var center = world_to_screen(target_city.position)
 			var ring_radius = (22.0 + progress * 44.0) * _camera_zoom
-			draw_arc(center, ring_radius, 0.0, TAU, 36, Color(accent.r, accent.g, accent.b, alpha * 0.95), 4.0)
+			draw_arc(center, ring_radius, 0.0, TAU, 36, Color(accent.r, accent.g, accent.b, alpha * 0.95), 4.0, true)
 			if progress < 0.7:
 				var inner_radius = (14.0 + progress * 26.0) * _camera_zoom
-				draw_arc(center, inner_radius, 0.0, TAU, 28, Color(1.0, 1.0, 1.0, (0.7 - progress) * 0.85), 2.5)
+				draw_arc(center, inner_radius, 0.0, TAU, 28, Color(1.0, 1.0, 1.0, (0.7 - progress) * 0.85), 2.5, true)
 
 func _connection_curve_points(source_pos, target_pos, from_id, to_id):
 	if not _segment_hits_intermediate_city(source_pos, target_pos, from_id, to_id):
@@ -383,12 +463,20 @@ func _clear_city_plaques_position(map_midpoint, source_pos, target_pos, badge_ma
 		var candidate = source_pos.lerp(target_pos, fraction)
 		if not _overlaps_any_city(candidate, badge_margin):
 			return candidate
+	var direction = target_pos - source_pos
+	if direction.length_squared() >= 0.001:
+		var perpendicular = Vector2(-direction.y, direction.x).normalized()
+		for offset_distance in [36.0, 52.0, 68.0, 84.0, 100.0, 116.0]:
+			for side_sign in [1.0, -1.0]:
+				var candidate = map_midpoint + perpendicular * (offset_distance * side_sign)
+				if not _overlaps_any_city(candidate, badge_margin):
+					return candidate
 	return map_midpoint
 
 func _overlaps_any_city(point, badge_margin):
 	var badge_rect = Rect2(point - Vector2(badge_margin, badge_margin), Vector2(badge_margin * 2.0, badge_margin * 2.0))
 	for city in _map_definition.cities.values():
-		var plaque_rect = Rect2(city.position - Vector2(50, 20), Vector2(100, 40))
+		var plaque_rect = Rect2(city.position - CITY_PLAQUE_HALF_EXTENT, CITY_PLAQUE_HALF_EXTENT * 2.0)
 		if plaque_rect.intersects(badge_rect):
 			return true
 	return false

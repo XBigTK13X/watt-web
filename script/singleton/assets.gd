@@ -455,9 +455,14 @@ func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vecto
 		card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		card_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if VW != null and VW.Chrome != null:
+			VW.Chrome.attach_plant_power_badge(card_rect, plant_definition, card_size)
 		return card_rect
 
-	var panel = VW.Chrome.panel_container(card_size, Color(0.13, 0.16, 0.22, 0.96), get_resource_color(plant_definition.fuel_type))
+	var panel = PanelContainer.new()
+	panel.custom_minimum_size = card_size
+	if VW != null and VW.Chrome != null:
+		panel.add_theme_stylebox_override("panel", VW.Chrome.make_plant_card_style(Color(0.13, 0.16, 0.22, 0.96), get_resource_color(plant_definition.fuel_type), 2, 8))
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
 	panel.add_child(layout)
@@ -490,8 +495,13 @@ func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vecto
 	layout.add_child(fuel_label)
 
 	var power_label = Label.new()
+	power_label.name = "power_output_label"
 	power_label.text = "Powers " + str(plant_definition.cities_powered) + " cities"
 	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	power_label.add_theme_font_size_override("font_size", 20)
+	power_label.add_theme_color_override("font_color", Color(1.0, 0.98, 0.90, 1.0))
+	power_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	power_label.add_theme_constant_override("outline_size", 3)
 	layout.add_child(power_label)
 
 	return panel

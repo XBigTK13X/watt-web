@@ -18,6 +18,7 @@ var _markets_divider = null
 var _step_label = null
 var _auction_box = null
 var _auction_info_label = null
+var _auction_bidders_row = null
 var _bid_plus_five_button = null
 var _bid_plus_one_button = null
 var _bid_reset_button = null
@@ -41,6 +42,9 @@ var _owned_plants_row = null
 var _replacement_banner = null
 var _replacement_label = null
 var _replacement_preview_box = null
+var _round_summary_panel = null
+var _round_summary_title_label = null
+var _round_summary_row = null
 var _last_feedback_seq = -1
 var _previous_market_plants = []
 
@@ -189,6 +193,29 @@ func _ready():
 	_owned_plants_row.add_theme_constant_override("v_separation", 10)
 	_owned_content_row.add_child(_owned_plants_row)
 
+	_round_summary_panel = VW.Chrome.panel_container(Vector2(0, 52), Color(0.09, 0.12, 0.17, 0.94), Color(0.45, 0.56, 0.72, 0.85))
+	_round_summary_panel.name = "round_summary_panel"
+	_round_summary_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(_round_summary_panel)
+
+	var round_summary_vbox = VBoxContainer.new()
+	round_summary_vbox.add_theme_constant_override("separation", 6)
+	_round_summary_panel.add_child(round_summary_vbox)
+
+	_round_summary_title_label = Label.new()
+	_round_summary_title_label.name = "round_summary_title_label"
+	_round_summary_title_label.text = "Round 1 Plant Purchases"
+	_round_summary_title_label.add_theme_font_size_override("font_size", 14)
+	_round_summary_title_label.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
+	round_summary_vbox.add_child(_round_summary_title_label)
+
+	_round_summary_row = HFlowContainer.new()
+	_round_summary_row.name = "round_summary_row"
+	_round_summary_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_round_summary_row.add_theme_constant_override("h_separation", 10)
+	_round_summary_row.add_theme_constant_override("v_separation", 6)
+	round_summary_vbox.add_child(_round_summary_row)
+
 	var auction_layout = VBoxContainer.new()
 	auction_layout.add_theme_constant_override("separation", 8)
 	_auction_box.add_child(auction_layout)
@@ -196,6 +223,13 @@ func _ready():
 	_auction_info_label = Label.new()
 	_auction_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	auction_layout.add_child(_auction_info_label)
+
+	_auction_bidders_row = HFlowContainer.new()
+	_auction_bidders_row.name = "auction_bidders_row"
+	_auction_bidders_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_auction_bidders_row.add_theme_constant_override("h_separation", 10)
+	_auction_bidders_row.add_theme_constant_override("v_separation", 6)
+	auction_layout.add_child(_auction_bidders_row)
 
 	var bid_controls = HFlowContainer.new()
 	bid_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -328,7 +362,8 @@ func set_state(game_state):
 	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
 	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
-	var surcharge = int(game_state.get("frida_surcharge", GameEngine._frida_surcharge_for_human(game_state))) if phase == 2 and not auction_active else 0
+	var minimum_costs = GameEngine.market_minimum_costs(game_state)
+	var provided_minimum_costs = game_state.get("market_min_costs", {})
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 	_is_local_turn = is_local_turn
 
@@ -346,19 +381,29 @@ func set_state(game_state):
 		child.queue_free()
 	_plant_cards.clear()
 
+	var auction_plant_number = int(auction.get("plant_number", 0)) if auction_active else 0
+	var high_bidder_seat = int(auction.get("high_bidder_seat", -1)) if auction_active else -1
+	var high_bidder_color = str(players[high_bidder_seat].get("color", "")) if high_bidder_seat >= 0 and high_bidder_seat < players.size() else ""
+	var current_auction_bid = int(auction.get("current_bid", 0)) if auction_active else 0
+
 	for plant_number in game_state.get("actual_market", []):
-		var num = int(plant_number)
-		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= num + surcharge
-		var card_node = _make_market_card(num, can_nominate)
-		_plant_cards[num] = card_node
+		var numeric_plant = int(plant_number)
+		var minimum_cost = int(minimum_costs.get(str(numeric_plant), numeric_plant))
+		if not game_state.has("frida_state") and typeof(provided_minimum_costs) == TYPE_DICTIONARY and provided_minimum_costs.has(str(numeric_plant)):
+			minimum_cost = max(minimum_cost, int(provided_minimum_costs.get(str(numeric_plant), numeric_plant)))
+		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= minimum_cost
+		var is_active_auction = auction_active and numeric_plant == auction_plant_number
+		var card_node = _make_market_card(numeric_plant, can_nominate, minimum_cost, is_active_auction, high_bidder_color, high_bidder_seat, current_auction_bid)
+		_plant_cards[numeric_plant] = card_node
 		_actual_row.add_child(card_node)
 	for plant_number in game_state.get("futures_market", []):
-		var num = int(plant_number)
-		var card_node = _make_market_card(num, false)
-		_plant_cards[num] = card_node
+		var numeric_plant = int(plant_number)
+		var card_node = _make_market_card(numeric_plant, false, numeric_plant, false, "", -1, 0)
+		_plant_cards[numeric_plant] = card_node
 		_futures_row.add_child(card_node)
 
 	_refresh_owned_summary(game_state, active_seat_index)
+	_refresh_round_summary(auction, round_number)
 	if _pass_phase_button != null and is_instance_valid(_pass_phase_button):
 		var can_pass_phase = phase == 2 and round_number > 1 and not auction_active and not replacement_active and is_local_turn
 		_pass_phase_button.visible = can_pass_phase
@@ -367,14 +412,13 @@ func set_state(game_state):
 
 	_auction_box.visible = auction_active
 	if _auction_box.visible:
-		var high_bidder_seat = int(auction.get("high_bidder_seat", -1))
-		var current_bid = int(auction.get("current_bid", 0))
 		var bidder_name = players[high_bidder_seat].player_name if high_bidder_seat >= 0 and high_bidder_seat < players.size() else "None"
 		var active_bidder_name = active_player.player_name if active_player != null else "None"
 		var passed_seats = auction.get("passed_seats", [])
-		_auction_info_label.text = "Auctioning Plant #" + str(auction.get("plant_number", 0)) + " | High Bid: " + str(current_bid) + " Elektro (" + bidder_name + ") | Waiting on: " + active_bidder_name + " | Passed: " + str(passed_seats.size())
+		_auction_info_label.text = "Auctioning Plant #" + str(auction_plant_number) + " | High Bid: " + str(current_auction_bid) + " Elektro (" + bidder_name + ") | Waiting on: " + active_bidder_name + " | Passed: " + str(passed_seats.size())
+		_refresh_auction_bidders(game_state, auction, players, high_bidder_seat, current_auction_bid)
 		_pending_ante = 0
-		_current_bid_base = current_bid
+		_current_bid_base = current_auction_bid
 		_active_player_elektro = active_elektro
 		_is_local_turn = is_local_turn
 		_refresh_bid_controls()
@@ -523,32 +567,318 @@ func _refresh_owned_summary(game_state, active_seat_index):
 	if is_replacing_here and first_replace_button != null and is_instance_valid(first_replace_button) and is_visible_in_tree():
 		first_replace_button.call_deferred("grab_focus")
 
-func _make_market_card(plant_number, clickable):
-	var plant = VW.Database.get_plant(_deck_id, plant_number)
-	var card_texture = VW.Assets.get_plant_card_texture(_deck_id, plant)
-	if card_texture != null:
-		var texture_button = TextureButton.new()
-		texture_button.texture_normal = card_texture
-		texture_button.ignore_texture_size = true
-		texture_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		texture_button.custom_minimum_size = Vector2(142, 186)
-		texture_button.disabled = not clickable
-		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.72)
-		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
-		VW.Chrome.attach_focus_ring(texture_button)
-		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
-		VW.Chrome.pass_drag_to_scroll(texture_button)
-		if clickable:
-			texture_button.pressed.connect(func(): plant_nominated.emit(plant_number))
-		return texture_button
+func _seat_in_list(seat_list, target_seat):
+	var normalized_target = int(target_seat)
+	for entry in seat_list:
+		if int(entry) == normalized_target:
+			return true
+	return false
 
-	var button = VW.Chrome.styled_button("#" + str(plant_number), 14)
-	button.custom_minimum_size = Vector2(118, 76)
+func _refresh_auction_bidders(game_state, auction, players, high_bidder_seat, current_bid):
+	if _auction_bidders_row == null or not is_instance_valid(_auction_bidders_row):
+		return
+	for child in _auction_bidders_row.get_children():
+		_auction_bidders_row.remove_child(child)
+		child.queue_free()
+
+	var turn_order = game_state.get("turn_order", [])
+	var passed_seats = auction.get("passed_seats", [])
+	var bought_this_round = auction.get("bought_this_round", [])
+	var round_passed_seats = auction.get("round_passed_seats", [])
+	var raw_player_bids = auction.get("player_bids", {})
+	var bids_by_seat = {}
+	if typeof(raw_player_bids) == TYPE_DICTIONARY:
+		for seat_key in raw_player_bids.keys():
+			bids_by_seat[str(seat_key)] = int(raw_player_bids[seat_key])
+	if high_bidder_seat >= 0 and current_bid > 0 and not bids_by_seat.has(str(high_bidder_seat)):
+		bids_by_seat[str(high_bidder_seat)] = current_bid
+
+	var currency_texture = VW.Assets.get_ui_texture("elektro_badge") if VW.Assets != null else null
+	for seat_entry in turn_order:
+		var seat_index = int(seat_entry)
+		if seat_index < 0 or seat_index >= players.size():
+			continue
+		var seat_key = str(seat_index)
+		var has_bid = bids_by_seat.has(seat_key)
+		var is_high_bidder = seat_index == high_bidder_seat
+		if not has_bid and not is_high_bidder and (_seat_in_list(bought_this_round, seat_index) or _seat_in_list(round_passed_seats, seat_index)):
+			continue
+		var player = players[seat_index]
+		var player_color_key = str(player.get("color", ""))
+		var player_color = VW.Assets.get_player_color(player_color_key)
+		var has_passed = _seat_in_list(passed_seats, seat_index)
+		var bid_amount = int(bids_by_seat.get(seat_key, 0))
+
+		var marker_panel = PanelContainer.new()
+		marker_panel.name = "bidder_marker_" + seat_key
+		marker_panel.set_meta("seat_index", seat_index)
+		marker_panel.set_meta("player_color", player_color_key)
+		marker_panel.set_meta("bid_amount", bid_amount)
+		marker_panel.set_meta("has_bid", has_bid)
+		marker_panel.set_meta("is_high_bidder", is_high_bidder)
+		marker_panel.set_meta("has_passed", has_passed)
+		var marker_border = player_color if is_high_bidder else Color(0.32, 0.38, 0.48, 0.85)
+		var marker_bg = Color(0.14, 0.17, 0.24, 0.98) if is_high_bidder else Color(0.10, 0.13, 0.19, 0.92)
+		marker_panel.add_theme_stylebox_override("panel", VW.Chrome.make_plant_card_style(marker_bg, marker_border, 2 if is_high_bidder else 1, 6, 8))
+		if has_passed:
+			marker_panel.modulate = Color(1.0, 1.0, 1.0, 0.56)
+
+		var marker_column = VBoxContainer.new()
+		marker_column.alignment = BoxContainer.ALIGNMENT_CENTER
+		marker_column.add_theme_constant_override("separation", 3)
+		marker_panel.add_child(marker_column)
+
+		var color_row = HBoxContainer.new()
+		color_row.name = "bidder_color_row"
+		color_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		color_row.add_theme_constant_override("separation", 5)
+		marker_column.add_child(color_row)
+
+		var house_texture = VW.Assets.get_house_texture(player_color_key)
+		if house_texture != null:
+			var house_icon = TextureRect.new()
+			house_icon.name = "bidder_house_icon"
+			house_icon.texture = house_texture
+			house_icon.custom_minimum_size = Vector2(20, 20)
+			house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			color_row.add_child(house_icon)
+
+		var name_label = Label.new()
+		name_label.name = "bidder_name_label"
+		name_label.text = str(player.get("player_name", "Player " + str(seat_index + 1)))
+		name_label.add_theme_font_size_override("font_size", 13)
+		name_label.add_theme_color_override("font_color", player_color.lightened(0.35))
+		color_row.add_child(name_label)
+
+		var money_row = HBoxContainer.new()
+		money_row.name = "bidder_money_row"
+		money_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		money_row.add_theme_constant_override("separation", 4)
+		marker_column.add_child(money_row)
+
+		if currency_texture != null:
+			var currency_icon = TextureRect.new()
+			currency_icon.name = "bid_currency_icon"
+			currency_icon.texture = currency_texture
+			currency_icon.custom_minimum_size = Vector2(16, 16)
+			currency_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			currency_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			currency_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			money_row.add_child(currency_icon)
+
+		var bid_value_label = Label.new()
+		bid_value_label.name = "bid_value_label"
+		bid_value_label.add_theme_font_size_override("font_size", 13)
+		if has_bid:
+			bid_value_label.text = str(bid_amount) + "E" + (" (Pass)" if has_passed else "")
+		elif has_passed:
+			bid_value_label.text = "Pass"
+		else:
+			bid_value_label.text = "--E"
+		var bid_text_color = Color(0.98, 0.84, 0.32, 1.0) if is_high_bidder else (Color(0.68, 0.72, 0.78, 1.0) if (has_passed or not has_bid) else Color(0.94, 0.92, 0.86, 1.0))
+		bid_value_label.add_theme_color_override("font_color", bid_text_color)
+		money_row.add_child(bid_value_label)
+
+		_auction_bidders_row.add_child(marker_panel)
+
+func _refresh_round_summary(auction, round_number):
+	if _round_summary_panel == null or not is_instance_valid(_round_summary_panel):
+		return
+	if _round_summary_title_label != null and is_instance_valid(_round_summary_title_label):
+		_round_summary_title_label.text = "Round " + str(round_number) + " Plant Purchases"
+	for child in _round_summary_row.get_children():
+		_round_summary_row.remove_child(child)
+		child.queue_free()
+
+	var round_purchases = auction.get("round_purchases", [])
+	if round_purchases.is_empty():
+		var empty_label = Label.new()
+		empty_label.name = "round_summary_empty_label"
+		empty_label.text = "No plants won yet this round"
+		empty_label.add_theme_font_size_override("font_size", 13)
+		empty_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
+		_round_summary_row.add_child(empty_label)
+		return
+
+	var currency_texture = VW.Assets.get_ui_texture("elektro_badge") if VW.Assets != null else null
+	for entry in round_purchases:
+		var seat_index = int(entry.get("seat_index", -1))
+		var player_name = str(entry.get("player_name", "Player"))
+		var player_color_key = str(entry.get("player_color", ""))
+		var plant_number = int(entry.get("plant_number", 0))
+		var cost = int(entry.get("cost", 0))
+		var is_frida = bool(entry.get("is_frida", false))
+		var accent_color = VW.Assets.get_player_color(player_color_key)
+
+		var pill_panel = PanelContainer.new()
+		pill_panel.name = "round_purchase_" + str(plant_number)
+		pill_panel.set_meta("seat_index", seat_index)
+		pill_panel.set_meta("player_name", player_name)
+		pill_panel.set_meta("player_color", player_color_key)
+		pill_panel.set_meta("plant_number", plant_number)
+		pill_panel.set_meta("cost", cost)
+		pill_panel.add_theme_stylebox_override("panel", VW.Chrome.make_plant_card_style(Color(0.11, 0.14, 0.20, 0.96), accent_color, 2, 6, 8))
+
+		var pill_row = HBoxContainer.new()
+		pill_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		pill_row.add_theme_constant_override("separation", 6)
+		pill_panel.add_child(pill_row)
+
+		var house_texture = VW.Assets.get_house_texture(player_color_key)
+		if house_texture != null:
+			var house_icon = TextureRect.new()
+			house_icon.name = "round_purchase_house_icon"
+			house_icon.texture = house_texture
+			house_icon.custom_minimum_size = Vector2(18, 18)
+			house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pill_row.add_child(house_icon)
+
+		var summary_label = Label.new()
+		summary_label.name = "round_purchase_label"
+		summary_label.text = (player_name + " won #" + str(plant_number) + " (Frida)") if is_frida else (player_name + " won #" + str(plant_number) + " for " + str(cost) + "E")
+		summary_label.add_theme_font_size_override("font_size", 13)
+		summary_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.88))
+		pill_row.add_child(summary_label)
+
+		if not is_frida and currency_texture != null:
+			var currency_icon = TextureRect.new()
+			currency_icon.name = "round_purchase_currency_icon"
+			currency_icon.texture = currency_texture
+			currency_icon.custom_minimum_size = Vector2(15, 15)
+			currency_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			currency_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			currency_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pill_row.add_child(currency_icon)
+
+		_round_summary_row.add_child(pill_panel)
+
+func _attach_active_auction_house_overlay(card_button, high_bidder_color, high_bidder_seat, current_bid):
+	var player_color = VW.Assets.get_player_color(high_bidder_color) if high_bidder_color != "" else Color(0.98, 0.82, 0.28, 1.0)
+	var overlay_holder = CenterContainer.new()
+	overlay_holder.name = "active_auction_overlay_holder"
+	overlay_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var overlay_panel = PanelContainer.new()
+	overlay_panel.name = "active_auction_house_overlay"
+	overlay_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_panel.set_meta("player_color", high_bidder_color)
+	overlay_panel.set_meta("high_bidder_seat", high_bidder_seat)
+	overlay_panel.set_meta("current_bid", current_bid)
+	overlay_panel.add_theme_stylebox_override("panel", VW.Chrome.make_plant_card_style(Color(0.05, 0.07, 0.11, 0.90), player_color, 3, 6, 12))
+	overlay_holder.add_child(overlay_panel)
+
+	var overlay_column = VBoxContainer.new()
+	overlay_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	overlay_column.add_theme_constant_override("separation", 2)
+	overlay_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_panel.add_child(overlay_column)
+
+	var house_texture = VW.Assets.get_house_texture(high_bidder_color)
+	if house_texture != null:
+		var house_icon = TextureRect.new()
+		house_icon.name = "active_auction_house_icon"
+		house_icon.texture = house_texture
+		house_icon.custom_minimum_size = Vector2(56, 56)
+		house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		house_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		house_icon.set_meta("player_color", high_bidder_color)
+		overlay_column.add_child(house_icon)
+
+	var bid_label = Label.new()
+	bid_label.name = "active_auction_bid_label"
+	bid_label.text = str(current_bid) + "E"
+	bid_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bid_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bid_label.add_theme_font_size_override("font_size", 16)
+	bid_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36, 1.0))
+	bid_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	bid_label.add_theme_constant_override("outline_size", 3)
+	overlay_column.add_child(bid_label)
+
+	card_button.add_child(overlay_holder)
+
+func _attach_adjusted_cost_badge(card_button, plant_number, minimum_cost):
+	var surcharge_amount = int(minimum_cost) - int(plant_number)
+	if surcharge_amount <= 0:
+		return
+	var badge_panel = PanelContainer.new()
+	badge_panel.name = "frida_cost_badge"
+	badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	badge_panel.offset_left = 4
+	badge_panel.offset_right = -4
+	badge_panel.offset_top = 4
+	badge_panel.offset_bottom = 30
+	var badge_style = VW.Chrome.make_plant_card_style(Color(0.11, 0.08, 0.04, 0.94), Color(0.98, 0.78, 0.24, 1.0), 2, 2, 6)
+	badge_style.content_margin_left = 6
+	badge_style.content_margin_right = 6
+	badge_panel.add_theme_stylebox_override("panel", badge_style)
+	var cost_label = Label.new()
+	cost_label.name = "frida_cost_label"
+	cost_label.text = "Min " + str(minimum_cost) + "E (+" + str(surcharge_amount) + ")"
+	cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cost_label.add_theme_font_size_override("font_size", 12)
+	cost_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.36, 1.0))
+	badge_panel.add_child(cost_label)
+	card_button.add_child(badge_panel)
+
+func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auction = false, high_bidder_color = "", high_bidder_seat = -1, current_bid = 0):
+	var resolved_minimum_cost = int(plant_number) if int(minimum_cost) < 0 else int(minimum_cost)
+	var surcharge_amount = max(0, resolved_minimum_cost - int(plant_number))
+	var plant = VW.Database.get_plant(_deck_id, plant_number)
+	var card_size = Vector2(142, 186)
+	var active_border_color = VW.Assets.get_player_color(high_bidder_color) if high_bidder_color != "" else Color(0.98, 0.82, 0.28, 1.0)
+	var normal_border = active_border_color if is_active_auction else (Color(0.38, 0.48, 0.62, 0.92) if clickable else Color(0.24, 0.28, 0.36, 0.78))
+	var normal_style = VW.Chrome.make_plant_card_style(Color(0.10, 0.12, 0.17, 0.94), normal_border, 3 if is_active_auction else 2, 4)
+	var hover_style = VW.Chrome.make_plant_card_style(Color(0.14, 0.18, 0.25, 0.98), Color(0.95, 0.78, 0.28, 1.0), 3, 4)
+	var disabled_style = VW.Chrome.make_plant_card_style(
+		Color(0.10, 0.12, 0.17, 0.96) if is_active_auction else Color(0.08, 0.10, 0.14, 0.80),
+		active_border_color if is_active_auction else Color(0.22, 0.25, 0.32, 0.68),
+		3 if is_active_auction else 2,
+		4
+	)
+
+	var card_button = Button.new()
+	card_button.name = "market_card_" + str(plant_number)
+	card_button.custom_minimum_size = card_size + Vector2(8, 8)
+	card_button.disabled = not clickable
+	card_button.modulate = Color(1, 1, 1, 1.0 if (clickable or is_active_auction) else 0.74)
+	card_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+	card_button.add_theme_stylebox_override("normal", normal_style)
+	card_button.add_theme_stylebox_override("hover", hover_style)
+	card_button.add_theme_stylebox_override("pressed", hover_style)
+	card_button.add_theme_stylebox_override("disabled", disabled_style)
+	card_button.set_meta("minimum_cost", resolved_minimum_cost)
+	card_button.set_meta("is_active_auction", is_active_auction)
+
 	if plant != null:
-		button.text = "#" + str(plant.number) + "\n" + str(plant.fuel_cost) + " " + plant.fuel_type + "\n->" + str(plant.cities_powered) + " cities"
-	button.disabled = not clickable
-	button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
-	VW.Chrome.pass_drag_to_scroll(button)
+		var card_visual = VW.Assets.build_plant_card(plant, _deck_id, card_size)
+		card_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var center_holder = CenterContainer.new()
+		center_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		center_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		center_holder.add_child(card_visual)
+		card_button.add_child(center_holder)
+	else:
+		card_button.text = "#" + str(plant_number)
+
+	if surcharge_amount > 0:
+		card_button.tooltip_text = "Plant #" + str(plant_number) + " | Min Cost: " + str(resolved_minimum_cost) + " Elektro (+" + str(surcharge_amount) + " Frida)"
+		_attach_adjusted_cost_badge(card_button, plant_number, resolved_minimum_cost)
+	if is_active_auction:
+		_attach_active_auction_house_overlay(card_button, high_bidder_color, high_bidder_seat, current_bid)
+
+	VW.Chrome.attach_focus_ring(card_button)
+	card_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
+	VW.Chrome.pass_drag_to_scroll(card_button)
 	if clickable:
-		button.pressed.connect(func(): plant_nominated.emit(plant_number))
-	return button
+		card_button.pressed.connect(func(): plant_nominated.emit(plant_number))
+	return card_button

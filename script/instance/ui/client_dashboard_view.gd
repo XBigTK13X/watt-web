@@ -61,11 +61,13 @@ func _ready():
 	_right_column.add_theme_constant_override("separation", 10)
 	_body_split.add_child(_right_column)
 
-	_header_panel = VW.Chrome.panel_container(Vector2(0, 84), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
+	_header_panel = VW.Chrome.panel_container(Vector2(0, 76), Color(0.11, 0.14, 0.20, 0.96), Color(0.85, 0.68, 0.25, 0.95))
+	_header_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_left_column.add_child(_header_panel)
 
 	var header_row = HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 12)
+	header_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_theme_constant_override("separation", 10)
 	_header_panel.add_child(header_row)
 
 	_status_label = Label.new()
@@ -93,14 +95,17 @@ func _ready():
 	_elektro_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	elektro_box.add_child(_elektro_label)
 
-	_storage_panel = VW.Chrome.panel_container(Vector2(0, 60), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_storage_panel = VW.Chrome.panel_container(Vector2(0, 56), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_storage_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_left_column.add_child(_storage_panel)
 
 	var storage_box = VBoxContainer.new()
+	storage_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	storage_box.add_theme_constant_override("separation", 6)
 	_storage_panel.add_child(storage_box)
 
 	_resources_label = Label.new()
+	_resources_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_resources_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resources_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	storage_box.add_child(_resources_label)
@@ -113,6 +118,7 @@ func _ready():
 	storage_box.add_child(_storage_tokens_box)
 
 	_plants_panel = VW.Chrome.panel_container(Vector2(0, 186), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+	_plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_plants_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_left_column.add_child(_plants_panel)
 
@@ -127,19 +133,24 @@ func _ready():
 	plants_scroll.add_child(_plants_container)
 
 	_actions_panel = VW.Chrome.panel_container(Vector2(0, 180), Color(0.12, 0.15, 0.21, 0.97), Color(0.85, 0.68, 0.25, 0.9))
+	_actions_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_actions_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right_column.add_child(_actions_panel)
 
 	var actions_layout = VBoxContainer.new()
+	actions_layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions_layout.add_theme_constant_override("separation", 10)
 	_actions_panel.add_child(actions_layout)
 
 	_actions_title = Label.new()
 	_actions_title.text = "Available Actions"
+	_actions_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_actions_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_actions_title.add_theme_font_size_override("font_size", 16)
 	actions_layout.add_child(_actions_title)
 
 	_phase_hint_label = Label.new()
+	_phase_hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_phase_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_phase_hint_label.visible = false
 	actions_layout.add_child(_phase_hint_label)
@@ -158,6 +169,7 @@ func _ready():
 	actions_scroll.add_child(_phase_actions_box)
 
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+	_update_responsive_layout()
 
 func _update_responsive_layout():
 	if _body_split == null or not is_instance_valid(_body_split):
@@ -166,15 +178,19 @@ func _update_responsive_layout():
 	_body_split.vertical = is_portrait
 	_left_column.size_flags_stretch_ratio = 0.95 if is_portrait else 1.05
 	_right_column.size_flags_stretch_ratio = 1.05 if is_portrait else 0.95
-	_status_label.add_theme_font_size_override("font_size", 17 if is_portrait else 22)
-	_elektro_label.add_theme_font_size_override("font_size", 22 if is_portrait else 28)
-	_resources_label.add_theme_font_size_override("font_size", 15 if is_portrait else 18)
-	_actions_title.add_theme_font_size_override("font_size", 16 if is_portrait else 20)
-	_phase_hint_label.add_theme_font_size_override("font_size", 15 if is_portrait else 17)
+	_plants_panel.custom_minimum_size = Vector2(0, 152 if is_portrait else 186)
+	_actions_panel.custom_minimum_size = Vector2(0, 160 if is_portrait else 180)
+	_status_label.add_theme_font_size_override("font_size", 15 if is_portrait else 22)
+	_elektro_label.add_theme_font_size_override("font_size", 20 if is_portrait else 28)
+	_resources_label.add_theme_font_size_override("font_size", 14 if is_portrait else 18)
+	_actions_title.add_theme_font_size_override("font_size", 15 if is_portrait else 20)
+	_phase_hint_label.add_theme_font_size_override("font_size", 14 if is_portrait else 17)
 	for child in _phase_actions_box.get_children():
 		if child is Button:
 			var base_width = float(child.get_meta("base_width", 148))
-			child.custom_minimum_size = Vector2(base_width if is_portrait else max(base_width, 180.0), 54 if is_portrait else 60)
+			var base_font_size = int(child.get_meta("base_font_size", 16))
+			child.add_theme_font_size_override("font_size", min(base_font_size, 14) if is_portrait else base_font_size)
+			child.custom_minimum_size = Vector2(min(base_width, 136.0) if is_portrait else max(base_width, 180.0), 48 if is_portrait else 60)
 
 func update_state(public_state, private_state):
 	_last_public_state = public_state
@@ -394,15 +410,21 @@ func _apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state
 
 func _make_action_button(label_text, base_width, icon_texture = null, font_size = 16):
 	var is_portrait = VW.is_portrait()
-	var button = VW.Chrome.styled_button(label_text, font_size)
+	var resolved_font_size = min(int(font_size), 14) if is_portrait else int(font_size)
+	var button = VW.Chrome.styled_button(label_text, resolved_font_size)
 	button.set_meta("base_width", base_width)
-	button.custom_minimum_size = Vector2(base_width if is_portrait else max(float(base_width), 180.0), 54 if is_portrait else 60)
+	button.set_meta("base_font_size", int(font_size))
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.custom_minimum_size = Vector2(min(float(base_width), 136.0) if is_portrait else max(float(base_width), 180.0), 48 if is_portrait else 60)
 	if icon_texture != null:
 		button.icon = icon_texture
 		button.expand_icon = true
 	return button
 
-func _make_nominate_plant_card(deck_id, plant_number, clickable):
+func _make_nominate_plant_card(deck_id, plant_number, clickable, minimum_cost = -1):
+	var resolved_minimum_cost = int(plant_number) if int(minimum_cost) < 0 else int(minimum_cost)
+	var surcharge_amount = max(0, resolved_minimum_cost - int(plant_number))
 	var plant = VW.Database.get_plant(deck_id, plant_number)
 	var card_texture = VW.Assets.get_plant_card_texture(deck_id, plant)
 	if card_texture != null:
@@ -414,13 +436,41 @@ func _make_nominate_plant_card(deck_id, plant_number, clickable):
 		texture_button.disabled = not clickable
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.55)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+		texture_button.set_meta("minimum_cost", resolved_minimum_cost)
+		if surcharge_amount > 0:
+			var badge_panel = PanelContainer.new()
+			badge_panel.name = "frida_cost_badge"
+			badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
+			badge_panel.offset_left = 3
+			badge_panel.offset_right = -3
+			badge_panel.offset_top = 3
+			badge_panel.offset_bottom = 26
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color(0.11, 0.08, 0.04, 0.94)
+			badge_style.border_color = Color(0.98, 0.78, 0.24, 1.0)
+			badge_style.set_border_width_all(2)
+			badge_style.set_corner_radius_all(5)
+			badge_panel.add_theme_stylebox_override("panel", badge_style)
+			var cost_label = Label.new()
+			cost_label.name = "frida_cost_label"
+			cost_label.text = "Min " + str(resolved_minimum_cost) + "E (+" + str(surcharge_amount) + ")"
+			cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cost_label.add_theme_font_size_override("font_size", 11)
+			cost_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.36, 1.0))
+			badge_panel.add_child(cost_label)
+			texture_button.add_child(badge_panel)
 		VW.Chrome.attach_focus_ring(texture_button)
 		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		VW.Chrome.pass_drag_to_scroll(texture_button)
 		if clickable:
 			texture_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
 		return texture_button
-	var fallback_button = _make_action_button("Nominate #" + str(plant_number), 152, null, 15)
+	var label_text = "Nominate #" + str(plant_number) + (" (Min " + str(resolved_minimum_cost) + "E)" if surcharge_amount > 0 else "")
+	var fallback_button = _make_action_button(label_text, 152, null, 15)
+	fallback_button.set_meta("minimum_cost", resolved_minimum_cost)
 	fallback_button.disabled = not clickable
 	fallback_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 	if clickable:
@@ -490,11 +540,15 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 		else:
 			_phase_hint_label.text = "Round 1: Tap a plant card to nominate (mandatory buy)." if round_number == 1 else "Tap a plant card to nominate, or pass Phase 2."
 			_phase_hint_label.visible = true
-			var surcharge = int(public_state.get("frida_surcharge", GameEngine._frida_surcharge_for_human(public_state)))
+			var minimum_costs = GameEngine.market_minimum_costs(public_state)
+			var provided_minimum_costs = public_state.get("market_min_costs", {})
 			for plant_number in public_state.get("actual_market", []):
-				var num = int(plant_number)
-				var can_nominate = elektro >= num + surcharge
-				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, num, can_nominate))
+				var numeric_plant = int(plant_number)
+				var minimum_cost = int(minimum_costs.get(str(numeric_plant), numeric_plant))
+				if typeof(provided_minimum_costs) == TYPE_DICTIONARY and provided_minimum_costs.has(str(numeric_plant)):
+					minimum_cost = max(minimum_cost, int(provided_minimum_costs.get(str(numeric_plant), numeric_plant)))
+				var can_nominate = elektro >= minimum_cost
+				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, numeric_plant, can_nominate, minimum_cost))
 			var open_market_button = _make_action_button("Full Plant Market", 164, null, 15)
 			open_market_button.pressed.connect(func(): view_requested.emit(2))
 			_phase_actions_box.add_child(open_market_button)

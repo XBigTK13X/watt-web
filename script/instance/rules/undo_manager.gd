@@ -105,6 +105,7 @@ static func undo_last_action(state, requesting_seat = -1):
 	state["undo_stack"] = undo_stack
 	var next_sequence = max(previous_action_sequence + 1, int(state.get("action_seq", 0)) + 1)
 	state["action_seq"] = next_sequence
+	state["last_action_at"] = int(Time.get_unix_time_from_system())
 	var summary_text = str(entry.get("summary", entry.get("action_name", "action")))
 	var undo_message = "Undid " + summary_text
 	var undo_event = {

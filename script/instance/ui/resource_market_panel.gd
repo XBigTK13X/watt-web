@@ -17,6 +17,7 @@ var _cart_items_row = null
 var _cart_summary_row = null
 var _warning_label = null
 var _purchase_button = null
+var _remove_one_button = null
 var _clear_button = null
 var _pass_button = null
 
@@ -93,6 +94,14 @@ func _ready():
 	_cart_summary_row.add_theme_constant_override("separation", 6)
 	cart_header_row.add_child(_cart_summary_row)
 
+	_remove_one_button = VW.Chrome.styled_button("Remove One", 14)
+	_remove_one_button.name = "remove_one_button"
+	_remove_one_button.custom_minimum_size = Vector2(132, 36)
+	_remove_one_button.focus_mode = Control.FOCUS_ALL
+	VW.Chrome.attach_focus_ring(_remove_one_button)
+	_remove_one_button.pressed.connect(_on_remove_one_pressed)
+	cart_header_row.add_child(_remove_one_button)
+
 	_clear_button = VW.Chrome.styled_button("Reset", 14)
 	_clear_button.custom_minimum_size = Vector2(118, 36)
 	_clear_button.focus_mode = Control.FOCUS_ALL
@@ -147,7 +156,7 @@ func focus_default_control():
 			if row_btn is Control and not row_btn.disabled and row_btn.focus_mode != Control.FOCUS_NONE and row_btn.is_visible_in_tree():
 				row_btn.grab_focus()
 				return true
-	for button in [_purchase_button, _clear_button, _pass_button]:
+	for button in [_purchase_button, _remove_one_button, _clear_button, _pass_button]:
 		if button != null and is_instance_valid(button) and not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
 			button.grab_focus()
 			return true
@@ -185,7 +194,8 @@ func set_state(map_definition, game_state):
 	_refresh_cart_ui()
 	_apply_resource_feedback(game_state)
 	if had_focus_inside and is_visible_in_tree():
-		VW.Chrome.ensure_valid_focus(self, _pass_button)
+		if not focus_default_control():
+			VW.Chrome.ensure_valid_focus(self, _pass_button)
 
 func clear_staged_selection():
 	_reset_cart()
@@ -216,7 +226,7 @@ func _rebuild_market_grid():
 	if focused_name != "":
 		var restored = _track_grid.find_child(focused_name, true, false)
 		if VW.Chrome.is_control_focusable(restored):
-			restored.call_deferred("grab_focus")
+			restored.grab_focus()
 		else:
 			VW.Chrome.ensure_valid_focus(self, _purchase_button)
 
@@ -374,6 +384,34 @@ func _on_resource_row_activated(resource_type):
 	elif _purchase_button != null and not _purchase_button.disabled and _purchase_button.focus_mode != Control.FOCUS_NONE and _purchase_button.is_visible_in_tree():
 		_purchase_button.grab_focus()
 
+func _on_remove_one_pressed():
+	remove_one_resource()
+
+func remove_one_resource(resource_type = ""):
+	if _pending_placements.is_empty():
+		return false
+	var target_index = _pending_placements.size() - 1
+	if str(resource_type) != "":
+		target_index = -1
+		var placement_index = _pending_placements.size() - 1
+		while placement_index >= 0:
+			if str(_pending_placements[placement_index].get("resource", "")) == str(resource_type):
+				target_index = placement_index
+				break
+			placement_index -= 1
+		if target_index < 0:
+			return false
+	_pending_placements.remove_at(target_index)
+	_sync_pending_cart_from_placements()
+	_warning_text = ""
+	_rebuild_market_grid()
+	_refresh_cart_ui()
+	if _remove_one_button != null and is_instance_valid(_remove_one_button) and not _remove_one_button.disabled and _remove_one_button.focus_mode != Control.FOCUS_NONE and _remove_one_button.is_visible_in_tree():
+		_remove_one_button.grab_focus()
+	else:
+		focus_default_control()
+	return true
+
 func _on_clear_pressed():
 	_reset_cart()
 	_rebuild_market_grid()
@@ -525,6 +563,7 @@ func _refresh_cart_ui():
 
 	var can_purchase = phase == 3 and is_local_turn and total_count > 0 and total_cost >= 0 and remaining_elektro >= 0
 	_purchase_button.disabled = not can_purchase
+	_remove_one_button.disabled = not (phase == 3 and is_local_turn and total_count > 0)
 	_clear_button.disabled = total_count == 0
 	_pass_button.disabled = not (phase == 3 and is_local_turn)
 

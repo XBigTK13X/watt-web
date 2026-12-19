@@ -3,6 +3,7 @@ extends RefCounted
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
+const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 const BUREAUCRACY_PAYOUTS = [
 	10, 22, 33, 44, 54, 64, 73, 82, 90, 98,
@@ -253,7 +254,7 @@ static func preview_power_plants(state, seat_index, selected_plants, fuel_alloca
 	var built_cities_count = player.get("built_cities", []).size()
 	var capped_powered = min(powered_cities_raw, built_cities_count)
 	var payout = 0
-	if not bool(state.get("end_game_triggered", false)) and not fired_plants.is_empty():
+	if not bool(state.get("end_game_triggered", false)):
 		var has_income_bonus = str(player.get("control_mode", "")) == "automa_robots" and RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_INCOME_PLUS_1)
 		var bonus = 1 if has_income_bonus else 0
 		var payout_index = clamp(capped_powered + bonus, 0, BUREAUCRACY_PAYOUTS.size() - 1)
@@ -267,6 +268,97 @@ static func preview_power_plants(state, seat_index, selected_plants, fuel_alloca
 		capped_powered = capped_powered,
 		built_cities = built_cities_count,
 		payout = payout
+	}
+
+static func find_move_targets_for_resource(player, deck_id, from_plant, resource_type):
+	var targets = []
+	if player == null or str(resource_type) == "":
+		return targets
+	var source_number = int(from_plant)
+	ResourceMarket.ensure_plant_resources(player, deck_id)
+	for owned_number in player.get("plants", []):
+		var candidate_number = int(owned_number)
+		if candidate_number == source_number:
+			continue
+		if ResourceMarket.can_store_resource_on_plant(player, deck_id, candidate_number, resource_type, 1):
+			targets.append(candidate_number)
+	return targets
+
+static func can_move_resource(player, deck_id, from_plant, to_plant, resource_type = "", slot_index = -1):
+	if player == null:
+		return { allowed = false, reason = "Invalid player", resource = "", slot_index = -1 }
+	var source_number = int(from_plant)
+	var target_number = int(to_plant)
+	if source_number <= 0 or target_number <= 0 or source_number == target_number:
+		return { allowed = false, reason = "Select two different owned plants", resource = "", slot_index = -1 }
+	var owned_plants = player.get("plants", [])
+	if not owned_plants.has(source_number) or not owned_plants.has(target_number):
+		return { allowed = false, reason = "Both plants must be owned by the active player", resource = "", slot_index = -1 }
+	ResourceMarket.ensure_plant_resources(player, deck_id)
+	var plant_resources = player.get("plant_resources", {})
+	var source_tokens = plant_resources.get(str(source_number), [])
+	var requested_resource = str(resource_type)
+	var requested_slot = int(slot_index)
+	var resolved_slot = -1
+	var resolved_resource = ""
+	if requested_slot >= 0:
+		if requested_slot >= source_tokens.size():
+			return { allowed = false, reason = "Selected resource slot is empty", resource = "", slot_index = -1 }
+		resolved_resource = str(source_tokens[requested_slot])
+		if requested_resource != "" and resolved_resource != requested_resource:
+			return { allowed = false, reason = "Selected slot does not hold " + requested_resource, resource = "", slot_index = -1 }
+		resolved_slot = requested_slot
+	else:
+		if requested_resource == "":
+			return { allowed = false, reason = "No resource specified", resource = "", slot_index = -1 }
+		for token_index in range(source_tokens.size()):
+			if str(source_tokens[token_index]) == requested_resource:
+				resolved_slot = token_index
+				resolved_resource = requested_resource
+				break
+		if resolved_slot < 0:
+			return { allowed = false, reason = "Plant #" + str(source_number) + " has no " + requested_resource, resource = "", slot_index = -1 }
+	var target_plant = VW.Database.get_plant(deck_id, target_number)
+	if not ResourceMarket.plant_accepts_resource(target_plant, resolved_resource):
+		return { allowed = false, reason = "Plant #" + str(target_number) + " does not accept " + resolved_resource, resource = resolved_resource, slot_index = resolved_slot }
+	var target_tokens = plant_resources.get(str(target_number), [])
+	if target_tokens.size() >= ResourceMarket.plant_storage_capacity(target_plant):
+		return { allowed = false, reason = "Plant #" + str(target_number) + " storage is full", resource = resolved_resource, slot_index = resolved_slot }
+	return { allowed = true, reason = "", resource = resolved_resource, slot_index = resolved_slot }
+
+static func _handle_move_resource(state, seat_index, parameters, engine):
+	var player = state.players[seat_index]
+	var from_plant = int(parameters.get("from_plant", 0))
+	var to_plant = int(parameters.get("to_plant", 0))
+	var resource_type = str(parameters.get("resource", ""))
+	var slot_index = int(parameters.get("slot_index", -1))
+	var validation = can_move_resource(player, state.deck_id, from_plant, to_plant, resource_type, slot_index)
+	if not bool(validation.get("allowed", false)):
+		return {
+			accepted = false,
+			error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION,
+			message = str(validation.get("reason", "Cannot move resource"))
+		}
+	var resolved_resource = str(validation.resource)
+	var resolved_slot = int(validation.slot_index)
+	var plant_resources = player.get("plant_resources", {})
+	var source_tokens = plant_resources.get(str(from_plant), [])
+	var target_tokens = plant_resources.get(str(to_plant), [])
+	source_tokens.remove_at(resolved_slot)
+	target_tokens.append(resolved_resource)
+	plant_resources[str(from_plant)] = source_tokens
+	plant_resources[str(to_plant)] = target_tokens
+	ResourceMarket.sync_stored_resources_from_plants(player)
+	var summary_text = "Moved 1 " + resolved_resource + " from Plant #" + str(from_plant) + " to Plant #" + str(to_plant)
+	var detail_text = "Plant #" + str(from_plant) + " now holds " + str(source_tokens.size()) + "; Plant #" + str(to_plant) + " now holds " + str(target_tokens.size())
+	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_MOVE_RESOURCE)
+	return {
+		accepted = true,
+		error_code = "",
+		message = summary_text,
+		detail = detail_text,
+		action_type = NetworkProtocol.ACTION_MOVE_RESOURCE,
+		history_recorded = true
 	}
 
 static func _handle_pass_bureaucracy(state, seat_index, engine):

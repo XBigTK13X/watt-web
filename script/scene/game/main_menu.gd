@@ -171,6 +171,9 @@ func _update_responsive_layout():
 		if is_instance_valid(row_entry.info_label):
 			row_entry.info_label.clip_text = not is_portrait
 			row_entry.info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_portrait else TextServer.AUTOWRAP_OFF
+		if is_instance_valid(row_entry.timestamp_label):
+			row_entry.timestamp_label.clip_text = not is_portrait
+			row_entry.timestamp_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_portrait else TextServer.AUTOWRAP_OFF
 		if is_instance_valid(row_entry.buttons_row):
 			row_entry.buttons_row.alignment = BoxContainer.ALIGNMENT_BEGIN if is_portrait else BoxContainer.ALIGNMENT_END
 		if is_instance_valid(row_entry.resume_button):
@@ -208,6 +211,11 @@ func _refresh_games_list():
 		row.add_theme_constant_override("separation", 10)
 		row_panel.add_child(row)
 
+		var info_column = VBoxContainer.new()
+		info_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_column.add_theme_constant_override("separation", 3)
+		row.add_child(info_column)
+
 		var info_label = Label.new()
 		info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info_label.clip_text = not is_portrait
@@ -218,7 +226,18 @@ func _refresh_games_list():
 		var phase_num = int(game_entry.get("phase", 1))
 		var match_title = str(game_entry.get("title", "Match"))
 		info_label.text = match_title + " | " + str(seat_total) + " seats | Step " + str(step_num) + " Phase " + str(phase_num)
-		row.add_child(info_label)
+		info_column.add_child(info_label)
+
+		var timestamp_label = Label.new()
+		timestamp_label.name = "MatchTimestampLabel"
+		timestamp_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		timestamp_label.clip_text = not is_portrait
+		timestamp_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if is_portrait else TextServer.AUTOWRAP_OFF
+		timestamp_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		timestamp_label.add_theme_font_size_override("font_size", 13)
+		timestamp_label.add_theme_color_override("font_color", Color(0.75, 0.79, 0.86))
+		timestamp_label.text = format_match_timestamps_line(game_entry)
+		info_column.add_child(timestamp_label)
 
 		var buttons_row = HBoxContainer.new()
 		buttons_row.add_theme_constant_override("separation", 10)
@@ -243,6 +262,7 @@ func _refresh_games_list():
 		_game_rows.append({
 			row = row,
 			info_label = info_label,
+			timestamp_label = timestamp_label,
 			buttons_row = buttons_row,
 			resume_button = resume_button,
 			delete_button = delete_button
@@ -292,3 +312,26 @@ func _on_delete_pressed(game_id, game_title = "Match"):
 	var ok_btn = dialog.get_ok_button()
 	if ok_btn != null:
 		VW.Chrome.attach_focus_ring(ok_btn)
+
+static func format_match_timestamp(unix_time):
+	var numeric_time = int(unix_time)
+	if numeric_time <= 0:
+		return "Unknown"
+	var timezone = Time.get_time_zone_from_system()
+	var bias_minutes = int(timezone.get("bias", 0))
+	var local_unix = numeric_time + bias_minutes * 60
+	var datetime = Time.get_datetime_dict_from_unix_time(local_unix)
+	return "%04d-%02d-%02d %02d:%02d" % [
+		int(datetime.get("year", 0)),
+		int(datetime.get("month", 0)),
+		int(datetime.get("day", 0)),
+		int(datetime.get("hour", 0)),
+		int(datetime.get("minute", 0))
+	]
+
+static func format_match_timestamps_line(game_entry):
+	var created_time = int(game_entry.get("created_at", 0))
+	var last_action_time = int(game_entry.get("last_action_at", 0))
+	if last_action_time <= 0:
+		last_action_time = int(game_entry.get("updated_at", 0))
+	return "Created: " + format_match_timestamp(created_time) + " | Last Action: " + format_match_timestamp(last_action_time)

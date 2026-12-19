@@ -56,11 +56,16 @@ func _update_responsive_layout():
 	for row_box in _responsive_rows:
 		if is_instance_valid(row_box):
 			row_box.vertical = is_portrait
+	for header_card in _seat_header_cards.values():
+		if is_instance_valid(header_card):
+			var is_robot_header = bool(header_card.get_meta("is_robot", false))
+			header_card.size_flags_stretch_ratio = 1.0 if (is_portrait or is_robot_header) else 0.55
 	for plants_panel in _plants_panels:
 		if is_instance_valid(plants_panel):
 			var is_robot = bool(plants_panel.get_meta("is_robot", false))
-			plants_panel.custom_minimum_size = Vector2(0 if is_portrait else 536, 220)
-			plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if (is_portrait or is_robot) else Control.SIZE_SHRINK_END
+			plants_panel.custom_minimum_size = Vector2(0, 196)
+			plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			plants_panel.size_flags_stretch_ratio = 1.0 if (is_portrait or is_robot) else 1.45
 	for robot_panel in _robot_panels:
 		if is_instance_valid(robot_panel):
 			robot_panel.custom_minimum_size = Vector2(0 if is_portrait else 380, 0)
@@ -115,10 +120,10 @@ func set_state(game_state):
 
 		var page_margin = MarginContainer.new()
 		page_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		page_margin.add_theme_constant_override("margin_left", 12)
-		page_margin.add_theme_constant_override("margin_right", 12)
-		page_margin.add_theme_constant_override("margin_top", 12)
-		page_margin.add_theme_constant_override("margin_bottom", 12)
+		page_margin.add_theme_constant_override("margin_left", 10)
+		page_margin.add_theme_constant_override("margin_right", 10)
+		page_margin.add_theme_constant_override("margin_top", 6)
+		page_margin.add_theme_constant_override("margin_bottom", 6)
 		tab_scroll.add_child(page_margin)
 
 		var mode_string = str(player.get("control_mode", ""))
@@ -126,7 +131,7 @@ func set_state(game_state):
 
 		var page_box = VBoxContainer.new()
 		page_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		page_box.add_theme_constant_override("separation", 16)
+		page_box.add_theme_constant_override("separation", 10)
 		page_margin.add_child(page_box)
 
 		var is_portrait = VW.is_portrait()
@@ -137,7 +142,7 @@ func set_state(game_state):
 			var two_col_row = BoxContainer.new()
 			two_col_row.vertical = is_portrait
 			two_col_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			two_col_row.add_theme_constant_override("separation", 16)
+			two_col_row.add_theme_constant_override("separation", 12)
 			page_box.add_child(two_col_row)
 			_responsive_rows.append(two_col_row)
 
@@ -145,7 +150,7 @@ func set_state(game_state):
 			left_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			left_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			left_column.size_flags_stretch_ratio = 1.0
-			left_column.add_theme_constant_override("separation", 14)
+			left_column.add_theme_constant_override("separation", 10)
 			two_col_row.add_child(left_column)
 
 			right_column = VBoxContainer.new()
@@ -158,28 +163,30 @@ func set_state(game_state):
 			var top_row = BoxContainer.new()
 			top_row.vertical = is_portrait
 			top_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			top_row.add_theme_constant_override("separation", 16)
+			top_row.add_theme_constant_override("separation", 12)
 			page_box.add_child(top_row)
 			_responsive_rows.append(top_row)
 			content_parent = top_row
 
 		var border_color = Color(0.98, 0.82, 0.25) if is_active else VW.Assets.get_player_color(player.color)
-		var header_card = VW.Chrome.panel_container(Vector2(0, 96), Color(0.14, 0.17, 0.22, 0.96), border_color)
+		var header_card = VW.Chrome.panel_container(Vector2(0, 88), Color(0.14, 0.17, 0.22, 0.96), border_color)
+		header_card.set_meta("is_robot", is_robot_tab)
 		header_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		header_card.size_flags_stretch_ratio = 1.0 if (is_portrait or is_robot_tab) else 0.55
 		content_parent.add_child(header_card)
 		_seat_header_cards[seat_idx] = header_card
 
 		var header_box = VBoxContainer.new()
-		header_box.add_theme_constant_override("separation", 10)
+		header_box.add_theme_constant_override("separation", 6)
 		header_card.add_child(header_box)
 
 		var name_row = HBoxContainer.new()
-		name_row.add_theme_constant_override("separation", 12)
+		name_row.add_theme_constant_override("separation", 8)
 		header_box.add_child(name_row)
 
 		var house = TextureRect.new()
 		house.texture = VW.Assets.get_house_texture(player.color)
-		house.custom_minimum_size = Vector2(40, 40)
+		house.custom_minimum_size = Vector2(32, 32)
 		house.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		house.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		name_row.add_child(house)
@@ -189,7 +196,7 @@ func set_state(game_state):
 			if turn_marker != null:
 				var marker_rect = TextureRect.new()
 				marker_rect.texture = turn_marker
-				marker_rect.custom_minimum_size = Vector2(28, 28)
+				marker_rect.custom_minimum_size = Vector2(24, 24)
 				marker_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				marker_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				marker_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -200,11 +207,11 @@ func set_state(game_state):
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_label.clip_text = true
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.add_theme_font_size_override("font_size", 24)
+		name_label.add_theme_font_size_override("font_size", 20)
 		name_row.add_child(name_label)
 
 		var elektro_row = HBoxContainer.new()
-		elektro_row.add_theme_constant_override("separation", 10)
+		elektro_row.add_theme_constant_override("separation", 8)
 		header_box.add_child(elektro_row)
 
 		var city_total = GameEngine.player_city_count(player)
@@ -212,7 +219,7 @@ func set_state(game_state):
 		elektro_label.text = str(int(player.get("elektro", 0)))
 		elektro_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		elektro_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		elektro_label.add_theme_font_size_override("font_size", 22)
+		elektro_label.add_theme_font_size_override("font_size", 20)
 		elektro_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 		elektro_row.add_child(elektro_label)
 		_seat_elektro_labels[seat_idx] = elektro_label
@@ -221,31 +228,31 @@ func set_state(game_state):
 		if badge_texture != null:
 			var badge = TextureRect.new()
 			badge.texture = badge_texture
-			badge.custom_minimum_size = Vector2(24, 24)
+			badge.custom_minimum_size = Vector2(22, 22)
 			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			elektro_row.add_child(badge)
 
 		var separator_label = Label.new()
-		separator_label.text = "   |   "
+		separator_label.text = "  |  "
 		separator_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		separator_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		separator_label.add_theme_font_size_override("font_size", 20)
+		separator_label.add_theme_font_size_override("font_size", 18)
 		elektro_row.add_child(separator_label)
 
 		var cities_label = Label.new()
 		cities_label.text = str(city_total)
 		cities_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		cities_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		cities_label.add_theme_font_size_override("font_size", 20)
+		cities_label.add_theme_font_size_override("font_size", 18)
 		elektro_row.add_child(cities_label)
 
 		var house_texture = VW.Assets.get_house_texture(player.color)
 		if house_texture != null:
 			var house_icon = TextureRect.new()
 			house_icon.texture = house_texture
-			house_icon.custom_minimum_size = Vector2(24, 24)
+			house_icon.custom_minimum_size = Vector2(22, 22)
 			house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -254,16 +261,16 @@ func set_state(game_state):
 		var stored = player.get("stored_resources", {})
 		var fuel_row = HFlowContainer.new()
 		fuel_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fuel_row.add_theme_constant_override("h_separation", 16)
-		fuel_row.add_theme_constant_override("v_separation", 8)
+		fuel_row.add_theme_constant_override("h_separation", 10)
+		fuel_row.add_theme_constant_override("v_separation", 4)
 		header_box.add_child(fuel_row)
 		for resource_key in ["coal", "oil", "garbage", "uranium"]:
 			var resource_item = HBoxContainer.new()
-			resource_item.add_theme_constant_override("separation", 6)
+			resource_item.add_theme_constant_override("separation", 5)
 			fuel_row.add_child(resource_item)
 			var resource_icon = TextureRect.new()
 			resource_icon.texture = VW.Assets.get_resource_texture(resource_key)
-			resource_icon.custom_minimum_size = Vector2(24, 24)
+			resource_icon.custom_minimum_size = Vector2(20, 20)
 			resource_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			resource_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -271,35 +278,36 @@ func set_state(game_state):
 			var resource_count = Label.new()
 			resource_count.text = resource_key.capitalize() + ": " + str(int(stored.get(resource_key, 0)))
 			resource_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			resource_count.add_theme_font_size_override("font_size", 17)
+			resource_count.add_theme_font_size_override("font_size", 15)
 			resource_item.add_child(resource_count)
 
-		var plants_panel = VW.Chrome.panel_container(Vector2(0 if is_portrait else 536, 220), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+		var plants_panel = VW.Chrome.panel_container(Vector2(0, 196), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 		plants_panel.set_meta("is_robot", is_robot_tab)
-		plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if (is_portrait or is_robot_tab) else Control.SIZE_SHRINK_END
+		plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		plants_panel.size_flags_stretch_ratio = 1.0 if (is_portrait or is_robot_tab) else 1.45
 		content_parent.add_child(plants_panel)
 		_plants_panels.append(plants_panel)
 
 		var plants_box = VBoxContainer.new()
-		plants_box.add_theme_constant_override("separation", 10)
+		plants_box.add_theme_constant_override("separation", 6)
 		plants_panel.add_child(plants_box)
 
 		var plants_title = Label.new()
 		plants_title.text = "Power Plants"
-		plants_title.add_theme_font_size_override("font_size", 18)
+		plants_title.add_theme_font_size_override("font_size", 16)
 		plants_title.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
 		plants_box.add_child(plants_title)
 
 		var plants_row = HFlowContainer.new()
 		plants_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		plants_row.add_theme_constant_override("h_separation", 16)
-		plants_row.add_theme_constant_override("v_separation", 12)
+		plants_row.add_theme_constant_override("h_separation", 10)
+		plants_row.add_theme_constant_override("v_separation", 8)
 		plants_box.add_child(plants_row)
 
 		if player.plants.is_empty():
 			var no_plants = Label.new()
 			no_plants.text = "No power plants owned"
-			no_plants.add_theme_font_size_override("font_size", 16)
+			no_plants.add_theme_font_size_override("font_size", 15)
 			plants_row.add_child(no_plants)
 		else:
 			ResourceMarket.ensure_plant_resources(player, deck_id)
@@ -310,7 +318,7 @@ func set_state(game_state):
 				if plant_def != null:
 					var owned_card = OwnedPlantCard.new()
 					owned_card.setup(plant_def, deck_id, {
-						card_size = Vector2(148, 194),
+						card_size = Vector2(124, 162),
 						stored_tokens = plant_resources.get(str(numeric_plant), [])
 					})
 					if not _seat_plant_cards.has(seat_idx):
@@ -319,11 +327,11 @@ func set_state(game_state):
 					plants_row.add_child(owned_card)
 
 		if mode_string == "automa_frida":
-			var frida_panel = VW.Chrome.panel_container(Vector2(0, 220), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
+			var frida_panel = VW.Chrome.panel_container(Vector2(0, 196), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 			frida_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			page_box.add_child(frida_panel)
 			var frida_container = VBoxContainer.new()
-			frida_container.add_theme_constant_override("separation", 10)
+			frida_container.add_theme_constant_override("separation", 6)
 			frida_panel.add_child(frida_container)
 			PlayerAutomaWidgets._populate_frida_cards(frida_container, game_state, player)
 		elif is_robot_tab:
@@ -383,5 +391,5 @@ static func _format_robot_token(token_value):
 	return raw.replace("_", " ").capitalize()
 
 
-static func show_end_game_modal(parent_node, game_state):
-	return PlayerAutomaWidgets.show_end_game_modal(parent_node, game_state)
+static func show_end_game_modal(parent_node, game_state, on_hide_callback = Callable()):
+	return PlayerAutomaWidgets.show_end_game_modal(parent_node, game_state, on_hide_callback)

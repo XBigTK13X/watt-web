@@ -7,14 +7,18 @@ const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 func run(runner):
 	_test_maps_and_decks(runner)
 	_test_base_game_v1(runner)
+	_test_auction_pass_after_raise(runner)
 	_test_frida_automa(runner)
 	_test_robots_expansion(runner)
 	_test_json_resume_normalization(runner)
+	_test_bureaucracy_zero_payout_and_resource_rearrangement(runner)
+	_test_building_cart_multi_hop_and_auto_complete(runner)
 
 func _test_maps_and_decks(runner):
 	var germany = VW.Database.get_map("germany")
@@ -73,6 +77,38 @@ func _test_base_game_v1(runner):
 		]
 	})
 	runner.assert_true(MapGraph.city_build_cost(sample_map, sample_match, 0, "alpha") == 10, "First city build cost is 10")
+
+func _test_auction_pass_after_raise(runner):
+	var auction_match = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" },
+			{ player_name = "Carol", color = "green", control_mode = "local" }
+		]
+	})
+	var open_result = GameEngine.apply_action(auction_match, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	runner.assert_true(open_result.accepted and GameEngine.active_seat(auction_match) == 1, "Three-player auction advances from nominator to second seat")
+	var bob_raise = GameEngine.apply_action(auction_match, 1, NetworkProtocol.ACTION_PLACE_BID, { amount = 4 })
+	runner.assert_true(bob_raise.accepted and GameEngine.active_seat(auction_match) == 2, "Second seat raise advances auction to third seat")
+	var carol_raise = GameEngine.apply_action(auction_match, 2, NetworkProtocol.ACTION_PLACE_BID, { amount = 5 })
+	runner.assert_true(carol_raise.accepted and GameEngine.active_seat(auction_match) == 0, "Third seat raise loops back to first seat")
+	var alice_raise = GameEngine.apply_action(auction_match, 0, NetworkProtocol.ACTION_PLACE_BID, { amount = 6 })
+	runner.assert_true(alice_raise.accepted and GameEngine.active_seat(auction_match) == 1, "First seat re-raise gives second seat another turn")
+	var bob_pass = GameEngine.apply_action(auction_match, 1, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	runner.assert_true(bob_pass.accepted and bool(auction_match.auction.active) and GameEngine.active_seat(auction_match) == 2, "Second seat can pass after being outbid and turn moves to third seat")
+	var carol_pass = GameEngine.apply_action(auction_match, 2, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	runner.assert_true(carol_pass.accepted and not bool(auction_match.auction.active), "Third seat pass resolves auction once only high bidder remains")
+	runner.assert_true(auction_match.players[0].plants.has(3) and int(auction_match.players[0].elektro) == 44, "High bidder wins plant for raised bid amount")
+
+	var second_open = GameEngine.apply_action(auction_match, 1, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4 })
+	runner.assert_true(second_open.accepted and GameEngine.active_seat(auction_match) == 2, "Subsequent auction resets bidder cursor to seat after new nominator")
+	var carol_counter = GameEngine.apply_action(auction_match, 2, NetworkProtocol.ACTION_PLACE_BID, { amount = 5 })
+	runner.assert_true(carol_counter.accepted and GameEngine.active_seat(auction_match) == 1, "Counter-bid returns turn to nominator for raise or pass")
+	var bob_pass_after_raise = GameEngine.apply_action(auction_match, 1, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	runner.assert_true(bob_pass_after_raise.accepted and not bool(auction_match.auction.active) and auction_match.players[2].plants.has(4), "Nominator can pass after counter-bid to award plant to counter-bidder")
 
 func _test_frida_automa(runner):
 	var frida_match = GameEngine.create_match({
@@ -210,3 +246,188 @@ func _test_json_resume_normalization(runner):
 	}
 	ResourceMarket.ensure_plant_resources(legacy_player, "base_game")
 	runner.assert_true(legacy_player.plant_resources["4"] == ["coal", "coal", "coal", "coal"] and legacy_player.plant_resources["5"].size() == 3, "Legacy stored_resources migrates cleanly onto compatible owned plants")
+
+	var efficiency_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	efficiency_state.phase = 3
+	efficiency_state.turn_order = [0, 1]
+	efficiency_state.active_turn_position = 0
+	efficiency_state.players[0].plants = [4, 8, 15]
+	efficiency_state.players[0].elektro = 100
+	var coal_order = ResourceMarket.find_valid_plants_for_resource(efficiency_state.players[0], "base_game", "coal")
+	runner.assert_true(coal_order == [15, 8, 4], "Efficiency auto-fill orders coal plants from lowest cost-to-output ratio to highest (#15 -> #8 -> #4)")
+	var auto_fill_coal = GameEngine.apply_action(efficiency_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 6 })
+	runner.assert_true(auto_fill_coal.accepted, "Auto-filling 6 coal across mixed efficiency plants succeeds")
+	runner.assert_true(
+		efficiency_state.players[0].plant_resources.get("15", []).size() == 4
+		and efficiency_state.players[0].plant_resources.get("8", []).size() == 2
+		and efficiency_state.players[0].plant_resources.get("4", []).is_empty(),
+		"Auto-fill fills most efficient Plant #15 (4/4) first, then overflows 2 coal to Plant #8, leaving Plant #4 empty"
+	)
+
+	var hybrid_tie_state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	hybrid_tie_state.phase = 3
+	hybrid_tie_state.turn_order = [0, 1]
+	hybrid_tie_state.active_turn_position = 0
+	hybrid_tie_state.players[0].plants = [4, 10, 12]
+	hybrid_tie_state.players[0].elektro = 100
+	var tie_coal_order = ResourceMarket.find_valid_plants_for_resource(hybrid_tie_state.players[0], "base_game", "coal")
+	runner.assert_true(tie_coal_order == [12, 10, 4], "Efficiency auto-fill breaks equal ratio ties by higher plant number (#12 before #10, both before #4)")
+	GameEngine.apply_action(hybrid_tie_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 5 })
+	runner.assert_true(
+		hybrid_tie_state.players[0].plant_resources.get("12", []).size() == 4
+		and hybrid_tie_state.players[0].plant_resources.get("10", []).size() == 1
+		and hybrid_tie_state.players[0].plant_resources.get("4", []).is_empty(),
+		"Hybrid Plant #12 fills first on equal efficiency tie, then Plant #10 receives overflow"
+	)
+
+	var oil_efficiency_player = {
+		plants = [5, 9, 12],
+		plant_resources = { "5": [], "9": [], "12": [] },
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	}
+	var oil_order = ResourceMarket.find_valid_plants_for_resource(oil_efficiency_player, "base_game", "oil")
+	runner.assert_true(oil_order == [12, 9, 5], "Oil auto-fill prefers higher-output/higher-number Plant #12 over #9 on equal 1:1 ratio and both over #5")
+
+func _test_bureaucracy_zero_payout_and_resource_rearrangement(runner):
+	var state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	state.phase = 5
+	state.turn_order = [0, 1]
+	state.active_turn_position = 0
+	state.players[0].plants = [4, 8, 3]
+	state.players[0].built_cities = ["berlin", "hamburg", "munich"]
+	state.players[0].plant_resources = {
+		"4": ["coal", "coal"],
+		"8": ["coal", "coal"],
+		"3": ["oil"]
+	}
+	ResourceMarket.sync_stored_resources_from_plants(state.players[0])
+
+	var zero_preview = BureaucracyRules.preview_power_plants(state, 0, [])
+	runner.assert_true(int(zero_preview.capped_powered) == 0 and int(zero_preview.payout) == 10, "Zero-city bureaucracy payout preview returns 10 Elektro")
+
+	var move_valid = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_MOVE_RESOURCE, {
+		from_plant = 4,
+		to_plant = 8,
+		resource = "coal",
+		slot_index = 0
+	})
+	runner.assert_true(bool(move_valid.get("accepted", false)), "Moving coal from Plant #4 to compatible Plant #8 succeeds in Phase 5")
+	runner.assert_true(
+		state.players[0].plant_resources.get("4", []) == ["coal"]
+		and state.players[0].plant_resources.get("8", []) == ["coal", "coal", "coal"]
+		and int(state.players[0].stored_resources.get("coal", 0)) == 4
+		and GameEngine.active_seat(state) == 0,
+		"Moving coal updates per-plant storage counts, preserves total stored coal, and keeps player active in Phase 5"
+	)
+
+	var powered_after_move = BureaucracyRules.preview_power_plants(state, 0, [8])
+	runner.assert_true(int(powered_after_move.capped_powered) == 2 and int(powered_after_move.payout) == 33, "Moved coal enables Plant #8 to power 2 cities for 33 Elektro")
+
+	var move_incompatible = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_MOVE_RESOURCE, {
+		from_plant = 4,
+		to_plant = 3,
+		resource = "coal",
+		slot_index = 0
+	})
+	runner.assert_true(not bool(move_incompatible.get("accepted", false)), "Moving coal to incompatible oil Plant #3 is rejected")
+
+	state.players[0].plant_resources["8"] = ["coal", "coal", "coal", "coal", "coal", "coal"]
+	ResourceMarket.sync_stored_resources_from_plants(state.players[0])
+	var move_full = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_MOVE_RESOURCE, {
+		from_plant = 4,
+		to_plant = 8,
+		resource = "coal",
+		slot_index = 0
+	})
+	runner.assert_true(not bool(move_full.get("accepted", false)), "Moving coal to full Plant #8 (6/6) is rejected")
+
+	state.phase = 3
+	var move_wrong_phase = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_MOVE_RESOURCE, {
+		from_plant = 8,
+		to_plant = 4,
+		resource = "coal",
+		slot_index = 0
+	})
+	runner.assert_true(not bool(move_wrong_phase.get("accepted", false)), "Moving resources via ACTION_MOVE_RESOURCE outside Phase 5 is rejected")
+
+func _test_building_cart_multi_hop_and_auto_complete(runner):
+	var germany = VW.Database.get_map("germany")
+	var state = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		active_regions = ["region_1", "region_2", "region_3"],
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	state.phase = 4
+	state.step = 1
+	state.turn_order = [0, 1]
+	state.active_turn_position = 1
+	state.players[1].elektro = 50
+	state.players[1].built_cities = []
+
+	var two_hop_cost = MapGraph.next_staged_city_cost(germany, state, 1, [], ["flensburg"], "hamburg")
+	runner.assert_true(two_hop_cost == 22, "First-turn second city multi-hop cost flensburg->kiel->hamburg equals 12 connection + 10 slot = 22E")
+
+	var three_hop_cost = MapGraph.next_staged_city_cost(germany, state, 1, [], ["flensburg"], "bremen")
+	runner.assert_true(three_hop_cost == 33, "First-turn three-hop cost flensburg->kiel->hamburg->bremen equals 23 connection + 10 slot = 33E")
+
+	var two_city_cart = MapGraph.calculate_staged_cart(germany, state, 1, [], ["flensburg", "hamburg"])
+	runner.assert_true(
+		bool(two_city_cart.valid)
+		and int(two_city_cart.total_cost) == 32
+		and two_city_cart.items.size() == 2
+		and int(two_city_cart.items[1].connection_cost) == 12
+		and two_city_cart.items[1].connection_path == ["flensburg", "kiel", "hamburg"],
+		"First-turn multi-city cart calculates multi-hop connection path and total 32E"
+	)
+
+	var intermediate_cost = MapGraph.next_staged_city_cost(germany, state, 1, [], ["flensburg", "hamburg"], "kiel")
+	runner.assert_true(intermediate_cost == 10, "Adding intermediate city kiel between staged flensburg and hamburg costs only its 10E slot")
+
+	var optimized_cart = MapGraph.calculate_staged_cart(germany, state, 1, [], ["flensburg", "hamburg", "kiel"])
+	runner.assert_true(
+		bool(optimized_cart.valid)
+		and int(optimized_cart.total_cost) == 42
+		and optimized_cart.ordered_cities == ["flensburg", "kiel", "hamburg"],
+		"Multi-city cart optimizes build order across multi-hop path to 42E"
+	)
+
+	var build_result = GameEngine.apply_action(state, 1, NetworkProtocol.ACTION_BUILD_CITY, {
+		city_ids = ["flensburg", "hamburg", "kiel"],
+		end_phase = true
+	})
+	runner.assert_true(
+		bool(build_result.accepted)
+		and int(state.players[1].elektro) == 8
+		and state.players[1].built_cities.size() == 3
+		and GameEngine.active_seat(state) == 0,
+		"Purchasing multi-hop cart with end_phase=true deducts optimal 42E, builds all 3 cities, and advances Phase 4 turn to seat 0"
+	)

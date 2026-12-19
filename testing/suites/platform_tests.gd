@@ -1,9 +1,13 @@
 extends RefCounted
 
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
+
 func run(runner):
 	_test_multi_gamepad_input(runner)
 	_test_audio_music_cycling(runner)
 	_test_file_logging_and_clean_shutdown(runner)
+	_test_match_timestamps_persistence(runner)
 
 func _test_multi_gamepad_input(runner):
 	VW.Settings.load()
@@ -121,3 +125,51 @@ func _test_file_logging_and_clean_shutdown(runner):
 	VW.reset()
 	VW.Settings.load()
 	VW.Database.load_all()
+
+func _test_match_timestamps_persistence(runner):
+	var previous_active_game = VW.GameLibrary.active_game
+	var match_state = VW.GameLibrary.create_new_game({
+		title = "Timestamp Test Match",
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	var game_id = str(match_state.get("game_id", ""))
+	runner.assert_true(int(match_state.get("created_at", 0)) > 0, "Created match stores created_at timestamp")
+	runner.assert_true(int(match_state.get("last_action_at", 0)) >= int(match_state.get("created_at", 0)), "Created match initializes last_action_at timestamp")
+
+	var historical_timestamp = 1700000000
+	match_state["created_at"] = historical_timestamp
+	match_state["last_action_at"] = historical_timestamp
+	VW.GameLibrary.save_active_game(false)
+	runner.assert_true(int(match_state.get("last_action_at", 0)) == historical_timestamp, "Non-action save preserves last_action_at")
+
+	var seat_index = GameEngine.active_seat(match_state)
+	var first_plant = int(match_state.actual_market[0])
+	var action_result = GameEngine.submit_player_action(match_state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = first_plant }, false)
+	runner.assert_true(bool(action_result.get("accepted", false)), "Selecting plant for auction succeeds for timestamp test")
+	VW.GameLibrary.save_active_game(true)
+	var updated_last_action = int(match_state.get("last_action_at", 0))
+	runner.assert_true(int(match_state.get("created_at", 0)) == historical_timestamp, "Action commit preserves original created_at")
+	runner.assert_true(updated_last_action > historical_timestamp, "Action commit updates last_action_at")
+
+	VW.GameLibrary.active_game = null
+	var reloaded_game = VW.GameLibrary.resume_game(game_id)
+	runner.assert_true(reloaded_game != null, "Saved match reloads cleanly")
+	runner.assert_true(int(reloaded_game.get("created_at", 0)) == historical_timestamp, "Persisted created_at survives reload")
+	runner.assert_true(int(reloaded_game.get("last_action_at", 0)) == updated_last_action, "Persisted last_action_at survives reload")
+
+	var saved_list = VW.GameLibrary.list_saved_games()
+	var found_entry = null
+	for entry in saved_list:
+		if str(entry.get("game_id", "")) == game_id:
+			found_entry = entry
+			break
+	runner.assert_true(found_entry != null and int(found_entry.get("created_at", 0)) == historical_timestamp and int(found_entry.get("last_action_at", 0)) == updated_last_action, "list_saved_games exposes persisted created_at and last_action_at")
+
+	VW.GameLibrary.delete_saved_game(game_id)
+	VW.GameLibrary.active_game = previous_active_game

@@ -233,3 +233,75 @@ static func cycle_bureaucracy_market(state, engine = null):
 		draw_replacement(state, 0, engine)
 		state.erase("_cycling_empty_draw_pile")
 		state.erase("_cycling_market")
+
+static func compute_frida_surcharge(state):
+	if not state.has("frida_state"):
+		return 0
+	var phase_cards = state.frida_state.get("phase_cards", [])
+	if phase_cards.is_empty():
+		return 0
+	var card = phase_cards[0]
+	var auction = state.get("auction", {})
+	var bought_this_round = auction.get("bought_this_round", [])
+	var round_passed_seats = auction.get("round_passed_seats", [])
+	var maximum_ante = 0
+	for player in state.get("players", []):
+		if str(player.get("control_mode", "")) != "automa_frida":
+			continue
+		var seat_number = int(player.get("seat_index", -1))
+		var already_done = false
+		for bought_seat in bought_this_round:
+			if int(bought_seat) == seat_number:
+				already_done = true
+				break
+		if already_done:
+			continue
+		var already_passed = false
+		for passed_seat in round_passed_seats:
+			if int(passed_seat) == seat_number:
+				already_passed = true
+				break
+		if already_passed:
+			continue
+		var side = int(player.get("frida_side", 0))
+		var choice = int(card.get("market1" if side == 0 else "market2", -1))
+		if choice <= 0:
+			continue
+		var ante = int(card.get("ante1" if side == 0 else "ante2", 0))
+		maximum_ante = max(maximum_ante, ante)
+	return maximum_ante
+
+static func minimum_plant_cost(state, plant_number):
+	var numeric_plant = int(plant_number)
+	if numeric_plant <= 0:
+		return 0
+	if int(state.get("phase", 0)) != 2:
+		return numeric_plant
+	var in_actual_market = false
+	for market_plant in state.get("actual_market", []):
+		if int(market_plant) == numeric_plant:
+			in_actual_market = true
+			break
+	if not in_actual_market:
+		return numeric_plant
+	var auction = state.get("auction", {})
+	if bool(auction.get("active", false)):
+		if int(auction.get("plant_number", 0)) == numeric_plant:
+			return max(numeric_plant, int(auction.get("current_bid", numeric_plant)))
+		return numeric_plant
+	var surcharge = compute_frida_surcharge(state) if state.has("frida_state") else int(state.get("frida_surcharge", 0))
+	return numeric_plant + max(0, surcharge)
+
+static func compute_market_minimum_costs(state):
+	var minimum_costs = {}
+	for market_plant in state.get("actual_market", []):
+		var numeric_plant = int(market_plant)
+		if numeric_plant > 0:
+			minimum_costs[str(numeric_plant)] = minimum_plant_cost(state, numeric_plant)
+	return minimum_costs
+
+static func sync_market_minimum_costs(state):
+	if state.has("frida_state"):
+		state["frida_surcharge"] = compute_frida_surcharge(state)
+	state["market_min_costs"] = compute_market_minimum_costs(state)
+	return state["market_min_costs"]

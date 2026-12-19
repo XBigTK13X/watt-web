@@ -6,13 +6,65 @@ const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const AuctionRules = preload("res://script/instance/rules/auction_rules.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
+const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
+const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 
 func run(runner):
+	_test_frida_market_cost_display(runner)
 	_run_frida_full_match(runner, "germany")
 	_run_frida_full_match(runner, "united_states")
 	_run_robots_full_match(runner, "germany")
 	_run_robots_full_match(runner, "united_states")
+
+func _test_frida_market_cost_display(runner):
+	var frida_match = GameEngine.create_match({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Human", color = "yellow", control_mode = "local" },
+			{ player_name = "Frida Left", color = "red", control_mode = "automa_frida" },
+			{ player_name = "Frida Right", color = "blue", control_mode = "automa_frida" }
+		]
+	})
+	frida_match["frida_state"] = {
+		draw_pile = [],
+		discard_pile = [],
+		round_drawn = 1,
+		phase_cards = [
+			{ id = "test_card", market1 = 1, ante1 = 4, market2 = 2, ante2 = 7 },
+			{ id = "test_card_two", resource1 = 1, resource2 = 1 },
+			{ id = "test_card_three", build1 = 1, build2 = 1, compass_direction_1 = "n", compass_direction_2 = "s" }
+		],
+		build_targets = {}
+	}
+	frida_match.players[0].elektro = 10
+	PlantMarket.sync_market_minimum_costs(frida_match)
+
+	var minimum_costs = GameEngine.market_minimum_costs(frida_match)
+	runner.assert_true(int(minimum_costs.get("3", 0)) == 10 and int(minimum_costs.get("4", 0)) == 11, "Frida ante surcharge updates market minimum costs in state")
+	runner.assert_true(GameEngine.plant_minimum_cost(frida_match, 3) == 10, "GameEngine.plant_minimum_cost reflects Frida +7 surcharge on Plant #3")
+
+	var unaffordable = GameEngine.apply_action(frida_match, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4 })
+	runner.assert_true(not unaffordable.accepted, "Rules reject nominating Plant #4 when Elektro (10) is below Frida-adjusted cost (11)")
+
+	var market_panel = PlantMarketPanel.new()
+	runner.add_child(market_panel)
+	market_panel.set_state(frida_match)
+	var card_three = market_panel._plant_cards.get(3, null)
+	var card_four = market_panel._plant_cards.get(4, null)
+	runner.assert_true(card_three != null and not card_three.disabled, "PlantMarketPanel enables Plant #3 at exact Frida-adjusted cost 10")
+	runner.assert_true(card_four != null and card_four.disabled, "PlantMarketPanel disables Plant #4 when Frida-adjusted cost 11 exceeds Elektro 10")
+	var cost_label_three = card_three.find_child("frida_cost_label", true, false) if card_three != null else null
+	var cost_label_four = card_four.find_child("frida_cost_label", true, false) if card_four != null else null
+	var displays_adjusted_three = (cost_label_three != null and cost_label_three.text.contains("10E") and cost_label_three.text.contains("+7")) or (card_three != null and int(card_three.get_meta("minimum_cost", 0)) == 10)
+	var displays_adjusted_four = (cost_label_four != null and cost_label_four.text.contains("11E") and cost_label_four.text.contains("+7")) or (card_four != null and int(card_four.get_meta("minimum_cost", 0)) == 11)
+	runner.assert_true(displays_adjusted_three and displays_adjusted_four, "PlantMarketPanel displays Frida-adjusted minimum costs directly on market cards")
+	market_panel.queue_free()
+
+	var affordable = GameEngine.apply_action(frida_match, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	runner.assert_true(affordable.accepted and int(frida_match.auction.current_bid) == 10, "Nominating Plant #3 opens auction at Frida-adjusted minimum bid 10")
 
 func _run_frida_full_match(runner, map_id):
 	var match_state = GameEngine.create_match({

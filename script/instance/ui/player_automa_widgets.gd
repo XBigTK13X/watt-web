@@ -31,21 +31,23 @@ static func _populate_frida_cards(container, game_state, player):
 
 	var header = Label.new()
 	header.text = "Frida Cards (Side: " + side_label + " | Deck: " + str(draw_count) + ", Discard: " + str(discard_count) + ")"
-	header.add_theme_font_size_override("font_size", 18)
+	header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	header.add_theme_font_size_override("font_size", 16)
 	header.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
 	container.add_child(header)
 
 	if phase_cards.is_empty():
 		var pending_label = Label.new()
 		pending_label.text = "Awaiting round card draw"
-		pending_label.add_theme_font_size_override("font_size", 15)
+		pending_label.add_theme_font_size_override("font_size", 14)
 		pending_label.add_theme_color_override("font_color", Color(0.75, 0.71, 0.62))
 		container.add_child(pending_label)
 		return
 
 	var cards_row = HFlowContainer.new()
-	cards_row.add_theme_constant_override("h_separation", 18)
-	cards_row.add_theme_constant_override("v_separation", 12)
+	cards_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_row.add_theme_constant_override("h_separation", 12)
+	cards_row.add_theme_constant_override("v_separation", 8)
 	container.add_child(cards_row)
 
 	var phase_titles = ["Plant", "Resource", "Build"]
@@ -55,17 +57,17 @@ static func _populate_frida_cards(container, game_state, player):
 		var card_texture = VW.Assets.get_frida_card_texture(card_id, side_index)
 		if card_texture != null:
 			var card_wrapper = VBoxContainer.new()
-			card_wrapper.add_theme_constant_override("separation", 6)
+			card_wrapper.add_theme_constant_override("separation", 3)
 			var phase_tag = Label.new()
 			phase_tag.text = phase_titles[card_index]
 			phase_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			phase_tag.add_theme_font_size_override("font_size", 14)
+			phase_tag.add_theme_font_size_override("font_size", 13)
 			phase_tag.add_theme_color_override("font_color", Color(0.94, 0.80, 0.43))
 			card_wrapper.add_child(phase_tag)
 
 			var card_rect = TextureRect.new()
 			card_rect.texture = card_texture
-			card_rect.custom_minimum_size = Vector2(160, 234)
+			card_rect.custom_minimum_size = Vector2(126, 184)
 			card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			card_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
@@ -128,10 +130,11 @@ static func _format_robot_token(token_value):
 			break
 	return raw.replace("_", " ").capitalize()
 
-static func show_end_game_modal(parent_node, game_state):
+static func show_end_game_modal(parent_node, game_state, on_hide_callback = Callable()):
 	var viewport = parent_node.get_viewport()
 	var previous_focus = viewport.gui_get_focus_owner() if viewport != null else null
 	var overlay = ColorRect.new()
+	overlay.name = "EndGameStandingsModal"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.02, 0.03, 0.05, 0.80)
 	parent_node.add_child(overlay)
@@ -167,13 +170,33 @@ static func show_end_game_modal(parent_node, game_state):
 		line.text = "#" + str(rank_index + 1) + " " + str(entry.player_name) + " | Powered: " + str(entry.powered_cities) + " | Elektro: " + str(entry.elektro) + " | Built: " + str(entry.built_cities)
 		layout.add_child(line)
 
+	var buttons_row = HBoxContainer.new()
+	buttons_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons_row.add_theme_constant_override("separation", 12)
+	layout.add_child(buttons_row)
+
+	var hide_button = VW.Chrome.styled_button("Inspect Board")
+	hide_button.name = "HideStandingsButton"
+	hide_button.pressed.connect(func():
+		if on_hide_callback.is_valid():
+			on_hide_callback.call()
+		else:
+			overlay.visible = false
+			VW.Chrome.pop_focus_scope(overlay)
+	)
+	buttons_row.add_child(hide_button)
+
 	var menu_button = VW.Chrome.styled_button("Return to Main Menu")
+	menu_button.name = "ReturnToMainMenuButton"
 	menu_button.pressed.connect(func():
 		VW.GameLibrary.suspend_active_game()
 		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 	)
-	layout.add_child(menu_button)
+	buttons_row.add_child(menu_button)
+	overlay.set_meta("hide_button", hide_button)
+	overlay.set_meta("menu_button", menu_button)
 	menu_button.call_deferred("grab_focus")
+	return overlay
 
 static func _allocate_resources_to_plants(player, deck_id):
 	var allocations = {}

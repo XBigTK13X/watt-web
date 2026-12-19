@@ -32,21 +32,33 @@ func list_saved_games():
 					games.append(parsed)
 		entry = directory.get_next()
 	directory.list_dir_end()
-	games.sort_custom(func(first, second): return int(first.get("updated_at", 0)) > int(second.get("updated_at", 0)))
+	games.sort_custom(func(first, second):
+		var first_time = max(int(first.get("last_action_at", 0)), int(first.get("updated_at", 0)))
+		var second_time = max(int(second.get("last_action_at", 0)), int(second.get("updated_at", 0)))
+		return first_time > second_time
+	)
 	return games
 
 func create_new_game(config):
 	active_game = GameEngine.create_match(config)
-	save_active_game()
+	var current_timestamp = int(Time.get_unix_time_from_system())
+	if int(active_game.get("created_at", 0)) <= 0:
+		active_game["created_at"] = current_timestamp
+	if int(active_game.get("last_action_at", 0)) <= 0:
+		active_game["last_action_at"] = int(active_game["created_at"])
+	save_active_game(false)
 	return active_game
 
-func save_active_game():
+func save_active_game(action_committed = false):
 	if active_game == null:
 		return false
 	_ensure_directory()
 	UndoManager.ensure_undo_stack(active_game)
 	UndoManager.sanitize_for_persistence(active_game)
-	active_game["updated_at"] = int(Time.get_unix_time_from_system())
+	var current_timestamp = int(Time.get_unix_time_from_system())
+	active_game["updated_at"] = current_timestamp
+	if action_committed:
+		active_game["last_action_at"] = current_timestamp
 	var file = FileAccess.open(_game_path(active_game.game_id), FileAccess.WRITE)
 	if file == null:
 		return false

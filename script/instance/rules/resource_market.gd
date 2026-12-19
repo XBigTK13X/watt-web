@@ -178,6 +178,34 @@ static func can_store_resource_on_plant(player, deck_id, plant_number, resource_
 	var tokens = plant_resources.get(str(target_number), [])
 	return tokens.size() + int(add_amount) <= plant_storage_capacity(plant)
 
+static func _compare_plant_efficiency(first_plant, second_plant):
+	var first_cities = int(first_plant.cities_powered)
+	var second_cities = int(second_plant.cities_powered)
+	var first_cost = int(first_plant.fuel_cost)
+	var second_cost = int(second_plant.fuel_cost)
+	if first_cities > 0 and second_cities > 0:
+		var first_cross = first_cost * second_cities
+		var second_cross = second_cost * first_cities
+		if first_cross != second_cross:
+			return first_cross < second_cross
+	elif first_cities != second_cities:
+		return first_cities > second_cities
+	if first_cities != second_cities:
+		return first_cities > second_cities
+	return int(first_plant.number) > int(second_plant.number)
+
+static func sort_plants_by_efficiency(plant_numbers, deck_id):
+	var definitions = []
+	for plant_number in plant_numbers:
+		var plant_definition = VW.Database.get_plant(deck_id, int(plant_number))
+		if plant_definition != null:
+			definitions.append(plant_definition)
+	definitions.sort_custom(_compare_plant_efficiency)
+	var sorted_numbers = []
+	for plant_definition in definitions:
+		sorted_numbers.append(int(plant_definition.number))
+	return sorted_numbers
+
 static func find_valid_plants_for_resource(player, deck_id, resource_type):
 	ensure_plant_resources(player, deck_id)
 	var valid_plants = []
@@ -185,7 +213,7 @@ static func find_valid_plants_for_resource(player, deck_id, resource_type):
 		var plant_number = int(owned_number)
 		if can_store_resource_on_plant(player, deck_id, plant_number, resource_type, 1):
 			valid_plants.append(plant_number)
-	return valid_plants
+	return sort_plants_by_efficiency(valid_plants, deck_id)
 
 static func add_resource_to_plant(player, deck_id, plant_number, resource_type):
 	var plant_resources = ensure_plant_resources(player, deck_id)

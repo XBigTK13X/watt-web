@@ -13,6 +13,8 @@ func run(runner):
 	await _test_host_board_panels_spatial(runner)
 	await _test_subwindow_focus_overlay(runner)
 	await _test_plant_market_tab_down_focuses_leftmost(runner)
+	await _test_left_stick_deadzone_and_repeat_throttling(runner)
+	await _test_restore_focus_skips_queued_deletion_controls(runner)
 
 func _wait_frames(root_node, frame_count = 2):
 	for _frame_index in range(frame_count):
@@ -509,4 +511,101 @@ func _test_plant_market_tab_down_focuses_leftmost(runner):
 	VW.GameLibrary.suspend_active_game()
 	if saved_id != "":
 		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _push_left_stick_motion(root_node, axis_id, axis_value):
+	var motion_event = InputEventJoypadMotion.new()
+	motion_event.axis = axis_id
+	motion_event.axis_value = axis_value
+	root_node.get_viewport().push_input(motion_event)
+
+func _test_left_stick_deadzone_and_repeat_throttling(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var focus_manager = VW.Chrome.get_focus_manager()
+	focus_manager.reset_left_stick_state()
+
+	var scroll = ScrollContainer.new()
+	scroll.position = Vector2(40, 40)
+	scroll.size = Vector2(260, 260)
+	VW.Chrome.configure_scroll_container(scroll, false, true)
+	runner.get_tree().root.add_child(scroll)
+
+	var list_box = VBoxContainer.new()
+	list_box.add_theme_constant_override("separation", 6)
+	scroll.add_child(list_box)
+
+	var buttons = []
+	for item_index in range(6):
+		var button = Button.new()
+		button.text = "City " + str(item_index)
+		button.custom_minimum_size = Vector2(220, 36)
+		button.focus_mode = Control.FOCUS_ALL
+		list_box.add_child(button)
+		buttons.append(button)
+
+	VW.Chrome.push_focus_scope(scroll)
+	await _wait_frames(runner, 2)
+	buttons[0].grab_focus()
+	await _wait_frames(runner, 1)
+
+	_push_left_stick_motion(runner, JOY_AXIS_LEFT_Y, 0.25)
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[0], "Left stick motion inside deadzone does not move focus")
+
+	_push_left_stick_motion(runner, JOY_AXIS_LEFT_Y, 0.85)
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[1], "Left stick crossing deadzone moves focus one step immediately")
+
+	for jitter_value in [0.84, 0.86, 0.82, 0.88, 0.85]:
+		_push_left_stick_motion(runner, JOY_AXIS_LEFT_Y, jitter_value)
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[1], "Rapid left-stick jitter events do not fling focus before initial repeat delay")
+
+	focus_manager._tick_left_stick_repeat(0.10)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[1], "Focus stays throttled during initial repeat delay")
+
+	focus_manager._tick_left_stick_repeat(0.22)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[2], "Focus advances one step after initial repeat delay elapses")
+
+	focus_manager._tick_left_stick_repeat(0.05)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[2], "Focus stays throttled during repeat interval")
+
+	focus_manager._tick_left_stick_repeat(0.10)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[3], "Focus advances one step after repeat interval elapses")
+
+	_push_left_stick_motion(runner, JOY_AXIS_LEFT_Y, 0.0)
+	await _wait_frames(runner, 1)
+	focus_manager._tick_left_stick_repeat(0.50)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == buttons[3], "Releasing left stick stops repeat movement")
+
+	focus_manager.reset_left_stick_state()
+	VW.Chrome.pop_focus_scope(scroll)
+	scroll.queue_free()
+	await _wait_frames(runner, 2)
+
+func _test_restore_focus_skips_queued_deletion_controls(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var focus_manager = VW.Chrome.get_focus_manager()
+	var container = Control.new()
+	container.size = Vector2(500, 300)
+	runner.get_tree().root.add_child(container)
+
+	var dying_button = _make_positioned_button("Dying", Vector2(20, 20))
+	var survivor_button = _make_positioned_button("Survivor", Vector2(160, 20))
+	container.add_child(dying_button)
+	container.add_child(survivor_button)
+	VW.Chrome.push_focus_scope(container)
+	await _wait_frames(runner, 2)
+
+	dying_button.grab_focus()
+	await _wait_frames(runner, 1)
+	dying_button.queue_free()
+	runner.assert_true(not focus_manager.is_control_focusable(dying_button), "FocusManager treats queue_free controls as non-focusable immediately")
+	var restored = focus_manager.restore_focus_in_container(container)
+	runner.assert_true(restored == survivor_button and runner.get_viewport().gui_get_focus_owner() == survivor_button, "restore_focus_in_container moves focus to surviving control instead of dying control")
+	await _wait_frames(runner, 2)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == survivor_button, "Restored focus remains valid after queued deletion completes")
+
+	VW.Chrome.pop_focus_scope(container)
+	container.queue_free()
 	await _wait_frames(runner, 2)

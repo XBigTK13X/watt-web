@@ -73,6 +73,7 @@ static func _draw_frida_round_cards(state):
 			frida_state.phase_cards[0] = replacement
 			guard += 1
 	frida_state.round_drawn = current_round
+	PlantMarket.sync_market_minimum_costs(state)
 	return frida_state.phase_cards
 
 static func _frida_side_for_seat(state, seat_index):
@@ -143,6 +144,16 @@ static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_
 		stack_note += "; discarded bottom Plant #" + str(discarded_plant) + " (3-plant limit)"
 	state.actual_market.erase(plant_number)
 	state.auction.bought_this_round.append(seat_index)
+	var round_purchases = state.auction.get("round_purchases", [])
+	round_purchases.append({
+		seat_index = int(seat_index),
+		player_name = str(player.get("player_name", "Frida")),
+		player_color = str(player.get("color", "")),
+		plant_number = int(plant_number),
+		cost = 0,
+		is_frida = true
+	})
+	state.auction["round_purchases"] = round_purchases
 	state.auction.any_plant_sold_this_round = true
 	state.auction["last_winner_seat"] = seat_index
 	var detail_text = (reason_prefix + "; " if reason_prefix != "" else "") + stack_note + "; stack: " + str(player.plants)
@@ -151,6 +162,7 @@ static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_
 	})
 	PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state), load("res://script/instance/rules/game_engine.gd"))
 	GameEngine._advance_phase_two_turn(state)
+	PlantMarket.sync_market_minimum_costs(state)
 
 static func _act_frida(state, seat_index):
 	var phase_cards = _draw_frida_round_cards(state)
@@ -179,6 +191,7 @@ static func _act_frida(state, seat_index):
 				"frida_pass"
 			)
 			GameEngine._advance_phase_two_turn(state)
+			PlantMarket.sync_market_minimum_costs(state)
 			return true
 		var market_choice = int(auction_card.get("market1" if side == 0 else "market2", -1))
 		var ante = int(auction_card.get("ante1" if side == 0 else "ante2", 0))
@@ -208,6 +221,7 @@ static func _act_frida(state, seat_index):
 			"frida_pass"
 		)
 		GameEngine._advance_phase_two_turn(state)
+		PlantMarket.sync_market_minimum_costs(state)
 		return true
 
 	if phase == 3:
@@ -457,6 +471,7 @@ static func _act_robots(state, seat_index):
 		var skip_reason = "power capacity " + str(power_cap) + " >= cities+2 (" + str(city_threshold) + ")" if power_cap >= city_threshold else "no affordable/upgrade candidates in " + str(state.actual_market)
 		GameEngine.record_history(state, seat_index, "Passed Phase 2", "Slot 2 [" + auction_label + "]: " + skip_reason, "robot_pass")
 		GameEngine._advance_phase_two_turn(state)
+		PlantMarket.sync_market_minimum_costs(state)
 		return true
 
 	if phase == 3:

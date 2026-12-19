@@ -152,9 +152,13 @@ func _normalize_slots(capacity, options):
 					entry["checked"] = false
 				if not entry.has("interactive"):
 					entry["interactive"] = false
+				if not entry.has("selected"):
+					entry["selected"] = false
+				if not entry.has("move_target"):
+					entry["move_target"] = false
 				normalized.append(entry)
 			else:
-				normalized.append({ resource = "", checked = false, interactive = false })
+				normalized.append({ resource = "", checked = false, interactive = false, selected = false, move_target = false })
 		return normalized
 
 	var stored_tokens = options.get("stored_tokens", [])
@@ -165,7 +169,9 @@ func _normalize_slots(capacity, options):
 		normalized.append({
 			resource = resource_name,
 			checked = false,
-			interactive = false
+			interactive = false,
+			selected = false,
+			move_target = false
 		})
 	return normalized
 
@@ -173,12 +179,24 @@ func _build_pip_control(slot_index, slot_data, pip_size):
 	var resource_name = str(slot_data.get("resource", ""))
 	var is_checked = bool(slot_data.get("checked", false))
 	var is_interactive = bool(slot_data.get("interactive", false))
+	var is_selected = bool(slot_data.get("selected", false))
+	var is_move_target = bool(slot_data.get("move_target", false))
 	var is_empty = resource_name == ""
 
 	var fill_color = Color(0.08, 0.10, 0.14, 0.92) if is_empty else Color(0.16, 0.21, 0.29, 0.98)
 	var border_color = Color(0.32, 0.37, 0.46, 0.72) if is_empty else VW.Assets.get_resource_color(resource_name)
-	if is_checked:
+	var border_width = 1
+	if is_selected:
+		fill_color = Color(0.34, 0.28, 0.12, 0.98)
+		border_color = Color(0.98, 0.80, 0.24, 1.0)
+		border_width = 3
+	elif is_move_target:
+		fill_color = Color(0.10, 0.22, 0.28, 0.96)
+		border_color = Color(0.38, 0.88, 0.98, 1.0)
+		border_width = 2
+	elif is_checked:
 		border_color = Color(0.24, 0.86, 0.44, 1.0)
+		border_width = 2
 
 	var content_holder = CenterContainer.new()
 	content_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -201,8 +219,9 @@ func _build_pip_control(slot_index, slot_data, pip_size):
 		button.name = "PipButton_" + str(slot_index)
 		button.custom_minimum_size = pip_size
 		button.focus_mode = Control.FOCUS_ALL
-		var normal_style = _make_pip_style(fill_color, border_color, 2 if is_checked else 1)
-		var hover_style = _make_pip_style(fill_color.lightened(0.14), Color(0.45, 0.95, 0.58, 1.0) if is_checked else Color(0.85, 0.92, 1.0, 1.0), 2)
+		var normal_style = _make_pip_style(fill_color, border_color, border_width)
+		var hover_border = Color(0.98, 0.86, 0.36, 1.0) if is_selected else (Color(0.55, 0.94, 1.0, 1.0) if is_move_target else (Color(0.45, 0.95, 0.58, 1.0) if is_checked else Color(0.85, 0.92, 1.0, 1.0)))
+		var hover_style = _make_pip_style(fill_color.lightened(0.14), hover_border, max(2, border_width))
 		button.add_theme_stylebox_override("normal", normal_style)
 		button.add_theme_stylebox_override("hover", hover_style)
 		button.add_theme_stylebox_override("pressed", hover_style)
@@ -222,7 +241,7 @@ func _build_pip_control(slot_index, slot_data, pip_size):
 		panel.custom_minimum_size = pip_size
 		panel.focus_mode = Control.FOCUS_NONE
 		panel.mouse_filter = Control.MOUSE_FILTER_PASS
-		panel.add_theme_stylebox_override("panel", _make_pip_style(fill_color, border_color, 2 if is_checked else 1))
+		panel.add_theme_stylebox_override("panel", _make_pip_style(fill_color, border_color, border_width))
 		panel.add_child(content_holder)
 		pip_container = panel
 
@@ -243,11 +262,16 @@ func _make_pip_style(fill_color, border_color, border_width):
 	return style
 
 func _make_card_style(fill_color, border_color, border_width):
+	if VW != null and VW.Chrome != null:
+		return VW.Chrome.make_plant_card_style(fill_color, border_color, border_width, 4)
 	var style = StyleBoxFlat.new()
 	style.bg_color = fill_color
 	style.border_color = border_color
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(8)
+	style.corner_radius_top_left = 10
+	style.corner_radius_top_right = 10
+	style.corner_radius_bottom_left = 10
+	style.corner_radius_bottom_right = 10
 	style.set_content_margin_all(4)
 	return style
 

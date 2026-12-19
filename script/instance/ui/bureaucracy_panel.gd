@@ -6,6 +6,7 @@ const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 
 signal power_plants_requested(payload)
+signal move_resource_requested(payload)
 signal pass_requested
 
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
@@ -39,6 +40,7 @@ var _pass_button = null
 var _current_game_state = null
 var _selected_plants = []
 var _selected_pip_indices = {}
+var _pending_move_source = null
 var _last_phase = -1
 var _last_active_seat = -1
 var _plant_buttons = {}
@@ -328,6 +330,7 @@ func set_state(game_state):
 	if phase != _last_phase or active_seat != _last_active_seat:
 		_selected_plants.clear()
 		_selected_pip_indices.clear()
+		_pending_move_source = null
 		_last_phase = phase
 		_last_active_seat = active_seat
 	_rebuild_view()
@@ -358,6 +361,7 @@ func _rebuild_view():
 	var active_player_copy = active_player.duplicate(true) if active_player != null else null
 	if active_player_copy != null:
 		ResourceMarket.ensure_plant_resources(active_player_copy, deck_id)
+	_validate_pending_move_source(active_player_copy, deck_id, interactive)
 	var fuel_allocations = _build_fuel_allocations(active_player_copy, deck_id)
 	var preview = BureaucracyRules.preview_power_plants(_current_game_state, active_seat, _selected_plants, fuel_allocations)
 	_selected_plants = preview.fired_plants.duplicate()
@@ -428,6 +432,25 @@ static func populate_resource_tokens(target_container, stored_resources, used_re
 					var overlay = RedCrossOverlay.new()
 					token_holder.add_child(overlay)
 
+func _validate_pending_move_source(active_player, deck_id, interactive):
+	if _pending_move_source == null:
+		return
+	if not interactive or active_player == null:
+		_pending_move_source = null
+		return
+	var source_plant = int(_pending_move_source.get("plant_number", 0))
+	var source_slot = int(_pending_move_source.get("slot_index", -1))
+	var source_resource = str(_pending_move_source.get("resource", ""))
+	if not active_player.get("plants", []).has(source_plant):
+		_pending_move_source = null
+		return
+	var tokens = active_player.get("plant_resources", {}).get(str(source_plant), [])
+	if source_slot < 0 or source_slot >= tokens.size() or str(tokens[source_slot]) != source_resource:
+		_pending_move_source = null
+		return
+	if BureaucracyRules.find_move_targets_for_resource(active_player, deck_id, source_plant, source_resource).is_empty():
+		_pending_move_source = null
+
 func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 	for child in _plants_grid.get_children():
 		_plants_grid.remove_child(child)
@@ -445,6 +468,11 @@ func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 		return
 	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
 	var plant_resources = active_player.get("plant_resources", {})
+	var move_mode = interactive and _pending_move_source != null
+	var move_source_plant = int(_pending_move_source.get("plant_number", 0)) if move_mode else 0
+	var move_source_slot = int(_pending_move_source.get("slot_index", -1)) if move_mode else -1
+	var move_resource = str(_pending_move_source.get("resource", "")) if move_mode else ""
+	var valid_move_targets = BureaucracyRules.find_move_targets_for_resource(active_player, deck_id, move_source_plant, move_resource) if move_mode else []
 	for plant_number in owned_plants:
 		var numeric_plant = int(plant_number)
 		var plant_definition = VW.Database.get_plant(deck_id, numeric_plant)
@@ -454,22 +482,62 @@ func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 		var tokens = plant_resources.get(plant_key, [])
 		var is_selected = _selected_plants.has(numeric_plant)
 		var has_fuel = BureaucracyRules.can_power_plant_with_tokens(plant_definition, tokens)
-		var clickable = interactive and (is_selected or has_fuel)
+		var is_move_source = move_mode and numeric_plant == move_source_plant
+		var is_move_target = move_mode and valid_move_targets.has(numeric_plant)
+		var clickable = false
+		if move_mode:
+			clickable = is_move_target or is_move_source
+		else:
+			clickable = interactive and (is_selected or has_fuel)
 		var checked_indices = _selected_pip_indices.get(numeric_plant, plant_consumed_indices.get(plant_key, []))
-		var allow_pip_pick = interactive and is_selected and _has_hybrid_choices(plant_definition, tokens)
+		var allow_hybrid_pick = interactive and not move_mode and is_selected and _has_hybrid_choices(plant_definition, tokens)
 		var capacity = ResourceMarket.plant_storage_capacity(plant_definition)
 		var slots = []
+		var any_interactive_pip = false
 		for slot_index in range(capacity):
 			var resource_name = str(tokens[slot_index]) if slot_index < tokens.size() else ""
 			var is_checked = is_selected and checked_indices.has(slot_index)
+			var is_slot_selected = is_move_source and slot_index == move_source_slot
+			var is_slot_move_target = is_move_target and resource_name == ""
+			var can_pick_for_move = interactive and resource_name != "" and not BureaucracyRules.find_move_targets_for_resource(active_player, deck_id, numeric_plant, resource_name).is_empty()
+			var slot_interactive = false
+			if move_mode:
+				slot_interactive = is_slot_selected or is_slot_move_target or can_pick_for_move
+			elif allow_hybrid_pick:
+				slot_interactive = resource_name != ""
+			else:
+				slot_interactive = can_pick_for_move
+			if slot_interactive:
+				any_interactive_pip = true
 			slots.append({
 				resource = resource_name,
 				checked = is_checked,
-				interactive = allow_pip_pick and resource_name != ""
+				interactive = slot_interactive,
+				selected = is_slot_selected,
+				move_target = is_slot_move_target
 			})
 		var footer_text = "Powers " + str(plant_definition.cities_powered)
 		var footer_color = Color(0.86, 0.90, 0.96)
-		if is_selected:
+		var card_highlighted = false
+		var highlight_color = Color(0.95, 0.78, 0.25, 1.0)
+		if move_mode:
+			if is_move_target:
+				footer_text = "Move " + move_resource.capitalize() + " Here"
+				footer_color = Color(0.38, 0.88, 0.98)
+				card_highlighted = true
+				highlight_color = Color(0.38, 0.88, 0.98, 1.0)
+			elif is_move_source:
+				footer_text = "Moving " + move_resource.capitalize()
+				footer_color = Color(0.98, 0.80, 0.24)
+				card_highlighted = true
+				highlight_color = Color(0.98, 0.80, 0.24, 1.0)
+			elif ResourceMarket.plant_accepts_resource(plant_definition, move_resource):
+				footer_text = "Full"
+				footer_color = Color(0.75, 0.50, 0.50)
+			else:
+				footer_text = "Incompatible"
+				footer_color = Color(0.65, 0.50, 0.50)
+		elif is_selected:
 			footer_text = "SELECTED"
 			footer_color = Color(0.35, 0.96, 0.50)
 		elif not has_fuel:
@@ -483,13 +551,15 @@ func _rebuild_plants(active_player, plant_consumed_indices, interactive):
 			card_interactive = true,
 			card_disabled = not clickable,
 			card_selected = is_selected,
+			card_highlighted = card_highlighted,
+			highlight_color = highlight_color,
 			footer_text = footer_text,
 			footer_color = footer_color
 		})
 		if clickable:
 			owned_card.card_activated.connect(_on_plant_toggled)
-		if allow_pip_pick:
-			owned_card.pip_activated.connect(_on_hybrid_pip_activated)
+		if any_interactive_pip:
+			owned_card.pip_activated.connect(_on_pip_activated)
 		_plant_cards[numeric_plant] = owned_card
 		_plant_buttons[numeric_plant] = owned_card.get_card_button()
 		_plants_grid.add_child(owned_card)
@@ -587,27 +657,112 @@ func _update_cart_bar(preview, interactive):
 		plant_tags.append("#" + str(plant_number))
 	var plants_text = (", ".join(plant_tags)) if not plant_tags.is_empty() else "none"
 	var payout_text = "Final Round (0 elektro)" if end_game else ("+" + str(payout) + " elektro")
-	_cart_summary_label.text = "Powering " + str(capped) + " / " + str(built) + " cities (" + plants_text + ") | Payout: " + payout_text
+	var move_prefix = ""
+	if _pending_move_source != null:
+		move_prefix = "Moving " + str(_pending_move_source.get("resource", "")).capitalize() + " from #" + str(int(_pending_move_source.get("plant_number", 0))) + " | "
+	_cart_summary_label.text = move_prefix + "Powering " + str(capped) + " / " + str(built) + " cities (" + plants_text + ") | Payout: " + payout_text
 
-	_clear_button.disabled = not interactive or fired.is_empty()
+	_clear_button.disabled = not interactive or (fired.is_empty() and _pending_move_source == null)
 	_clear_button.focus_mode = Control.FOCUS_NONE if _clear_button.disabled else Control.FOCUS_ALL
 	_power_button.disabled = not interactive or fired.is_empty()
 	_power_button.focus_mode = Control.FOCUS_NONE if _power_button.disabled else Control.FOCUS_ALL
 	_pass_button.disabled = not interactive
 	_pass_button.focus_mode = Control.FOCUS_NONE if _pass_button.disabled else Control.FOCUS_ALL
 
-func _on_plant_toggled(plant_number):
-	if _selected_plants.has(plant_number):
-		_selected_plants.erase(plant_number)
-		_selected_pip_indices.erase(int(plant_number))
-	else:
-		_selected_plants.append(plant_number)
+func _emit_resource_move(target_plant_number):
+	if _pending_move_source == null:
+		return
+	var payload = {
+		from_plant = int(_pending_move_source.get("plant_number", 0)),
+		to_plant = int(target_plant_number),
+		resource = str(_pending_move_source.get("resource", "")),
+		slot_index = int(_pending_move_source.get("slot_index", -1))
+	}
+	_pending_move_source = null
 	_rebuild_view()
-	var rebuilt_button = _plant_buttons.get(int(plant_number), null)
+	move_resource_requested.emit(payload)
+
+func _on_plant_toggled(plant_number):
+	var numeric_plant = int(plant_number)
+	if _pending_move_source != null:
+		if numeric_plant == int(_pending_move_source.get("plant_number", 0)):
+			_pending_move_source = null
+			_rebuild_view()
+			return
+		var active_seat = GameEngine.active_seat(_current_game_state) if _current_game_state != null else -1
+		var players = _current_game_state.get("players", []) if _current_game_state != null else []
+		var active_player = players[active_seat].duplicate(true) if active_seat >= 0 and active_seat < players.size() else null
+		var deck_id = str(_current_game_state.get("deck_id", "base_game")) if _current_game_state != null else "base_game"
+		var move_resource = str(_pending_move_source.get("resource", ""))
+		if active_player != null and ResourceMarket.can_store_resource_on_plant(active_player, deck_id, numeric_plant, move_resource, 1):
+			_emit_resource_move(numeric_plant)
+		return
+	if _selected_plants.has(numeric_plant):
+		_selected_plants.erase(numeric_plant)
+		_selected_pip_indices.erase(numeric_plant)
+	else:
+		_selected_plants.append(numeric_plant)
+	_rebuild_view()
+	var rebuilt_button = _plant_buttons.get(numeric_plant, null)
 	if rebuilt_button != null and is_instance_valid(rebuilt_button) and not rebuilt_button.disabled and rebuilt_button.focus_mode != Control.FOCUS_NONE:
 		rebuilt_button.grab_focus()
 	else:
 		VW.Chrome.ensure_valid_focus(self, _pass_button)
+
+func _on_pip_activated(plant_number, slot_index, slot_data):
+	if _current_game_state == null:
+		return
+	var numeric_plant = int(plant_number)
+	var numeric_slot = int(slot_index)
+	var resource_name = str(slot_data.get("resource", ""))
+	var active_seat = GameEngine.active_seat(_current_game_state)
+	var players = _current_game_state.get("players", [])
+	if active_seat < 0 or active_seat >= players.size():
+		return
+	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
+	var active_player = players[active_seat].duplicate(true)
+	ResourceMarket.ensure_plant_resources(active_player, deck_id)
+
+	if _pending_move_source != null:
+		var source_plant = int(_pending_move_source.get("plant_number", 0))
+		var source_slot = int(_pending_move_source.get("slot_index", -1))
+		var move_resource = str(_pending_move_source.get("resource", ""))
+		if numeric_plant == source_plant and numeric_slot == source_slot:
+			_pending_move_source = null
+			_rebuild_view()
+			return
+		if numeric_plant != source_plant and resource_name == "" and ResourceMarket.can_store_resource_on_plant(active_player, deck_id, numeric_plant, move_resource, 1):
+			_emit_resource_move(numeric_plant)
+			return
+		if resource_name != "" and not BureaucracyRules.find_move_targets_for_resource(active_player, deck_id, numeric_plant, resource_name).is_empty():
+			_pending_move_source = {
+				plant_number = numeric_plant,
+				slot_index = numeric_slot,
+				resource = resource_name
+			}
+			_rebuild_view()
+			return
+		_pending_move_source = null
+		_rebuild_view()
+		return
+
+	var plant_definition = VW.Database.get_plant(deck_id, numeric_plant)
+	var tokens = active_player.get("plant_resources", {}).get(str(numeric_plant), [])
+	if _selected_plants.has(numeric_plant) and _has_hybrid_choices(plant_definition, tokens):
+		_on_hybrid_pip_activated(numeric_plant, numeric_slot, slot_data)
+		return
+	if resource_name != "" and not BureaucracyRules.find_move_targets_for_resource(active_player, deck_id, numeric_plant, resource_name).is_empty():
+		_pending_move_source = {
+			plant_number = numeric_plant,
+			slot_index = numeric_slot,
+			resource = resource_name
+		}
+		_rebuild_view()
+		var target_card = _plant_cards.get(numeric_plant, null)
+		if target_card != null and is_instance_valid(target_card):
+			var pip_control = target_card.get_pip_control(numeric_slot)
+			if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
+				pip_control.grab_focus()
 
 func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 	if _current_game_state == null:
@@ -635,12 +790,14 @@ func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 func clear_staged_selection():
 	_selected_plants.clear()
 	_selected_pip_indices.clear()
+	_pending_move_source = null
 	if _current_game_state != null:
 		_rebuild_view()
 
 func _on_clear_pressed():
 	_selected_plants.clear()
 	_selected_pip_indices.clear()
+	_pending_move_source = null
 	_rebuild_view()
 	focus_default_control()
 
@@ -657,9 +814,11 @@ func _on_power_pressed():
 	var selected_copy = _selected_plants.duplicate()
 	_selected_plants.clear()
 	_selected_pip_indices.clear()
+	_pending_move_source = null
 	power_plants_requested.emit({ plants = selected_copy, fuel_allocations = allocations_copy })
 
 func _on_pass_pressed():
 	_selected_plants.clear()
 	_selected_pip_indices.clear()
+	_pending_move_source = null
 	pass_requested.emit()

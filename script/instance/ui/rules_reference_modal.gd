@@ -200,11 +200,11 @@ func _refresh_rules_summary():
 	_rules_label.text = (
 		"Map: " + (map_def.display_name if map_def != null else map_id) +
 		" | Seats: " + str(seat_count) +
-		" | Active Regions: " + str(info.get("regions", 3)) +
-		"\nStep 2 Threshold: " + str(info.get("step_two_cities", 7)) + " cities" +
-		" | End-Game Threshold: " + str(info.get("end_game_cities", 17)) + " cities" +
+		" | Active Regions: " + str(int(info.get("regions", 3))) +
+		"\nStep 2 Threshold: " + str(int(info.get("step_two_cities", 7))) + " cities" +
+		" | End-Game Threshold: " + str(int(info.get("end_game_cities", 17))) + " cities" +
 		"\nCurrent Step " + str(step) + " Refill (Coal / Oil / Garbage / Uranium): " +
-		str(step_rates[0]) + " / " + str(step_rates[1]) + " / " + str(step_rates[2]) + " / " + str(step_rates[3])
+		str(int(step_rates[0])) + " / " + str(int(step_rates[1])) + " / " + str(int(step_rates[2])) + " / " + str(int(step_rates[3]))
 	)
 
 func _update_filter_styles():

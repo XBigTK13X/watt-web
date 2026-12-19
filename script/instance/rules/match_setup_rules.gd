@@ -81,13 +81,16 @@ static func create_match(config):
 	var deck_setup = PlantMarket.setup_deck_and_market(deck_id, int(count_info.get("removed_plants", 0)))
 	var start_resources = map_definition.start_resources if map_definition != null else [1, 3, 7, 14]
 
-	var game_id = "match_" + str(Time.get_unix_time_from_system()) + "_" + str(randi() % 1000)
+	var created_timestamp = int(Time.get_unix_time_from_system())
+	var game_id = "match_" + str(created_timestamp) + "_" + str(randi() % 1000)
 	return {
 		game_id = game_id,
 		title = str(config.get("title", map_id.capitalize() + " (" + str(seat_count) + "P)")),
 		map_id = map_id,
 		deck_id = deck_id,
-		updated_at = int(Time.get_unix_time_from_system()),
+		created_at = created_timestamp,
+		last_action_at = created_timestamp,
+		updated_at = created_timestamp,
 		step = 1,
 		step_three_pending = false,
 		phase = 2,
@@ -106,11 +109,15 @@ static func create_match(config):
 			plant_number = 0,
 			current_bid = 0,
 			high_bidder_seat = -1,
+			current_bidder_seat = -1,
 			auctioneer_seat = -1,
 			last_winner_seat = -1,
 			passed_seats = [],
+			awaiting_response_seats = [],
+			player_bids = {},
 			bought_this_round = [],
 			round_passed_seats = [],
+			round_purchases = [],
 			any_plant_sold_this_round = false
 		},
 		pending_plant_replacement = {

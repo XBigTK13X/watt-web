@@ -7,7 +7,9 @@ signal pass_phase_requested()
 var _selected_city_id = ""
 var _inspect_label = null
 var _build_button = null
+var _bottom_row = null
 var _cart_row = null
+var _cart_buttons_row = null
 var _cart_label = null
 var _purchase_button = null
 var _reset_cart_button = null
@@ -16,6 +18,9 @@ var _staged_cities = []
 var _last_cart_phase = -1
 var _last_cart_seat = -1
 var _zoom_controls = null
+var _zoom_in_button = null
+var _zoom_out_button = null
+var _reset_zoom_button = null
 var _bottom_bar = null
 var _can_build_turn = false
 var _client_seat = -1
@@ -34,20 +39,22 @@ func _on_canvas_ready():
 	_zoom_controls.add_theme_constant_override("separation", 8)
 	add_child(_zoom_controls)
 
-	var zoom_in_button = VW.Chrome.styled_button("+", 18)
-	zoom_in_button.custom_minimum_size = Vector2(48, 44)
-	zoom_in_button.pressed.connect(func(): _set_zoom(_camera_zoom + 0.2))
-	_zoom_controls.add_child(zoom_in_button)
+	_zoom_in_button = VW.Chrome.styled_button("+", 18)
+	_zoom_in_button.custom_minimum_size = Vector2(48, 44)
+	_zoom_in_button.pressed.connect(func(): _set_zoom(_camera_zoom + 0.2))
+	_zoom_controls.add_child(_zoom_in_button)
 
-	var zoom_out_button = VW.Chrome.styled_button("-", 18)
-	zoom_out_button.custom_minimum_size = Vector2(48, 44)
-	zoom_out_button.pressed.connect(func(): _set_zoom(_camera_zoom - 0.2))
-	_zoom_controls.add_child(zoom_out_button)
+	_zoom_out_button = VW.Chrome.styled_button("-", 18)
+	_zoom_out_button.custom_minimum_size = Vector2(48, 44)
+	_zoom_out_button.pressed.connect(func(): _set_zoom(_camera_zoom - 0.2))
+	_zoom_controls.add_child(_zoom_out_button)
 
-	var reset_button = VW.Chrome.styled_button("Fit View", 14)
-	reset_button.custom_minimum_size = Vector2(88, 44)
-	reset_button.pressed.connect(_reset_camera)
-	_zoom_controls.add_child(reset_button)
+	_reset_zoom_button = VW.Chrome.styled_button("Fit View", 14)
+	_reset_zoom_button.custom_minimum_size = Vector2(88, 44)
+	_reset_zoom_button.clip_text = true
+	_reset_zoom_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_reset_zoom_button.pressed.connect(_reset_camera)
+	_zoom_controls.add_child(_reset_zoom_button)
 
 	_bottom_bar = VW.Chrome.panel_container(Vector2(0, 74), Color(0.10, 0.12, 0.17, 0.95), Color(0.85, 0.68, 0.25, 0.9))
 	_bottom_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -56,30 +63,35 @@ func _on_canvas_ready():
 	add_child(_bottom_bar)
 
 	var bottom_vbox = VBoxContainer.new()
+	bottom_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom_vbox.add_theme_constant_override("separation", 6)
 	_bottom_bar.add_child(bottom_vbox)
 
-	var bottom_row = HBoxContainer.new()
-	bottom_row.add_theme_constant_override("separation", 10)
-	bottom_vbox.add_child(bottom_row)
+	_bottom_row = BoxContainer.new()
+	_bottom_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bottom_row.add_theme_constant_override("separation", 8)
+	bottom_vbox.add_child(_bottom_row)
 
 	_inspect_label = Label.new()
 	_inspect_label.text = "Drag to pan, pinch or +/- to zoom. Tap any city to inspect."
 	_inspect_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bottom_row.add_child(_inspect_label)
+	_bottom_row.add_child(_inspect_label)
 
 	_build_button = VW.Chrome.styled_button("Stage City", 15)
-	_build_button.custom_minimum_size = Vector2(132, 46)
+	_build_button.custom_minimum_size = Vector2(132, 44)
+	_build_button.clip_text = true
+	_build_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_build_button.visible = false
 	_build_button.pressed.connect(func():
 		if _selected_city_id != "":
 			_toggle_stage_city(_selected_city_id)
 	)
-	bottom_row.add_child(_build_button)
+	_bottom_row.add_child(_build_button)
 
-	_cart_row = HBoxContainer.new()
-	_cart_row.add_theme_constant_override("separation", 8)
+	_cart_row = BoxContainer.new()
+	_cart_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cart_row.add_theme_constant_override("separation", 6)
 	_cart_row.visible = false
 	bottom_vbox.add_child(_cart_row)
 
@@ -90,23 +102,33 @@ func _on_canvas_ready():
 	_cart_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_cart_row.add_child(_cart_label)
 
+	_cart_buttons_row = HBoxContainer.new()
+	_cart_buttons_row.add_theme_constant_override("separation", 6)
+	_cart_row.add_child(_cart_buttons_row)
+
 	_reset_cart_button = VW.Chrome.styled_button("Reset", 14)
 	_reset_cart_button.custom_minimum_size = Vector2(82, 40)
+	_reset_cart_button.clip_text = true
+	_reset_cart_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_reset_cart_button.pressed.connect(reset_cart)
-	_cart_row.add_child(_reset_cart_button)
+	_cart_buttons_row.add_child(_reset_cart_button)
 
 	_purchase_button = VW.Chrome.styled_button("Purchase", 14)
 	_purchase_button.custom_minimum_size = Vector2(106, 40)
+	_purchase_button.clip_text = true
+	_purchase_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_purchase_button.pressed.connect(_on_purchase_pressed)
-	_cart_row.add_child(_purchase_button)
+	_cart_buttons_row.add_child(_purchase_button)
 
 	_done_button = VW.Chrome.styled_button("Pass", 14)
 	_done_button.custom_minimum_size = Vector2(96, 40)
+	_done_button.clip_text = true
+	_done_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_done_button.pressed.connect(func():
 		reset_cart()
 		pass_phase_requested.emit()
 	)
-	_cart_row.add_child(_done_button)
+	_cart_buttons_row.add_child(_done_button)
 
 	resized.connect(_on_view_resized)
 	resized.connect(_sync_reticle_overlay)
@@ -158,15 +180,46 @@ func _sync_city_list_layout():
 	if _city_list_panel == null or not is_instance_valid(_city_list_panel):
 		return
 	var is_portrait = VW.is_portrait()
+	var available_width = size.x if size.x > 0.0 else VW.get_viewport_size().x
 	var left_margin = 8.0 if is_portrait else 10.0
-	var column_width = 156.0 if is_portrait else 220.0
+	var column_width = clamp(available_width * 0.36, 108.0, 152.0) if is_portrait else 220.0
 	_city_list_panel.offset_left = left_margin
 	_city_list_panel.offset_top = left_margin
 	_city_list_panel.offset_right = left_margin + column_width
+	if _bottom_row != null and is_instance_valid(_bottom_row):
+		_bottom_row.vertical = is_portrait
+	if _cart_row != null and is_instance_valid(_cart_row):
+		_cart_row.vertical = is_portrait
+	if _cart_buttons_row != null and is_instance_valid(_cart_buttons_row):
+		_cart_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_END
+	if _build_button != null and is_instance_valid(_build_button):
+		_build_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_END
+		_build_button.custom_minimum_size = Vector2(0 if is_portrait else 132, 40 if is_portrait else 44)
+	if _reset_cart_button != null and is_instance_valid(_reset_cart_button):
+		_reset_cart_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_CENTER
+		_reset_cart_button.custom_minimum_size = Vector2(0 if is_portrait else 82, 38 if is_portrait else 40)
+	if _purchase_button != null and is_instance_valid(_purchase_button):
+		_purchase_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_CENTER
+		_purchase_button.custom_minimum_size = Vector2(0 if is_portrait else 106, 38 if is_portrait else 40)
+	if _done_button != null and is_instance_valid(_done_button):
+		_done_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_CENTER
+		_done_button.custom_minimum_size = Vector2(0 if is_portrait else 96, 38 if is_portrait else 40)
+	if _zoom_controls != null and is_instance_valid(_zoom_controls):
+		_zoom_controls.add_theme_constant_override("separation", 6 if is_portrait else 8)
+		if _zoom_in_button != null and is_instance_valid(_zoom_in_button):
+			_zoom_in_button.custom_minimum_size = Vector2(36 if is_portrait else 48, 38 if is_portrait else 44)
+		if _zoom_out_button != null and is_instance_valid(_zoom_out_button):
+			_zoom_out_button.custom_minimum_size = Vector2(36 if is_portrait else 48, 38 if is_portrait else 44)
+		if _reset_zoom_button != null and is_instance_valid(_reset_zoom_button):
+			_reset_zoom_button.text = "Fit" if is_portrait else "Fit View"
+			_reset_zoom_button.custom_minimum_size = Vector2(54 if is_portrait else 88, 38 if is_portrait else 44)
+		var zoom_min_size = _zoom_controls.get_combined_minimum_size()
+		_zoom_controls.size = zoom_min_size
+		var max_zoom_x = max(left_margin, available_width - zoom_min_size.x - left_margin)
+		var desired_zoom_x = _city_list_panel.offset_right + (8.0 if is_portrait else 12.0)
+		_zoom_controls.position = Vector2(min(desired_zoom_x, max_zoom_x), left_margin)
 	var bottom_height = _bottom_bar.size.y if (_bottom_bar != null and _bottom_bar.size.y > 0.0) else (120.0 if _can_build_turn else 82.0)
 	_city_list_panel.offset_bottom = -(bottom_height + 10.0)
-	if _zoom_controls != null and is_instance_valid(_zoom_controls):
-		_zoom_controls.position = Vector2(_city_list_panel.offset_right + 12.0, 12.0)
 
 func _on_view_resized():
 	_sync_city_list_layout()
@@ -256,6 +309,10 @@ func _on_purchase_pressed():
 	if _staged_cities.is_empty():
 		return
 	var cities_to_build = _staged_cities.duplicate()
+	if _map_definition != null and _state_data != null:
+		var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
+		if bool(cart.valid) and not cart.ordered_cities.is_empty():
+			cities_to_build = cart.ordered_cities.duplicate()
 	_staged_cities.clear()
 	_rebuild_cities()
 	_rebuild_city_list()
@@ -337,11 +394,12 @@ func _refresh_cart_bar():
 	if not _can_build_turn:
 		return
 	var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities)
+	var remaining_elektro = _client_elektro - int(cart.total_cost)
 	var can_purchase = not _staged_cities.is_empty() and bool(cart.valid) and int(cart.total_cost) <= _client_elektro
 	if _staged_cities.is_empty():
 		_cart_label.text = "Cart: Tap green city + Stage (" + str(_client_elektro) + " elektro)"
 	else:
-		_cart_label.text = "Staged (" + str(cart.items.size()) + "): " + str(cart.total_cost) + " elektro"
+		_cart_label.text = "Staged (" + str(cart.items.size()) + "): " + str(cart.total_cost) + " elektro | Remaining: " + str(remaining_elektro) + " elektro"
 	_purchase_button.disabled = not can_purchase
 	_reset_cart_button.disabled = _staged_cities.is_empty()
 
@@ -359,6 +417,9 @@ func _rebuild_cities():
 	var active_regions = _state_data.get("active_regions", [])
 	var occupancy = _state_data.get("city_occupancy", {})
 	var players = _state_data.get("players", [])
+	var step = int(_state_data.get("step", 1))
+	var active_seat_index = int(_state_data.get("active_seat", -1))
+	var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 
 	for city_id in _map_definition.cities.keys():
@@ -372,11 +433,21 @@ func _rebuild_cities():
 		var remaining_elektro = _client_elektro - int(cart.total_cost)
 		var is_staged = _staged_cities.has(city_id)
 		var occupants = occupancy.get(city_id, [])
+		var is_owned_by_active = active_player != null and occupants.has(active_seat_index)
 		var build_cost = _client_city_build_cost(city_id) if (_can_build_turn and not is_staged) else -1
 		var is_buildable = _can_build_turn and (is_staged or (build_cost >= 0 and remaining_elektro >= build_cost))
-		var border_color = Color(0.98, 0.80, 0.22) if is_staged else (Color(0.35, 0.92, 0.45) if is_buildable else region_color)
+		var border_color = region_color
+		var border_width = 2
+		if is_owned_by_active:
+			border_color = VisualFeedbackHelpers.player_color(active_player.get("color", ""))
+			border_width = 3
+		elif is_staged:
+			border_color = Color(0.98, 0.80, 0.22)
+			border_width = 3
+		elif is_buildable:
+			border_color = Color(0.35, 0.92, 0.45)
 		var name_color = Color(0.98, 0.86, 0.35) if is_staged else (Color(0.55, 0.96, 0.62) if is_buildable else (Color(0.95, 0.92, 0.85) if region_active else Color(0.55, 0.58, 0.62)))
-		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), border_color, name_color)
+		var hit_button = _create_city_plaque(city, city_id, region_active, occupants, players, Vector2(120, 50), border_color, name_color, step, border_width)
 		hit_button.focus_mode = Control.FOCUS_NONE
 		hit_button.pressed.connect(_on_city_tapped.bind(city_id))
 

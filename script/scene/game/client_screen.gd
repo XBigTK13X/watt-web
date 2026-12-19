@@ -14,6 +14,9 @@ static func init_container():
 	return Control.new()
 
 var _root_margin = null
+var _top_bar = null
+var _top_buttons_row = null
+var _nav_bar = null
 var _feedback_label = null
 var _views_root = null
 var _dashboard_view = null
@@ -93,97 +96,127 @@ func _build_gui():
 	root_box.add_theme_constant_override("separation", 8)
 	_root_margin.add_child(root_box)
 
-	var top_bar = HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 8)
-	root_box.add_child(top_bar)
+	_top_bar = BoxContainer.new()
+	_top_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_bar.add_theme_constant_override("separation", 6)
+	root_box.add_child(_top_bar)
 
 	_feedback_label = Label.new()
 	_feedback_label.text = "Not connected to a host."
 	_feedback_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_feedback_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	top_bar.add_child(_feedback_label)
+	_top_bar.add_child(_feedback_label)
+
+	_top_buttons_row = HBoxContainer.new()
+	_top_buttons_row.add_theme_constant_override("separation", 6)
+	_top_bar.add_child(_top_buttons_row)
 
 	_spectate_button = VW.Chrome.styled_button("Spectate", 14)
-	_spectate_button.custom_minimum_size = Vector2(96, 48)
+	_spectate_button.custom_minimum_size = Vector2(96, 44)
+	_spectate_button.clip_text = true
+	_spectate_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_spectate_button.visible = false
 	_spectate_button.pressed.connect(func():
 		VW.Network.join_as_spectator()
 		_feedback_label.text = "Joining as spectator..."
 	)
-	top_bar.add_child(_spectate_button)
+	_top_buttons_row.add_child(_spectate_button)
 
 	_undo_button = VW.Chrome.styled_button("Undo", 14)
-	_undo_button.custom_minimum_size = Vector2(76, 48)
+	_undo_button.custom_minimum_size = Vector2(76, 44)
+	_undo_button.clip_text = true
+	_undo_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_undo_button.disabled = true
 	_undo_button.visible = false
 	_undo_button.tooltip_text = "Nothing to undo"
 	_undo_button.pressed.connect(_on_undo_pressed)
-	top_bar.add_child(_undo_button)
+	_top_buttons_row.add_child(_undo_button)
 
 	_rules_button = VW.Chrome.styled_button("Rules", 14)
-	_rules_button.custom_minimum_size = Vector2(86, 48)
+	_rules_button.custom_minimum_size = Vector2(86, 44)
+	_rules_button.clip_text = true
+	_rules_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_rules_button.pressed.connect(func():
 		var rules_state = _last_public_state if not _last_public_state.is_empty() else VW.Network.last_public_state
 		var viewer_seat = int(VW.Network.last_private_state.get("seat_index", VW.Network.assigned_seat))
 		RulesReferenceModal.open_modal(self, rules_state, viewer_seat)
 	)
-	top_bar.add_child(_rules_button)
+	_top_buttons_row.add_child(_rules_button)
 
 	_exit_button = VW.Chrome.styled_button("Menu", 14)
-	_exit_button.custom_minimum_size = Vector2(90, 48)
+	_exit_button.custom_minimum_size = Vector2(90, 44)
+	_exit_button.clip_text = true
+	_exit_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_exit_button.pressed.connect(func():
 		VW.Network.stop_network()
 		VW.Scenes.goto(VW.Scenes.MAIN_MENU)
 	)
-	top_bar.add_child(_exit_button)
+	_top_buttons_row.add_child(_exit_button)
 
-	var nav_bar = HBoxContainer.new()
-	nav_bar.add_theme_constant_override("separation", 6)
-	root_box.add_child(nav_bar)
+	_nav_bar = GridContainer.new()
+	_nav_bar.columns = 6
+	_nav_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_nav_bar.add_theme_constant_override("h_separation", 6)
+	_nav_bar.add_theme_constant_override("v_separation", 6)
+	root_box.add_child(_nav_bar)
 
 	_dashboard_tab_button = VW.Chrome.styled_button("Dashboard", 14)
-	_dashboard_tab_button.custom_minimum_size = Vector2(0, 48)
+	_dashboard_tab_button.custom_minimum_size = Vector2(0, 44)
 	_dashboard_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dashboard_tab_button.clip_text = true
+	_dashboard_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_dashboard_tab_button.pressed.connect(func(): _switch_view(0))
-	nav_bar.add_child(_dashboard_tab_button)
+	_nav_bar.add_child(_dashboard_tab_button)
 
 	_map_tab_button = VW.Chrome.styled_button("Map", 14)
-	_map_tab_button.custom_minimum_size = Vector2(0, 48)
+	_map_tab_button.custom_minimum_size = Vector2(0, 44)
 	_map_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map_tab_button.clip_text = true
+	_map_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_map_tab_button.pressed.connect(func(): _switch_view(1))
-	nav_bar.add_child(_map_tab_button)
+	_nav_bar.add_child(_map_tab_button)
 
 	_plants_tab_button = VW.Chrome.styled_button("Plant Market", 14)
-	_plants_tab_button.custom_minimum_size = Vector2(0, 48)
+	_plants_tab_button.custom_minimum_size = Vector2(0, 44)
 	_plants_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plants_tab_button.clip_text = true
+	_plants_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_plants_tab_button.pressed.connect(func(): _switch_view(2))
-	nav_bar.add_child(_plants_tab_button)
+	_nav_bar.add_child(_plants_tab_button)
 
 	_resources_tab_button = VW.Chrome.styled_button("Resource Market", 14)
-	_resources_tab_button.custom_minimum_size = Vector2(0, 48)
+	_resources_tab_button.custom_minimum_size = Vector2(0, 44)
 	_resources_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_tab_button.clip_text = true
+	_resources_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_resources_tab_button.pressed.connect(func(): _switch_view(3))
-	nav_bar.add_child(_resources_tab_button)
+	_nav_bar.add_child(_resources_tab_button)
 
 	_players_tab_button = VW.Chrome.styled_button("Players", 14)
-	_players_tab_button.custom_minimum_size = Vector2(0, 48)
+	_players_tab_button.custom_minimum_size = Vector2(0, 44)
 	_players_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_players_tab_button.clip_text = true
+	_players_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_players_tab_button.pressed.connect(func(): _switch_view(4))
-	nav_bar.add_child(_players_tab_button)
+	_nav_bar.add_child(_players_tab_button)
 
 	_log_tab_button = VW.Chrome.styled_button("Action Log", 14)
-	_log_tab_button.custom_minimum_size = Vector2(0, 48)
+	_log_tab_button.custom_minimum_size = Vector2(0, 44)
 	_log_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_tab_button.clip_text = true
+	_log_tab_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_log_tab_button.pressed.connect(func(): _switch_view(5))
-	nav_bar.add_child(_log_tab_button)
+	_nav_bar.add_child(_log_tab_button)
 
 	_action_ribbon_panel = VW.Chrome.panel_container(Vector2(0, 36), Color(0.10, 0.13, 0.19, 0.94), Color(0.38, 0.48, 0.62, 0.85))
+	_action_ribbon_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_action_ribbon_panel.visible = false
 	root_box.add_child(_action_ribbon_panel)
 
 	_action_ribbon_label = Label.new()
 	_action_ribbon_label.text = ""
+	_action_ribbon_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_action_ribbon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_action_ribbon_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_action_ribbon_label.clip_text = true
@@ -192,6 +225,7 @@ func _build_gui():
 	_action_ribbon_panel.add_child(_action_ribbon_label)
 
 	_views_root = Control.new()
+	_views_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_views_root.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_box.add_child(_views_root)
 
@@ -238,30 +272,44 @@ func _build_gui():
 
 	_switch_view(0)
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+	_update_responsive_layout()
 	_dashboard_tab_button.call_deferred("grab_focus")
 
 func _update_responsive_layout():
 	if _root_margin == null or not is_instance_valid(_root_margin):
 		return
 	var is_portrait = VW.is_portrait()
-	_root_margin.add_theme_constant_override("margin_left", 10 if is_portrait else 24)
-	_root_margin.add_theme_constant_override("margin_right", 10 if is_portrait else 24)
+	_root_margin.add_theme_constant_override("margin_left", 8 if is_portrait else 24)
+	_root_margin.add_theme_constant_override("margin_right", 8 if is_portrait else 24)
 	_root_margin.add_theme_constant_override("margin_top", 8 if is_portrait else 14)
 	_root_margin.add_theme_constant_override("margin_bottom", 8 if is_portrait else 14)
+	if _top_bar != null and is_instance_valid(_top_bar):
+		_top_bar.vertical = is_portrait
+	if _top_buttons_row != null and is_instance_valid(_top_buttons_row):
+		_top_buttons_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_END
+	if _nav_bar != null and is_instance_valid(_nav_bar):
+		_nav_bar.columns = 3 if is_portrait else 6
 	_dashboard_tab_button.text = "Home" if is_portrait else "Dashboard"
 	_map_tab_button.text = "Map"
 	_plants_tab_button.text = "Plants" if is_portrait else "Plant Market"
 	_resources_tab_button.text = "Fuel" if is_portrait else "Resource Market"
 	_players_tab_button.text = "Players"
 	_log_tab_button.text = "Log" if is_portrait else "Action Log"
-	if _spectate_button != null and is_instance_valid(_spectate_button):
-		_spectate_button.custom_minimum_size = Vector2(88 if is_portrait else 120, 48)
-	if _undo_button != null and is_instance_valid(_undo_button):
-		_undo_button.custom_minimum_size = Vector2(76 if is_portrait else 110, 48)
-	if _rules_button != null and is_instance_valid(_rules_button):
-		_rules_button.custom_minimum_size = Vector2(86 if is_portrait else 120, 48)
-	if _exit_button != null and is_instance_valid(_exit_button):
-		_exit_button.custom_minimum_size = Vector2(90 if is_portrait else 120, 48)
+	for tab_button in [_dashboard_tab_button, _map_tab_button, _plants_tab_button, _resources_tab_button, _players_tab_button, _log_tab_button]:
+		if tab_button != null and is_instance_valid(tab_button):
+			tab_button.custom_minimum_size = Vector2(0, 40 if is_portrait else 48)
+	var top_button_specs = [
+		[_spectate_button, 112],
+		[_undo_button, 96],
+		[_rules_button, 104],
+		[_exit_button, 104]
+	]
+	for spec in top_button_specs:
+		var button = spec[0]
+		var landscape_width = int(spec[1])
+		if button != null and is_instance_valid(button):
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if is_portrait else Control.SIZE_SHRINK_CENTER
+			button.custom_minimum_size = Vector2(0 if is_portrait else landscape_width, 40 if is_portrait else 46)
 
 func _unhandled_input(event):
 	if event.is_action_pressed("next_panel"):
@@ -326,7 +374,7 @@ func _on_resource_purchase_requested(cart):
 func _on_cities_purchase_requested(city_ids):
 	if typeof(city_ids) != TYPE_ARRAY or city_ids.is_empty():
 		return
-	_on_action_requested("build_city", { city_ids = city_ids })
+	_on_action_requested("build_city", { city_ids = city_ids, end_phase = true })
 
 func apply_state(public_state, private_state):
 	var previous_seq = int(_last_public_state.get("action_seq", -1))
@@ -359,7 +407,7 @@ func apply_state(public_state, private_state):
 		_log_view.set_state(merged_state, client_seat)
 	var count_info = GameEngine._player_count_info(map_definition, public_state.get("players", []).size())
 	var role_prefix = "Spectating" if is_spectator else ("Seat " + str(client_seat + 1) if client_seat >= 0 else "Connected")
-	_feedback_label.text = role_prefix + " | Step 2: " + str(count_info.get("step_two_cities", 7)) + " | End: " + str(count_info.get("end_game_cities", 17))
+	_feedback_label.text = role_prefix + " | Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " | End: " + str(int(count_info.get("end_game_cities", 17)))
 	_update_client_visual_feedback(public_state, client_seat, is_spectator)
 
 func _update_client_visual_feedback(public_state, client_seat, is_spectator):

@@ -3,6 +3,9 @@ extends Node
 signal input_mode_changed(gamepad_active)
 
 const JOY_MOTION_THRESHOLD = 0.35
+const LEFT_STICK_DEADZONE = 0.45
+const LEFT_STICK_INITIAL_DELAY = 0.30
+const LEFT_STICK_REPEAT_INTERVAL = 0.14
 
 const FOCUS_SWIRL_SHADER_CODE = """
 shader_type canvas_item;
@@ -53,6 +56,10 @@ var _focus_scopes = []
 var _subwindow_target = null
 var _subwindow_layer = null
 var _subwindow_overlay = null
+var _left_stick_axes = Vector2.ZERO
+var _left_stick_direction = Vector2.ZERO
+var _left_stick_repeat_timer = 0.0
+var _left_stick_zoom_consumers = []
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -68,6 +75,8 @@ func _ready():
 func _on_joy_connection_changed(_device, connected):
 	if connected:
 		set_gamepad_active(true)
+	else:
+		reset_left_stick_state()
 
 func _on_gui_focus_changed(node):
 	if is_control_focusable(node):
@@ -95,8 +104,100 @@ func _ensure_focus_overlay():
 	_focus_overlay.material = _focus_swirl_material
 	_focus_layer.add_child(_focus_overlay)
 
-func _process(_delta):
+func _process(delta):
+	_tick_left_stick_repeat(delta)
 	_update_focus_overlay()
+
+func register_left_stick_zoom_consumer(consumer):
+	if consumer == null or not is_instance_valid(consumer):
+		return
+	if not _left_stick_zoom_consumers.has(consumer):
+		_left_stick_zoom_consumers.append(consumer)
+
+func unregister_left_stick_zoom_consumer(consumer):
+	_left_stick_zoom_consumers.erase(consumer)
+
+func _has_active_left_stick_zoom_consumer():
+	var consumer_index = _left_stick_zoom_consumers.size() - 1
+	while consumer_index >= 0:
+		var consumer = _left_stick_zoom_consumers[consumer_index]
+		if consumer == null or not is_instance_valid(consumer):
+			_left_stick_zoom_consumers.remove_at(consumer_index)
+		elif consumer.has_method("is_map_zoom_input_active") and bool(consumer.is_map_zoom_input_active()):
+			return true
+		consumer_index -= 1
+	return false
+
+func get_left_stick_axis_y():
+	var connected_joypads = Input.get_connected_joypads()
+	if not connected_joypads.is_empty():
+		var strongest_axis_y = 0.0
+		for device_id in connected_joypads:
+			var axis_value = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
+			if abs(axis_value) > abs(strongest_axis_y):
+				strongest_axis_y = axis_value
+		if abs(strongest_axis_y) > 0.001:
+			return strongest_axis_y
+	return _left_stick_axes.y
+
+func reset_left_stick_state():
+	_left_stick_axes = Vector2.ZERO
+	_left_stick_direction = Vector2.ZERO
+	_left_stick_repeat_timer = 0.0
+
+func _resolve_left_stick_direction(axes):
+	var absolute_x = abs(axes.x)
+	var absolute_y = abs(axes.y)
+	if absolute_x < LEFT_STICK_DEADZONE and absolute_y < LEFT_STICK_DEADZONE:
+		return Vector2.ZERO
+	if absolute_y >= absolute_x:
+		return Vector2.DOWN if axes.y > 0.0 else Vector2.UP
+	return Vector2.RIGHT if axes.x > 0.0 else Vector2.LEFT
+
+func _tick_left_stick_repeat(delta):
+	if _left_stick_direction == Vector2.ZERO:
+		return
+	if _left_stick_direction.y != 0.0 and _has_active_left_stick_zoom_consumer():
+		_left_stick_direction = Vector2.ZERO
+		_left_stick_repeat_timer = 0.0
+		return
+	_left_stick_repeat_timer -= delta
+	if _left_stick_repeat_timer <= 0.0:
+		_left_stick_repeat_timer = LEFT_STICK_REPEAT_INTERVAL
+		_handle_directional_input(_left_stick_direction)
+
+func _handle_left_stick_motion(event):
+	if event.axis == JOY_AXIS_LEFT_X:
+		_left_stick_axes.x = event.axis_value
+	elif event.axis == JOY_AXIS_LEFT_Y:
+		_left_stick_axes.y = event.axis_value
+	var viewport = get_viewport()
+	if _has_open_native_popup():
+		return
+	var next_direction = _resolve_left_stick_direction(_left_stick_axes)
+	if _has_active_left_stick_zoom_consumer():
+		if event.axis == JOY_AXIS_LEFT_Y or next_direction.y != 0.0:
+			if _left_stick_direction.y != 0.0:
+				_left_stick_direction = Vector2.ZERO
+				_left_stick_repeat_timer = 0.0
+			if viewport != null:
+				viewport.set_input_as_handled()
+			return
+	var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
+	if next_direction != Vector2.ZERO and _should_pass_direction_to_control(focus_owner, next_direction):
+		return
+	if next_direction == Vector2.ZERO:
+		_left_stick_direction = Vector2.ZERO
+		_left_stick_repeat_timer = 0.0
+		if viewport != null:
+			viewport.set_input_as_handled()
+		return
+	if next_direction != _left_stick_direction:
+		_left_stick_direction = next_direction
+		_left_stick_repeat_timer = LEFT_STICK_INITIAL_DELAY
+		_handle_directional_input(next_direction)
+	elif viewport != null:
+		viewport.set_input_as_handled()
 
 func get_control_screen_rect(control):
 	if control == null or not is_instance_valid(control) or not (control is Control):
@@ -195,6 +296,9 @@ func _on_subwindow_input(event):
 			set_gamepad_active(true)
 		if event.axis == JOY_AXIS_RIGHT_X or event.axis == JOY_AXIS_RIGHT_Y:
 			return
+		if event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y:
+			_handle_left_stick_motion(event)
+			return
 	elif event is InputEventMouseButton and event.pressed:
 		set_gamepad_active(false)
 	elif event is InputEventScreenTouch and event.pressed:
@@ -274,6 +378,9 @@ func _input(event):
 		if abs(event.axis_value) >= JOY_MOTION_THRESHOLD:
 			set_gamepad_active(true)
 		if event.axis == JOY_AXIS_RIGHT_X or event.axis == JOY_AXIS_RIGHT_Y:
+			return
+		if event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y:
+			_handle_left_stick_motion(event)
 			return
 	elif event is InputEventMouseButton and event.pressed:
 		set_gamepad_active(false)
@@ -586,6 +693,8 @@ func get_active_scope():
 func is_control_focusable(control):
 	if control == null or not is_instance_valid(control):
 		return false
+	if control.is_queued_for_deletion():
+		return false
 	if not (control is Control):
 		return false
 	if not control.is_visible_in_tree():
@@ -597,12 +706,12 @@ func is_control_focusable(control):
 	return true
 
 func find_first_focusable(root_control):
-	if root_control == null or not is_instance_valid(root_control):
+	if root_control == null or not is_instance_valid(root_control) or root_control.is_queued_for_deletion():
 		return null
 	var queue = [root_control]
 	while not queue.is_empty():
 		var current = queue.pop_front()
-		if not is_instance_valid(current):
+		if not is_instance_valid(current) or current.is_queued_for_deletion():
 			continue
 		if current is CanvasItem and not current.visible:
 			continue
@@ -616,6 +725,25 @@ func find_first_focusable(root_control):
 			var tab_bar = current.get_tab_bar()
 			if tab_bar != null and is_instance_valid(tab_bar):
 				queue.append(tab_bar)
+	return null
+
+func restore_focus_in_container(container_control, fallback_control = null):
+	if container_control != null and is_instance_valid(container_control) and not container_control.is_queued_for_deletion():
+		if container_control.is_visible_in_tree() and container_control.has_method("focus_default_control"):
+			var focus_result = container_control.focus_default_control()
+			var focused = focus_result if typeof(focus_result) == TYPE_BOOL else (focus_result != null)
+			if focused:
+				var viewport = get_viewport()
+				var current_owner = viewport.gui_get_focus_owner() if viewport != null else null
+				if is_control_focusable(current_owner):
+					return current_owner
+		var first_focusable = find_first_focusable(container_control)
+		if first_focusable != null:
+			first_focusable.grab_focus()
+			return first_focusable
+	if is_control_focusable(fallback_control):
+		fallback_control.grab_focus()
+		return fallback_control
 	return null
 
 func focus_first_valid(candidates):

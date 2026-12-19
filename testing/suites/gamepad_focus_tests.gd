@@ -10,6 +10,8 @@ func run(runner):
 	await _test_host_board_tabs_and_panels(runner)
 	await _test_bureaucracy_focus_retention_and_overlay(runner)
 	await _test_map_plaques_non_focusable_reticle_and_hotkeys(runner)
+	await _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner)
+	await _test_host_turn_progression_restores_focus_on_same_phase(runner)
 
 func _press_ui_action(root_node, action_name):
 	var event = InputEventAction.new()
@@ -505,6 +507,230 @@ func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
 	runner.get_viewport().push_input(gamepad_pass_event)
 	await _wait_frames(runner, 2)
 	runner.assert_true(int(board._game_state.get("phase", 4)) == 5, "Gamepad JOY_BUTTON_B triggers pass_action in Phase 4")
+
+	VW.Chrome.pop_focus_scope(board)
+	board.queue_free()
+	VW.GameLibrary.suspend_active_game()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _test_map_left_stick_zoom_city_list_throttling_and_stable_pan(runner):
+	VW.Chrome.set_gamepad_active(true)
+	var focus_manager = VW.Chrome.get_focus_manager()
+	focus_manager.reset_left_stick_state()
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "human" },
+			{ player_name = "Bob", color = "blue", control_mode = "human" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
+	runner.get_tree().root.add_child(board)
+	VW.Chrome.push_focus_scope(board)
+	await _wait_frames(runner, 3)
+
+	var active_seat = GameEngine.active_seat(state)
+	state.phase = 4
+	state.players[active_seat].elektro = 100
+	board._game_state = state
+	board._refresh_all()
+	board._tab_container.current_tab = 0
+	await _wait_frames(runner, 2)
+
+	var map_view = board._map_view
+	var city_zero = map_view._city_list_box.get_child(0)
+	var city_one = map_view._city_list_box.get_child(1)
+	var city_two = map_view._city_list_box.get_child(2)
+	city_zero.grab_focus()
+	await _wait_frames(runner, 1)
+
+	var down_motion = InputEventJoypadMotion.new()
+	down_motion.axis = JOY_AXIS_LEFT_Y
+	down_motion.axis_value = 0.85
+	runner.get_viewport().push_input(down_motion)
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_one, "Left stick down moves city list focus by one entry")
+
+	for jitter_value in [0.83, 0.86, 0.84]:
+		var jitter_event = InputEventJoypadMotion.new()
+		jitter_event.axis = JOY_AXIS_LEFT_Y
+		jitter_event.axis_value = jitter_value
+		runner.get_viewport().push_input(jitter_event)
+	await _wait_frames(runner, 1)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_one, "City list left-stick focus is throttled against rapid stick motion")
+
+	focus_manager._tick_left_stick_repeat(0.32)
+	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == city_two, "City list left-stick focus repeats cleanly after initial delay")
+
+	var release_motion = InputEventJoypadMotion.new()
+	release_motion.axis = JOY_AXIS_LEFT_Y
+	release_motion.axis_value = 0.0
+	runner.get_viewport().push_input(release_motion)
+	await _wait_frames(runner, 1)
+
+	var germany_map = VW.Database.get_map("germany")
+	var berlin_city = germany_map.cities.get("berlin", null)
+	var hamburg_city = germany_map.cities.get("hamburg", null)
+	var initial_screen_delta = map_view.world_to_screen(hamburg_city.position) - map_view.world_to_screen(berlin_city.position)
+	var all_pan_steps_stable = true
+	for _pan_step in range(6):
+		map_view.apply_right_stick_pan(Vector2(0.37, 0.29), 0.016)
+		var render_offset = map_view.get_render_camera_offset()
+		var current_screen_delta = map_view.world_to_screen(hamburg_city.position) - map_view.world_to_screen(berlin_city.position)
+		if map_view._canvas.position != render_offset or render_offset != map_view._camera_offset.round() or current_screen_delta != initial_screen_delta:
+			all_pan_steps_stable = false
+			break
+	runner.assert_true(all_pan_steps_stable, "Right-stick map panning uses integer-snapped render transforms with invariant city/connection screen deltas")
+	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Right-stick panning activates map reticle mode and releases city list focus")
+
+	var zoom_before = map_view._camera_zoom
+	var zoom_in_motion = InputEventJoypadMotion.new()
+	zoom_in_motion.axis = JOY_AXIS_LEFT_Y
+	zoom_in_motion.axis_value = -0.85
+	runner.get_viewport().push_input(zoom_in_motion)
+	await _wait_frames(runner, 1)
+	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Left stick vertical on map view does not steal focus back to city list")
+	map_view.apply_left_stick_zoom(-0.85, 0.2)
+	var zoom_after_in = map_view._camera_zoom
+	runner.assert_true(zoom_after_in > zoom_before, "Left stick up zooms in while on map view")
+
+	map_view.apply_left_stick_zoom(0.85, 0.2)
+	runner.assert_true(map_view._camera_zoom < zoom_after_in, "Left stick down zooms out while on map view")
+
+	var zoom_release_motion = InputEventJoypadMotion.new()
+	zoom_release_motion.axis = JOY_AXIS_LEFT_Y
+	zoom_release_motion.axis_value = 0.0
+	runner.get_viewport().push_input(zoom_release_motion)
+	focus_manager.reset_left_stick_state()
+
+	VW.Chrome.pop_focus_scope(board)
+	board.queue_free()
+	VW.GameLibrary.suspend_active_game()
+	if saved_id != "":
+		VW.GameLibrary.delete_saved_game(saved_id)
+	await _wait_frames(runner, 2)
+
+func _test_host_turn_progression_restores_focus_on_same_phase(runner):
+	const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
+	VW.Chrome.set_gamepad_active(true)
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var state = VW.GameLibrary.create_new_game({
+		map_id = "germany",
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	var saved_id = str(state.get("game_id", ""))
+	state.phase = 2
+	state.round_number = 1
+	state.turn_order = [0, 1]
+	state.active_turn_position = 0
+	var board = HostBoard.new()
+	board.size = Vector2(1280, 720)
+	runner.get_tree().root.add_child(board)
+	VW.Chrome.push_focus_scope(board)
+	await _wait_frames(runner, 3)
+
+	board._tab_container.current_tab = 1
+	await _wait_frames(runner, 2)
+	var first_market_card = board._plant_market_panel._actual_row.get_child(0)
+	first_market_card.grab_focus()
+	await _wait_frames(runner, 1)
+	board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = int(state.actual_market[0]) })
+	await _wait_frames(runner, 2)
+	var auction_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(
+		auction_focus != null
+		and VW.Chrome.is_control_focusable(auction_focus)
+		and board._plant_market_panel.is_ancestor_of(auction_focus),
+		"HostBoard restores valid non-null focus inside PlantMarketPanel when Phase 2 auction progresses to next player"
+	)
+
+	state.auction = { active = false }
+	state.phase = 3
+	state.turn_order = [0, 1]
+	state.active_turn_position = 1
+	state.players[0].plants = [4]
+	state.players[1].plants = [5]
+	board._last_phase = 3
+	board._last_turn_seat = GameEngine.active_seat(state)
+	board._tab_container.current_tab = 2
+	board._refresh_all()
+	await _wait_frames(runner, 2)
+	board._resource_market_panel._pass_button.grab_focus()
+	await _wait_frames(runner, 1)
+	board._commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
+	await _wait_frames(runner, 2)
+	var resource_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(
+		int(state.get("phase", 0)) == 3
+		and resource_focus != null
+		and VW.Chrome.is_control_focusable(resource_focus)
+		and board._resource_market_panel.is_ancestor_of(resource_focus),
+		"HostBoard restores valid non-null focus inside ResourceMarketPanel when Phase 3 turn advances"
+	)
+
+	state.phase = 4
+	state.turn_order = [0, 1]
+	state.active_turn_position = 1
+	board._last_phase = 4
+	board._last_turn_seat = GameEngine.active_seat(state)
+	board._tab_container.current_tab = 0
+	board._refresh_all()
+	await _wait_frames(runner, 2)
+	board._map_view._done_button.grab_focus()
+	await _wait_frames(runner, 1)
+	board._commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
+	await _wait_frames(runner, 2)
+	var map_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(
+		int(state.get("phase", 0)) == 4
+		and map_focus != null
+		and VW.Chrome.is_control_focusable(map_focus)
+		and board._map_view.is_ancestor_of(map_focus),
+		"HostBoard restores valid non-null focus inside MapBoardView when Phase 4 turn advances"
+	)
+
+	state.phase = 5
+	state.turn_order = [0, 1]
+	state.active_turn_position = 0
+	state.players[0].plants = [4]
+	state.players[0].built_cities = ["berlin"]
+	state.players[0].plant_resources = { "4": ["coal", "coal"] }
+	state.players[0].stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }
+	state.players[1].plants = [5]
+	state.players[1].built_cities = ["hamburg"]
+	state.players[1].plant_resources = { "5": ["oil", "oil"] }
+	state.players[1].stored_resources = { coal = 0, oil = 2, garbage = 0, uranium = 0 }
+	board._last_phase = 5
+	board._last_turn_seat = GameEngine.active_seat(state)
+	board._tab_container.current_tab = 3
+	board._refresh_all()
+	await _wait_frames(runner, 2)
+	board._bureaucracy_panel._on_plant_toggled(4)
+	board._bureaucracy_panel._power_button.grab_focus()
+	await _wait_frames(runner, 1)
+	var bureaucracy_result = board._commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, { plants = [4] })
+	await _wait_frames(runner, 2)
+	var bureaucracy_focus = runner.get_viewport().gui_get_focus_owner()
+	runner.assert_true(
+		bool(bureaucracy_result.get("accepted", false))
+		and int(state.get("phase", 0)) == 5
+		and bureaucracy_focus != null
+		and VW.Chrome.is_control_focusable(bureaucracy_focus)
+		and board._bureaucracy_panel.is_ancestor_of(bureaucracy_focus),
+		"HostBoard restores valid non-null focus inside BureaucracyPanel when Phase 5 turn advances (res=" + str(bureaucracy_result) + ", focus=" + str(bureaucracy_focus) + ")"
+	)
 
 	VW.Chrome.pop_focus_scope(board)
 	board.queue_free()

@@ -34,6 +34,12 @@ static func _advance_phase_two_turn(state):
 static func _frida_surcharge_for_human(state):
 	return AuctionRules._frida_surcharge_for_human(state)
 
+static func plant_minimum_cost(state, plant_number):
+	return PlantMarket.minimum_plant_cost(state, plant_number)
+
+static func market_minimum_costs(state):
+	return PlantMarket.compute_market_minimum_costs(state)
+
 static func player_city_count(player):
 	return max(player.built_cities.size(), int(player.get("city_score", 0)))
 
@@ -237,10 +243,16 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 		if phase != 5:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_INVALID_PHASE, message = "Not in Phase 5" }
 		result = BureaucracyRules._handle_power_plants(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
+	elif action_name == NetworkProtocol.ACTION_MOVE_RESOURCE:
+		if phase != 5:
+			return { accepted = false, error_code = NetworkProtocol.ERROR_INVALID_PHASE, message = "Not in Phase 5" }
+		result = BureaucracyRules._handle_move_resource(state, seat_index, parameters, load("res://script/instance/rules/game_engine.gd"))
 	elif action_name == NetworkProtocol.ACTION_PASS_PHASE:
 		result = _handle_pass_phase(state, seat_index)
 
 	if bool(result.get("accepted", false)):
+		if not bool(state.get("_dry_run", false)):
+			state["last_action_at"] = int(Time.get_unix_time_from_system())
 		if not bool(result.get("history_recorded", false)):
 			record_history(
 				state,
@@ -482,6 +494,12 @@ static func _handle_build_city(state, seat_index, parameters):
 		target_cities.append(str(parameters.get("city_id", "")))
 
 	if target_cities.size() > 1:
+		var active_player = state.players[seat_index]
+		var player_mode = str(active_player.get("control_mode", "local"))
+		if player_mode != "automa_frida" and player_mode != "automa_robots":
+			var planned_cart = MapGraph.calculate_staged_cart(map_definition, state, seat_index, active_player.built_cities, target_cities)
+			if bool(planned_cart.valid) and planned_cart.ordered_cities.size() == target_cities.size():
+				target_cities = planned_cart.ordered_cities
 		var simulated_state = state.duplicate(true)
 		simulated_state["_dry_run"] = true
 		for city_id in target_cities:
@@ -500,6 +518,10 @@ static func _handle_build_city(state, seat_index, parameters):
 
 	var max_cities = _max_connected_cities(state)
 	PlantMarket.remove_plants_at_or_below(state, max_cities, load("res://script/instance/rules/game_engine.gd"))
+
+	var should_end_phase = bool(parameters.get("end_phase", false))
+	if should_end_phase:
+		_advance_reverse_or_forward_turn(state)
 
 	var summary_text = built_messages[0] if built_messages.size() == 1 else "Built " + str(target_cities.size()) + " cities"
 	var detail_text = built_details[0] if built_details.size() == 1 else "; ".join(built_messages)
@@ -525,6 +547,7 @@ static func _handle_pass_phase(state, seat_index):
 			state.auction.round_passed_seats.append(seat_index)
 		record_history(state, seat_index, "Passed Phase 2", "No plant bought in Round " + str(state.round_number) + " (" + str(player.elektro) + " elektro)", "pass_phase")
 		AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
+		PlantMarket.sync_market_minimum_costs(state)
 		return { accepted = true, error_code = "", message = "Passed Phase 2", history_recorded = true }
 	if phase == 5:
 		return BureaucracyRules._handle_pass_bureaucracy(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
@@ -568,5 +591,8 @@ static func _advance_reverse_or_forward_turn(state):
 		state.active_turn_position = 0
 		state.auction.bought_this_round = []
 		state.auction.round_passed_seats = []
+		state.auction["player_bids"] = {}
+		state.auction["round_purchases"] = []
 		state.auction.any_plant_sold_this_round = false
+		PlantMarket.sync_market_minimum_costs(state)
 

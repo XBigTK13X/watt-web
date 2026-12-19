@@ -32,6 +32,9 @@ var _rules_log_tab = null
 var _status_bar = null
 var _action_log_button = null
 var _undo_button = null
+var _standings_toggle_button = null
+var _end_game_modal = null
+var _end_game_modal_hidden = false
 var _action_log_modal = null
 var _hidden_info_confirm_dialog = null
 var _pending_confirm_action = {}
@@ -41,6 +44,7 @@ var _stage_label = null
 var _turn_label = null
 var _turn_order_houses_row = null
 var _turn_order_house_nodes = {}
+var _turn_order_house_icons = {}
 var _status_row = null
 var _action_arrow_overlay = null
 var _last_action_seq = 0
@@ -84,6 +88,7 @@ func _exit_tree():
 		VW.Network.seat_roster_changed.disconnect(_on_seat_roster_changed)
 	VW.Network.set_action_validator(Callable())
 	VW.Network.set_state_provider(Callable())
+	_clear_end_game_standings_ui()
 
 func _build_gui():
 	VW.Chrome.add_backdrop(self)
@@ -120,13 +125,20 @@ func _build_gui():
 	_undo_button.pressed.connect(_request_local_undo)
 	_status_row.add_child(_undo_button)
 
-	_stage_label = Label.new()
-	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stage_label.clip_text = true
-	_stage_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_stage_label.add_theme_font_size_override("font_size", 16)
-	_stage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
-	_status_row.add_child(_stage_label)
+	_standings_toggle_button = VW.Chrome.styled_button("Show Standings", 13)
+	_standings_toggle_button.name = "StandingsToggleButton"
+	_standings_toggle_button.custom_minimum_size = Vector2(148, 34)
+	_standings_toggle_button.visible = false
+	_standings_toggle_button.pressed.connect(_toggle_end_game_standings)
+	_status_row.add_child(_standings_toggle_button)
+
+	_turn_label = Label.new()
+	_turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_turn_label.clip_text = true
+	_turn_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_turn_label.add_theme_font_size_override("font_size", 16)
+	_status_row.add_child(_turn_label)
 
 	_turn_order_houses_row = HBoxContainer.new()
 	_turn_order_houses_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -134,13 +146,14 @@ func _build_gui():
 	_turn_order_houses_row.add_theme_constant_override("separation", 6)
 	_status_row.add_child(_turn_order_houses_row)
 
-	_turn_label = Label.new()
-	_turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_turn_label.clip_text = true
-	_turn_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_turn_label.add_theme_font_size_override("font_size", 16)
-	_status_row.add_child(_turn_label)
+	_stage_label = Label.new()
+	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_stage_label.clip_text = true
+	_stage_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_stage_label.add_theme_font_size_override("font_size", 16)
+	_stage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	_status_row.add_child(_stage_label)
 
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -182,6 +195,7 @@ func _build_gui():
 	_bureaucracy_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bureaucracy_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_bureaucracy_panel.power_plants_requested.connect(_on_power_plants_requested)
+	_bureaucracy_panel.move_resource_requested.connect(_on_move_resource_requested)
 	_bureaucracy_panel.pass_requested.connect(_on_bureaucracy_pass_requested)
 	_tab_container.add_child(_bureaucracy_panel)
 
@@ -212,9 +226,11 @@ func _update_responsive_layout():
 		return
 	var is_portrait = VW.is_portrait()
 	_status_row.vertical = is_portrait
-	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_LEFT
-	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_RIGHT
+	_turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_LEFT
+	_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_portrait else HORIZONTAL_ALIGNMENT_RIGHT
 	_update_action_log_modal_bounds()
+	if _action_arrow_overlay != null and is_instance_valid(_action_arrow_overlay):
+		_action_arrow_overlay.queue_redraw()
 
 func _update_action_log_modal_bounds():
 	if _action_log_modal == null or not is_instance_valid(_action_log_modal):
@@ -311,6 +327,11 @@ func _refresh_all():
 	var transition_played = false
 	var step_just_changed = _last_step >= 0 and current_step != _last_step
 	var phase_just_changed = _last_phase >= 0 and current_phase != _last_phase
+	var turn_just_changed = _last_turn_seat >= 0 and current_seat != _last_turn_seat
+	var viewport = get_viewport()
+	var pre_refresh_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var active_tab_before = _tab_container.get_current_tab_control() if _tab_container != null and is_instance_valid(_tab_container) else null
+	var had_focus_in_active_tab = pre_refresh_focus != null and is_instance_valid(pre_refresh_focus) and active_tab_before != null and (active_tab_before == pre_refresh_focus or active_tab_before.is_ancestor_of(pre_refresh_focus))
 	if current_step != _last_step:
 		_last_step = current_step
 		VW.Audio.play_sound_effect("step_transition")
@@ -352,9 +373,108 @@ func _refresh_all():
 	_update_turn_banner_and_controls()
 	_update_action_feed_and_toast()
 	if bool(_game_state.get("finished", false)):
-		PlayerSummaryStrip.show_end_game_modal(self, _game_state)
+		_sync_end_game_standings_ui()
 		return
+	_clear_end_game_standings_ui()
+	_restore_focus_after_refresh(turn_just_changed or phase_just_changed, had_focus_in_active_tab)
 	_schedule_next_automa_step_if_needed()
+
+func _sync_end_game_standings_ui():
+	if _standings_toggle_button != null and is_instance_valid(_standings_toggle_button):
+		_standings_toggle_button.visible = true
+	if _end_game_modal == null or not is_instance_valid(_end_game_modal):
+		_end_game_modal = PlayerSummaryStrip.show_end_game_modal(self, _game_state, _toggle_end_game_standings)
+		_end_game_modal_hidden = false
+	_update_standings_toggle_button()
+
+func _clear_end_game_standings_ui():
+	if _standings_toggle_button != null and is_instance_valid(_standings_toggle_button):
+		_standings_toggle_button.visible = false
+	if _end_game_modal != null and is_instance_valid(_end_game_modal):
+		if _end_game_modal.visible:
+			VW.Chrome.pop_focus_scope(_end_game_modal)
+		_end_game_modal.queue_free()
+	_end_game_modal = null
+	_end_game_modal_hidden = false
+
+func _update_standings_toggle_button():
+	if _standings_toggle_button == null or not is_instance_valid(_standings_toggle_button):
+		return
+	var is_modal_visible = _end_game_modal != null and is_instance_valid(_end_game_modal) and _end_game_modal.visible
+	_standings_toggle_button.text = "Hide Standings" if is_modal_visible else "Show Standings"
+
+func _toggle_end_game_standings():
+	if _game_state == null or not bool(_game_state.get("finished", false)):
+		return
+	if _end_game_modal == null or not is_instance_valid(_end_game_modal):
+		_end_game_modal = PlayerSummaryStrip.show_end_game_modal(self, _game_state, _toggle_end_game_standings)
+		_end_game_modal_hidden = false
+		_update_standings_toggle_button()
+		return
+	if _end_game_modal.visible:
+		_end_game_modal.visible = false
+		_end_game_modal_hidden = true
+		VW.Chrome.pop_focus_scope(_end_game_modal)
+		_update_standings_toggle_button()
+		if _standings_toggle_button != null and is_instance_valid(_standings_toggle_button):
+			_standings_toggle_button.call_deferred("grab_focus")
+	else:
+		var viewport = get_viewport()
+		var previous_focus = viewport.gui_get_focus_owner() if viewport != null else null
+		_end_game_modal.visible = true
+		_end_game_modal_hidden = false
+		VW.Chrome.push_focus_scope(_end_game_modal, previous_focus)
+		_update_standings_toggle_button()
+		var hide_button = _end_game_modal.get_meta("hide_button", null)
+		if hide_button != null and is_instance_valid(hide_button):
+			hide_button.call_deferred("grab_focus")
+
+func _can_restore_host_focus():
+	if not is_inside_tree() or _game_state == null or bool(_game_state.get("finished", false)):
+		return false
+	if _tab_container == null or not is_instance_valid(_tab_container):
+		return false
+	if _action_log_modal != null and is_instance_valid(_action_log_modal) and _action_log_modal.visible:
+		return false
+	if _is_hidden_info_dialog_open():
+		return false
+	var focus_manager = VW.Chrome.get_focus_manager() if VW.Chrome != null else null
+	if focus_manager != null:
+		var active_scope = focus_manager.get_active_scope()
+		if active_scope != get_viewport() and active_scope != self:
+			return false
+	return true
+
+func _restore_focus_after_refresh(progression_changed, had_focus_in_active_tab):
+	if not _can_restore_host_focus():
+		return
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	var current_focus_valid = VW.Chrome.is_control_focusable(current_focus)
+	if not current_focus_valid or (progression_changed and (had_focus_in_active_tab or current_focus == null)):
+		var active_tab = _tab_container.get_current_tab_control()
+		var tab_bar = _tab_container.get_tab_bar()
+		var focus_manager = VW.Chrome.get_focus_manager() if VW.Chrome != null else null
+		if focus_manager != null:
+			focus_manager.restore_focus_in_container(active_tab, tab_bar)
+		else:
+			VW.Chrome.ensure_valid_focus(active_tab, tab_bar)
+		call_deferred("_ensure_post_refresh_focus")
+
+func _ensure_post_refresh_focus():
+	if not _can_restore_host_focus():
+		return
+	var viewport = get_viewport()
+	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
+	if VW.Chrome.is_control_focusable(current_focus):
+		return
+	var active_tab = _tab_container.get_current_tab_control()
+	var tab_bar = _tab_container.get_tab_bar()
+	var focus_manager = VW.Chrome.get_focus_manager() if VW.Chrome != null else null
+	if focus_manager != null:
+		focus_manager.restore_focus_in_container(active_tab, tab_bar)
+	else:
+		VW.Chrome.ensure_valid_focus(active_tab, tab_bar)
 
 func _schedule_next_automa_step_if_needed():
 	if _automa_pending or bool(_game_state.get("finished", false)):
@@ -383,12 +503,50 @@ func _on_automa_step_timeout(scheduled_generation = -1):
 	if not is_inside_tree() or _game_state == null or bool(_game_state.get("finished", false)):
 		return
 	if AutomaController.take_turn_if_automa(_game_state):
-		VW.GameLibrary.save_active_game()
+		VW.GameLibrary.save_active_game(true)
 		VW.Network.broadcast_state()
 		_refresh_all()
 
 func _update_action_feed_and_toast():
 	HostHudHelpers.update_action_feed_and_toast(self)
+
+func _get_turn_order_icon_local_rect(seat_index):
+	if _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
+		return Rect2()
+	var icon_node = _turn_order_house_icons.get(int(seat_index), null)
+	if icon_node == null or not is_instance_valid(icon_node) or not icon_node.is_inside_tree():
+		icon_node = _turn_order_house_nodes.get(int(seat_index), null)
+	if icon_node == null or not is_instance_valid(icon_node) or not icon_node.is_inside_tree():
+		return Rect2()
+	var overlay_inverse = _action_arrow_overlay.get_global_transform().affine_inverse()
+	return overlay_inverse * icon_node.get_global_rect()
+
+func _get_action_source_local_rect():
+	if _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
+		return Rect2()
+	if _tab_container == null or not is_instance_valid(_tab_container):
+		return Rect2()
+	var tab_bar = _tab_container.get_tab_bar()
+	if tab_bar == null:
+		return Rect2()
+	var overlay_inverse = _action_arrow_overlay.get_global_transform().affine_inverse()
+	var tab_bar_global = tab_bar.get_global_rect()
+	var container_global = _tab_container.get_global_rect()
+	var right_edge_x = container_global.position.x + container_global.size.x
+	var header_height = max(36.0, tab_bar_global.size.y)
+	var source_global = Rect2(Vector2(right_edge_x - 84.0, tab_bar_global.position.y), Vector2(68.0, header_height))
+	return overlay_inverse * source_global
+
+func _update_active_turn_indicator(active_seat):
+	if _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
+		return
+	var players = _game_state.get("players", []) if _game_state != null else []
+	if _game_state == null or bool(_game_state.get("finished", false)) or active_seat < 0 or active_seat >= players.size():
+		_action_arrow_overlay.clear_active_turn_indicator()
+		return
+	var active_color = str(players[active_seat].get("color", ""))
+	var target_provider = Callable(self, "_get_turn_order_icon_local_rect").bind(int(active_seat))
+	_action_arrow_overlay.set_active_turn_indicator(int(active_seat), active_color, target_provider, _get_turn_order_icon_local_rect(int(active_seat)))
 
 func _deferred_show_action_arrow(tab_index, seat_index, player_color, item_texture, item_size):
 	if not is_inside_tree() or _action_arrow_overlay == null or not is_instance_valid(_action_arrow_overlay):
@@ -398,18 +556,13 @@ func _deferred_show_action_arrow(tab_index, seat_index, player_color, item_textu
 	var tab_bar = _tab_container.get_tab_bar()
 	if tab_bar == null or tab_index < 0 or tab_index >= tab_bar.tab_count:
 		return
-	var house_node = _turn_order_house_nodes.get(int(seat_index), null)
-	if house_node == null or not is_instance_valid(house_node) or not house_node.is_inside_tree():
+	var target_provider = Callable(self, "_get_turn_order_icon_local_rect").bind(int(seat_index))
+	var source_provider = Callable(self, "_get_action_source_local_rect")
+	var source_rect = source_provider.call()
+	var target_rect = target_provider.call()
+	if target_rect.size.x <= 0.0 or target_rect.size.y <= 0.0:
 		return
-	var inv = get_global_transform().affine_inverse()
-	var tab_bar_global = tab_bar.get_global_rect()
-	var container_global = _tab_container.get_global_rect()
-	var right_edge_x = container_global.position.x + container_global.size.x
-	var header_height = max(36.0, tab_bar_global.size.y)
-	var source_global = Rect2(Vector2(right_edge_x - 84.0, tab_bar_global.position.y), Vector2(68.0, header_height))
-	var source_rect = inv * source_global
-	var target_rect = inv * house_node.get_global_rect()
-	_action_arrow_overlay.show_action_arrow(source_rect, target_rect, player_color, item_texture, item_size)
+	_action_arrow_overlay.show_action_arrow(source_rect, target_rect, player_color, item_texture, item_size, target_provider, source_provider)
 
 func _select_tab_for_phase(phase):
 	if _tab_container == null:
@@ -469,17 +622,20 @@ func _update_turn_banner_and_controls():
 	var is_human = _is_human_player(active_player)
 
 	var count_info = GameEngine._player_count_info(_map_definition, players.size())
+	var step_two_cities = int(count_info.get("step_two_cities", 7))
+	var end_game_cities = int(count_info.get("end_game_cities", 17))
 	_stage_label.text = (
 		"Round " + str(round_num) +
 		" | Step " + str(step_num) +
 		" | Phase " + str(phase) + ": " + _phase_title(phase) +
-		" | Step 2: " + str(count_info.get("step_two_cities", 7)) +
-		" | End: " + str(count_info.get("end_game_cities", 17))
+		" | Step 2: " + str(step_two_cities) +
+		" | End: " + str(end_game_cities)
 	)
 	_refresh_undo_button()
 
 	if active_player == null:
 		_turn_label.text = "Match Complete"
+		_update_active_turn_indicator(-1)
 		return
 
 	var money_tag = (" [" + str(int(active_player.get("elektro", 0))) + " elektro]") if str(active_player.get("control_mode", "")) != "automa_frida" else ""
@@ -508,7 +664,9 @@ func _refresh_turn_order_houses(phase, active_seat):
 	if _turn_order_houses_row == null:
 		return
 	_turn_order_house_nodes.clear()
+	_turn_order_house_icons.clear()
 	for child in _turn_order_houses_row.get_children():
+		_turn_order_houses_row.remove_child(child)
 		child.queue_free()
 	var turn_order = _game_state.get("turn_order", []).duplicate()
 	if phase == 3 or phase == 4:
@@ -542,8 +700,10 @@ func _refresh_turn_order_houses(phase, active_seat):
 
 		_turn_order_houses_row.add_child(badge_box)
 		_turn_order_house_nodes[seat_int] = badge_box
+		_turn_order_house_icons[seat_int] = house_rect
 	if order_changed:
 		VisualFeedbackHelpers.pulse_control(_turn_order_houses_row, Vector2(1.08, 1.08), Color(1.0, 0.94, 0.65, 1.0), 0.5)
+	_update_active_turn_indicator(active_seat)
 
 func _active_seat():
 	return GameEngine.active_seat(_game_state)
@@ -663,7 +823,7 @@ func _request_local_undo():
 		VW.Audio.play_sound_effect("action_invalid")
 		return
 	_cancel_pending_automa_timer()
-	VW.GameLibrary.save_active_game()
+	VW.GameLibrary.save_active_game(true)
 	VW.Network.broadcast_state()
 	_apply_undo_ui_sync()
 
@@ -695,7 +855,7 @@ func _commit_local_action(action_name, parameters = {}):
 		return result
 	if bool(result.get("accepted", false)):
 		_cancel_pending_automa_timer()
-		VW.GameLibrary.save_active_game()
+		VW.GameLibrary.save_active_game(true)
 		VW.Network.broadcast_state()
 		_refresh_all()
 	else:
@@ -710,7 +870,7 @@ func _validate_and_apply_network_action(seat_index, action_name, parameters = {}
 		var undo_result = UndoManager.undo_last_action(_game_state, int(seat_index))
 		if bool(undo_result.get("accepted", false)):
 			_cancel_pending_automa_timer()
-			VW.GameLibrary.save_active_game()
+			VW.GameLibrary.save_active_game(true)
 			call_deferred("_apply_undo_ui_sync")
 			return { accepted = true, message = str(undo_result.get("message", "Action undone")) }
 		return {
@@ -733,7 +893,7 @@ func _validate_and_apply_network_action(seat_index, action_name, parameters = {}
 	if bool(result.get("accepted", false)):
 		_cancel_pending_automa_timer()
 		call_deferred("_clear_pending_hidden_info_confirm")
-		VW.GameLibrary.save_active_game()
+		VW.GameLibrary.save_active_game(true)
 		call_deferred("_refresh_all")
 	return result
 
@@ -785,6 +945,7 @@ func _provide_network_state(seat_index):
 		auction = _game_state.get("auction", {}).duplicate(true),
 		pending_plant_replacement = _game_state.get("pending_plant_replacement", { active = false }).duplicate(true),
 		frida_surcharge = GameEngine._frida_surcharge_for_human(_game_state),
+		market_min_costs = GameEngine.market_minimum_costs(_game_state),
 		finished = bool(_game_state.get("finished", false)),
 		standings = _game_state.get("standings", []).duplicate(true),
 		history = recent_history,
@@ -857,6 +1018,7 @@ func _legal_actions_for_seat(seat_index):
 		return actions
 	if phase == 5:
 		actions.append(NetworkProtocol.ACTION_POWER_PLANTS)
+		actions.append(NetworkProtocol.ACTION_MOVE_RESOURCE)
 		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
 		return actions
 	return actions
@@ -866,7 +1028,7 @@ func _on_cities_purchase_requested(city_ids):
 		return
 	if typeof(city_ids) != TYPE_ARRAY or city_ids.is_empty():
 		return
-	_commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_ids = city_ids })
+	_commit_local_action(NetworkProtocol.ACTION_BUILD_CITY, { city_ids = city_ids, end_phase = true })
 
 func _on_peer_connected(peer_id, device_info):
 	var msg = "Client connected (peer " + str(peer_id) + ": " + str(device_info.get("device_name", "Client")) + ")"
@@ -934,6 +1096,10 @@ func _on_power_plants_requested(payload):
 	else:
 		_commit_local_action(NetworkProtocol.ACTION_POWER_PLANTS, { plants = payload })
 
+func _on_move_resource_requested(payload):
+	if typeof(payload) == TYPE_DICTIONARY:
+		_commit_local_action(NetworkProtocol.ACTION_MOVE_RESOURCE, payload)
+
 func _on_bureaucracy_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
@@ -949,6 +1115,7 @@ func _on_phase_action_pressed():
 func _on_return_to_menu():
 	VW.Network.set_action_validator(Callable())
 	VW.Network.set_state_provider(Callable())
+	_clear_end_game_standings_ui()
 	VW.Network.stop_network()
 	VW.GameLibrary.suspend_active_game()
 	VW.Scenes.goto(VW.Scenes.MAIN_MENU)
