@@ -74,7 +74,6 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     doc = SvgDocument(width, height)
     filters = theme.get("filters", {})
     doc.add_linear_gradient("frida_parchment", [("0%", "#f5ecd8", 1.0), ("100%", "#e3d3b1", 1.0)])
-    doc.add_radial_gradient("frida_coin_grad", [("0%", "#ffea98", 1.0), ("70%", "#d8ab3c", 1.0), ("100%", "#8a6216", 1.0)])
     doc.add_linen_filter(
         "frida_linen",
         base_frequency=filters.get("parchment_freq", 0.035),
@@ -105,18 +104,25 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     doc.begin_layer("center-emblem")
     doc.rect(10, auct_y, width - 20, 46, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
     if market_slot > 0:
-        doc.rect(18, auct_y + 8, 44, 30, rx=4, ry=4, fill="#2b241c", stroke=ink_dark, stroke_width=1.3)
-        coin_cx = width - 27
-        coin_cy = auct_y + 23
-        coin_radius = 12
-        doc.circle(coin_cx, coin_cy, coin_radius, fill="url(#frida_coin_grad)", stroke="#5a3f0c", stroke_width=1.6)
-        doc.circle(coin_cx, coin_cy, coin_radius - 2.6, fill="none", stroke="#fff2b2", stroke_width=0.9, stroke_opacity="0.7")
-        bolt_scale = coin_radius / 18.0
-        bolt_points = [
-            (round(coin_cx + (px - 24) * bolt_scale, 1), round(coin_cy + (py - 24) * bolt_scale, 1))
-            for px, py in [(27, 11), (17, 25), (24, 25), (20, 37), (31, 22), (24, 22)]
+        doc.rect(14, auct_y + 8, 34, 30, rx=4, ry=4, fill="#2b241c", stroke=ink_dark, stroke_width=1.3)
+        icon_cx = width - 22
+        icon_cy = auct_y + 23
+        icon_scale = 0.50
+        elektro_points = [
+            (10.5, 24.4), (14.6, 21.0), (18.2, 25.5), (22.7, 20.6), (26.8, 25.3),
+            (31.7, 20.8), (37.3, 23.4), (33.9, 17.4), (37.7, 12.9), (31.5, 11.1),
+            (29.2, 6.4), (23.8, 10.1), (19.3, 5.8), (15.7, 10.7), (10.5, 8.6),
+            (12.4, 14.8), (7.7, 18.6), (12.0, 23.8), (7.1, 28.9), (12.6, 32.6),
+            (9.6, 38.6), (16.5, 36.8), (20.2, 41.6), (24.9, 36.9), (29.6, 41.8),
+            (33.4, 36.4), (38.8, 38.6),
         ]
-        doc.polygon(bolt_points, fill=ink_dark)
+        scaled_points = [
+            (round(icon_cx + (point_x - 24.0) * icon_scale, 1), round(icon_cy + (point_y - 24.0) * icon_scale, 1))
+            for point_x, point_y in elektro_points
+        ]
+        path_data = "M " + " L ".join(f"{point_x:.1f},{point_y:.1f}" for point_x, point_y in scaled_points)
+        doc.add_raw(f'<path d="{path_data}" fill="none" stroke="#18140e" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>')
+        doc.add_raw(f'<path d="{path_data}" fill="none" stroke="#facc24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
     doc.rect(10, res_y, width - 20, 42, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
     doc.polygon([(22, res_y + 21), (30, res_y + 10), (41, res_y + 15), (38, res_y + 32), (24, res_y + 30)], fill="#5c4230", stroke=ink_dark, stroke_width=1.3)
     doc.rect(10, bld_y, width - 20, 50, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
@@ -175,8 +181,8 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     if market_slot <= 0:
         doc.text(width * 0.5, auct_y + 29, "PASS", fill="#962b2b", font_family=font_family, font_size="18", font_weight="bold", text_anchor="middle")
     else:
-        doc.text(40, auct_y + 29, f"#{market_slot}", fill="#f5ead6", font_family=font_family, font_size="17", font_weight="bold", text_anchor="middle")
-        doc.text(width - 42, auct_y + 28, f"+{ante_val}", fill=ink_dark, font_family=sans_family, font_size="15", font_weight="bold", text_anchor="end")
+        doc.text(31, auct_y + 29, f"#{market_slot}", fill="#f5ead6", font_family=font_family, font_size="17", font_weight="bold", text_anchor="middle")
+        doc.text(width - 36, auct_y + 33, f"+{ante_val}", fill=ink_dark, font_family=sans_family, font_size="30", font_weight="bold", text_anchor="end")
     res_txt = "0x" if res_mode == 0 else ("1x ALL" if res_mode == 1 else "2x / 1x")
     res_col = "#6e6558" if res_mode == 0 else ("#246b3d" if res_mode == 1 else "#8f5c18")
     doc.text(width * 0.5 + 18, res_y + 27, res_txt, fill=res_col, font_family=sans_family, font_size="14", font_weight="bold", text_anchor="middle")

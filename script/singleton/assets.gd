@@ -455,8 +455,6 @@ func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vecto
 		card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		card_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if VW != null and VW.Chrome != null:
-			VW.Chrome.attach_plant_power_badge(card_rect, plant_definition, card_size)
 		return card_rect
 
 	var panel = PanelContainer.new()

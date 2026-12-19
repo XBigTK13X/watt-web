@@ -338,64 +338,6 @@ func make_plant_card_style(fill_color, border_color, border_width = 2, content_m
 	style.set_content_margin_all(content_margin)
 	return style
 
-func attach_plant_power_badge(card_control, plant_definition, card_size = Vector2(142, 186)):
-	if card_control == null or not is_instance_valid(card_control) or plant_definition == null or bool(plant_definition.is_step_three):
-		return null
-	var cities_powered = int(plant_definition.cities_powered)
-	var badge_panel = PanelContainer.new()
-	badge_panel.name = "power_output_badge"
-	badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge_panel.anchor_left = 0.54
-	badge_panel.anchor_top = 0.19
-	badge_panel.anchor_right = 0.96
-	badge_panel.anchor_bottom = 0.50
-	badge_panel.offset_left = 0
-	badge_panel.offset_top = 0
-	badge_panel.offset_right = 0
-	badge_panel.offset_bottom = 0
-	badge_panel.set_meta("cities_powered", cities_powered)
-	badge_panel.add_theme_stylebox_override("panel", make_plant_card_style(Color(0.05, 0.07, 0.11, 0.96), Color(0.98, 0.82, 0.28, 1.0), 2, 2, 7))
-
-	var content_center = CenterContainer.new()
-	content_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge_panel.add_child(content_center)
-
-	var content_row = HBoxContainer.new()
-	content_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	content_row.add_theme_constant_override("separation", 3)
-	content_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content_center.add_child(content_row)
-
-	var icon_side = clampi(int(round(float(card_size.x) * 0.11)), 10, 18)
-	var house_texture = VW.Assets.get_house_texture("yellow") if VW != null and VW.Assets != null else null
-	if house_texture != null:
-		var house_icon = TextureRect.new()
-		house_icon.name = "power_output_icon"
-		house_icon.texture = house_texture
-		house_icon.custom_minimum_size = Vector2(icon_side, icon_side)
-		house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		house_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content_row.add_child(house_icon)
-
-	var power_font_size = clampi(int(round(float(card_size.x) * 0.19)), 16, 28)
-	var power_label = Label.new()
-	power_label.name = "power_output_label"
-	power_label.text = str(cities_powered)
-	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	power_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	power_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	power_label.add_theme_font_size_override("font_size", power_font_size)
-	power_label.add_theme_color_override("font_color", Color(1.0, 0.98, 0.90, 1.0))
-	power_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
-	power_label.add_theme_constant_override("outline_size", 3)
-	power_label.set_meta("cities_powered", cities_powered)
-	content_row.add_child(power_label)
-
-	card_control.add_child(badge_panel)
-	return badge_panel
-
 func connect_layout_listener(owner_node, callback):
 	if owner_node == null or not is_instance_valid(owner_node):
 		return

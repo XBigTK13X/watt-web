@@ -44,11 +44,14 @@ static func format_elektro_delta(delta):
 static func pulse_control(control, peak_scale = Vector2(1.08, 1.08), tint_color = Color(1.15, 1.15, 1.15, 1.0), duration = 0.45):
 	if control == null or not is_instance_valid(control) or not control.is_inside_tree():
 		return
+	var base_modulate = control.get_meta("pulse_base_modulate", control.modulate)
+	control.set_meta("pulse_base_modulate", base_modulate)
+	var peak_tint = Color(tint_color.r, tint_color.g, tint_color.b, tint_color.a * base_modulate.a)
 	control.pivot_offset = control.size * 0.5
 	var tween = control.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(control, "scale", peak_scale, duration * 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(control, "modulate", tint_color, duration * 0.35)
+	tween.tween_property(control, "modulate", peak_tint, duration * 0.35)
 	tween.chain().set_parallel(true)
 	tween.tween_property(control, "scale", Vector2(1.0, 1.0), duration * 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(control, "modulate", Color(1, 1, 1, 1), duration * 0.65)
+	tween.tween_property(control, "modulate", base_modulate, duration * 0.65)

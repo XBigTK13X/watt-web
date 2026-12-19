@@ -21,31 +21,8 @@ Note: The controller glyph icons and Input Settings selector item (`Swap hotkey 
 
 ## Checklist
 
-- [x] **1. Auction Pass-After-Raise & Frida Market Cost Display**
-  - *What is Needed*:
-    - In `script/instance/rules/auction_rules.gd` and `script/instance/rules/game_engine.gd`:
-      - When a live auction loops back around after another player raises the bid (antes up), ensure every remaining active bidder is explicitly given a turn to either raise again or pass before the auction resolves.
-    - In `script/instance/rules/automa_controller.gd`, `script/instance/rules/plant_market.gd`, and `script/instance/ui/plant_market_panel.gd`:
-      - When Frida increases a plant's minimum/base cost, expose that adjusted base cost in state/view data and display the updated minimum cost directly on that plant card in the Plant Market.
-  - *How to Test*:
-    - Add or extend unit tests in `testing/suites/rules_tests.gd` and `testing/suites/automa_e2e_tests.gd` covering:
-      1. Multi-player auction raise cycle where a player who previously bid can pass after being outbid.
-      2. Frida plant cost increase reflected in both rules validation and the Plant Market card display.
-    - Run `python3 testing/run_tests.py` and `python3 tools/validate_repo.py`.
-    - Launch `./debug.sh` on `HOST_BOARD`, trigger a multi-player auction raise and a Frida match, and verify both pass-after-raise flow and updated market prices.
+- Apply consistent rounded corners (`corner_radius_top_left/top_right/bottom_left/bottom_right`) to plant card panel styles.
 
-- [x] **2. Plant Market Active House, Bid Markers, Round Summary & Card Polish**
-  - *What is Needed*:
-    - In `script/instance/ui/plant_market_panel.gd`, `script/instance/ui/owned_plant_card.gd`, and `script/singleton/chrome.gd`:
-      - When a plant is actively up for auction, make it visually unmistakable by placing a colored player house icon (matching the current highest bidder) over the active plant card.
-      - Render compact money/currency symbols under participating players' color indicators in the Plant Market showing their current bid values.
-      - Add a summary strip at the bottom of the Plant Market displaying who won which plant and for how much during the current round.
-      - Make the power output (cities powered) indicator on plant cards larger and higher contrast so it is easy to read at a glance.
-      - Apply consistent rounded corners (`corner_radius_top_left/top_right/bottom_left/bottom_right`) to plant card panel styles.
-  - *How to Test*:
-    - Add or update UI assertions in `testing/suites/ui_tests.gd` verifying active auction house indicator, per-player bid markers, round-winner summary entries, and rounded card styles.
-    - Run `python3 testing/run_tests.py` and `python3 tools/validate_repo.py`.
-    - Launch `./debug.sh` on `HOST_BOARD` in Phase 2, bid on and win plants across multiple seats, and verify the active house overlay, bid symbols, bottom round summary, legible power output, and rounded card corners.
 
 - [x] **3. Resource Buying Cart Decrement & Efficiency-Based Auto-Fill**
   - *What is Needed*:

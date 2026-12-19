@@ -643,7 +643,8 @@ func _test_host_turn_progression_restores_focus_on_same_phase(runner):
 
 	board._tab_container.current_tab = 1
 	await _wait_frames(runner, 2)
-	var first_market_card = board._plant_market_panel._actual_row.get_child(0)
+	var first_market_slot = board._plant_market_panel._actual_row.get_child(0)
+	var first_market_card = first_market_slot.get_meta("card_button", first_market_slot)
 	first_market_card.grab_focus()
 	await _wait_frames(runner, 1)
 	board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = int(state.actual_market[0]) })

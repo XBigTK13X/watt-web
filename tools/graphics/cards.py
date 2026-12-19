@@ -218,23 +218,24 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     pill_x = width - margin - pill_w
     header_h = int(layout.get("card_header_height", 30))
     illus_y = 44
-    illus_h = int(layout.get("card_illustration_height", 62))
-    cities_x = 105
+    illus_h = 66
+    illus_w = 78
+    cities_x = margin + illus_w + gutter
     cities_w = width - cities_x - margin
     cities_cx = cities_x + cities_w * 0.5
     cities_cy = illus_y + illus_h * 0.5
-    bar_y = illus_y + illus_h + gutter + 2
+    bar_y = illus_y + illus_h + gutter
     bar_h = height - bar_y - margin
     bar_cy = bar_y + bar_h * 0.5
 
     doc.begin_layer("center-emblem")
-    _draw_plant_illustration(doc, card_data, margin, illus_y, 88, illus_h)
-    doc.rect(cities_x, illus_y, cities_w, illus_h, rx=5, ry=5, fill="#efe3c8", stroke="#8a7452", stroke_width=1.3)
+    _draw_plant_illustration(doc, card_data, margin, illus_y, illus_w, illus_h)
+    doc.rect(cities_x, illus_y, cities_w, illus_h, rx=5, ry=5, fill="#efe3c8", stroke="#8a7452", stroke_width=1.4)
     doc.polygon(
-        [(cities_cx, cities_cy - 18), (cities_cx - 16, cities_cy - 2), (cities_cx - 12, cities_cy - 2), (cities_cx - 12, cities_cy + 16), (cities_cx + 12, cities_cy + 16), (cities_cx + 12, cities_cy - 2), (cities_cx + 16, cities_cy - 2)],
-        fill="#d69c3a",
+        [(cities_cx, cities_cy - 27), (cities_cx - 22, cities_cy - 8), (cities_cx - 18, cities_cy - 8), (cities_cx - 18, cities_cy + 27), (cities_cx + 18, cities_cy + 27), (cities_cx + 18, cities_cy - 8), (cities_cx + 22, cities_cy - 8)],
+        fill="#e5ac3c",
         stroke=ink_dark,
-        stroke_width=1.6,
+        stroke_width=1.8,
         stroke_linejoin="round",
     )
     doc.rect(margin, bar_y, width - margin * 2, bar_h, rx=6, ry=6, fill="#f7f0df", stroke="#6e5a3e", stroke_width=1.6)
@@ -253,9 +254,9 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     doc.text(margin + 26, 33, f"{number:02d}", fill=banner_fg, font_family=font_family, font_size="22", font_weight="bold", text_anchor="middle")
     doc.rect(pill_x, 14, pill_w, 22, rx=11, ry=11, fill="#efe3c8", stroke=banner_bg, stroke_width=1.4)
     doc.text(pill_x + pill_w * 0.5, 29, pill_label, fill=ink_dark, font_family=sans_family, font_size="10", font_weight="bold", text_anchor="middle")
-    doc.text(cities_cx, cities_cy + 12, str(cities_powered), fill="#1b140d", font_family=font_family, font_size="20", font_weight="bold", text_anchor="middle")
+    doc.text(cities_cx, cities_cy + 21, str(cities_powered), fill="#140e08", font_family=font_family, font_size="38", font_weight="bold", text_anchor="middle")
     if not is_eco:
-        doc.text(42, bar_cy + 12, str(fuel_cost), fill=ink_dark, font_family=font_family, font_size="34", font_weight="bold", text_anchor="middle")
+        doc.text(42, bar_cy + 15, str(fuel_cost), fill=ink_dark, font_family=font_family, font_size="41", font_weight="bold", text_anchor="middle")
     doc.end_layer()
     return doc
 

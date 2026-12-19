@@ -56,11 +56,23 @@ func _test_frida_market_cost_display(runner):
 	var card_four = market_panel._plant_cards.get(4, null)
 	runner.assert_true(card_three != null and not card_three.disabled, "PlantMarketPanel enables Plant #3 at exact Frida-adjusted cost 10")
 	runner.assert_true(card_four != null and card_four.disabled, "PlantMarketPanel disables Plant #4 when Frida-adjusted cost 11 exceeds Elektro 10")
-	var cost_label_three = card_three.find_child("frida_cost_label", true, false) if card_three != null else null
-	var cost_label_four = card_four.find_child("frida_cost_label", true, false) if card_four != null else null
-	var displays_adjusted_three = (cost_label_three != null and cost_label_three.text.contains("10E") and cost_label_three.text.contains("+7")) or (card_three != null and int(card_three.get_meta("minimum_cost", 0)) == 10)
-	var displays_adjusted_four = (cost_label_four != null and cost_label_four.text.contains("11E") and cost_label_four.text.contains("+7")) or (card_four != null and int(card_four.get_meta("minimum_cost", 0)) == 11)
-	runner.assert_true(displays_adjusted_three and displays_adjusted_four, "PlantMarketPanel displays Frida-adjusted minimum costs directly on market cards")
+	var slot_three = card_three.get_parent() if card_three != null else null
+	var slot_four = card_four.get_parent() if card_four != null else null
+	var badge_three = slot_three.find_child("frida_cost_badge", true, false) if slot_three != null else null
+	var badge_four = slot_four.find_child("frida_cost_badge", true, false) if slot_four != null else null
+	var house_three = slot_three.find_child("frida_cost_house_icon", true, false) if slot_three != null else null
+	var house_four = slot_four.find_child("frida_cost_house_icon", true, false) if slot_four != null else null
+	var cost_label_three = slot_three.find_child("frida_cost_label", true, false) if slot_three != null else null
+	var cost_label_four = slot_four.find_child("frida_cost_label", true, false) if slot_four != null else null
+	var surcharge_label_three = slot_three.find_child("frida_surcharge_label", true, false) if slot_three != null else null
+	var surcharge_label_four = slot_four.find_child("frida_surcharge_label", true, false) if slot_four != null else null
+	var currency_three = slot_three.find_child("frida_cost_currency_icon", true, false) if slot_three != null else null
+	var currency_four = slot_four.find_child("frida_cost_currency_icon", true, false) if slot_four != null else null
+	var badge_above_three = badge_three != null and house_three != null and currency_three != null and card_three.find_child("frida_cost_badge", true, false) == null and badge_three.get_index() < card_three.get_index()
+	var badge_above_four = badge_four != null and house_four != null and currency_four != null and card_four.find_child("frida_cost_badge", true, false) == null and badge_four.get_index() < card_four.get_index()
+	var displays_adjusted_three = cost_label_three != null and cost_label_three.text == "10" and surcharge_label_three != null and surcharge_label_three.text == "(+7)" and badge_above_three
+	var displays_adjusted_four = cost_label_four != null and cost_label_four.text == "11" and surcharge_label_four != null and surcharge_label_four.text == "(+7)" and badge_above_four
+	runner.assert_true(displays_adjusted_three and displays_adjusted_four, "PlantMarketPanel displays Frida house icon, numeric cost, Elektro icon, and surcharge above market cards")
 	market_panel.queue_free()
 
 	var affordable = GameEngine.apply_action(frida_match, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })

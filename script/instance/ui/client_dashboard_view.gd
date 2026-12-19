@@ -422,7 +422,35 @@ func _make_action_button(label_text, base_width, icon_texture = null, font_size 
 		button.expand_icon = true
 	return button
 
-func _make_nominate_plant_card(deck_id, plant_number, clickable, minimum_cost = -1):
+func _resolve_frida_surcharge_color(public_state):
+	var players = public_state.get("players", [])
+	var auction = public_state.get("auction", {})
+	var bought_this_round = auction.get("bought_this_round", [])
+	var round_passed_seats = auction.get("round_passed_seats", [])
+	for player in players:
+		if str(player.get("control_mode", "")) != "automa_frida":
+			continue
+		var seat_number = int(player.get("seat_index", -1))
+		var already_done = false
+		for bought_seat in bought_this_round:
+			if int(bought_seat) == seat_number:
+				already_done = true
+				break
+		if already_done:
+			continue
+		var already_passed = false
+		for passed_seat in round_passed_seats:
+			if int(passed_seat) == seat_number:
+				already_passed = true
+				break
+		if already_passed:
+			continue
+		var player_color_name = str(player.get("color", ""))
+		if player_color_name != "":
+			return player_color_name
+	return ""
+
+func _make_nominate_plant_card(deck_id, plant_number, clickable, minimum_cost = -1, frida_color = ""):
 	var resolved_minimum_cost = int(plant_number) if int(minimum_cost) < 0 else int(minimum_cost)
 	var surcharge_amount = max(0, resolved_minimum_cost - int(plant_number))
 	var plant = VW.Database.get_plant(deck_id, plant_number)
@@ -437,36 +465,74 @@ func _make_nominate_plant_card(deck_id, plant_number, clickable, minimum_cost = 
 		texture_button.modulate = Color(1, 1, 1, 1.0 if clickable else 0.55)
 		texture_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 		texture_button.set_meta("minimum_cost", resolved_minimum_cost)
-		if surcharge_amount > 0:
-			var badge_panel = PanelContainer.new()
-			badge_panel.name = "frida_cost_badge"
-			badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			badge_panel.set_anchors_preset(Control.PRESET_TOP_WIDE)
-			badge_panel.offset_left = 3
-			badge_panel.offset_right = -3
-			badge_panel.offset_top = 3
-			badge_panel.offset_bottom = 26
-			var badge_style = StyleBoxFlat.new()
-			badge_style.bg_color = Color(0.11, 0.08, 0.04, 0.94)
-			badge_style.border_color = Color(0.98, 0.78, 0.24, 1.0)
-			badge_style.set_border_width_all(2)
-			badge_style.set_corner_radius_all(5)
-			badge_panel.add_theme_stylebox_override("panel", badge_style)
-			var cost_label = Label.new()
-			cost_label.name = "frida_cost_label"
-			cost_label.text = "Min " + str(resolved_minimum_cost) + "E (+" + str(surcharge_amount) + ")"
-			cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cost_label.add_theme_font_size_override("font_size", 11)
-			cost_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.36, 1.0))
-			badge_panel.add_child(cost_label)
-			texture_button.add_child(badge_panel)
 		VW.Chrome.attach_focus_ring(texture_button)
 		texture_button.focus_mode = Control.FOCUS_ALL if clickable else Control.FOCUS_NONE
 		VW.Chrome.pass_drag_to_scroll(texture_button)
 		if clickable:
 			texture_button.pressed.connect(func(): action_requested.emit("select_plant_for_auction", { plant_number = plant_number }))
+		if surcharge_amount > 0:
+			var border_color = VW.Assets.get_player_color(frida_color) if frida_color != "" else Color(0.98, 0.78, 0.24, 1.0)
+			var card_slot = VBoxContainer.new()
+			card_slot.alignment = BoxContainer.ALIGNMENT_END
+			card_slot.add_theme_constant_override("separation", 3)
+			var badge_panel = PanelContainer.new()
+			badge_panel.name = "frida_cost_badge"
+			badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge_panel.custom_minimum_size = Vector2(118, 24)
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color(0.05, 0.07, 0.11, 0.96)
+			badge_style.border_color = border_color
+			badge_style.set_border_width_all(2)
+			badge_style.set_corner_radius_all(5)
+			badge_panel.add_theme_stylebox_override("panel", badge_style)
+			var badge_row = HBoxContainer.new()
+			badge_row.alignment = BoxContainer.ALIGNMENT_CENTER
+			badge_row.add_theme_constant_override("separation", 4)
+			badge_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge_panel.add_child(badge_row)
+			var house_texture = VW.Assets.get_house_texture(frida_color) if frida_color != "" else null
+			if house_texture != null:
+				var house_icon = TextureRect.new()
+				house_icon.name = "frida_cost_house_icon"
+				house_icon.texture = house_texture
+				house_icon.custom_minimum_size = Vector2(16, 16)
+				house_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				house_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				house_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				house_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				badge_row.add_child(house_icon)
+			var cost_label = Label.new()
+			cost_label.name = "frida_cost_label"
+			cost_label.text = str(resolved_minimum_cost)
+			cost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cost_label.add_theme_font_size_override("font_size", 11)
+			cost_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36, 1.0))
+			badge_row.add_child(cost_label)
+			var currency_texture = VW.Assets.get_ui_texture("elektro_badge") if VW.Assets != null else null
+			if currency_texture != null:
+				var currency_icon = TextureRect.new()
+				currency_icon.name = "frida_cost_currency_icon"
+				currency_icon.texture = currency_texture
+				currency_icon.custom_minimum_size = Vector2(13, 13)
+				currency_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				currency_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				currency_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				currency_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				badge_row.add_child(currency_icon)
+			var surcharge_label = Label.new()
+			surcharge_label.name = "frida_surcharge_label"
+			surcharge_label.text = "(+" + str(surcharge_amount) + ")"
+			surcharge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			surcharge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			surcharge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			surcharge_label.add_theme_font_size_override("font_size", 11)
+			surcharge_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36, 1.0))
+			badge_row.add_child(surcharge_label)
+			card_slot.add_child(badge_panel)
+			card_slot.add_child(texture_button)
+			return card_slot
 		return texture_button
 	var label_text = "Nominate #" + str(plant_number) + (" (Min " + str(resolved_minimum_cost) + "E)" if surcharge_amount > 0 else "")
 	var fallback_button = _make_action_button(label_text, 152, null, 15)
@@ -542,13 +608,14 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 			_phase_hint_label.visible = true
 			var minimum_costs = GameEngine.market_minimum_costs(public_state)
 			var provided_minimum_costs = public_state.get("market_min_costs", {})
+			var frida_surcharge_color = _resolve_frida_surcharge_color(public_state)
 			for plant_number in public_state.get("actual_market", []):
 				var numeric_plant = int(plant_number)
 				var minimum_cost = int(minimum_costs.get(str(numeric_plant), numeric_plant))
 				if typeof(provided_minimum_costs) == TYPE_DICTIONARY and provided_minimum_costs.has(str(numeric_plant)):
 					minimum_cost = max(minimum_cost, int(provided_minimum_costs.get(str(numeric_plant), numeric_plant)))
 				var can_nominate = elektro >= minimum_cost
-				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, numeric_plant, can_nominate, minimum_cost))
+				_phase_actions_box.add_child(_make_nominate_plant_card(deck_id, numeric_plant, can_nominate, minimum_cost, frida_surcharge_color))
 			var open_market_button = _make_action_button("Full Plant Market", 164, null, 15)
 			open_market_button.pressed.connect(func(): view_requested.emit(2))
 			_phase_actions_box.add_child(open_market_button)

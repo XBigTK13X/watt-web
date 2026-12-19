@@ -122,7 +122,9 @@ func _test_orientation_and_responsive_config(runner):
 	runner.assert_true(int(merged.players[0].elektro) == 50 and int(merged.players[1].elektro) == 44, "ClientScreen preserves public Elektro for all players and own private Elektro")
 	runner.assert_true(client_screen._plant_market_panel._actual_row.get_child_count() == 4, "ClientScreen PlantMarketPanel displays all 4 actual market cards")
 	runner.assert_true(client_screen._plant_market_panel._futures_row.get_child_count() == 4, "ClientScreen PlantMarketPanel displays all 4 futures market cards")
-	runner.assert_true(client_screen._plant_market_panel._actual_row.get_child(0).disabled, "ClientScreen PlantMarketPanel is read-only when another seat is active")
+	var first_client_slot = client_screen._plant_market_panel._actual_row.get_child(0)
+	var first_client_card = first_client_slot.get_meta("card_button", first_client_slot)
+	runner.assert_true(first_client_card.disabled, "ClientScreen PlantMarketPanel is read-only when another seat is active")
 	client_screen.queue_free()
 
 	for map_id in ["germany", "united_states"]:
@@ -718,10 +720,7 @@ func _test_plant_market_polish(runner):
 	runner.assert_true(market_card_rounded, "PlantMarketPanel applies consistent rounded corners to market plant card styles")
 
 	var power_badge = card_three_initial.find_child("power_output_badge", true, false)
-	var power_label = card_three_initial.find_child("power_output_label", true, false)
-	var power_font_size = power_label.get_theme_font_size("font_size") if power_label != null else 0
-	var power_outline_size = power_label.get_theme_constant("outline_size") if power_label != null else 0
-	runner.assert_true(power_badge != null and power_label != null and power_label.text == "1" and power_font_size >= 18 and power_outline_size >= 2, "Market plant card renders larger high-contrast power output badge")
+	runner.assert_true(power_badge == null, "Market plant card renders power output natively in card art without an overlay badge")
 
 	var owned_card = OwnedPlantCard.new()
 	runner.add_child(owned_card)
@@ -736,9 +735,12 @@ func _test_plant_market_polish(runner):
 		and owned_style.corner_radius_top_left == owned_style.corner_radius_bottom_right
 	)
 	runner.assert_true(owned_card_rounded, "OwnedPlantCard applies consistent rounded corners to card frame style")
-	var owned_power_label = owned_card.find_child("power_output_label", true, false)
-	runner.assert_true(owned_power_label != null and owned_power_label.text == "1" and owned_power_label.get_theme_font_size("font_size") >= 18, "OwnedPlantCard renders larger high-contrast power output badge")
+	var owned_power_badge = owned_card.find_child("power_output_badge", true, false)
+	runner.assert_true(owned_power_badge == null, "OwnedPlantCard renders power output natively in card art without an overlay badge")
 	owned_card.queue_free()
+
+	var futures_card_ten = plant_panel._plant_cards.get(10, null)
+	runner.assert_true(futures_card_ten != null and futures_card_ten.modulate.a < 0.85, "Futures Market card stays dimmed and unhighlighted")
 
 	var nominate_result = GameEngine.apply_action(match_state, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3, bid = 3 })
 	runner.assert_true(nominate_result.accepted, "Plant Market polish test: Alice nominates Plant #3 at 3E")
@@ -746,19 +748,24 @@ func _test_plant_market_polish(runner):
 
 	var active_card = plant_panel._plant_cards.get(3, null)
 	var inactive_card = plant_panel._plant_cards.get(4, null)
-	var overlay = active_card.find_child("active_auction_house_overlay", true, false) if active_card != null else null
-	var house_icon = active_card.find_child("active_auction_house_icon", true, false) if active_card != null else null
-	runner.assert_true(overlay != null and house_icon != null and str(overlay.get_meta("player_color", "")) == "red" and house_icon.texture == VW.Assets.get_house_texture("red"), "Active auction plant card displays colored house icon matching current highest bidder")
-	runner.assert_true(inactive_card != null and inactive_card.find_child("active_auction_house_overlay", true, false) == null, "Non-auctioned market plant card does not show active auction house overlay")
+	var active_slot = active_card.get_parent() if active_card != null else null
+	var inactive_slot = inactive_card.get_parent() if inactive_card != null else null
+	var overlay = active_slot.find_child("active_auction_house_overlay", true, false) if active_slot != null else null
+	var house_icon = active_slot.find_child("active_auction_house_icon", true, false) if active_slot != null else null
+	var overlay_above_card = overlay != null and active_card.find_child("active_auction_house_overlay", true, false) == null and overlay.get_index() < active_card.get_index()
+	runner.assert_true(overlay_above_card and house_icon != null and str(overlay.get_meta("player_color", "")) == "red" and house_icon.texture == VW.Assets.get_house_texture("red"), "Active auction plant card displays colored house badge above card rather than overlaid")
+	runner.assert_true(inactive_slot != null and inactive_slot.find_child("active_auction_house_overlay", true, false) == null, "Non-auctioned market plant card does not show active auction house badge")
 
 	var raise_result = GameEngine.apply_action(match_state, 1, NetworkProtocol.ACTION_PLACE_BID, { amount = 5 })
 	runner.assert_true(raise_result.accepted, "Plant Market polish test: Bob raises bid to 5E")
 	plant_panel.set_state(match_state)
 
 	var raised_card = plant_panel._plant_cards.get(3, null)
-	var raised_overlay = raised_card.find_child("active_auction_house_overlay", true, false) if raised_card != null else null
-	var raised_bid_label = raised_card.find_child("active_auction_bid_label", true, false) if raised_card != null else null
-	runner.assert_true(raised_overlay != null and str(raised_overlay.get_meta("player_color", "")) == "blue" and raised_bid_label != null and raised_bid_label.text == "5E", "Active auction house overlay updates to new high bidder color and bid value")
+	var raised_slot = raised_card.get_parent() if raised_card != null else null
+	var raised_overlay = raised_slot.find_child("active_auction_house_overlay", true, false) if raised_slot != null else null
+	var raised_bid_label = raised_slot.find_child("active_auction_bid_label", true, false) if raised_slot != null else null
+	var raised_currency_icon = raised_slot.find_child("active_auction_currency_icon", true, false) if raised_slot != null else null
+	runner.assert_true(raised_overlay != null and str(raised_overlay.get_meta("player_color", "")) == "blue" and raised_bid_label != null and raised_bid_label.text == "5" and raised_currency_icon != null and raised_currency_icon.texture is Texture2D, "Active auction house badge above card updates to new high bidder color, numeric bid value, and Elektro icon")
 
 	var alice_marker = plant_panel._auction_bidders_row.find_child("bidder_marker_0", true, false)
 	var bob_marker = plant_panel._auction_bidders_row.find_child("bidder_marker_1", true, false)
