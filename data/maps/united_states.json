@@ -1,6 +1,7 @@
 {
   "id": "united_states",
   "display_name": "USA",
+  "enabled": true,
   "start_resources": [
     1,
     3,

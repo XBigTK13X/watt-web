@@ -2,6 +2,9 @@ import json
 import os
 import sys
 
+from map_rendering.geometry import build_organic_region_hulls
+from map_rendering.labels import SHOW_REGION_LABELS, place_region_labels
+
 
 def hex_to_godot_color(hex_str, alpha=1.0):
     cleaned = hex_str.lstrip("#")
@@ -49,6 +52,10 @@ def sync_maps(root_dir):
         render_sizes[map_id] = [int(width), int(height)]
 
         out_data = dict(map_data)
+        if SHOW_REGION_LABELS:
+            hulls = build_organic_region_hulls(map_data, int(width), int(height))
+            for region_id, point in place_region_labels(map_data, hulls, int(width), int(height)).items():
+                out_data["regions"][region_id]["label_pos"] = point
         out_cities = []
         for city in map_data.get("cities", []):
             city_copy = dict(city)
@@ -112,6 +119,7 @@ def sync_gdscript_constants(root_dir, deck_ids, render_sizes):
         ",\n".join(ui_lines),
         "}",
         "",
+        f"const SHOW_REGION_LABELS = {str(SHOW_REGION_LABELS).lower()}",
         "const MAP_RENDER_SIZES = {",
         ",\n".join(map_size_lines),
         "}",

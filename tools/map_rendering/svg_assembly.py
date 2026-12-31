@@ -1,6 +1,10 @@
 import math
 from graphics.svg_builder import SvgDocument
-from map_rendering.geometry import DISTINCT_REGION_COLORS, chaikin_smooth, convex_hull, expand_polygon
+from map_rendering.geometry import DISTINCT_REGION_COLORS
+from map_rendering.labels import (
+    LABEL_HEIGHT, LABEL_WIDTH, SHOW_REGION_LABELS, compass_position, place_region_labels, title_width,
+)
+
 
 def _draw_compass_rose(doc, cx, cy, radius, palette):
     brass = palette["border_brass"]
@@ -56,33 +60,18 @@ def render_map_vector_overlay_svg(map_data, theme, hulls):
     doc = SvgDocument(width, height)
     doc.add_drop_shadow("plaque_shadow", dx=0, dy=2, std_dev=2.5, opacity=0.55)
 
-    map_id = map_data.get("id", "map")
-    compass_x = round(width * (0.145 if map_id == "united_states" else 0.085), 1)
-    compass_y = round(height * 0.905, 1)
+    compass_x, compass_y = compass_position(map_data, width, height)
     _draw_compass_rose(doc, compass_x, compass_y, 44.0, palette)
 
-    for region_id in sorted(hulls.keys()):
+    labels = place_region_labels(map_data, hulls, width, height) if SHOW_REGION_LABELS else {}
+    for region_id, (label_x, label_y) in labels.items():
         info = hulls[region_id]
-        pts = info["cities"]
-        label_pos = info["label_pos"]
-        if len(label_pos) == 2:
-            lx = round(float(label_pos[0]) * width, 1)
-            ly = round(float(label_pos[1]) * height, 1)
-        elif pts:
-            cx = sum(pt[0] for pt in pts) / len(pts)
-            cy = sum(pt[1] for pt in pts) / len(pts)
-            dx = cx - (width * 0.5)
-            dy = cy - (height * 0.5)
-            dist = max(1.0, math.hypot(dx, dy))
-            lx = round(max(80.0, min(width - 80.0, cx + (dx / dist) * 140.0)), 1)
-            ly = round(max(40.0, min(height - 40.0, cy + (dy / dist) * 140.0)), 1)
-        else:
-            continue
-
+        lx = round(label_x * width, 1)
+        ly = round(label_y * height, 1)
         region_color = info["color"]
         label_text = info["name"].upper()
         doc.add_raw('<g filter="url(#plaque_shadow)">')
-        doc.rect(lx - 66, ly - 17, 132, 34, rx=5, ry=5, fill=palette["bg_panel"], fill_opacity="0.94", stroke=palette["border_brass"], stroke_width=2.0)
+        doc.rect(lx - LABEL_WIDTH / 2, ly - LABEL_HEIGHT / 2, LABEL_WIDTH, LABEL_HEIGHT, rx=5, ry=5, fill=palette["bg_panel"], fill_opacity="0.94", stroke=palette["border_brass"], stroke_width=2.0)
         doc.rect(lx - 62, ly - 13, 124, 26, rx=3, ry=3, fill="none", stroke=region_color, stroke_width=1.8, stroke_opacity="0.95")
         doc.circle(lx - 53, ly, 5.0, fill=region_color, stroke=palette["border_brass_bright"], stroke_width=1.0)
         doc.text(
@@ -105,7 +94,7 @@ def render_map_vector_overlay_svg(map_data, theme, hulls):
         doc.circle(cx, cy, 2.8, fill=palette["border_brass_bright"])
 
     title_text = map_data.get("display_name", map_data.get("id", "Map")).upper()
-    banner_w = max(210, len(title_text) * 18 + 64)
+    banner_w = title_width(map_data)
     bx = round(width * 0.5 - banner_w * 0.5, 1)
     by = 6.0
     doc.add_raw('<g filter="url(#plaque_shadow)">')

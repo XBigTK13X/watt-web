@@ -1,7 +1,7 @@
 {
   "id": "italy",
   "display_name": "Italy",
-  "enabled": false,
+  "enabled": true,
   "start_resources": [
     1,
     3,
@@ -145,14 +145,1377 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.26506,
+          0.11022
+        ],
+        [
+          0.32095,
+          0.06298
+        ],
+        [
+          0.35701,
+          0.01509
+        ],
+        [
+          0.45979,
+          0.01509
+        ],
+        [
+          0.50126,
+          0.06692
+        ],
+        [
+          0.6419,
+          0.06692
+        ],
+        [
+          0.69059,
+          0.12334
+        ],
+        [
+          0.70141,
+          0.17845
+        ],
+        [
+          0.69419,
+          0.22307
+        ],
+        [
+          0.6383,
+          0.21913
+        ],
+        [
+          0.59142,
+          0.16664
+        ],
+        [
+          0.50307,
+          0.16664
+        ],
+        [
+          0.4057,
+          0.17189
+        ],
+        [
+          0.30653,
+          0.14827
+        ]
+      ],
+      "label_pos": [
+        0.28128,
+        0.06036
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.33538,
+          0.46975
+        ],
+        [
+          0.45979,
+          0.49075
+        ],
+        [
+          0.55355,
+          0.51043
+        ],
+        [
+          0.61846,
+          0.53799
+        ],
+        [
+          0.59683,
+          0.6036
+        ],
+        [
+          0.64551,
+          0.65608
+        ],
+        [
+          0.65813,
+          0.72431
+        ],
+        [
+          0.71944,
+          0.80698
+        ],
+        [
+          0.70501,
+          0.88965
+        ],
+        [
+          0.61666,
+          0.85816
+        ],
+        [
+          0.59502,
+          0.80304
+        ],
+        [
+          0.49946,
+          0.7768
+        ],
+        [
+          0.38947,
+          0.73875
+        ],
+        [
+          0.348,
+          0.66133
+        ],
+        [
+          0.31735,
+          0.57342
+        ]
+      ],
+      "label_pos": [
+        0.67256,
+        0.62721
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.38947,
+          0.73875
+        ],
+        [
+          0.49946,
+          0.7768
+        ],
+        [
+          0.59502,
+          0.80304
+        ],
+        [
+          0.61666,
+          0.85816
+        ],
+        [
+          0.52831,
+          0.86078
+        ],
+        [
+          0.47241,
+          0.83454
+        ],
+        [
+          0.45078,
+          0.8844
+        ],
+        [
+          0.31735,
+          0.92245
+        ],
+        [
+          0.21277,
+          0.91851
+        ],
+        [
+          0.15867,
+          0.95788
+        ],
+        [
+          0.06131,
+          0.95132
+        ],
+        [
+          0.03967,
+          0.82798
+        ],
+        [
+          0.0577,
+          0.72563
+        ],
+        [
+          0.14785,
+          0.73088
+        ],
+        [
+          0.17129,
+          0.79648
+        ],
+        [
+          0.26506,
+          0.82666
+        ],
+        [
+          0.32456,
+          0.85553
+        ],
+        [
+          0.35341,
+          0.77811
+        ]
+      ],
+      "label_pos": [
+        0.29391,
+        0.77549
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.34439,
+          0.26637
+        ],
+        [
+          0.44897,
+          0.26637
+        ],
+        [
+          0.49946,
+          0.29524
+        ],
+        [
+          0.54814,
+          0.32017
+        ],
+        [
+          0.63109,
+          0.32017
+        ],
+        [
+          0.70862,
+          0.31886
+        ],
+        [
+          0.71763,
+          0.35953
+        ],
+        [
+          0.68878,
+          0.41464
+        ],
+        [
+          0.69419,
+          0.47763
+        ],
+        [
+          0.61846,
+          0.53799
+        ],
+        [
+          0.55355,
+          0.51043
+        ],
+        [
+          0.45979,
+          0.49075
+        ],
+        [
+          0.33538,
+          0.46975
+        ],
+        [
+          0.37144,
+          0.39627
+        ],
+        [
+          0.36242,
+          0.33329
+        ]
+      ],
+      "label_pos": [
+        0.75009,
+        0.41333
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.69059,
+          0.12334
+        ],
+        [
+          0.76271,
+          0.11547
+        ],
+        [
+          0.8745,
+          0.12466
+        ],
+        [
+          0.89975,
+          0.17845
+        ],
+        [
+          0.89254,
+          0.24669
+        ],
+        [
+          0.94843,
+          0.27293
+        ],
+        [
+          0.94122,
+          0.3346
+        ],
+        [
+          0.88352,
+          0.39234
+        ],
+        [
+          0.80959,
+          0.37528
+        ],
+        [
+          0.8114,
+          0.3346
+        ],
+        [
+          0.70862,
+          0.31886
+        ],
+        [
+          0.6996,
+          0.27424
+        ],
+        [
+          0.69419,
+          0.22307
+        ],
+        [
+          0.70141,
+          0.17845
+        ]
+      ],
+      "label_pos": [
+        0.88352,
+        0.23357
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.4057,
+          0.17189
+        ],
+        [
+          0.50307,
+          0.16664
+        ],
+        [
+          0.59142,
+          0.16664
+        ],
+        [
+          0.6383,
+          0.21913
+        ],
+        [
+          0.69419,
+          0.22307
+        ],
+        [
+          0.6996,
+          0.27424
+        ],
+        [
+          0.70862,
+          0.31886
+        ],
+        [
+          0.63109,
+          0.32017
+        ],
+        [
+          0.54814,
+          0.32017
+        ],
+        [
+          0.49946,
+          0.29524
+        ],
+        [
+          0.44897,
+          0.26637
+        ],
+        [
+          0.34439,
+          0.26637
+        ],
+        [
+          0.36783,
+          0.20732
+        ]
+      ],
+      "label_pos": [
+        0.30653,
+        0.20995
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_1",
+      "region_6"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "torino",
+      "name": "Torino",
+      "region_id": "region_1",
+      "position": [
+        1069.8,
+        127.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "milano",
+      "name": "Milano",
+      "region_id": "region_1",
+      "position": [
+        1383.0,
+        349.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "bergamo",
+      "name": "Bergamo",
+      "region_id": "region_1",
+      "position": [
+        1638.0,
+        353.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "genova",
+      "name": "Genova",
+      "region_id": "region_1",
+      "position": [
+        1049.2,
+        525.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "piacenza",
+      "name": "Piacenza",
+      "region_id": "region_1",
+      "position": [
+        1375.5,
+        537.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "brescia",
+      "name": "Brescia",
+      "region_id": "region_1",
+      "position": [
+        1669.9,
+        537.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "bolzano",
+      "name": "Bolzano",
+      "region_id": "region_5",
+      "position": [
+        2174.3,
+        591.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "parma",
+      "name": "Parma",
+      "region_id": "region_6",
+      "position": [
+        1443.0,
+        675.3
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "verona",
+      "name": "Verona",
+      "region_id": "region_1",
+      "position": [
+        1709.3,
+        696.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "vicenza",
+      "name": "Vicenza",
+      "region_id": "region_5",
+      "position": [
+        1936.2,
+        707.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "la spezia",
+      "name": "La Spezia",
+      "region_id": "region_6",
+      "position": [
+        1086.7,
+        734.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "reggio",
+      "name": "Reggio",
+      "region_id": "region_6",
+      "position": [
+        1398.0,
+        796.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "padua",
+      "name": "Padua",
+      "region_id": "region_5",
+      "position": [
+        1893.0,
+        853.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "modena",
+      "name": "Modena",
+      "region_id": "region_6",
+      "position": [
+        1478.6,
+        920.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "pisa",
+      "name": "Pisa",
+      "region_id": "region_6",
+      "position": [
+        1113.0,
+        924.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "mestre",
+      "name": "Mestre",
+      "region_id": "region_5",
+      "position": [
+        2020.6,
+        983.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "livorno",
+      "name": "Livorno",
+      "region_id": "region_4",
+      "position": [
+        1058.6,
+        1025.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "ferrara",
+      "name": "Ferrara",
+      "region_id": "region_6",
+      "position": [
+        1698.0,
+        1031.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "venezia",
+      "name": "Venezia",
+      "region_id": "region_5",
+      "position": [
+        1984.9,
+        1083.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bologna",
+      "name": "Bologna",
+      "region_id": "region_6",
+      "position": [
+        1443.0,
+        1089.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "udine",
+      "name": "Udine",
+      "region_id": "region_5",
+      "position": [
+        2301.8,
+        1114.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "firenze",
+      "name": "Firenze",
+      "region_id": "region_4",
+      "position": [
+        1229.2,
+        1200.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "ravenna",
+      "name": "Ravenna",
+      "region_id": "region_4",
+      "position": [
+        1714.9,
+        1253.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "trieste",
+      "name": "Trieste",
+      "region_id": "region_5",
+      "position": [
+        2223.1,
+        1286.4
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "san marino",
+      "name": "San Marino",
+      "region_id": "region_4",
+      "position": [
+        1433.6,
+        1432.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "rimini",
+      "name": "Rimini",
+      "region_id": "region_4",
+      "position": [
+        1654.9,
+        1441.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "perugia",
+      "name": "Perugia",
+      "region_id": "region_4",
+      "position": [
+        1328.6,
+        1593.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ancona",
+      "name": "Ancona",
+      "region_id": "region_4",
+      "position": [
+        1651.1,
+        1725.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "roma",
+      "name": "Roma",
+      "region_id": "region_2",
+      "position": [
+        1028.6,
+        1842.0
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "pescara",
+      "name": "Pescara",
+      "region_id": "region_2",
+      "position": [
+        1469.2,
+        2048.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "napoli",
+      "name": "Napoli",
+      "region_id": "region_2",
+      "position": [
+        1041.7,
+        2386.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "foggia",
+      "name": "Foggia",
+      "region_id": "region_2",
+      "position": [
+        1491.8,
+        2491.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "salerno",
+      "name": "Salerno",
+      "region_id": "region_2",
+      "position": [
+        1071.7,
+        2554.7
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "bari",
+      "name": "Bari",
+      "region_id": "region_2",
+      "position": [
+        1611.8,
+        2799.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "palermo",
+      "name": "Palermo",
+      "region_id": "region_3",
+      "position": [
+        334.7,
+        2805.6
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "taranto",
+      "name": "Taranto",
+      "region_id": "region_3",
+      "position": [
+        1420.5,
+        3010.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "brindisi",
+      "name": "Brindisi",
+      "region_id": "region_2",
+      "position": [
+        1696.1,
+        3054.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "cosenza",
+      "name": "Cosenza",
+      "region_id": "region_3",
+      "position": [
+        991.1,
+        3085.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "messina",
+      "name": "Messina",
+      "region_id": "region_3",
+      "position": [
+        621.6,
+        3139.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "catania",
+      "name": "Catania",
+      "region_id": "region_3",
+      "position": [
+        347.9,
+        3246.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "reggio di cal.",
+      "name": "Reggio di Cal.",
+      "region_id": "region_3",
+      "position": [
+        679.8,
+        3269.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "siracusa",
+      "name": "Siracusa",
+      "region_id": "region_3",
+      "position": [
+        310.4,
+        3368.9
+      ],
+      "max_connections": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "torino",
+      "direction": "se",
+      "to": "milano",
+      "cost": 8
+    },
+    {
+      "from": "torino",
+      "direction": "s",
+      "to": "genova",
+      "cost": 12
+    },
+    {
+      "from": "milano",
+      "direction": "e",
+      "to": "bergamo",
+      "cost": 3
+    },
+    {
+      "from": "milano",
+      "direction": "sw",
+      "to": "genova",
+      "cost": 9
+    },
+    {
+      "from": "milano",
+      "direction": "s",
+      "to": "piacenza",
+      "cost": 4
+    },
+    {
+      "from": "milano",
+      "direction": "se",
+      "to": "brescia",
+      "cost": 4
+    },
+    {
+      "from": "bergamo",
+      "direction": "s",
+      "to": "brescia",
+      "cost": 3
+    },
+    {
+      "from": "bergamo",
+      "direction": "se",
+      "to": "bolzano",
+      "cost": 12
+    },
+    {
+      "from": "genova",
+      "direction": "e",
+      "to": "piacenza",
+      "cost": 7
+    },
+    {
+      "from": "genova",
+      "direction": "e",
+      "to": "parma",
+      "cost": 11
+    },
+    {
+      "from": "genova",
+      "direction": "s",
+      "to": "la spezia",
+      "cost": 5
+    },
+    {
+      "from": "piacenza",
+      "direction": "e",
+      "to": "brescia",
+      "cost": 5
+    },
+    {
+      "from": "piacenza",
+      "direction": "se",
+      "to": "parma",
+      "cost": 4
+    },
+    {
+      "from": "brescia",
+      "direction": "e",
+      "to": "bolzano",
+      "cost": 12
+    },
+    {
+      "from": "brescia",
+      "direction": "sw",
+      "to": "parma",
+      "cost": 6
+    },
+    {
+      "from": "brescia",
+      "direction": "s",
+      "to": "verona",
+      "cost": 4
+    },
+    {
+      "from": "bolzano",
+      "direction": "sw",
+      "to": "vicenza",
+      "cost": 10
+    },
+    {
+      "from": "bolzano",
+      "direction": "s",
+      "to": "mestre",
+      "cost": 12
+    },
+    {
+      "from": "bolzano",
+      "direction": "s",
+      "to": "udine",
+      "cost": 14
+    },
+    {
+      "from": "parma",
+      "direction": "e",
+      "to": "verona",
+      "cost": 6
+    },
+    {
+      "from": "parma",
+      "direction": "w",
+      "to": "la spezia",
+      "cost": 9
+    },
+    {
+      "from": "parma",
+      "direction": "s",
+      "to": "reggio",
+      "cost": 2
+    },
+    {
+      "from": "verona",
+      "direction": "e",
+      "to": "vicenza",
+      "cost": 3
+    },
+    {
+      "from": "verona",
+      "direction": "se",
+      "to": "padua",
+      "cost": 5
+    },
+    {
+      "from": "verona",
+      "direction": "sw",
+      "to": "modena",
+      "cost": 8
+    },
+    {
+      "from": "verona",
+      "direction": "s",
+      "to": "ferrara",
+      "cost": 7
+    },
+    {
+      "from": "vicenza",
+      "direction": "s",
+      "to": "padua",
+      "cost": 3
+    },
+    {
+      "from": "la spezia",
+      "direction": "e",
+      "to": "reggio",
+      "cost": 9
+    },
+    {
+      "from": "la spezia",
+      "direction": "s",
+      "to": "pisa",
+      "cost": 5
+    },
+    {
+      "from": "reggio",
+      "direction": "se",
+      "to": "modena",
+      "cost": 2
+    },
+    {
+      "from": "reggio",
+      "direction": "sw",
+      "to": "pisa",
+      "cost": 10
+    },
+    {
+      "from": "padua",
+      "direction": "se",
+      "to": "mestre",
+      "cost": 3
+    },
+    {
+      "from": "padua",
+      "direction": "sw",
+      "to": "ferrara",
+      "cost": 7
+    },
+    {
+      "from": "modena",
+      "direction": "se",
+      "to": "ferrara",
+      "cost": 4
+    },
+    {
+      "from": "modena",
+      "direction": "s",
+      "to": "bologna",
+      "cost": 3
+    },
+    {
+      "from": "pisa",
+      "direction": "sw",
+      "to": "livorno",
+      "cost": 0
+    },
+    {
+      "from": "pisa",
+      "direction": "se",
+      "to": "bologna",
+      "cost": 12
+    },
+    {
+      "from": "pisa",
+      "direction": "se",
+      "to": "firenze",
+      "cost": 5
+    },
+    {
+      "from": "mestre",
+      "direction": "s",
+      "to": "venezia",
+      "cost": 0
+    },
+    {
+      "from": "livorno",
+      "direction": "s",
+      "to": "roma",
+      "cost": 19
+    },
+    {
+      "from": "ferrara",
+      "direction": "e",
+      "to": "venezia",
+      "cost": 9
+    },
+    {
+      "from": "ferrara",
+      "direction": "w",
+      "to": "bologna",
+      "cost": 3
+    },
+    {
+      "from": "ferrara",
+      "direction": "s",
+      "to": "ravenna",
+      "cost": 4
+    },
+    {
+      "from": "venezia",
+      "direction": "e",
+      "to": "udine",
+      "cost": 7
+    },
+    {
+      "from": "venezia",
+      "direction": "sw",
+      "to": "ravenna",
+      "cost": 12
+    },
+    {
+      "from": "bologna",
+      "direction": "sw",
+      "to": "firenze",
+      "cost": 8
+    },
+    {
+      "from": "bologna",
+      "direction": "se",
+      "to": "ravenna",
+      "cost": 4
+    },
+    {
+      "from": "udine",
+      "direction": "sw",
+      "to": "trieste",
+      "cost": 4
+    },
+    {
+      "from": "firenze",
+      "direction": "e",
+      "to": "ravenna",
+      "cost": 10
+    },
+    {
+      "from": "firenze",
+      "direction": "se",
+      "to": "san marino",
+      "cost": 12
+    },
+    {
+      "from": "firenze",
+      "direction": "s",
+      "to": "perugia",
+      "cost": 13
+    },
+    {
+      "from": "firenze",
+      "direction": "s",
+      "to": "roma",
+      "cost": 22
+    },
+    {
+      "from": "ravenna",
+      "direction": "s",
+      "to": "rimini",
+      "cost": 4
+    },
+    {
+      "from": "san marino",
+      "direction": "e",
+      "to": "rimini",
+      "cost": 0
+    },
+    {
+      "from": "san marino",
+      "direction": "sw",
+      "to": "perugia",
+      "cost": 12
+    },
+    {
+      "from": "rimini",
+      "direction": "s",
+      "to": "ancona",
+      "cost": 6
+    },
+    {
+      "from": "perugia",
+      "direction": "e",
+      "to": "ancona",
+      "cost": 10
+    },
+    {
+      "from": "perugia",
+      "direction": "sw",
+      "to": "roma",
+      "cost": 13
+    },
+    {
+      "from": "ancona",
+      "direction": "w",
+      "to": "roma",
+      "cost": 17
+    },
+    {
+      "from": "ancona",
+      "direction": "sw",
+      "to": "pescara",
+      "cost": 9
+    },
+    {
+      "from": "roma",
+      "direction": "se",
+      "to": "pescara",
+      "cost": 14
+    },
+    {
+      "from": "roma",
+      "direction": "s",
+      "to": "napoli",
+      "cost": 14
+    },
+    {
+      "from": "roma",
+      "direction": "se",
+      "to": "foggia",
+      "cost": 22
+    },
+    {
+      "from": "pescara",
+      "direction": "s",
+      "to": "foggia",
+      "cost": 10
+    },
+    {
+      "from": "napoli",
+      "direction": "e",
+      "to": "foggia",
+      "cost": 12
+    },
+    {
+      "from": "napoli",
+      "direction": "s",
+      "to": "salerno",
+      "cost": 3
+    },
+    {
+      "from": "foggia",
+      "direction": "w",
+      "to": "salerno",
+      "cost": 10
+    },
+    {
+      "from": "foggia",
+      "direction": "s",
+      "to": "bari",
+      "cost": 8
+    },
+    {
+      "from": "salerno",
+      "direction": "se",
+      "to": "bari",
+      "cost": 16
+    },
+    {
+      "from": "salerno",
+      "direction": "se",
+      "to": "taranto",
+      "cost": 19
+    },
+    {
+      "from": "salerno",
+      "direction": "s",
+      "to": "cosenza",
+      "cost": 18
+    },
+    {
+      "from": "bari",
+      "direction": "sw",
+      "to": "taranto",
+      "cost": 7
+    },
+    {
+      "from": "bari",
+      "direction": "s",
+      "to": "brindisi",
+      "cost": 7
+    },
+    {
+      "from": "palermo",
+      "direction": "se",
+      "to": "messina",
+      "cost": 15
+    },
+    {
+      "from": "palermo",
+      "direction": "s",
+      "to": "catania",
+      "cost": 15
+    },
+    {
+      "from": "taranto",
+      "direction": "e",
+      "to": "brindisi",
+      "cost": 4
+    },
+    {
+      "from": "taranto",
+      "direction": "w",
+      "to": "cosenza",
+      "cost": 15
+    },
+    {
+      "from": "cosenza",
+      "direction": "sw",
+      "to": "reggio di cal.",
+      "cost": 13
+    },
+    {
+      "from": "messina",
+      "direction": "w",
+      "to": "catania",
+      "cost": 6
+    },
+    {
+      "from": "messina",
+      "direction": "se",
+      "to": "reggio di cal.",
+      "cost": 3
+    },
+    {
+      "from": "catania",
+      "direction": "s",
+      "to": "siracusa",
+      "cost": 3
+    }
+  ],
+  "automa_start_cities": {
+    "e": "siracusa",
+    "se": "torino",
+    "s": "torino",
+    "sw": "bolzano",
+    "w": "udine",
+    "nw": "brindisi",
+    "n": "siracusa",
+    "ne": "siracusa"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2600,
+    3650
   ]
 }

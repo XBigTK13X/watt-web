@@ -154,9 +154,6 @@ def build_preview_html(dist_dir, manifest):
 
 
 def build_graphics(root_dir, skip_cards=False, skip_sync=False, maps=None):
-    if maps is None:
-        maps = ["united_states", "germany"]
-
     theme = load_json(os.path.join(TOOLS_DIR, "graphics", "theme.json"))
     tokens_data = load_json(os.path.join(TOOLS_DIR, "game_data", "tokens.json"))
     plants_data = load_json(os.path.join(TOOLS_DIR, "game_data", "plants.json"))
@@ -231,7 +228,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="Build graphics, sound, and music assets")
     parser.add_argument("--skip-cards", action="store_true", help="Skip generating individual plant cards")
     parser.add_argument("--skip-sync", action="store_true", help="Skip syncing Godot data and asset/ PNGs")
-    parser.add_argument("--maps", nargs="+", default=["united_states", "germany"], help="Map IDs to render")
+    parser.add_argument("--maps", nargs="+", help="Override the default set of enabled game maps")
     args = parser.parse_args()
 
     run_graphics = args.all or args.graphics or (not args.sound and not args.music)

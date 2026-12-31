@@ -1,6 +1,7 @@
 {
   "id": "germany",
   "display_name": "Germany",
+  "enabled": true,
   "start_resources": [
     1,
     3,

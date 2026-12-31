@@ -12,9 +12,9 @@ Controller icons from kenney.nl
 
 # Adding a New Map
 
-## If I want to fill in map data, is the place to do that data/maps/*.json? I want to one map at a time add the connection costs, city names, region assignments, etc.
+## Where do I edit map data?
 
-Yes. data/maps/*.json is the source of truth for map data. The game automatically loads every JSON file in that directory.
+Edit `tools/game_data/maps/*.json` and run `./regenerate_assets.sh`. It converts normalized city positions to pixels in `data/maps/` and rebuilds graphics for enabled game maps. The game loads the generated JSON files.
 
 Use germany.json or united_states.json as your reference.
 
@@ -25,7 +25,11 @@ Use germany.json or united_states.json as your reference.
 - automa_start_cities defines AI starting cities.
 - player_count_info and start_resources define map-specific setup rules.
 
-The other maps already have placeholder files. You can fill them in one at a time and change "enabled": false to "enabled": true when each is ready to play.
+Set `"enabled": true` when a map is ready to play. Both the game and the renderer treat a missing flag as enabled and skip development maps by default. Use `./regenerate_assets.sh --maps italy` to render a specific map regardless of its flags.
+
+## Region labels
+
+Region labels are intentionally hidden on the board and in the region picker. Landlocked regions can be difficult to identify with labels outside the map. Keep `SHOW_REGION_LABELS` in `tools/map_rendering/labels.py` disabled until explicitly requested. The generator retains the placement code and optional label coordinates.
 
 ## Does Frida use the automa start cities?
 

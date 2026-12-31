@@ -17,19 +17,32 @@ from map_rendering.geometry import build_organic_region_hulls
 from map_rendering.shading import render_cartographic_terrain
 from map_rendering.svg_assembly import render_map_overlay_svg, render_map_vector_overlay_svg
 
-def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
-    scales = {"1x": theme["scales"]["1x"]}
-    results = {}
-    valid_maps = []
+
+def load_maps(root_dir, map_ids):
+    maps_dir = os.path.join(root_dir, "tools", "game_data", "maps")
+    use_defaults = map_ids is None
+    if use_defaults:
+        map_ids = sorted(name[:-5] for name in os.listdir(maps_dir) if name.endswith(".json"))
+
+    maps = []
     for map_id in map_ids:
-        map_path = os.path.join(root_dir, "tools", "game_data", "maps", map_id + ".json")
+        map_path = os.path.join(maps_dir, map_id + ".json")
         if not os.path.isfile(map_path):
             print(f"Skipping missing map: {map_id}")
             continue
-        valid_maps.append((map_id, map_path))
-
-    def _render_single_map(item_idx, map_id, map_path):
         map_data = load_json(map_path)
+        if use_defaults and (not map_data.get("enabled", True) or map_data.get("is_dev", False)):
+            continue
+        maps.append((map_id, map_data))
+    return maps
+
+
+def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
+    scales = {"1x": theme["scales"]["1x"]}
+    results = {}
+    valid_maps = load_maps(root_dir, map_ids)
+
+    def _render_single_map(item_idx, map_id, map_data):
         render_size = map_data.get("render_size", [1200, 820])
         width = int(render_size[0])
         height = int(render_size[1])
@@ -86,8 +99,8 @@ def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
     worker_count = min(12, max(1, len(valid_maps)))
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
         futures = [
-            executor.submit(_render_single_map, idx, map_id, map_path)
-            for idx, (map_id, map_path) in enumerate(valid_maps, start=1)
+            executor.submit(_render_single_map, idx, map_id, map_data)
+            for idx, (map_id, map_data) in enumerate(valid_maps, start=1)
         ]
         for future in futures:
             results.update(future.result())
@@ -97,7 +110,7 @@ def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
 
 def main():
     parser = argparse.ArgumentParser(description="Render base and overlay map graphics.")
-    parser.add_argument("--maps", nargs="+", default=["united_states", "germany"])
+    parser.add_argument("--maps", nargs="+", help="Override the default set of enabled game maps")
     args = parser.parse_args()
 
     root_dir = os.path.abspath(os.path.join(TOOLS_DIR, ".."))

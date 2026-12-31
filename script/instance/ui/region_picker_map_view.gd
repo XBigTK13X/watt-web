@@ -1,5 +1,6 @@
 extends Control
 
+const GameConstants = preload("res://script/generated/game_constants.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
 
 var _map_definition = null
@@ -94,6 +95,10 @@ func _draw():
 		draw_circle(city_screen_position, 4.5 if region_active else 3.2, Color(0.08, 0.10, 0.14, 0.9))
 		draw_circle(city_screen_position, 3.2 if region_active else 2.2, dot_color)
 
+	if GameConstants.SHOW_REGION_LABELS:
+		_draw_region_labels()
+
+func _draw_region_labels():
 	var base_texture = VW.Assets.get_map_base_texture(_map_definition.id)
 	var base_size = base_texture.get_size() if base_texture != null else Vector2.ZERO
 	var font = ThemeDB.fallback_font

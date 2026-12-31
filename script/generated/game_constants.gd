@@ -51,6 +51,7 @@ const UI_COLORS = {
 	"map_edge_line": Color(0.8392, 0.7451, 0.5412, 1.0000)
 }
 
+const SHOW_REGION_LABELS = false
 const MAP_RENDER_SIZES = {
 	"australia": Vector2i(1200, 820),
 	"baden_wurttemberg": Vector2i(1200, 820),
@@ -62,7 +63,7 @@ const MAP_RENDER_SIZES = {
 	"france": Vector2i(1200, 820),
 	"germany": Vector2i(1700, 2100),
 	"india": Vector2i(1200, 820),
-	"italy": Vector2i(1200, 820),
+	"italy": Vector2i(2600, 3650),
 	"japan": Vector2i(1200, 820),
 	"korea": Vector2i(1200, 820),
 	"middle_east": Vector2i(1200, 820),

@@ -19,3 +19,4 @@ __pycache__/
 *.pyc
 dist/
 asset/generated/
+work/
