@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map comparison</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 14px/1.45 system-ui, sans-serif; color: #e2ecf4; background: #101b26; color-scheme: dark }
+header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px }
+header { padding: 14px 18px; justify-content: space-between }
+h1, h2 { margin: 0; font-size: 21px; font-weight: 600 }
+h2 { font-size: 14px; padding: 8px 14px; background: #1a2936 }
+span, footer { color: #acc1ce }
+button, select { cursor: pointer; border: 1px solid #496071; background: #213645; padding: 6px 10px; border-radius: 5px; font: inherit; color: inherit }
+button:hover { border-color: #ffcf83 }
+input { accent-color: #ffcf83; vertical-align: middle }
+label { cursor: pointer }
+output { color: #ffcf83; font-variant-numeric: tabular-nums; min-width: 45px; text-align: center }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 2px; background: #354656 }
+section { display: flex; flex-direction: column; min-height: 0 }
+.viewport { position: relative; overflow: hidden; flex: 1; background: #070e15; touch-action: none; user-select: none; cursor: grab }
+.viewport:active { cursor: grabbing }
+.board { position: absolute; overflow: hidden; transform-origin: 0 0; pointer-events: none }
+img { position: absolute; width: 100%; height: 100%; left: 0; top: 0 }
+#overlay { opacity: .8 }
+footer { padding: 10px 18px; font-size: 13px }
+#details { color: #ffcf83 }
+@media (max-aspect-ratio: 1/1) {
+  main { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)) }
+  header, footer { padding: 6px 10px; gap: 4px }
+  nav { gap: 6px }
+}
+</style>
+<header>
+  <div><h1></h1><span id="summary"></span></div>
+  <nav>
+    <select id="jump" aria-label="Center on city"><option value="">Find a city</option></select>
+    <label><input type="checkbox" id="show"> Overlay routes on scan</label>
+    <button id="minus" aria-label="Zoom out">−</button><output></output><button id="plus" aria-label="Zoom in">+</button>
+    <button id="fit">Fit map</button>
+  </nav>
+</header>
+<main>
+  <section><h2>Original board</h2><div class="viewport"><div class="board">
+    <img id="extra" hidden alt="Full board reference">
+    <img id="scan" alt="Stitched scan">
+    <img id="overlay" hidden alt="Routes over scan">
+  </div></div></section>
+  <section><h2>Extracted map</h2><div class="viewport"><div class="board">
+    <img id="base" alt="Generated regions">
+    <img id="routes" alt="Cities and route costs">
+  </div></div></section>
+</main>
+<footer>
+  <span id="details">Scroll to zoom and drag either map to pan both.</span>
+  <span id="note"></span>
+</footer>
+<script>
+const data = __MAP_DATA__
+const find = selector => document.querySelector(selector)
+const panels = document.querySelectorAll('.viewport')
+const boards = document.querySelectorAll('.board')
+const jump = find('#jump')
+const [width, height] = data.size
+const cities = new Map(data.cities.map(city => [city.id, city]))
+document.title = data.title + ' | Map comparison'
+find('h1').textContent = data.title
+find('#summary').textContent = [data.regions + ' regions', cities.size + ' cities', data.connections.length + ' connections'].join(' · ')
+const percent = value => (value * 100) + '%'
+if (data.supplement) {
+  const extra = find('#extra')
+  const [left, top, span, depth] = data.supplement.bounds
+  Object.assign(extra.style, {left: percent(left), top: percent(top), width: percent(span), height: percent(depth), transform: 'rotate(' + data.supplement.rotation + 'deg)'})
+  extra.src = data.supplement.photo
+  extra.hidden = false
+  find('#note').textContent = data.supplement.note
+}
+Object.assign(find('#scan').style, {top: percent(data.padding), height: percent(1 - data.padding)})
+find('#scan').src = data.photo
+find('#base').src = data.base
+find('#routes').src = data.overlay
+find('#overlay').src = data.overlay
+find('#show').onchange = event => { find('#overlay').hidden = !event.target.checked }
+
+let zoom = 1
+let centerX = width / 2
+let centerY = height / 2
+let drag = null
+const fitScale = () => Math.min(panels[0].clientWidth / width, panels[0].clientHeight / height)
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
+function render() {
+  const scale = fitScale() * zoom
+  centerX = clamp(centerX, 0, width)
+  centerY = clamp(centerY, 0, height)
+  boards.forEach((board, index) => {
+    const left = panels[index].clientWidth / 2 - centerX * scale
+    const top = panels[index].clientHeight / 2 - centerY * scale
+    board.style.width = width + 'px'
+    board.style.height = height + 'px'
+    board.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')'
+  })
+  find('output').textContent = Math.round(zoom * 100) + '%'
+}
+function reset() {
+  zoom = 1
+  centerX = width / 2
+  centerY = height / 2
+  jump.value = ''
+  find('#details').textContent = 'Scroll to zoom and drag either map to pan both.'
+  render()
+}
+function magnify(factor, offsetX = 0, offsetY = 0) {
+  const previous = zoom
+  zoom = clamp(zoom * factor, 1, 24)
+  if (zoom === 1) return reset()
+  const delta = (1 / previous - 1 / zoom) / fitScale()
+  centerX += offsetX * delta
+  centerY += offsetY * delta
+  render()
+}
+panels.forEach(panel => {
+  panel.addEventListener('wheel', event => {
+    event.preventDefault()
+    const rect = panel.getBoundingClientRect()
+    magnify(Math.exp(-event.deltaY * .002), event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2)
+  }, {passive: false})
+  panel.onpointerdown = event => {
+    panel.setPointerCapture(event.pointerId)
+    drag = {horizontal: event.clientX, vertical: event.clientY, centerX, centerY}
+  }
+  panel.onpointermove = event => {
+    if (!drag || !panel.hasPointerCapture(event.pointerId)) return
+    centerX = drag.centerX - (event.clientX - drag.horizontal) / (fitScale() * zoom)
+    centerY = drag.centerY - (event.clientY - drag.vertical) / (fitScale() * zoom)
+    render()
+  }
+  panel.onlostpointercapture = () => { drag = null }
+})
+for (const city of [...cities.values()].sort((first, second) => first.name.localeCompare(second.name))) {
+  jump.add(new Option(city.name, city.id))
+}
+jump.onchange = () => {
+  const city = cities.get(jump.value)
+  if (!city) return reset()
+  centerX = city.position[0] * width
+  centerY = city.position[1] * height
+  zoom = 5
+  const routes = data.connections.filter(edge => [edge.from, edge.to].includes(city.id)).map(edge => {
+    const neighbor = cities.get(edge.from === city.id ? edge.to : edge.from)
+    return neighbor.name + ' (' + edge.cost + ')'
+  })
+  find('#details').textContent = [city.name, ...routes].join(' · ')
+  render()
+}
+find('#plus').onclick = () => magnify(1.5)
+find('#minus').onclick = () => magnify(1 / 1.5)
+find('#fit').onclick = reset
+new ResizeObserver(render).observe(panels[0])
+render()
+</script>
+</html>

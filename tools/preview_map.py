@@ -1,0 +1,72 @@
+import argparse
+import json
+import os
+from urllib.parse import quote
+
+from PIL import Image
+
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+
+
+def read_json(*parts):
+    with open(os.path.join(TOOLS, *parts), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def build_preview(map_id, output):
+    board = read_json("game_data", "maps", map_id + ".json")
+    recipe = read_json("map_extraction", map_id + ".json")
+    destination = os.path.dirname(os.path.abspath(output))
+
+    def resource(*parts):
+        path = os.path.join(ROOT, *parts)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(path)
+        return quote(os.path.relpath(path, destination))
+
+    photo = os.path.join("airef", "physical", "map", "stitch", map_id + ".jpg")
+    with Image.open(os.path.join(ROOT, photo)) as scan:
+        width, height = scan.size
+    padding = recipe.get("top_padding", 0)
+    payload = {
+        "title": board["display_name"],
+        "size": board["render_size"],
+        "cities": board["cities"],
+        "connections": board["connections"],
+        "regions": len(board["regions"]),
+        "photo": resource(photo),
+        "padding": padding / (height + padding),
+        "base": resource("tools", "dist", "png", "1x", "map", f"map_{map_id}_base.png"),
+        "overlay": resource("tools", "dist", "svg", "map", f"map_{map_id}_overlay.svg"),
+    }
+    if "supplement" in recipe:
+        supplement = recipe["supplement"]
+        left, top, span, depth = supplement["bounds"]
+        payload["supplement"] = {
+            "photo": resource(supplement["photo"]),
+            "bounds": [left / width, (top + padding) / (height + padding), span / width, depth / (height + padding)],
+            "rotation": supplement["rotation"],
+            "note": supplement["note"],
+        }
+
+    with open(os.path.join(TOOLS, "map_extraction", "comparison.html"), encoding="utf-8") as handle:
+        template = handle.read()
+    os.makedirs(destination, exist_ok=True)
+    with open(output, "w", encoding="utf-8") as handle:
+        handle.write(template.replace("__MAP_DATA__", json.dumps(payload).replace("<", "\\u003c")))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Compare stitched scans with rendered map assets.")
+    parser.add_argument("maps", nargs="+", help="Map IDs with extraction recipes and rendered layers")
+    args = parser.parse_args()
+    for index, map_id in enumerate(args.maps, 1):
+        output = os.path.join(ROOT, "work", f"{map_id}-comparison.html")
+        print(f"Writing comparison {index}/{len(args.maps)}: {output}")
+        build_preview(map_id, output)
+
+
+if __name__ == "__main__":
+    main()

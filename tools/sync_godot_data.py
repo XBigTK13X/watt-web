@@ -4,6 +4,7 @@ import sys
 
 from map_rendering.geometry import build_organic_region_hulls
 from map_rendering.labels import SHOW_REGION_LABELS, place_region_labels
+from map_rendering.orientation import needs_godot_rotation, rotate_half_turn
 
 
 def hex_to_godot_color(hex_str, alpha=1.0):
@@ -44,6 +45,8 @@ def sync_maps(root_dir):
         src_path = os.path.join(maps_src_dir, file_name)
         with open(src_path, "r", encoding="utf-8") as handle:
             map_data = json.load(handle)
+        if needs_godot_rotation(map_data):
+            map_data = rotate_half_turn(map_data)
 
         render_size = map_data.get("render_size", [1200, 820])
         width = float(render_size[0])

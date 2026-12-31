@@ -116,17 +116,25 @@ def build_map(image, recipe, centers, rings, routes):
     if len(rings) != recipe["expected_rings"]:
         raise ValueError(f"Expected {recipe['expected_rings']} rings, detected {len(rings)}")
 
+    top_padding = recipe.get("top_padding", 0)
+    canvas_size = (image.width, image.height + top_padding)
+
+    def translate(point):
+        return int(point[0]), int(point[1]) + top_padding
+
     def normalize(point):
-        return [round(float(value) / length, 5) for value, length in zip(point, image.size)]
+        return [round(value / length, 5) for value, length in zip(translate(point), canvas_size)]
 
     regions = {}
     cities = {}
     for index, region in enumerate(recipe["regions"], 1):
         print(f"Assigning region {index}/{len(recipe['regions'])}")
         region_id = f"region_{index}"
-        mask = Image.new("1", image.size)
-        ImageDraw.Draw(mask).polygon([tuple(point) for point in region["polygon"]], fill=1)
-        members = [ii for ii, point in enumerate(centers) if mask.getpixel(tuple(point))]
+        mask = Image.new("1", canvas_size)
+        draw = ImageDraw.Draw(mask)
+        for polygon in [region["polygon"], *region.get("islands", [])]:
+            draw.polygon([translate(point) for point in polygon], fill=1)
+        members = [ii for ii, point in enumerate(centers) if mask.getpixel(translate(point))]
         if len(members) != len(region["cities"]) or cities.keys() & set(members):
             raise ValueError(f"Check city labels and polygon for {region_id}")
         regions[region_id] = {
@@ -136,6 +144,10 @@ def build_map(image, recipe, centers, rings, routes):
         }
         if "label" in region:
             regions[region_id]["label_pos"] = normalize(region["label"])
+        if "islands" in region:
+            regions[region_id]["islands"] = [
+                [normalize(point) for point in polygon] for polygon in region["islands"]
+            ]
         for city_index, name in zip(members, region["cities"]):
             cities[city_index] = {
                 "id": name.lower(),
@@ -151,6 +163,9 @@ def build_map(image, recipe, centers, rings, routes):
     for column, row, source, target in recipe["route_corrections"]:
         routes[closest_ring(rings, column, row)] = [indices[source], indices[target]]
     costs = read_costs(image, rings, recipe["cost_examples"])
+    for source, target, cost in recipe.get("additional_routes", []):
+        routes.append([indices[source], indices[target]])
+        costs.append(cost)
     for source, target in recipe["free_routes"]:
         routes.append([indices[source], indices[target]])
         costs.append(0)
@@ -172,15 +187,18 @@ def build_map(image, recipe, centers, rings, routes):
         direction = DIRECTIONS[round(math.atan2(delta_y, delta_x) * 4 / math.pi) % 8]
         connections.append({"from": first["id"], "direction": direction, "to": second["id"], "cost": cost})
 
-    reached = {0}
-    pending = [0]
-    while pending:
-        current = pending.pop()
-        new_cities = adjacency[current] - reached
-        pending.extend(new_cities)
-        reached.update(new_cities)
-    if len(reached) != len(cities):
-        raise ValueError("Disconnected routes, check the detected endpoints and free routes")
+    remaining = set(cities)
+    components = 0
+    while remaining:
+        components += 1
+        pending = [remaining.pop()]
+        while pending:
+            new_cities = adjacency[pending.pop()] & remaining
+            pending.extend(new_cities)
+            remaining.difference_update(new_cities)
+    expected_components = recipe.get("expected_components", 1)
+    if components != expected_components:
+        raise ValueError(f"Expected {expected_components} connected networks, found {components}")
     for index, city in cities.items():
         city["max_connections"] = len(adjacency[index])
 
@@ -215,6 +233,10 @@ def main():
     centers = detect_cities(gray, recipe["city_template"], recipe["city_threshold"])
     rings = detect_rings(gray, recipe["ring_radii"], recipe["ring_threshold"])
     print(f"Detected {len(centers)} cities and {len(rings)} cost labels")
+    if recipe.get("additional_cities"):
+        centers = np.vstack((centers, recipe["additional_cities"]))
+        centers = centers[np.lexsort((centers[:, 0], centers[:, 1]))]
+        print(f"Including reviewed coordinates for a total of {len(centers)} cities")
     routes = find_routes(centers, rings, recipe["city_template"])
     if args.detect_only:
         result = {"cities": centers.tolist(), "rings": rings, "routes": routes}

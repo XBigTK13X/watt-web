@@ -18,9 +18,11 @@ def title_width(map_data):
     return max(210, len(title) * 18 + 64)
 
 
-def _land_mask(points, size):
+def _land_mask(polygons, size):
     image = Image.new("L", size)
-    ImageDraw.Draw(image).polygon(points, fill=255)
+    draw = ImageDraw.Draw(image)
+    for polygon in polygons:
+        draw.polygon(polygon, fill=255)
     return np.asarray(image.reduce(GRID)) > 0
 
 
@@ -54,7 +56,7 @@ def _expand(mask, margin):
 def place_region_labels(map_data, hulls, width, height):
     if not hulls:
         return {}
-    land = {key: _land_mask(info["hull"], (width, height)) for key, info in hulls.items()}
+    land = {key: _land_mask(info["polygons"], (width, height)) for key, info in hulls.items()}
     occupied = binary_fill_holes(np.logical_or.reduce(list(land.values())))
     occupied |= _overlay_mask(map_data, width, height)
     blocked = _expand(occupied, CLEARANCE)
@@ -71,7 +73,7 @@ def place_region_labels(map_data, hulls, width, height):
         if len(hint) == 2:
             anchor_x, anchor_y = hint[0] * width, hint[1] * height
         else:
-            anchor_x, anchor_y = np.mean(info["cities"] or info["hull"], axis=0)
+            anchor_x, anchor_y = np.mean(info["cities"] or info["polygons"][0], axis=0)
         distance = distance_transform_edt(~_expand(land[region_id], 0)) * GRID
         score = (columns - anchor_x) ** 2 + (rows - anchor_y) ** 2 + 4 * (distance - 32) ** 2
         score[blocked] = np.inf

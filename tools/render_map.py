@@ -14,6 +14,7 @@ if TOOLS_DIR not in sys.path:
 
 from graphics.svg_builder import load_json, save_and_rasterize
 from map_rendering.geometry import build_organic_region_hulls
+from map_rendering.orientation import needs_godot_rotation, rotate_half_turn
 from map_rendering.shading import render_cartographic_terrain
 from map_rendering.svg_assembly import render_map_overlay_svg, render_map_vector_overlay_svg
 
@@ -37,20 +38,14 @@ def load_maps(root_dir, map_ids):
     return maps
 
 
-def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
+def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs, godot_dir=None):
     scales = {"1x": theme["scales"]["1x"]}
     results = {}
     valid_maps = load_maps(root_dir, map_ids)
 
-    def _render_single_map(item_idx, map_id, map_data):
-        render_size = map_data.get("render_size", [1200, 820])
-        width = int(render_size[0])
-        height = int(render_size[1])
-
+    def save_layers(map_id, map_data, hulls, terrain_img, region_mask_full, svg_dir, png_dirs):
+        width, height = terrain_img.size
         base_name = f"map/map_{map_id}_base"
-        print(f"Rendering textured map {item_idx}/{len(valid_maps)}: {base_name}")
-        hulls = build_organic_region_hulls(map_data, width, height)
-        terrain_img, region_mask_full = render_cartographic_terrain(map_data, theme, width, height, hulls)
         overlay_svg = render_map_vector_overlay_svg(map_data, theme, hulls)
 
         svg_string = overlay_svg.to_svg()
@@ -95,6 +90,27 @@ def render_maps(root_dir, map_ids, theme, svg_dir, png_dirs):
             },
             overlay_name: overlay_meta,
         }
+
+    def _render_single_map(item_idx, map_id, map_data):
+        render_size = map_data.get("render_size", [1200, 820])
+        width = int(render_size[0])
+        height = int(render_size[1])
+
+        base_name = f"map/map_{map_id}_base"
+        print(f"Rendering textured map {item_idx}/{len(valid_maps)}: {base_name}")
+        hulls = build_organic_region_hulls(map_data, width, height)
+        terrain_img, region_mask_full = render_cartographic_terrain(map_data, theme, width, height, hulls)
+        layers = save_layers(map_id, map_data, hulls, terrain_img, region_mask_full, svg_dir, png_dirs)
+        if godot_dir is not None and needs_godot_rotation(map_data):
+            game_map = rotate_half_turn(map_data)
+            game_layers = save_layers(
+                map_id, game_map, build_organic_region_hulls(game_map, width, height),
+                terrain_img.transpose(Image.Transpose.ROTATE_180), np.flip(region_mask_full),
+                os.path.join(godot_dir, "svg"), {"1x": os.path.join(godot_dir, "png")},
+            )
+            for name, layer in game_layers.items():
+                layers[name]["godot_png"] = layer["pngs"]["1x"]
+        return layers
 
     worker_count = min(12, max(1, len(valid_maps)))
     with ThreadPoolExecutor(max_workers=worker_count) as executor:

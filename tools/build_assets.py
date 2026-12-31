@@ -49,10 +49,10 @@ def sync_godot_assets(root_dir, png_dirs, entries):
     total = len(sorted_entries)
 
     def _sync_one(item):
-        idx, (rel_name, _meta) = item
+        idx, (rel_name, meta) = item
         use_2x = rel_name.startswith(("card/", "automa/", "token/", "icon/"))
         src_base_dir = png_dirs["2x"] if (use_2x and "2x" in png_dirs) else png_dirs["1x"]
-        src_path = os.path.join(src_base_dir, rel_name + ".png")
+        src_path = meta.get("godot_png", os.path.join(src_base_dir, rel_name + ".png"))
         if not os.path.isfile(src_path):
             src_path = os.path.join(png_dirs["1x"], rel_name + ".png")
         if not os.path.isfile(src_path):
@@ -173,7 +173,8 @@ def build_graphics(root_dir, skip_cards=False, skip_sync=False, maps=None):
     all_assets.update(generate_all_tokens(theme, tokens_data, svg_dir, png_dirs))
     all_assets.update(generate_all_cards(theme, tokens_data, plants_data, svg_dir, png_dirs, include_decks=not skip_cards))
     all_assets.update(generate_all_automa(theme, frida_data, svg_dir, png_dirs))
-    all_assets.update(render_maps(root_dir, maps, theme, svg_dir, png_dirs))
+    godot_dir = None if skip_sync else os.path.join(dist_dir, "godot")
+    all_assets.update(render_maps(root_dir, maps, theme, svg_dir, png_dirs, godot_dir))
     generate_steam_assets(theme, svg_dir, dist_dir)
 
     atlas_meta = pack_atlas(

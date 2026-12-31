@@ -1,7 +1,7 @@
 {
   "id": "australia",
   "display_name": "Australia",
-  "enabled": false,
+  "enabled": true,
   "start_resources": [
     1,
     3,
@@ -145,14 +145,1157 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.6146,
+          0.77046
+        ],
+        [
+          0.58535,
+          0.7586
+        ],
+        [
+          0.551,
+          0.71879
+        ],
+        [
+          0.54337,
+          0.67305
+        ],
+        [
+          0.51412,
+          0.68829
+        ],
+        [
+          0.47469,
+          0.6307
+        ],
+        [
+          0.4289,
+          0.6002
+        ],
+        [
+          0.37802,
+          0.58834
+        ],
+        [
+          0.38184,
+          0.4884
+        ],
+        [
+          0.38311,
+          0.39353
+        ],
+        [
+          0.38311,
+          0.2885
+        ],
+        [
+          0.38056,
+          0.19702
+        ],
+        [
+          0.37929,
+          0.11909
+        ],
+        [
+          0.39837,
+          0.06488
+        ],
+        [
+          0.42381,
+          0.02592
+        ],
+        [
+          0.46451,
+          0.03947
+        ],
+        [
+          0.51666,
+          0.05133
+        ],
+        [
+          0.5014,
+          0.10046
+        ],
+        [
+          0.52938,
+          0.13942
+        ],
+        [
+          0.56118,
+          0.18855
+        ],
+        [
+          0.56245,
+          0.26309
+        ],
+        [
+          0.56372,
+          0.33593
+        ],
+        [
+          0.56245,
+          0.4291
+        ],
+        [
+          0.62478,
+          0.4291
+        ],
+        [
+          0.62478,
+          0.5155
+        ],
+        [
+          0.62351,
+          0.59851
+        ],
+        [
+          0.61842,
+          0.66458
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.80031,
+          0.76961
+        ],
+        [
+          0.76978,
+          0.80349
+        ],
+        [
+          0.75197,
+          0.84245
+        ],
+        [
+          0.70618,
+          0.83906
+        ],
+        [
+          0.67438,
+          0.85092
+        ],
+        [
+          0.62987,
+          0.81789
+        ],
+        [
+          0.6146,
+          0.77046
+        ],
+        [
+          0.61842,
+          0.66458
+        ],
+        [
+          0.65658,
+          0.66288
+        ],
+        [
+          0.68201,
+          0.70523
+        ],
+        [
+          0.71127,
+          0.72726
+        ],
+        [
+          0.71381,
+          0.76114
+        ],
+        [
+          0.7507,
+          0.76791
+        ],
+        [
+          0.77614,
+          0.75267
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.77868,
+            0.95511
+          ],
+          [
+            0.7596,
+            0.9856
+          ],
+          [
+            0.7278,
+            0.97764
+          ],
+          [
+            0.70237,
+            0.9441
+          ],
+          [
+            0.69219,
+            0.88989
+          ],
+          [
+            0.73162,
+            0.87803
+          ],
+          [
+            0.75833,
+            0.8865
+          ]
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.80031,
+          0.76961
+        ],
+        [
+          0.77614,
+          0.75267
+        ],
+        [
+          0.7507,
+          0.76791
+        ],
+        [
+          0.71381,
+          0.76114
+        ],
+        [
+          0.71127,
+          0.72726
+        ],
+        [
+          0.68201,
+          0.70523
+        ],
+        [
+          0.65658,
+          0.66288
+        ],
+        [
+          0.61842,
+          0.66458
+        ],
+        [
+          0.62351,
+          0.59851
+        ],
+        [
+          0.62478,
+          0.5155
+        ],
+        [
+          0.70491,
+          0.5155
+        ],
+        [
+          0.77359,
+          0.51889
+        ],
+        [
+          0.83846,
+          0.51381
+        ],
+        [
+          0.88298,
+          0.51719
+        ],
+        [
+          0.87726,
+          0.56124
+        ],
+        [
+          0.8868,
+          0.59512
+        ],
+        [
+          0.86517,
+          0.64086
+        ],
+        [
+          0.86772,
+          0.68152
+        ],
+        [
+          0.8461,
+          0.73234
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.37802,
+          0.58834
+        ],
+        [
+          0.32333,
+          0.62731
+        ],
+        [
+          0.27499,
+          0.66797
+        ],
+        [
+          0.21776,
+          0.67644
+        ],
+        [
+          0.18341,
+          0.75097
+        ],
+        [
+          0.13381,
+          0.74081
+        ],
+        [
+          0.08039,
+          0.67982
+        ],
+        [
+          0.08293,
+          0.60867
+        ],
+        [
+          0.07911,
+          0.54938
+        ],
+        [
+          0.05368,
+          0.47654
+        ],
+        [
+          0.08166,
+          0.41047
+        ],
+        [
+          0.07657,
+          0.35795
+        ],
+        [
+          0.12109,
+          0.30374
+        ],
+        [
+          0.19105,
+          0.23937
+        ],
+        [
+          0.23302,
+          0.2309
+        ],
+        [
+          0.25719,
+          0.16314
+        ],
+        [
+          0.2928,
+          0.14958
+        ],
+        [
+          0.33859,
+          0.09029
+        ],
+        [
+          0.37929,
+          0.11909
+        ],
+        [
+          0.38056,
+          0.19702
+        ],
+        [
+          0.38311,
+          0.2885
+        ],
+        [
+          0.38311,
+          0.39353
+        ],
+        [
+          0.38184,
+          0.4884
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.88298,
+          0.51719
+        ],
+        [
+          0.83846,
+          0.51381
+        ],
+        [
+          0.77359,
+          0.51889
+        ],
+        [
+          0.70491,
+          0.5155
+        ],
+        [
+          0.62478,
+          0.5155
+        ],
+        [
+          0.62478,
+          0.4291
+        ],
+        [
+          0.56245,
+          0.4291
+        ],
+        [
+          0.56372,
+          0.33593
+        ],
+        [
+          0.56245,
+          0.26309
+        ],
+        [
+          0.56118,
+          0.18855
+        ],
+        [
+          0.60315,
+          0.20888
+        ],
+        [
+          0.62859,
+          0.16483
+        ],
+        [
+          0.64131,
+          0.06996
+        ],
+        [
+          0.68074,
+          0.10046
+        ],
+        [
+          0.70745,
+          0.13434
+        ],
+        [
+          0.75833,
+          0.15128
+        ],
+        [
+          0.76342,
+          0.22074
+        ],
+        [
+          0.80539,
+          0.28003
+        ],
+        [
+          0.8232,
+          0.31899
+        ],
+        [
+          0.85118,
+          0.35795
+        ],
+        [
+          0.87281,
+          0.39692
+        ],
+        [
+          0.90588,
+          0.44943
+        ],
+        [
+          0.90651,
+          0.49348
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "hobart",
+      "name": "Hobart",
+      "region_id": "region_2",
+      "position": [
+        2735.3,
+        2623.8
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "launceston",
+      "name": "Launceston",
+      "region_id": "region_2",
+      "position": [
+        2641.8,
+        2467.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "melbourne a",
+      "name": "Melbourne A",
+      "region_id": "region_2",
+      "position": [
+        2659.4,
+        2246.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "geelong",
+      "name": "Geelong",
+      "region_id": "region_2",
+      "position": [
+        2422.3,
+        2235.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "melbourne b",
+      "name": "Melbourne B",
+      "region_id": "region_2",
+      "position": [
+        2659.4,
+        2161.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bendigo",
+      "name": "Bendigo",
+      "region_id": "region_2",
+      "position": [
+        2416.8,
+        2065.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "albury",
+      "name": "Albury",
+      "region_id": "region_3",
+      "position": [
+        2685.3,
+        2041.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "albany",
+      "name": "Albany",
+      "region_id": "region_4",
+      "position": [
+        613.0,
+        1981.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "wollongong",
+      "name": "Wollongong",
+      "region_id": "region_3",
+      "position": [
+        3009.4,
+        1954.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "adelaide",
+      "name": "Adelaide",
+      "region_id": "region_1",
+      "position": [
+        2079.8,
+        1954.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mildura",
+      "name": "Mildura",
+      "region_id": "region_2",
+      "position": [
+        2340.8,
+        1900.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "canberra",
+      "name": "Canberra",
+      "region_id": "region_3",
+      "position": [
+        2763.1,
+        1854.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "sydney a",
+      "name": "Sydney A",
+      "region_id": "region_3",
+      "position": [
+        3050.1,
+        1815.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "bunbury",
+      "name": "Bunbury",
+      "region_id": "region_4",
+      "position": [
+        390.8,
+        1815.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "port augusta",
+      "name": "Port Augusta",
+      "region_id": "region_1",
+      "position": [
+        2044.6,
+        1741.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "sydney b",
+      "name": "Sydney B",
+      "region_id": "region_3",
+      "position": [
+        3053.9,
+        1728.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "perth",
+      "name": "Perth",
+      "region_id": "region_4",
+      "position": [
+        398.2,
+        1672.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "dubbo",
+      "name": "Dubbo",
+      "region_id": "region_3",
+      "position": [
+        2742.7,
+        1655.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "newcastle",
+      "name": "Newcastle",
+      "region_id": "region_3",
+      "position": [
+        3111.3,
+        1609.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kalgoorlie",
+      "name": "Kalgoorlie",
+      "region_id": "region_4",
+      "position": [
+        868.6,
+        1565.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "coober pedy",
+      "name": "Coober Pedy",
+      "region_id": "region_1",
+      "position": [
+        1787.1,
+        1418.6
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "gold coast",
+      "name": "Gold Coast",
+      "region_id": "region_5",
+      "position": [
+        3205.7,
+        1342.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "geraldton",
+      "name": "Geraldton",
+      "region_id": "region_4",
+      "position": [
+        313.0,
+        1301.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "toowoomba",
+      "name": "Toowoomba",
+      "region_id": "region_5",
+      "position": [
+        2929.8,
+        1294.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "brisbane",
+      "name": "Brisbane",
+      "region_id": "region_5",
+      "position": [
+        3183.5,
+        1205.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "alice springs",
+      "name": "Alice Springs",
+      "region_id": "region_1",
+      "position": [
+        1781.6,
+        1014.8
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "rockhampton",
+      "name": "Rockhampton",
+      "region_id": "region_5",
+      "position": [
+        2985.3,
+        979.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mackay",
+      "name": "Mackay",
+      "region_id": "region_5",
+      "position": [
+        2827.9,
+        794.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "port hedland",
+      "name": "Port Hedland",
+      "region_id": "region_4",
+      "position": [
+        716.7,
+        749.9
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "tennant creek",
+      "name": "Tennant Creek",
+      "region_id": "region_1",
+      "position": [
+        1764.9,
+        673.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "townsville",
+      "name": "Townsville",
+      "region_id": "region_5",
+      "position": [
+        2687.2,
+        642.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "broome",
+      "name": "Broome",
+      "region_id": "region_4",
+      "position": [
+        948.2,
+        573.8
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "cairns",
+      "name": "Cairns",
+      "region_id": "region_5",
+      "position": [
+        2648.3,
+        457.1
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "katherine",
+      "name": "Katherine",
+      "region_id": "region_1",
+      "position": [
+        1655.7,
+        327.5
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "darwin",
+      "name": "Darwin",
+      "region_id": "region_1",
+      "position": [
+        1533.4,
+        166.3
+      ],
+      "max_connections": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "hobart",
+      "direction": "nw",
+      "to": "launceston",
+      "cost": 5
+    },
+    {
+      "from": "launceston",
+      "direction": "n",
+      "to": "melbourne a",
+      "cost": 19
+    },
+    {
+      "from": "melbourne a",
+      "direction": "w",
+      "to": "geelong",
+      "cost": 2
+    },
+    {
+      "from": "melbourne a",
+      "direction": "n",
+      "to": "melbourne b",
+      "cost": 0
+    },
+    {
+      "from": "geelong",
+      "direction": "n",
+      "to": "bendigo",
+      "cost": 5
+    },
+    {
+      "from": "geelong",
+      "direction": "nw",
+      "to": "adelaide",
+      "cost": 13
+    },
+    {
+      "from": "melbourne b",
+      "direction": "w",
+      "to": "bendigo",
+      "cost": 3
+    },
+    {
+      "from": "melbourne b",
+      "direction": "n",
+      "to": "albury",
+      "cost": 9
+    },
+    {
+      "from": "melbourne b",
+      "direction": "ne",
+      "to": "wollongong",
+      "cost": 19
+    },
+    {
+      "from": "bendigo",
+      "direction": "e",
+      "to": "albury",
+      "cost": 6
+    },
+    {
+      "from": "bendigo",
+      "direction": "nw",
+      "to": "mildura",
+      "cost": 7
+    },
+    {
+      "from": "albury",
+      "direction": "ne",
+      "to": "canberra",
+      "cost": 7
+    },
+    {
+      "from": "albany",
+      "direction": "nw",
+      "to": "bunbury",
+      "cost": 6
+    },
+    {
+      "from": "albany",
+      "direction": "nw",
+      "to": "perth",
+      "cost": 9
+    },
+    {
+      "from": "albany",
+      "direction": "ne",
+      "to": "kalgoorlie",
+      "cost": 16
+    },
+    {
+      "from": "wollongong",
+      "direction": "n",
+      "to": "sydney a",
+      "cost": 2
+    },
+    {
+      "from": "adelaide",
+      "direction": "e",
+      "to": "mildura",
+      "cost": 8
+    },
+    {
+      "from": "adelaide",
+      "direction": "n",
+      "to": "port augusta",
+      "cost": 7
+    },
+    {
+      "from": "mildura",
+      "direction": "e",
+      "to": "canberra",
+      "cost": 16
+    },
+    {
+      "from": "mildura",
+      "direction": "nw",
+      "to": "port augusta",
+      "cost": 11
+    },
+    {
+      "from": "mildura",
+      "direction": "ne",
+      "to": "dubbo",
+      "cost": 16
+    },
+    {
+      "from": "canberra",
+      "direction": "n",
+      "to": "dubbo",
+      "cost": 11
+    },
+    {
+      "from": "canberra",
+      "direction": "ne",
+      "to": "newcastle",
+      "cost": 10
+    },
+    {
+      "from": "canberra",
+      "direction": "e",
+      "to": "sydney a",
+      "cost": 8
+    },
+    {
+      "from": "sydney a",
+      "direction": "n",
+      "to": "sydney b",
+      "cost": 0
+    },
+    {
+      "from": "bunbury",
+      "direction": "n",
+      "to": "perth",
+      "cost": 4
+    },
+    {
+      "from": "port augusta",
+      "direction": "nw",
+      "to": "coober pedy",
+      "cost": 11
+    },
+    {
+      "from": "sydney b",
+      "direction": "ne",
+      "to": "newcastle",
+      "cost": 4
+    },
+    {
+      "from": "perth",
+      "direction": "e",
+      "to": "kalgoorlie",
+      "cost": 12
+    },
+    {
+      "from": "perth",
+      "direction": "n",
+      "to": "geraldton",
+      "cost": 9
+    },
+    {
+      "from": "dubbo",
+      "direction": "e",
+      "to": "newcastle",
+      "cost": 10
+    },
+    {
+      "from": "dubbo",
+      "direction": "ne",
+      "to": "toowoomba",
+      "cost": 18
+    },
+    {
+      "from": "newcastle",
+      "direction": "n",
+      "to": "gold coast",
+      "cost": 15
+    },
+    {
+      "from": "kalgoorlie",
+      "direction": "nw",
+      "to": "geraldton",
+      "cost": 16
+    },
+    {
+      "from": "coober pedy",
+      "direction": "n",
+      "to": "alice springs",
+      "cost": 13
+    },
+    {
+      "from": "gold coast",
+      "direction": "w",
+      "to": "toowoomba",
+      "cost": 6
+    },
+    {
+      "from": "gold coast",
+      "direction": "n",
+      "to": "brisbane",
+      "cost": 2
+    },
+    {
+      "from": "toowoomba",
+      "direction": "e",
+      "to": "brisbane",
+      "cost": 5
+    },
+    {
+      "from": "toowoomba",
+      "direction": "n",
+      "to": "rockhampton",
+      "cost": 15
+    },
+    {
+      "from": "brisbane",
+      "direction": "nw",
+      "to": "rockhampton",
+      "cost": 15
+    },
+    {
+      "from": "alice springs",
+      "direction": "n",
+      "to": "tennant creek",
+      "cost": 10
+    },
+    {
+      "from": "rockhampton",
+      "direction": "nw",
+      "to": "mackay",
+      "cost": 8
+    },
+    {
+      "from": "mackay",
+      "direction": "nw",
+      "to": "townsville",
+      "cost": 9
+    },
+    {
+      "from": "port hedland",
+      "direction": "ne",
+      "to": "broome",
+      "cost": 13
+    },
+    {
+      "from": "tennant creek",
+      "direction": "n",
+      "to": "katherine",
+      "cost": 14
+    },
+    {
+      "from": "townsville",
+      "direction": "n",
+      "to": "cairns",
+      "cost": 9
+    },
+    {
+      "from": "katherine",
+      "direction": "nw",
+      "to": "darwin",
+      "cost": 6
+    }
+  ],
+  "automa_start_cities": {
+    "w": "gold coast",
+    "nw": "hobart",
+    "n": "hobart",
+    "ne": "bunbury",
+    "e": "geraldton",
+    "se": "port hedland",
+    "s": "darwin",
+    "sw": "cairns"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    3640,
+    2734
   ]
 }

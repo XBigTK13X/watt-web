@@ -53,7 +53,7 @@ const UI_COLORS = {
 
 const SHOW_REGION_LABELS = false
 const MAP_RENDER_SIZES = {
-	"australia": Vector2i(1200, 820),
+	"australia": Vector2i(3640, 2734),
 	"baden_wurttemberg": Vector2i(1200, 820),
 	"benelux": Vector2i(1200, 820),
 	"brazil": Vector2i(1200, 820),

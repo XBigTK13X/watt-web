@@ -19,9 +19,9 @@ def render_cartographic_terrain(map_data, theme, width, height, hulls):
     region_mask_img = Image.new("L", (width, height), 0)
     region_draw = ImageDraw.Draw(region_mask_img)
     for idx, region_id in enumerate(region_ids, start=1):
-        poly = hulls[region_id]["hull"]
-        if len(poly) >= 3:
-            region_draw.polygon(poly, fill=idx)
+        for polygon in hulls[region_id]["polygons"]:
+            if len(polygon) >= 3:
+                region_draw.polygon(polygon, fill=idx)
 
     region_mask_full = np.array(region_mask_img, dtype=np.int32)
     land_mask_full = region_mask_full > 0

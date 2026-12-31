@@ -164,9 +164,16 @@ def build_organic_region_hulls(map_data, width, height):
             raw_hull = expand_polygon(convex_hull(pts), 52.0)
         else:
             continue
-        organic = chaikin_smooth(fractalize_polygon(raw_hull, seed_int, iterations=3, roughness=0.13), iterations=2)
+        islands = [
+            [(float(point[0]) * width, float(point[1]) * height) for point in polygon]
+            for polygon in region_info.get("islands", [])
+        ]
+        polygons = []
+        for outline in [raw_hull, *islands]:
+            organic = chaikin_smooth(fractalize_polygon(outline, seed_int, iterations=3, roughness=0.13), iterations=2)
+            polygons.append([(round(px, 1), round(py, 1)) for px, py in organic])
         hulls[region_id] = {
-            "hull": [(round(pt[0], 1), round(pt[1], 1)) for pt in organic],
+            "polygons": polygons,
             "color": DISTINCT_REGION_COLORS.get(region_id, region_info.get("color", "#4a6fa5")),
             "name": region_info.get("name", region_id),
             "label_pos": region_info.get("label_pos", []),
