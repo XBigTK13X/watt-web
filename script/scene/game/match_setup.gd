@@ -7,6 +7,9 @@ const RegionPickerMapView = preload("res://script/instance/ui/region_picker_map_
 static func init_container():
 	return Control.new()
 
+const MAX_SEATS = 6
+const FRIDA_NAMES = ["Frida Left", "Frida Right"]
+const ROBOT_NAME = "Robot %d"
 const RADIO_OPTIONS = [
 	{ label = "Human", mode = SeatRegistry.CONTROL_HUMAN },
 	{ label = "Frida", mode = SeatRegistry.CONTROL_AUTOMA_FRIDA },
@@ -32,6 +35,7 @@ var _start_button = null
 var _options_grid = null
 var _seat_rows = []
 var _row_modes = []
+var _human_names = {}
 var _chosen_regions = []
 var _region_buttons = {}
 var _region_warning_seq = 0
@@ -142,13 +146,13 @@ func _build_gui():
 	seats_group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	seats_group.add_theme_constant_override("separation", 4)
 	_options_grid.add_child(seats_group)
-	seats_group.add_child(_make_label("Total Table Seats (2-6):"))
+	seats_group.add_child(_make_label("Total Table Seats (2-%d):" % MAX_SEATS))
 
-	var last_seat_count = clamp(int(VW.Settings.get_value("match_setup", "seat_count", 4)), 2, 6)
+	var last_seat_count = clamp(int(VW.Settings.get_value("match_setup", "seat_count", 4)), 2, MAX_SEATS)
 	_seats_option = OptionButton.new()
 	_seats_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var selected_seat_idx = 0
-	for idx in range(5):
+	for idx in range(MAX_SEATS - 1):
 		var seat_count = idx + 2
 		_seats_option.add_item(str(seat_count) + " Seats", seat_count)
 		if seat_count == last_seat_count:
@@ -229,8 +233,19 @@ func _make_label(text_value):
 	label.text = text_value
 	return label
 
-func _default_slot_name(seat_index):
-	return str(VW.Settings.get_value("match_setup", "slot_" + str(seat_index) + "_name", "Player " + str(seat_index + 1)))
+func _human_name(seat_index, input_text):
+	var player_name = input_text.strip_edges()
+	if player_name.is_empty() or player_name in FRIDA_NAMES:
+		return "Player " + str(seat_index + 1)
+	for robot_number in range(1, MAX_SEATS + 1):
+		if player_name == ROBOT_NAME % robot_number:
+			return "Player " + str(seat_index + 1)
+	return player_name
+
+func _remember_human_names():
+	for seat_index in range(_seat_rows.size()):
+		if _row_modes[seat_index] == SeatRegistry.CONTROL_HUMAN:
+			_human_names[seat_index] = _human_name(seat_index, _seat_rows[seat_index].name_input.text)
 
 func _default_slot_color_index(seat_index, colors):
 	var saved_color = str(VW.Settings.get_value("match_setup", "slot_" + str(seat_index) + "_color", ""))
@@ -238,13 +253,6 @@ func _default_slot_color_index(seat_index, colors):
 	if found >= 0:
 		return found
 	return seat_index % colors.size()
-
-func _frida_count():
-	var count = 0
-	for mode in _row_modes:
-		if mode == SeatRegistry.CONTROL_AUTOMA_FRIDA:
-			count += 1
-	return count
 
 func _apply_segment_visual(btn, is_selected):
 	if is_selected:
@@ -266,16 +274,34 @@ func _apply_segment_visual(btn, is_selected):
 		btn.add_theme_color_override("font_pressed_color", Color(0.08, 0.09, 0.12, 1.0))
 		btn.add_theme_color_override("font_focus_color", Color(0.70, 0.76, 0.85, 0.9))
 
-func _sync_radio_states():
+func _sync_seat_rows():
 	_updating_radios = true
+	var frida_full = _row_modes.count(SeatRegistry.CONTROL_AUTOMA_FRIDA) >= FRIDA_NAMES.size()
+	var frida_index = 0
+	var robot_number = 0
 	for seat_index in range(_seat_rows.size()):
 		var row_data = _seat_rows[seat_index]
 		var mode = _row_modes[seat_index]
+		if mode == SeatRegistry.CONTROL_AUTOMA_FRIDA and frida_index >= FRIDA_NAMES.size():
+			mode = SeatRegistry.CONTROL_HUMAN
+			_row_modes[seat_index] = mode
+		var name_input = row_data.name_input
+		name_input.editable = mode == SeatRegistry.CONTROL_HUMAN
+		name_input.focus_mode = Control.FOCUS_ALL if name_input.editable else Control.FOCUS_NONE
+		if mode == SeatRegistry.CONTROL_AUTOMA_FRIDA:
+			name_input.text = FRIDA_NAMES[frida_index]
+			frida_index += 1
+		elif mode == SeatRegistry.CONTROL_AUTOMA_ROBOTS:
+			robot_number += 1
+			name_input.text = ROBOT_NAME % robot_number
+		else:
+			name_input.text = _human_names[seat_index]
 		var buttons = row_data.radio_buttons
 		for option_idx in range(RADIO_OPTIONS.size()):
 			var option_mode = RADIO_OPTIONS[option_idx].mode
 			var btn = buttons[option_idx]
 			var is_selected = (mode == option_mode)
+			btn.disabled = option_mode == SeatRegistry.CONTROL_AUTOMA_FRIDA and frida_full and not is_selected
 			btn.button_pressed = is_selected
 			_apply_segment_visual(btn, is_selected)
 	_updating_radios = false
@@ -285,32 +311,15 @@ func _on_mode_radio_pressed(seat_index, chosen_mode):
 		return
 	if VW.Audio != null:
 		VW.Audio.play_sound_effect("ui_click")
+	_remember_human_names()
 	if chosen_mode == SeatRegistry.CONTROL_AUTOMA_FRIDA and _row_modes[seat_index] != SeatRegistry.CONTROL_AUTOMA_FRIDA:
-		if _frida_count() >= 2:
+		if _row_modes.count(chosen_mode) >= FRIDA_NAMES.size():
 			_feedback_label.text = "At most two Frida players are allowed."
-			_sync_radio_states()
+			_sync_seat_rows()
 			return
 	_feedback_label.text = ""
 	_row_modes[seat_index] = chosen_mode
-	_apply_automa_name(seat_index, chosen_mode)
-	_sync_radio_states()
-
-func _apply_automa_name(seat_index, chosen_mode):
-	if seat_index < 0 or seat_index >= _seat_rows.size():
-		return
-	var name_input = _seat_rows[seat_index].name_input
-	if chosen_mode == SeatRegistry.CONTROL_AUTOMA_FRIDA:
-		var frida_order = 0
-		for ii in range(seat_index + 1):
-			if _row_modes[ii] == SeatRegistry.CONTROL_AUTOMA_FRIDA:
-				frida_order += 1
-		name_input.text = "Frida Left" if frida_order <= 1 else "Frida Right"
-	elif chosen_mode == SeatRegistry.CONTROL_AUTOMA_ROBOTS:
-		var robot_order = 0
-		for ii in range(seat_index + 1):
-			if _row_modes[ii] == SeatRegistry.CONTROL_AUTOMA_ROBOTS:
-				robot_order += 1
-		name_input.text = "Robot " + str(robot_order)
+	_sync_seat_rows()
 
 func _on_color_selected(seat_index, selected_color_index, color_count):
 	for other_index in range(_seat_rows.size()):
@@ -327,10 +336,14 @@ func _on_color_selected(seat_index, selected_color_index, color_count):
 					break
 
 func _rebuild_seat_rows():
+	_remember_human_names()
 	var total_seats = _seats_option.get_selected_id()
 	var previous_modes = _row_modes.duplicate()
 	_row_modes.clear()
 	for seat_index in range(total_seats):
+		if not _human_names.has(seat_index):
+			var saved_name = str(VW.Settings.get_value("match_setup", "slot_" + str(seat_index) + "_name", ""))
+			_human_names[seat_index] = _human_name(seat_index, saved_name)
 		if seat_index < previous_modes.size():
 			_row_modes.append(previous_modes[seat_index])
 		else:
@@ -341,13 +354,6 @@ func _rebuild_seat_rows():
 				_row_modes.append(saved_mode)
 			else:
 				_row_modes.append(SeatRegistry.CONTROL_HUMAN)
-
-	var frida_seen = 0
-	for seat_index in range(total_seats):
-		if _row_modes[seat_index] == SeatRegistry.CONTROL_AUTOMA_FRIDA:
-			frida_seen += 1
-			if frida_seen > 2:
-				_row_modes[seat_index] = SeatRegistry.CONTROL_HUMAN
 
 	var viewport = get_viewport()
 	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
@@ -377,8 +383,11 @@ func _rebuild_seat_rows():
 		var name_input = LineEdit.new()
 		name_input.custom_minimum_size = Vector2(140, 0)
 		name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_input.text = _default_slot_name(seat_index)
 		VW.Chrome.enable_immediate_line_edit(name_input)
+		name_input.editing_toggled.connect(func(editing):
+			if not editing and name_input.editable:
+				name_input.text = _human_name(seat_index, name_input.text)
+		)
 		identity_row.add_child(name_input)
 
 		var color_option = OptionButton.new()
@@ -424,33 +433,28 @@ func _rebuild_seat_rows():
 			radio_buttons = radio_buttons
 		})
 
-	_sync_radio_states()
+	_sync_seat_rows()
 	if had_focus_in_seats:
 		VW.Chrome.ensure_valid_focus(_seats_container, _seats_option)
 
 func _on_start_match():
+	_remember_human_names()
+	_sync_seat_rows()
 	var map_id = str(_map_option.get_item_metadata(_map_option.selected))
 	var deck_id = str(_deck_option.get_item_metadata(_deck_option.selected))
 	var total_seats = _seats_option.get_selected_id()
 	var colors = VW.Assets.PLAYER_COLORS.keys()
 	var seat_configs = []
-	var frida_seen = 0
 
 	VW.Settings.change("match_setup", "seat_count", total_seats)
 
 	for seat_index in range(_seat_rows.size()):
 		var row_data = _seat_rows[seat_index]
-		var player_name = row_data.name_input.text.strip_edges()
-		if player_name == "":
-			player_name = "Player " + str(seat_index + 1)
+		var player_name = row_data.name_input.text
 		var color_key = colors[row_data.color_option.selected]
 		var control_mode = _row_modes[seat_index]
-		if control_mode == SeatRegistry.CONTROL_AUTOMA_FRIDA:
-			frida_seen += 1
-			if frida_seen > 2:
-				control_mode = SeatRegistry.CONTROL_HUMAN
 
-		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_name", player_name)
+		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_name", _human_names[seat_index])
 		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_color", color_key)
 		VW.Settings.change("match_setup", "slot_" + str(seat_index) + "_mode", control_mode)
 
