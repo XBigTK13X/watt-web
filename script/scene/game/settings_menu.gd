@@ -348,6 +348,7 @@ func _build_input_tab(layout):
 	VW.Chrome.attach_focus_ring(_gamepad_icon_style_selector)
 	VW.Chrome.pass_drag_to_scroll(_gamepad_icon_style_selector)
 	icon_style_row.add_child(_gamepad_icon_style_selector)
+	_gamepad_icon_style_selector.focus_neighbor_top = _gamepad_icon_style_selector.get_path_to(_tab_bar)
 
 	var bindings_header = Label.new()
 	bindings_header.text = "Bindings (click to rebind, Esc to cancel)"
@@ -372,9 +373,9 @@ func _build_input_tab(layout):
 		column_label.add_theme_color_override("font_color", Color(0.85, 0.68, 0.25))
 		_bindings_grid.add_child(column_label)
 
-	var actions = VW.Settings.get_all_bindable_actions()
-	for action_index in range(actions.size()):
-		var action_name = actions[action_index]
+	var previous_key_button = _gamepad_icon_style_selector
+	var previous_gamepad_button = _gamepad_icon_style_selector
+	for action_name in VW.Settings.get_all_bindable_actions():
 		var action_label = Label.new()
 		action_label.text = VW.Settings.action_display_name(action_name)
 		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -386,6 +387,8 @@ func _build_input_tab(layout):
 		VW.Chrome.pass_drag_to_scroll(key_button)
 		key_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "keyboard"))
 		_bindings_grid.add_child(key_button)
+		key_button.focus_neighbor_top = key_button.get_path_to(previous_key_button)
+		previous_key_button = key_button
 		_keybind_buttons[action_name] = key_button
 
 		var gamepad_button = VW.Chrome.styled_button("", 15)
@@ -393,6 +396,8 @@ func _build_input_tab(layout):
 		VW.Chrome.pass_drag_to_scroll(gamepad_button)
 		gamepad_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "gamepad"))
 		_bindings_grid.add_child(gamepad_button)
+		gamepad_button.focus_neighbor_top = gamepad_button.get_path_to(previous_gamepad_button)
+		previous_gamepad_button = gamepad_button
 		_gamepad_buttons[action_name] = gamepad_button
 		_apply_gamepad_binding_button(action_name)
 

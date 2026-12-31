@@ -6,6 +6,12 @@ const JOY_MOTION_THRESHOLD = 0.35
 const LEFT_STICK_DEADZONE = 0.45
 const LEFT_STICK_INITIAL_DELAY = 0.30
 const LEFT_STICK_REPEAT_INTERVAL = 0.14
+const FOCUS_SIDES = {
+	Vector2.UP: SIDE_TOP,
+	Vector2.DOWN: SIDE_BOTTOM,
+	Vector2.LEFT: SIDE_LEFT,
+	Vector2.RIGHT: SIDE_RIGHT
+}
 
 const FOCUS_SWIRL_SHADER_CODE = """
 shader_type canvas_item;
@@ -497,8 +503,11 @@ func _handle_directional_input(direction):
 		ensure_valid_focus(scope_root, _last_valid_focus_owner)
 		viewport.set_input_as_handled()
 		return
-	var candidates = _collect_focusable_candidates(scope_root, focus_owner)
-	var target = _find_spatial_target(focus_owner, direction, candidates)
+	var neighbor_path = focus_owner.get_focus_neighbor(FOCUS_SIDES[direction])
+	var target = focus_owner.get_node_or_null(neighbor_path) if not neighbor_path.is_empty() else null
+	if not is_control_focusable(target) or (target != scope_root and not scope_root.is_ancestor_of(target)):
+		var candidates = _collect_focusable_candidates(scope_root, focus_owner)
+		target = _find_spatial_target(focus_owner, direction, candidates)
 	if target != null and is_instance_valid(target):
 		target.grab_focus()
 	viewport.set_input_as_handled()

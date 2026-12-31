@@ -115,6 +115,9 @@ func _test_settings_menu_focus_and_cancel(runner):
 	await _wait_frames(runner, 1)
 	runner.assert_true(runner.get_viewport().gui_get_focus_owner() == menu._tab_bar, "SETTINGS_MENU ui_up from Controller Icons selector returns to TabBar")
 
+	await _check_scrolled_bindings_up(runner, menu, menu._keybind_buttons, "keyboard")
+	await _check_scrolled_bindings_up(runner, menu, menu._gamepad_buttons, "gamepad")
+
 	_press_ui_action(runner, "ui_left")
 	await _wait_frames(runner, 1)
 	runner.assert_true(menu._tab_container.current_tab == 0, "SETTINGS_MENU ui_left on TabBar switches back to Game Settings tab")
@@ -132,6 +135,28 @@ func _test_settings_menu_focus_and_cancel(runner):
 
 	menu.queue_free()
 	await _wait_frames(runner, 2)
+
+func _check_scrolled_bindings_up(runner, menu, buttons, column):
+	var scroll = menu._tab_container.get_current_tab_control()
+	var actions = VW.Settings.get_all_bindable_actions()
+	buttons[actions.back()].grab_focus()
+	await _wait_frames(runner)
+	runner.assert_true(scroll.scroll_vertical > 0, "SETTINGS_MENU last " + column + " binding scrolls the list")
+	for action_index in range(actions.size() - 2, -1, -1):
+		_press_single_ui_action(runner, "ui_up")
+		await _wait_frames(runner, 1)
+		var action_name = actions[action_index]
+		var expected_button = buttons[action_name]
+		runner.assert_true(expected_button.has_focus(), "SETTINGS_MENU ui_up reaches " + column + " binding " + action_name)
+		if not expected_button.has_focus():
+			return
+
+	_press_single_ui_action(runner, "ui_up")
+	await _wait_frames(runner)
+	runner.assert_true(menu._gamepad_icon_style_selector.has_focus() and scroll.scroll_vertical == 0, "SETTINGS_MENU ui_up from top " + column + " binding reveals and focuses Controller Icons")
+	_press_single_ui_action(runner, "ui_up")
+	await _wait_frames(runner, 1)
+	runner.assert_true(menu._tab_bar.has_focus(), "SETTINGS_MENU ui_up from revealed Controller Icons returns to TabBar")
 
 func _test_main_menu_saved_game_focus(runner):
 	VW.Chrome.set_gamepad_active(true)
