@@ -190,6 +190,7 @@ func set_state(game_state):
 		house.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		house.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		name_row.add_child(house)
+		VisualFeedbackHelpers.add_auto_pass_badge(house, player, game_state)
 
 		if is_active:
 			var turn_marker = VW.Assets.get_token_texture("turn_order_marker")

@@ -6,6 +6,7 @@ const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+const PurchaseRules = preload("res://script/instance/rules/purchase_rules.gd")
 const AuctionRules = preload("res://script/instance/rules/auction_rules.gd")
 const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
 const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
@@ -23,6 +24,7 @@ static func create_match(config):
 				"Slot 5 [" + RobotsExpansion.tile_label(RobotsExpansion.ABILITY_START_100_ELEKTRO) + "]: starting Elektro set to 100E instead of 50E",
 				"robot_ability"
 			)
+	resolve_auto_passes(state)
 	return state
 
 static func _player_count_info(map_definition, seat_count):
@@ -30,6 +32,27 @@ static func _player_count_info(map_definition, seat_count):
 
 static func _advance_phase_two_turn(state):
 	AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
+	resolve_auto_passes(state)
+
+static func resolve_auto_passes(state):
+	PurchaseRules.resolve_auto_passes(state, load("res://script/instance/rules/game_engine.gd"))
+
+static func resume_turn(state):
+	var phase = int(state.phase)
+	if phase in [3, 4]:
+		var history = state.get("structured_history", [])
+		var seat_index = active_seat(state)
+		for index in range(history.size() - 1, -1, -1):
+			var entry = history[index]
+			if int(entry.round) != int(state.round_number) or int(entry.phase) != phase:
+				break
+			if int(entry.seat_index) == seat_index and entry.action_type in [NetworkProtocol.ACTION_BUY_RESOURCE, NetworkProtocol.ACTION_BUILD_CITY]:
+				return
+	var before = UndoManager._copy_state_without_undo_stack(state)
+	resolve_auto_passes(state)
+	_finalize_transition_flags(state, phase, before.step)
+	if UndoManager.detect_hidden_reveal_between(before, state):
+		UndoManager.clear_undo_stack(state)
 
 static func _frida_surcharge_for_human(state):
 	return AuctionRules._frida_surcharge_for_human(state)
@@ -262,6 +285,8 @@ static func apply_action(state, seat_index, action_name, parameters = {}):
 				str(result.get("action_type", action_name)),
 				result.get("visual_targets", {})
 			)
+		if phase == 2:
+			resolve_auto_passes(state)
 		_finalize_transition_flags(state, phase, step_before)
 	return result
 
@@ -417,38 +442,23 @@ static func _build_single_city_step(state, seat_index, city_id, map_definition):
 	var mode = str(player.control_mode)
 	var before_elektro = int(player.elektro)
 	var occupants = state.city_occupancy.get(city_id, [])
-	var connection_cost = 0
+	var total_cost = PurchaseRules.city_cost(map_definition, state, player, city_id)
+	if total_cost < 0:
+		return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
+	if int(player.elektro) < total_cost:
+		return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
 	var slot_cost = 10 + occupants.size() * 5
-	var total_cost = 0
 	var ability_note = ""
 	if mode == "automa_frida":
-		var check_cost = MapGraph.city_build_cost(map_definition, state, seat_index, city_id)
-		if check_cost < 0:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
 		slot_cost = 0
 	elif mode == "automa_robots":
-		var forbid_pass_through = str(player.get("robot_profile", {}).get("build", "")) == RobotsExpansion.BUILD_LAST_PLAYER_CHOOSES
-		total_cost = RobotsExpansion._city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through)
-		if total_cost < 0:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
-		if int(player.elektro) < total_cost:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
 		if RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_FIRST_CITY_FREE) and int(player.get("built_this_round", 0)) == 0:
-			connection_cost = 0
 			slot_cost = 0
 			ability_note = " (Slot 5 [First City Free])"
-		else:
-			if RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_CITIES_COST_10):
-				slot_cost = 10
-				ability_note = " (Slot 5 [Cities Cost 10E])"
-			connection_cost = max(0, total_cost - slot_cost)
-	else:
-		total_cost = MapGraph.city_build_cost(map_definition, state, seat_index, city_id)
-		if total_cost < 0:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot build in " + city_id }
-		if int(player.elektro) < total_cost:
-			return { accepted = false, error_code = NetworkProtocol.ERROR_INSUFFICIENT_ELEKTRO, message = "Insufficient Elektro (need " + str(total_cost) + ")" }
-		connection_cost = max(0, total_cost - slot_cost)
+		elif RobotsExpansion.has_ability(player, RobotsExpansion.ABILITY_CITIES_COST_10):
+			slot_cost = 10
+			ability_note = " (Slot 5 [Cities Cost 10E])"
+	var connection_cost = max(0, total_cost - slot_cost)
 
 	var connection_path = []
 	if mode != "automa_frida":
@@ -543,11 +553,8 @@ static func _handle_pass_phase(state, seat_index):
 			return AuctionRules._handle_pass_auction(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
 		if int(state.round_number) == 1:
 			return { accepted = false, error_code = NetworkProtocol.ERROR_ILLEGAL_ACTION, message = "Cannot pass Phase 2 in Round 1" }
-		if not state.auction.round_passed_seats.has(seat_index):
-			state.auction.round_passed_seats.append(seat_index)
 		record_history(state, seat_index, "Passed Phase 2", "No plant bought in Round " + str(state.round_number) + " (" + str(player.elektro) + " elektro)", "pass_phase")
-		AuctionRules._advance_phase_two_turn(state, load("res://script/instance/rules/game_engine.gd"))
-		PlantMarket.sync_market_minimum_costs(state)
+		AuctionRules.pass_nomination(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
 		return { accepted = true, error_code = "", message = "Passed Phase 2", history_recorded = true }
 	if phase == 5:
 		return BureaucracyRules._handle_pass_bureaucracy(state, seat_index, load("res://script/instance/rules/game_engine.gd"))
@@ -562,6 +569,10 @@ static func _handle_pass_phase(state, seat_index):
 	return { accepted = true, error_code = "", message = summary_text, history_recorded = true }
 
 static func _advance_reverse_or_forward_turn(state):
+	_advance_turn(state)
+	resolve_auto_passes(state)
+
+static func _advance_turn(state):
 	var phase = int(state.phase)
 	if phase == 3 or phase == 4:
 		if int(state.active_turn_position) > 0:

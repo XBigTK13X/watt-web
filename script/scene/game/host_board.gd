@@ -696,6 +696,7 @@ func _refresh_turn_order_houses(phase, active_seat):
 		house_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		house_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		badge_box.add_child(house_rect)
+		VisualFeedbackHelpers.add_auto_pass_badge(house_rect, player, _game_state)
 
 		var count_label = Label.new()
 		count_label.text = str(GameEngine.player_city_count(player))
@@ -919,6 +920,7 @@ func _provide_network_state(seat_index):
 			control_mode = str(player.get("control_mode", "local")),
 			connected = seat_connected,
 			elektro = int(player.get("elektro", 0)),
+			auto_pass_round = int(player.get("auto_pass_round", -1)),
 			built_cities = player.get("built_cities", []).duplicate(),
 			city_score = int(player.get("city_score", 0)),
 			plant_count = player.get("plants", []).size(),

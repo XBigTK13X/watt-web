@@ -108,6 +108,17 @@ static func _handle_place_bid(state, seat_index, parameters, engine):
 static func _handle_pass_auction(state, seat_index, engine, parameters = {}):
 	if int(state.phase) != 2 or not bool(state.auction.active):
 		return { accepted = false, error_code = NetworkProtocol.ERROR_INVALID_PHASE, message = "No active auction" }
+	var plant_number = int(state.auction.plant_number)
+	var current_bid = int(state.auction.current_bid)
+	var summary_text = "Passed auction on Plant #" + str(plant_number) + " (at " + str(current_bid) + " elektro)"
+	var detail_text = str(parameters.get("_log_detail", ""))
+	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PASS_AUCTION, {
+		plant_number = plant_number
+	})
+	pass_bidder(state, seat_index, engine)
+	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
+
+static func pass_bidder(state, seat_index, engine):
 	var passing_seat = int(seat_index)
 	if not _seat_list_contains(state.auction.passed_seats, passing_seat):
 		state.auction.passed_seats.append(passing_seat)
@@ -118,16 +129,14 @@ static func _handle_pass_auction(state, seat_index, engine, parameters = {}):
 			if int(waiting_seat) != passing_seat:
 				remaining_awaiting.append(int(waiting_seat))
 		state.auction["awaiting_response_seats"] = remaining_awaiting
-	var plant_number = int(state.auction.plant_number)
-	var current_bid = int(state.auction.current_bid)
-	var summary_text = "Passed auction on Plant #" + str(plant_number) + " (at " + str(current_bid) + " elektro)"
-	var detail_text = str(parameters.get("_log_detail", ""))
-	engine.record_history(state, seat_index, summary_text, detail_text, NetworkProtocol.ACTION_PASS_AUCTION, {
-		plant_number = plant_number
-	})
 	_advance_auction_bidder(state, engine)
 	PlantMarket.sync_market_minimum_costs(state)
-	return { accepted = true, error_code = "", message = summary_text, detail = detail_text, history_recorded = true }
+
+static func pass_nomination(state, seat_index, engine):
+	if not state.auction.round_passed_seats.has(seat_index):
+		state.auction.round_passed_seats.append(seat_index)
+	_advance_phase_two_turn(state, engine)
+	PlantMarket.sync_market_minimum_costs(state)
 
 static func _advance_auction_bidder(state, engine):
 	var order = state.turn_order

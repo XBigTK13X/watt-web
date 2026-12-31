@@ -2,6 +2,35 @@ extends RefCounted
 
 const GameConstants = preload("res://script/generated/game_constants.gd")
 
+class AutoPassBadge:
+	extends Control
+
+	func _draw():
+		var center = size * 0.5
+		var radius = center.x
+		var ink = Color(0.08, 0.09, 0.12)
+		var red = Color(1.0, 0.22, 0.18)
+		draw_circle(center, radius + 1.0, ink, true, -1.0, true)
+		var texture = VW.Assets.get_ui_texture("elektro_badge")
+		if texture != null:
+			draw_texture_rect(texture, Rect2(Vector2.ZERO, size), false)
+		var diagonal = Vector2(1, -1).normalized() * (radius - 1.0)
+		draw_line(center - diagonal, center + diagonal, ink, 4.0, true)
+		draw_line(center - diagonal, center + diagonal, red, 2.2, true)
+		draw_arc(center, radius, 0.0, TAU, 32, red, 1.6, true)
+
+static func add_auto_pass_badge(house, player, state):
+	if int(player.get("auto_pass_round", -1)) != int(state.get("round_number", 1)):
+		return
+	var badge = AutoPassBadge.new()
+	badge.name = "AutoPassBadge"
+	badge.tooltip_text = "Auto-passed this round due to insufficient Elektro"
+	badge.mouse_filter = Control.MOUSE_FILTER_PASS
+	house.add_child(badge)
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.size = Vector2(17, 17)
+	badge.position = Vector2(house.size.x - 14, -6)
+
 static func player_color(color_name, brighten_black = true):
 	var key = str(color_name).to_lower()
 	var base = GameConstants.PLAYER_COLORS.get(key, Color(0.94, 0.80, 0.34, 1.0))

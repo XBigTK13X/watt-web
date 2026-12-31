@@ -1,6 +1,7 @@
 extends Node
 
 const RulesTests = preload("res://testing/suites/rules_tests.gd")
+const AutoPassTests = preload("res://testing/suites/auto_pass_tests.gd")
 const RulesE2ETests = preload("res://testing/suites/rules_e2e_tests.gd")
 const NetworkTests = preload("res://testing/suites/network_tests.gd")
 const EnetLoopbackTests = preload("res://testing/suites/enet_loopback_tests.gd")
@@ -31,6 +32,7 @@ func _run_all():
 
 	var suites = [
 		RulesTests.new(),
+		AutoPassTests.new(),
 		RulesE2ETests.new(),
 		NetworkTests.new(),
 		EnetLoopbackTests.new(),

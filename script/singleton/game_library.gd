@@ -78,6 +78,7 @@ func resume_game(game_id):
 	active_game = parsed
 	UndoManager.ensure_undo_stack(active_game)
 	UndoManager.sanitize_for_persistence(active_game)
+	GameEngine.resume_turn(active_game)
 	if VW.Network != null and active_game.has("players"):
 		VW.Network.seat_registry.configure_seats(active_game.players)
 		VW.Network.broadcast_state()

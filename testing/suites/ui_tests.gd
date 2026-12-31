@@ -1208,6 +1208,23 @@ func _test_host_header_thresholds_circle_arrow_and_swapped_notices(runner):
 		"Bobbing active-turn arrow moves above the next active player icon when turn advances"
 	)
 
+	four_player_match.players[2].elektro = 4
+	host_board._commit_local_action(NetworkProtocol.ACTION_PLACE_BID, { amount = 4 })
+	await runner.get_tree().process_frame
+	await runner.get_tree().process_frame
+	var badge = host_board._turn_order_house_icons[2].get_node_or_null("AutoPassBadge")
+	var public_state = host_board._provide_network_state(-1).public_state
+	runner.assert_true(
+		badge != null and badge.is_visible_in_tree()
+		and badge.get_global_rect().intersects(host_board._turn_order_house_icons[2].get_global_rect())
+		and public_state.players[2].auto_pass_round == 1
+		and host_board._turn_order_house_icons[0].get_node_or_null("AutoPassBadge") == null,
+		"Only the auto-passed house has a visible Elektro reminder and the host shares its round"
+	)
+	four_player_match.round_number = 2
+	host_board._refresh_all()
+	runner.assert_true(host_board._turn_order_house_icons[2].get_node_or_null("AutoPassBadge") == null, "The header reminder expires next round")
+
 	four_player_match.finished = true
 	host_board._update_turn_banner_and_controls()
 	var indicator_finished = host_board._action_arrow_overlay.get_active_turn_indicator_state()
