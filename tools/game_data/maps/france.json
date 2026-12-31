@@ -145,14 +145,1673 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.50313,
+          0.27996
+        ],
+        [
+          0.54252,
+          0.29063
+        ],
+        [
+          0.58729,
+          0.2813
+        ],
+        [
+          0.63026,
+          0.29329
+        ],
+        [
+          0.65175,
+          0.33196
+        ],
+        [
+          0.70009,
+          0.35595
+        ],
+        [
+          0.72874,
+          0.40795
+        ],
+        [
+          0.70009,
+          0.44661
+        ],
+        [
+          0.71441,
+          0.49993
+        ],
+        [
+          0.67681,
+          0.53326
+        ],
+        [
+          0.68577,
+          0.57326
+        ],
+        [
+          0.65354,
+          0.61992
+        ],
+        [
+          0.62489,
+          0.67458
+        ],
+        [
+          0.60698,
+          0.72657
+        ],
+        [
+          0.5658,
+          0.73857
+        ],
+        [
+          0.50134,
+          0.69857
+        ],
+        [
+          0.44763,
+          0.69057
+        ],
+        [
+          0.41182,
+          0.65058
+        ],
+        [
+          0.37959,
+          0.59725
+        ],
+        [
+          0.39033,
+          0.55993
+        ],
+        [
+          0.36526,
+          0.5146
+        ],
+        [
+          0.3957,
+          0.47327
+        ],
+        [
+          0.44226,
+          0.45327
+        ],
+        [
+          0.47449,
+          0.40261
+        ],
+        [
+          0.49776,
+          0.35729
+        ],
+        [
+          0.48344,
+          0.31996
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.01343,
+          0.36795
+        ],
+        [
+          0.10385,
+          0.35595
+        ],
+        [
+          0.15577,
+          0.36928
+        ],
+        [
+          0.22202,
+          0.36129
+        ],
+        [
+          0.25783,
+          0.35462
+        ],
+        [
+          0.23456,
+          0.27996
+        ],
+        [
+          0.27753,
+          0.28929
+        ],
+        [
+          0.29364,
+          0.30929
+        ],
+        [
+          0.35631,
+          0.29863
+        ],
+        [
+          0.33483,
+          0.26396
+        ],
+        [
+          0.38496,
+          0.2453
+        ],
+        [
+          0.4333,
+          0.21997
+        ],
+        [
+          0.46195,
+          0.2453
+        ],
+        [
+          0.50313,
+          0.27996
+        ],
+        [
+          0.48344,
+          0.31996
+        ],
+        [
+          0.49776,
+          0.35729
+        ],
+        [
+          0.47449,
+          0.40261
+        ],
+        [
+          0.44226,
+          0.45327
+        ],
+        [
+          0.3957,
+          0.47327
+        ],
+        [
+          0.36526,
+          0.5146
+        ],
+        [
+          0.31155,
+          0.5066
+        ],
+        [
+          0.29364,
+          0.47194
+        ],
+        [
+          0.23814,
+          0.45861
+        ],
+        [
+          0.18263,
+          0.47727
+        ],
+        [
+          0.14145,
+          0.45194
+        ],
+        [
+          0.08774,
+          0.44661
+        ],
+        [
+          0.0376,
+          0.42528
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.4333,
+          0.21997
+        ],
+        [
+          0.46911,
+          0.19331
+        ],
+        [
+          0.47628,
+          0.15198
+        ],
+        [
+          0.5282,
+          0.13732
+        ],
+        [
+          0.63026,
+          0.15331
+        ],
+        [
+          0.66786,
+          0.18931
+        ],
+        [
+          0.68935,
+          0.2293
+        ],
+        [
+          0.73769,
+          0.25197
+        ],
+        [
+          0.77529,
+          0.27996
+        ],
+        [
+          0.86661,
+          0.2813
+        ],
+        [
+          0.90958,
+          0.31596
+        ],
+        [
+          0.98299,
+          0.32929
+        ],
+        [
+          0.99015,
+          0.37462
+        ],
+        [
+          0.95792,
+          0.40261
+        ],
+        [
+          0.91495,
+          0.41328
+        ],
+        [
+          0.8684,
+          0.40395
+        ],
+        [
+          0.81468,
+          0.41594
+        ],
+        [
+          0.72874,
+          0.40795
+        ],
+        [
+          0.70009,
+          0.35595
+        ],
+        [
+          0.65175,
+          0.33196
+        ],
+        [
+          0.63026,
+          0.29329
+        ],
+        [
+          0.58729,
+          0.2813
+        ],
+        [
+          0.54252,
+          0.29063
+        ],
+        [
+          0.50313,
+          0.27996
+        ],
+        [
+          0.46195,
+          0.2453
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.18263,
+          0.47727
+        ],
+        [
+          0.23814,
+          0.45861
+        ],
+        [
+          0.29364,
+          0.47194
+        ],
+        [
+          0.31155,
+          0.5066
+        ],
+        [
+          0.36526,
+          0.5146
+        ],
+        [
+          0.39033,
+          0.55993
+        ],
+        [
+          0.37959,
+          0.59725
+        ],
+        [
+          0.41182,
+          0.65058
+        ],
+        [
+          0.44763,
+          0.69057
+        ],
+        [
+          0.50134,
+          0.69857
+        ],
+        [
+          0.5658,
+          0.73857
+        ],
+        [
+          0.59803,
+          0.76923
+        ],
+        [
+          0.58013,
+          0.81056
+        ],
+        [
+          0.59624,
+          0.84255
+        ],
+        [
+          0.54611,
+          0.86655
+        ],
+        [
+          0.46553,
+          0.85722
+        ],
+        [
+          0.39391,
+          0.87188
+        ],
+        [
+          0.3205,
+          0.86255
+        ],
+        [
+          0.28111,
+          0.83456
+        ],
+        [
+          0.20949,
+          0.80656
+        ],
+        [
+          0.265,
+          0.74257
+        ],
+        [
+          0.29364,
+          0.67058
+        ],
+        [
+          0.27037,
+          0.61059
+        ],
+        [
+          0.23993,
+          0.58259
+        ],
+        [
+          0.21307,
+          0.5266
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.5658,
+          0.73857
+        ],
+        [
+          0.60698,
+          0.72657
+        ],
+        [
+          0.66607,
+          0.71324
+        ],
+        [
+          0.75022,
+          0.73057
+        ],
+        [
+          0.84154,
+          0.70524
+        ],
+        [
+          0.91137,
+          0.7319
+        ],
+        [
+          0.9615,
+          0.7599
+        ],
+        [
+          0.97404,
+          0.79456
+        ],
+        [
+          0.92032,
+          0.81322
+        ],
+        [
+          0.87914,
+          0.85455
+        ],
+        [
+          0.81647,
+          0.87188
+        ],
+        [
+          0.75739,
+          0.84789
+        ],
+        [
+          0.6983,
+          0.80656
+        ],
+        [
+          0.65354,
+          0.82522
+        ],
+        [
+          0.63205,
+          0.85989
+        ],
+        [
+          0.63205,
+          0.89988
+        ],
+        [
+          0.5855,
+          0.91188
+        ],
+        [
+          0.54611,
+          0.86655
+        ],
+        [
+          0.59624,
+          0.84255
+        ],
+        [
+          0.58013,
+          0.81056
+        ],
+        [
+          0.59803,
+          0.76923
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.72874,
+          0.40795
+        ],
+        [
+          0.81468,
+          0.41594
+        ],
+        [
+          0.8684,
+          0.40395
+        ],
+        [
+          0.91495,
+          0.41328
+        ],
+        [
+          0.95792,
+          0.40261
+        ],
+        [
+          0.9812,
+          0.43594
+        ],
+        [
+          0.95613,
+          0.47327
+        ],
+        [
+          0.90958,
+          0.50793
+        ],
+        [
+          0.87556,
+          0.55193
+        ],
+        [
+          0.92927,
+          0.55859
+        ],
+        [
+          0.95255,
+          0.59592
+        ],
+        [
+          0.92211,
+          0.63325
+        ],
+        [
+          0.89167,
+          0.67191
+        ],
+        [
+          0.91137,
+          0.7319
+        ],
+        [
+          0.84154,
+          0.70524
+        ],
+        [
+          0.75022,
+          0.73057
+        ],
+        [
+          0.66607,
+          0.71324
+        ],
+        [
+          0.60698,
+          0.72657
+        ],
+        [
+          0.62489,
+          0.67458
+        ],
+        [
+          0.65354,
+          0.61992
+        ],
+        [
+          0.68577,
+          0.57326
+        ],
+        [
+          0.67681,
+          0.53326
+        ],
+        [
+          0.71441,
+          0.49993
+        ],
+        [
+          0.70009,
+          0.44661
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_1",
+      "region_6"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "calais",
+      "name": "Calais",
+      "region_id": "region_3",
+      "position": [
+        0.5103,
+        0.16131
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "lille",
+      "name": "Lille",
+      "region_id": "region_3",
+      "position": [
+        0.61844,
+        0.18478
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "amiens",
+      "name": "Amiens",
+      "region_id": "region_3",
+      "position": [
+        0.54611,
+        0.24717
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "le havre",
+      "name": "Le Havre",
+      "region_id": "region_2",
+      "position": [
+        0.37493,
+        0.26956
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "rouen",
+      "name": "Rouen",
+      "region_id": "region_2",
+      "position": [
+        0.46732,
+        0.29249
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "metz",
+      "name": "Metz",
+      "region_id": "region_3",
+      "position": [
+        0.85479,
+        0.30476
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "reims",
+      "name": "Reims",
+      "region_id": "region_3",
+      "position": [
+        0.70295,
+        0.30583
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "paris a",
+      "name": "Paris A",
+      "region_id": "region_1",
+      "position": [
+        0.54396,
+        0.31969
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "paris b",
+      "name": "Paris B",
+      "region_id": "region_1",
+      "position": [
+        0.612,
+        0.32876
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "caen",
+      "name": "Caen",
+      "region_id": "region_2",
+      "position": [
+        0.32623,
+        0.33036
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "strasbourg",
+      "name": "Strasbourg",
+      "region_id": "region_3",
+      "position": [
+        0.96079,
+        0.35915
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "paris c",
+      "name": "Paris C",
+      "region_id": "region_1",
+      "position": [
+        0.56902,
+        0.36928
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "nancy",
+      "name": "Nancy",
+      "region_id": "region_3",
+      "position": [
+        0.85694,
+        0.37408
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "brest",
+      "name": "Brest",
+      "region_id": "region_2",
+      "position": [
+        0.04763,
+        0.38582
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "rennes",
+      "name": "Rennes",
+      "region_id": "region_2",
+      "position": [
+        0.24745,
+        0.40715
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "le mans",
+      "name": "Le Mans",
+      "region_id": "region_2",
+      "position": [
+        0.40072,
+        0.41088
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "orl\u00e9ans",
+      "name": "Orl\u00e9ans",
+      "region_id": "region_1",
+      "position": [
+        0.53608,
+        0.43434
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "mulhouse",
+      "name": "Mulhouse",
+      "region_id": "region_6",
+      "position": [
+        0.94145,
+        0.43541
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "angers",
+      "name": "Angers",
+      "region_id": "region_2",
+      "position": [
+        0.3427,
+        0.47007
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "dijon",
+      "name": "Dijon",
+      "region_id": "region_6",
+      "position": [
+        0.76312,
+        0.4754
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "tours",
+      "name": "Tours",
+      "region_id": "region_1",
+      "position": [
+        0.43868,
+        0.48287
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "nantes",
+      "name": "Nantes",
+      "region_id": "region_4",
+      "position": [
+        0.24816,
+        0.49033
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "besan\u00e7on",
+      "name": "Besan\u00e7on",
+      "region_id": "region_6",
+      "position": [
+        0.8598,
+        0.4914
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "la rochelle",
+      "name": "La Rochelle",
+      "region_id": "region_4",
+      "position": [
+        0.28469,
+        0.57139
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "chamonix",
+      "name": "Chamonix",
+      "region_id": "region_6",
+      "position": [
+        0.91567,
+        0.58899
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "lyon",
+      "name": "Lyon",
+      "region_id": "region_6",
+      "position": [
+        0.76526,
+        0.59432
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "limoges",
+      "name": "Limoges",
+      "region_id": "region_1",
+      "position": [
+        0.46732,
+        0.60179
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "clermont-ferrand",
+      "name": "Clermont-Ferrand",
+      "region_id": "region_1",
+      "position": [
+        0.60913,
+        0.60392
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "saint-\u00e9tienne",
+      "name": "Saint-\u00c9tienne",
+      "region_id": "region_6",
+      "position": [
+        0.70582,
+        0.65031
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "grenoble",
+      "name": "Grenoble",
+      "region_id": "region_6",
+      "position": [
+        0.8333,
+        0.66951
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "bordeaux",
+      "name": "Bordeaux",
+      "region_id": "region_4",
+      "position": [
+        0.32766,
+        0.68817
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "n\u00eemes",
+      "name": "N\u00eemes",
+      "region_id": "region_5",
+      "position": [
+        0.70439,
+        0.75217
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "nice",
+      "name": "Nice",
+      "region_id": "region_5",
+      "position": [
+        0.93859,
+        0.7799
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "aix-en-provence",
+      "name": "Aix-en-Provence",
+      "region_id": "region_5",
+      "position": [
+        0.80466,
+        0.7847
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "toulouse",
+      "name": "Toulouse",
+      "region_id": "region_4",
+      "position": [
+        0.48308,
+        0.78523
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "biarritz",
+      "name": "Biarritz",
+      "region_id": "region_4",
+      "position": [
+        0.25389,
+        0.79643
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "montpellier",
+      "name": "Montpellier",
+      "region_id": "region_5",
+      "position": [
+        0.64279,
+        0.79643
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "marseilles",
+      "name": "Marseilles",
+      "region_id": "region_5",
+      "position": [
+        0.75667,
+        0.82202
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "carcassonne",
+      "name": "Carcassonne",
+      "region_id": "region_4",
+      "position": [
+        0.54825,
+        0.83002
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "lourdes",
+      "name": "Lourdes",
+      "region_id": "region_4",
+      "position": [
+        0.36562,
+        0.83642
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "toulon",
+      "name": "Toulon",
+      "region_id": "region_5",
+      "position": [
+        0.84906,
+        0.84069
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "perpignan",
+      "name": "Perpignan",
+      "region_id": "region_5",
+      "position": [
+        0.60269,
+        0.87588
+      ],
+      "max_connections": 3
+    }
+  ],
+  "connections": [
+    {
+      "from": "calais",
+      "direction": "e",
+      "to": "lille",
+      "cost": 7
+    },
+    {
+      "from": "calais",
+      "direction": "s",
+      "to": "amiens",
+      "cost": 8
+    },
+    {
+      "from": "calais",
+      "direction": "sw",
+      "to": "le havre",
+      "cost": 13
+    },
+    {
+      "from": "lille",
+      "direction": "sw",
+      "to": "amiens",
+      "cost": 7
+    },
+    {
+      "from": "lille",
+      "direction": "se",
+      "to": "reims",
+      "cost": 9
+    },
+    {
+      "from": "amiens",
+      "direction": "sw",
+      "to": "rouen",
+      "cost": 6
+    },
+    {
+      "from": "amiens",
+      "direction": "se",
+      "to": "reims",
+      "cost": 11
+    },
+    {
+      "from": "amiens",
+      "direction": "s",
+      "to": "paris a",
+      "cost": 9
+    },
+    {
+      "from": "le havre",
+      "direction": "e",
+      "to": "rouen",
+      "cost": 5
+    },
+    {
+      "from": "le havre",
+      "direction": "sw",
+      "to": "caen",
+      "cost": 5
+    },
+    {
+      "from": "rouen",
+      "direction": "se",
+      "to": "paris a",
+      "cost": 9
+    },
+    {
+      "from": "rouen",
+      "direction": "w",
+      "to": "caen",
+      "cost": 9
+    },
+    {
+      "from": "rouen",
+      "direction": "sw",
+      "to": "le mans",
+      "cost": 12
+    },
+    {
+      "from": "metz",
+      "direction": "w",
+      "to": "reims",
+      "cost": 12
+    },
+    {
+      "from": "metz",
+      "direction": "se",
+      "to": "strasbourg",
+      "cost": 11
+    },
+    {
+      "from": "metz",
+      "direction": "s",
+      "to": "nancy",
+      "cost": 3
+    },
+    {
+      "from": "reims",
+      "direction": "w",
+      "to": "paris b",
+      "cost": 9
+    },
+    {
+      "from": "reims",
+      "direction": "se",
+      "to": "nancy",
+      "cost": 13
+    },
+    {
+      "from": "paris a",
+      "direction": "e",
+      "to": "paris b",
+      "cost": 0
+    },
+    {
+      "from": "paris a",
+      "direction": "s",
+      "to": "paris c",
+      "cost": 0
+    },
+    {
+      "from": "paris b",
+      "direction": "sw",
+      "to": "paris c",
+      "cost": 0
+    },
+    {
+      "from": "paris b",
+      "direction": "e",
+      "to": "nancy",
+      "cost": 21
+    },
+    {
+      "from": "paris b",
+      "direction": "se",
+      "to": "dijon",
+      "cost": 20
+    },
+    {
+      "from": "caen",
+      "direction": "sw",
+      "to": "rennes",
+      "cost": 12
+    },
+    {
+      "from": "caen",
+      "direction": "se",
+      "to": "le mans",
+      "cost": 10
+    },
+    {
+      "from": "strasbourg",
+      "direction": "w",
+      "to": "nancy",
+      "cost": 10
+    },
+    {
+      "from": "strasbourg",
+      "direction": "s",
+      "to": "mulhouse",
+      "cost": 6
+    },
+    {
+      "from": "paris c",
+      "direction": "w",
+      "to": "le mans",
+      "cost": 10
+    },
+    {
+      "from": "paris c",
+      "direction": "s",
+      "to": "orl\u00e9ans",
+      "cost": 7
+    },
+    {
+      "from": "nancy",
+      "direction": "se",
+      "to": "mulhouse",
+      "cost": 12
+    },
+    {
+      "from": "nancy",
+      "direction": "sw",
+      "to": "dijon",
+      "cost": 15
+    },
+    {
+      "from": "nancy",
+      "direction": "s",
+      "to": "besan\u00e7on",
+      "cost": 14
+    },
+    {
+      "from": "brest",
+      "direction": "e",
+      "to": "rennes",
+      "cost": 16
+    },
+    {
+      "from": "brest",
+      "direction": "se",
+      "to": "nantes",
+      "cost": 19
+    },
+    {
+      "from": "rennes",
+      "direction": "e",
+      "to": "le mans",
+      "cost": 9
+    },
+    {
+      "from": "rennes",
+      "direction": "se",
+      "to": "angers",
+      "cost": 7
+    },
+    {
+      "from": "rennes",
+      "direction": "s",
+      "to": "nantes",
+      "cost": 7
+    },
+    {
+      "from": "le mans",
+      "direction": "e",
+      "to": "orl\u00e9ans",
+      "cost": 8
+    },
+    {
+      "from": "le mans",
+      "direction": "sw",
+      "to": "angers",
+      "cost": 5
+    },
+    {
+      "from": "le mans",
+      "direction": "s",
+      "to": "tours",
+      "cost": 5
+    },
+    {
+      "from": "orl\u00e9ans",
+      "direction": "e",
+      "to": "dijon",
+      "cost": 18
+    },
+    {
+      "from": "orl\u00e9ans",
+      "direction": "sw",
+      "to": "tours",
+      "cost": 7
+    },
+    {
+      "from": "orl\u00e9ans",
+      "direction": "s",
+      "to": "limoges",
+      "cost": 19
+    },
+    {
+      "from": "orl\u00e9ans",
+      "direction": "s",
+      "to": "clermont-ferrand",
+      "cost": 18
+    },
+    {
+      "from": "mulhouse",
+      "direction": "sw",
+      "to": "besan\u00e7on",
+      "cost": 8
+    },
+    {
+      "from": "angers",
+      "direction": "e",
+      "to": "tours",
+      "cost": 6
+    },
+    {
+      "from": "angers",
+      "direction": "w",
+      "to": "nantes",
+      "cost": 5
+    },
+    {
+      "from": "angers",
+      "direction": "sw",
+      "to": "la rochelle",
+      "cost": 12
+    },
+    {
+      "from": "dijon",
+      "direction": "e",
+      "to": "besan\u00e7on",
+      "cost": 6
+    },
+    {
+      "from": "dijon",
+      "direction": "s",
+      "to": "lyon",
+      "cost": 13
+    },
+    {
+      "from": "dijon",
+      "direction": "sw",
+      "to": "clermont-ferrand",
+      "cost": 19
+    },
+    {
+      "from": "tours",
+      "direction": "sw",
+      "to": "la rochelle",
+      "cost": 13
+    },
+    {
+      "from": "tours",
+      "direction": "s",
+      "to": "limoges",
+      "cost": 13
+    },
+    {
+      "from": "nantes",
+      "direction": "s",
+      "to": "la rochelle",
+      "cost": 9
+    },
+    {
+      "from": "besan\u00e7on",
+      "direction": "se",
+      "to": "chamonix",
+      "cost": 19
+    },
+    {
+      "from": "besan\u00e7on",
+      "direction": "sw",
+      "to": "lyon",
+      "cost": 16
+    },
+    {
+      "from": "la rochelle",
+      "direction": "e",
+      "to": "limoges",
+      "cost": 13
+    },
+    {
+      "from": "la rochelle",
+      "direction": "s",
+      "to": "bordeaux",
+      "cost": 13
+    },
+    {
+      "from": "chamonix",
+      "direction": "w",
+      "to": "lyon",
+      "cost": 13
+    },
+    {
+      "from": "chamonix",
+      "direction": "sw",
+      "to": "grenoble",
+      "cost": 12
+    },
+    {
+      "from": "lyon",
+      "direction": "w",
+      "to": "clermont-ferrand",
+      "cost": 11
+    },
+    {
+      "from": "lyon",
+      "direction": "sw",
+      "to": "saint-\u00e9tienne",
+      "cost": 6
+    },
+    {
+      "from": "lyon",
+      "direction": "se",
+      "to": "grenoble",
+      "cost": 7
+    },
+    {
+      "from": "limoges",
+      "direction": "e",
+      "to": "clermont-ferrand",
+      "cost": 12
+    },
+    {
+      "from": "limoges",
+      "direction": "sw",
+      "to": "bordeaux",
+      "cost": 13
+    },
+    {
+      "from": "limoges",
+      "direction": "s",
+      "to": "toulouse",
+      "cost": 19
+    },
+    {
+      "from": "clermont-ferrand",
+      "direction": "se",
+      "to": "saint-\u00e9tienne",
+      "cost": 10
+    },
+    {
+      "from": "clermont-ferrand",
+      "direction": "sw",
+      "to": "toulouse",
+      "cost": 24
+    },
+    {
+      "from": "clermont-ferrand",
+      "direction": "s",
+      "to": "montpellier",
+      "cost": 22
+    },
+    {
+      "from": "saint-\u00e9tienne",
+      "direction": "e",
+      "to": "grenoble",
+      "cost": 10
+    },
+    {
+      "from": "saint-\u00e9tienne",
+      "direction": "s",
+      "to": "n\u00eemes",
+      "cost": 16
+    },
+    {
+      "from": "saint-\u00e9tienne",
+      "direction": "s",
+      "to": "montpellier",
+      "cost": 18
+    },
+    {
+      "from": "grenoble",
+      "direction": "sw",
+      "to": "n\u00eemes",
+      "cost": 18
+    },
+    {
+      "from": "grenoble",
+      "direction": "se",
+      "to": "nice",
+      "cost": 19
+    },
+    {
+      "from": "grenoble",
+      "direction": "s",
+      "to": "aix-en-provence",
+      "cost": 17
+    },
+    {
+      "from": "bordeaux",
+      "direction": "se",
+      "to": "toulouse",
+      "cost": 14
+    },
+    {
+      "from": "bordeaux",
+      "direction": "sw",
+      "to": "biarritz",
+      "cost": 12
+    },
+    {
+      "from": "bordeaux",
+      "direction": "s",
+      "to": "lourdes",
+      "cost": 14
+    },
+    {
+      "from": "n\u00eemes",
+      "direction": "se",
+      "to": "aix-en-provence",
+      "cost": 8
+    },
+    {
+      "from": "n\u00eemes",
+      "direction": "sw",
+      "to": "montpellier",
+      "cost": 3
+    },
+    {
+      "from": "nice",
+      "direction": "w",
+      "to": "aix-en-provence",
+      "cost": 8
+    },
+    {
+      "from": "nice",
+      "direction": "sw",
+      "to": "toulon",
+      "cost": 7
+    },
+    {
+      "from": "aix-en-provence",
+      "direction": "sw",
+      "to": "marseilles",
+      "cost": 0
+    },
+    {
+      "from": "toulouse",
+      "direction": "e",
+      "to": "montpellier",
+      "cost": 14
+    },
+    {
+      "from": "toulouse",
+      "direction": "se",
+      "to": "carcassonne",
+      "cost": 6
+    },
+    {
+      "from": "toulouse",
+      "direction": "sw",
+      "to": "lourdes",
+      "cost": 10
+    },
+    {
+      "from": "biarritz",
+      "direction": "se",
+      "to": "lourdes",
+      "cost": 9
+    },
+    {
+      "from": "montpellier",
+      "direction": "sw",
+      "to": "carcassonne",
+      "cost": 9
+    },
+    {
+      "from": "montpellier",
+      "direction": "s",
+      "to": "perpignan",
+      "cost": 11
+    },
+    {
+      "from": "marseilles",
+      "direction": "e",
+      "to": "toulon",
+      "cost": 3
+    },
+    {
+      "from": "carcassonne",
+      "direction": "w",
+      "to": "lourdes",
+      "cost": 15
+    },
+    {
+      "from": "carcassonne",
+      "direction": "se",
+      "to": "perpignan",
+      "cost": 6
+    },
+    {
+      "from": "lourdes",
+      "direction": "e",
+      "to": "perpignan",
+      "cost": 20
+    }
+  ],
+  "automa_start_cities": {
+    "e": "brest",
+    "se": "brest",
+    "s": "calais",
+    "sw": "strasbourg",
+    "w": "strasbourg",
+    "nw": "nice",
+    "n": "perpignan",
+    "ne": "biarritz"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2680,
+    3600
   ]
 }

@@ -60,7 +60,7 @@ const MAP_RENDER_SIZES = {
 	"central_europe": Vector2i(2592, 3600),
 	"china": Vector2i(1200, 820),
 	"europe": Vector2i(1200, 820),
-	"france": Vector2i(1200, 820),
+	"france": Vector2i(2680, 3600),
 	"germany": Vector2i(1700, 2100),
 	"india": Vector2i(1200, 820),
 	"italy": Vector2i(2600, 3650),

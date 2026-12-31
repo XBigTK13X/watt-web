@@ -237,6 +237,8 @@ def main():
     centers = detect_cities(gray, recipe["city_template"], recipe["city_threshold"])
     ring_image = -gray if recipe.get("dark_rings") else gray
     rings = detect_rings(ring_image, recipe["ring_radii"], recipe["ring_threshold"])
+    ignored = {closest_ring(rings, *point) for point in recipe.get("ignored_rings", [])}
+    rings = [ring for index, ring in enumerate(rings) if index not in ignored]
     print(f"Detected {len(centers)} cities and {len(rings)} cost labels")
     if recipe.get("additional_cities"):
         centers = np.vstack((centers, recipe["additional_cities"]))
