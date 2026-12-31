@@ -233,6 +233,8 @@ func _test_seat_scoped_network_undo_and_state(runner):
 	VW.GameLibrary.delete_saved_game(created_match.game_id)
 
 func _test_client_confirmation_dialog_and_undo_ui(runner):
+	VW.Settings.load()
+	VW.Chrome.set_gamepad_active(true)
 	VW.Network.stop_network()
 	var HostBoardScript = load("res://script/scene/game/host_board.gd")
 	var ClientScreenScript = load("res://script/scene/game/client_screen.gd")
@@ -268,18 +270,26 @@ func _test_client_confirmation_dialog_and_undo_ui(runner):
 
 	client_screen._on_action_result(pass_without_confirm)
 	runner.assert_true(client_screen._confirmation_dialog != null and is_instance_valid(client_screen._confirmation_dialog), "ClientScreen opens ConfirmationDialog on ERROR_CONFIRMATION_REQUIRED")
+	runner.assert_true(client_screen._confirmation_dialog.get_cancel_button().has_focus(), "Client immediately focuses Cancel")
+	runner.assert_true(client_screen._confirmation_dialog.get_ok_button().icon == VW.Assets.get_gamepad_trigger_texture("right"), "Client Confirm shows Right Trigger")
 	client_screen._confirmation_dialog.canceled.emit()
 	runner.assert_true(client_screen._feedback_label.text == "Action cancelled.", "Canceling confirmation dialog updates feedback without mutating host")
 	runner.assert_true(bool(host_board._game_state.auction.active), "Host auction remains active after client cancels confirmation")
 
+	VW.Settings.change("gamepad_controls", "permanent_action", JOY_BUTTON_Y)
+	VW.Settings.apply_keybinds()
 	client_screen._on_action_result(pass_without_confirm)
 	var confirmed_payload = client_screen._pending_confirmation_payload.duplicate(true)
 	runner.assert_true(str(confirmed_payload.get("action_name", "")) == NetworkProtocol.ACTION_PASS_AUCTION, "Pending confirmation payload stores action_name")
-	var merged_params = confirmed_payload.get("parameters", {}).duplicate(true)
-	merged_params["confirm_hidden_info"] = true
-	var pass_confirmed = VW.Network.handle_host_message(601, NetworkProtocol.build_action_request("req_pass_confirmed", NetworkProtocol.ACTION_PASS_AUCTION, merged_params))
-	runner.assert_true(bool(pass_confirmed.get("accepted", false)), "Host accepts auction-completing pass with confirm_hidden_info = true")
-	client_screen._clear_pending_confirmation()
+	runner.assert_true(client_screen._confirmation_dialog.get_ok_button().icon == VW.Assets.get_gamepad_button_texture(JOY_BUTTON_Y), "Client Confirm reflects the rebound Permanent Action")
+	var permanent_button = InputEventJoypadButton.new()
+	permanent_button.button_index = JOY_BUTTON_Y
+	permanent_button.pressed = true
+	runner.get_viewport().push_input(permanent_button)
+	runner.assert_true(client_screen._confirmation_dialog == null and client_screen._feedback_label.text.begins_with("Sent confirmed action"), "Rebound Permanent Action submits the pending client action")
+	VW.Settings.reset_bindings_to_default()
+	VW.Chrome.set_gamepad_active(false)
+	runner.assert_true(not host_board._game_state.auction.active and created_match.players[0].plants.has(3), "Host accepts the client's confirmed pass and completes the auction")
 
 	var after_confirm_payload = VW.Network.build_state_payload_for_seat(1)
 	runner.assert_true(not bool(after_confirm_payload.private_state.get("can_undo", true)), "Host clears can_undo after hidden info reveal")

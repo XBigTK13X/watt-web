@@ -59,7 +59,6 @@ var _subwindow_overlay = null
 var _left_stick_axes = Vector2.ZERO
 var _left_stick_direction = Vector2.ZERO
 var _left_stick_repeat_timer = 0.0
-var _left_stick_zoom_consumers = []
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -108,38 +107,6 @@ func _process(delta):
 	_tick_left_stick_repeat(delta)
 	_update_focus_overlay()
 
-func register_left_stick_zoom_consumer(consumer):
-	if consumer == null or not is_instance_valid(consumer):
-		return
-	if not _left_stick_zoom_consumers.has(consumer):
-		_left_stick_zoom_consumers.append(consumer)
-
-func unregister_left_stick_zoom_consumer(consumer):
-	_left_stick_zoom_consumers.erase(consumer)
-
-func _has_active_left_stick_zoom_consumer():
-	var consumer_index = _left_stick_zoom_consumers.size() - 1
-	while consumer_index >= 0:
-		var consumer = _left_stick_zoom_consumers[consumer_index]
-		if consumer == null or not is_instance_valid(consumer):
-			_left_stick_zoom_consumers.remove_at(consumer_index)
-		elif consumer.has_method("is_map_zoom_input_active") and bool(consumer.is_map_zoom_input_active()):
-			return true
-		consumer_index -= 1
-	return false
-
-func get_left_stick_axis_y():
-	var connected_joypads = Input.get_connected_joypads()
-	if not connected_joypads.is_empty():
-		var strongest_axis_y = 0.0
-		for device_id in connected_joypads:
-			var axis_value = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
-			if abs(axis_value) > abs(strongest_axis_y):
-				strongest_axis_y = axis_value
-		if abs(strongest_axis_y) > 0.001:
-			return strongest_axis_y
-	return _left_stick_axes.y
-
 func reset_left_stick_state():
 	_left_stick_axes = Vector2.ZERO
 	_left_stick_direction = Vector2.ZERO
@@ -157,10 +124,6 @@ func _resolve_left_stick_direction(axes):
 func _tick_left_stick_repeat(delta):
 	if _left_stick_direction == Vector2.ZERO:
 		return
-	if _left_stick_direction.y != 0.0 and _has_active_left_stick_zoom_consumer():
-		_left_stick_direction = Vector2.ZERO
-		_left_stick_repeat_timer = 0.0
-		return
 	_left_stick_repeat_timer -= delta
 	if _left_stick_repeat_timer <= 0.0:
 		_left_stick_repeat_timer = LEFT_STICK_REPEAT_INTERVAL
@@ -172,17 +135,9 @@ func _handle_left_stick_motion(event):
 	elif event.axis == JOY_AXIS_LEFT_Y:
 		_left_stick_axes.y = event.axis_value
 	var viewport = get_viewport()
-	if _has_open_native_popup():
+	if has_open_native_popup():
 		return
 	var next_direction = _resolve_left_stick_direction(_left_stick_axes)
-	if _has_active_left_stick_zoom_consumer():
-		if event.axis == JOY_AXIS_LEFT_Y or next_direction.y != 0.0:
-			if _left_stick_direction.y != 0.0:
-				_left_stick_direction = Vector2.ZERO
-				_left_stick_repeat_timer = 0.0
-			if viewport != null:
-				viewport.set_input_as_handled()
-			return
 	var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
 	if next_direction != Vector2.ZERO and _should_pass_direction_to_control(focus_owner, next_direction):
 		return
@@ -416,7 +371,7 @@ func _get_directional_input(event):
 		return Vector2.DOWN
 	return Vector2.ZERO
 
-func _has_open_native_popup():
+func has_open_native_popup():
 	var viewport = get_viewport()
 	if viewport == null:
 		return false
@@ -441,7 +396,7 @@ func _has_visible_subwindow(node, root_window):
 	return false
 
 func _sync_pointer_focus(screen_position):
-	if _has_open_native_popup():
+	if has_open_native_popup():
 		return
 	var viewport = get_viewport()
 	if viewport == null:
@@ -506,7 +461,7 @@ func _should_pass_direction_to_control(focus_owner, direction):
 	var viewport = get_viewport()
 	if viewport != null and viewport.gui_is_dragging():
 		return true
-	if _has_open_native_popup():
+	if has_open_native_popup():
 		return true
 	if focus_owner == null or not is_instance_valid(focus_owner):
 		return false

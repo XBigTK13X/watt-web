@@ -6,6 +6,8 @@ const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_
 const CONNECTION_BADGE_BASE_RADIUS = 24.0
 const CONNECTION_BADGE_MIN_RADIUS = 14.0
 const CITY_PLAQUE_HALF_EXTENT = Vector2(54.0, 25.0)
+const MAP_PAN_SPEED = 420.0
+const MAP_ZOOM_SPEED = 1.25
 
 var _map_definition = null
 var _state_data = null
@@ -90,6 +92,51 @@ func _ready():
 func _on_canvas_ready():
 	pass
 
+func _map_controls_active():
+	if not is_visible_in_tree() or VW.Chrome.is_text_input_focused():
+		return false
+	var scope = VW.Chrome.get_focus_manager().get_active_scope()
+	return scope == self or scope.is_ancestor_of(self)
+
+func _input(event):
+	if not event is InputEventJoypadMotion or not _map_controls_active():
+		return
+	if event.is_action("map_pan") or event.is_action("zoom_in") or event.is_action("zoom_out"):
+		if event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+			VW.Chrome.get_focus_manager().reset_left_stick_state()
+		get_viewport().set_input_as_handled()
+
+func _process(delta):
+	_tick_map_effects(delta)
+	if not is_visible_in_tree() or not InputMap.has_action("map_stick_pan_left"):
+		return
+	var pan = Input.get_vector("map_stick_pan_left", "map_stick_pan_right", "map_stick_pan_up", "map_stick_pan_down")
+	var zoom = Input.get_axis("map_stick_zoom_out", "map_stick_zoom_in")
+	var zoom_delta = zoom * MAP_ZOOM_SPEED * delta
+	if is_zero_approx(zoom):
+		if Input.is_action_just_pressed("zoom_in"):
+			zoom_delta = 0.12
+		elif Input.is_action_just_pressed("zoom_out"):
+			zoom_delta = -0.12
+	if pan.is_zero_approx() and is_zero_approx(zoom_delta):
+		return
+	if not _map_controls_active() or VW.Chrome.get_focus_manager().has_open_native_popup():
+		return
+	if not pan.is_zero_approx() or not is_zero_approx(zoom):
+		VW.Chrome.set_gamepad_active(true)
+	if not pan.is_zero_approx():
+		_camera_offset -= pan * MAP_PAN_SPEED * delta
+		_apply_transform()
+		_on_stick_pan()
+	if not is_zero_approx(zoom_delta):
+		_set_zoom_around_screen_point(_camera_zoom + zoom_delta, _get_zoom_focal_point())
+
+func _on_stick_pan():
+	pass
+
+func _get_zoom_focal_point():
+	return size * 0.5
+
 func _gui_input(event):
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -117,7 +164,7 @@ func _gui_input(event):
 			_set_zoom_around_screen_point(_camera_zoom + 0.1, event.position)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			_set_zoom_around_screen_point(_camera_zoom - 0.1, event.position)
-		elif event.button_index == MOUSE_BUTTON_LEFT:
+		elif event.is_action("map_pan"):
 			_dragging = event.pressed
 			_last_drag_position = event.position
 	elif event is InputEventMouseMotion and _dragging:

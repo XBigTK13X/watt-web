@@ -1,5 +1,6 @@
 extends Control
 
+const HiddenInfoConfirmDialog = preload("res://script/instance/ui/hidden_info_confirm_dialog.gd")
 const HostHudHelpers = preload("res://script/instance/ui/host_hud_helpers.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
@@ -740,25 +741,11 @@ func _clear_pending_hidden_info_confirm():
 func _ensure_hidden_info_confirm_dialog():
 	if _hidden_info_confirm_dialog != null and is_instance_valid(_hidden_info_confirm_dialog):
 		return _hidden_info_confirm_dialog
-	var dialog = ConfirmationDialog.new()
-	dialog.name = "HiddenInfoConfirmDialog"
+	var dialog = HiddenInfoConfirmDialog.new()
 	dialog.title = "Confirm Hidden Information Reveal"
-	dialog.ok_button_text = "Confirm"
-	dialog.cancel_button_text = "Cancel"
 	dialog.confirmed.connect(_on_hidden_info_confirmed)
 	dialog.canceled.connect(_on_hidden_info_canceled)
-	dialog.window_input.connect(func(event):
-		if event.is_action_pressed("ui_cancel") and not event.is_echo():
-			dialog.get_viewport().set_input_as_handled()
-			dialog.canceled.emit()
-	)
 	add_child(dialog)
-	var cancel_button = dialog.get_cancel_button()
-	if cancel_button != null:
-		VW.Chrome.attach_focus_ring(cancel_button)
-	var ok_button = dialog.get_ok_button()
-	if ok_button != null:
-		VW.Chrome.attach_focus_ring(ok_button)
 	_hidden_info_confirm_dialog = dialog
 	return dialog
 
@@ -773,22 +760,8 @@ func _open_hidden_info_confirmation_dialog(seat_index, action_name, parameters, 
 		parameters = parameters.duplicate(true),
 		action_seq = int(_game_state.get("action_seq", 0))
 	}
-	var reasons = result.get("confirmation_reasons", [])
-	if typeof(reasons) != TYPE_ARRAY:
-		reasons = []
-	var lines = []
-	for reason in reasons:
-		lines.append("- " + str(reason))
-	if lines.is_empty() and str(result.get("message", "")) != "":
-		lines.append("- " + str(result.get("message", "")))
-	lines.append("")
-	lines.append("This action will reveal new hidden information and lock undo for previous actions. Apply this action?")
 	var dialog = _ensure_hidden_info_confirm_dialog()
-	dialog.dialog_text = "\n".join(lines)
-	dialog.popup_centered()
-	var cancel_button = dialog.get_cancel_button()
-	if cancel_button != null:
-		cancel_button.call_deferred("grab_focus")
+	dialog.show_confirmation(result, result.get("message", ""), "This action will reveal new hidden information and lock undo for previous actions. Apply this action?")
 
 func _restore_focus_after_confirm_dialog():
 	var focus_target = _pre_confirm_focus_control

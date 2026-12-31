@@ -73,6 +73,10 @@ confirm_action={
 "deadzone": 0.5,
 "events": []
 }
+permanent_action={
+"deadzone": 0.5,
+"events": []
+}
 pass_action={
 "deadzone": 0.5,
 "events": []
@@ -89,12 +93,16 @@ undo_action={
 "deadzone": 0.5,
 "events": []
 }
+map_pan={
+"deadzone": 0.2,
+"events": []
+}
 zoom_in={
-"deadzone": 0.5,
+"deadzone": 0.25,
 "events": []
 }
 zoom_out={
-"deadzone": 0.5,
+"deadzone": 0.25,
 "events": []
 }
 

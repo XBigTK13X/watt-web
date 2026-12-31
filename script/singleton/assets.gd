@@ -154,13 +154,31 @@ func get_gamepad_button_texture(button_index, style_id = ""):
 	var normalized_index = int(button_index)
 	if normalized_index < 0:
 		return null
+	if normalized_index == VW.Settings.GAMEPAD_LEFT_TRIGGER:
+		return get_gamepad_trigger_texture("left", style_id)
+	if normalized_index == VW.Settings.GAMEPAD_RIGHT_TRIGGER:
+		return get_gamepad_trigger_texture("right", style_id)
 	var resolved_style = _resolve_gamepad_style_id(style_id)
+	if VW.Settings.GAMEPAD_STICKS.has(normalized_index) or VW.Settings.GAMEPAD_ZOOM_AXES.has(normalized_index):
+		return _get_stick_texture(normalized_index, resolved_style)
 	var style_glyphs = GAMEPAD_BUTTON_GLYPHS.get(resolved_style, {})
 	if not style_glyphs.has(normalized_index):
 		return null
 	var folder_name = GAMEPAD_STYLE_FOLDERS[resolved_style]
 	var filename = style_glyphs[normalized_index]
 	return _load_cached_texture("res://asset/pad/" + folder_name + "/" + filename)
+
+func _get_stick_texture(binding, style_id):
+	var suffix = ""
+	var is_left = binding == VW.Settings.GAMEPAD_LEFT_STICK
+	if VW.Settings.GAMEPAD_ZOOM_AXES.has(binding):
+		var axis = VW.Settings.GAMEPAD_ZOOM_AXES[binding]
+		is_left = axis[0] == JOY_AXIS_LEFT_Y
+		suffix = "_up" if axis[1] < 0.0 else "_down"
+	var filename = style_id + ("_stick_l" if is_left else "_stick_r")
+	if style_id == "steam":
+		filename = "steam_stick" if is_left else "steam_pad"
+	return _load_cached_texture("res://asset/pad/" + GAMEPAD_STYLE_FOLDERS[style_id] + "/" + filename + suffix + ".png")
 
 func get_gamepad_trigger_texture(trigger_side, style_id = ""):
 	var normalized_side = str(trigger_side).strip_edges().to_lower()

@@ -20,9 +20,11 @@ const TRACKED_ACTIONS = [
 	"next_panel",
 	"previous_panel",
 	"confirm_action",
+	"permanent_action",
 	"pass_action",
 	"quick_bid",
 	"reset_action",
+	"map_pan",
 	"zoom_in",
 	"zoom_out"
 ]

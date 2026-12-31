@@ -105,7 +105,13 @@ func _apply_button_hotkey_display(button):
 		button.icon = null
 		button.text = base_label
 		return
-	if is_gamepad_active() and VW.Settings != null and action_name != "":
+	if VW.Settings != null and action_name != "":
+		if not is_gamepad_active():
+			var keyboard_label = format_action_hotkey_label(base_label, action_name)
+			if keyboard_label != base_label:
+				button.icon = null
+				button.text = keyboard_label
+				return
 		var gamepad_binds = VW.Settings.get_gamepad_binds()
 		var button_index = int(gamepad_binds.get(action_name, -1))
 		if button_index >= 0:
@@ -117,11 +123,8 @@ func _apply_button_hotkey_display(button):
 			button.icon = null
 			button.text = base_label + " [" + VW.Settings.gamepad_button_name(button_index) + "]"
 			return
-		button.icon = null
-		button.text = base_label
-		return
 	button.icon = null
-	button.text = format_action_hotkey_label(base_label, action_name)
+	button.text = base_label
 
 func bind_action_hotkey_label(button, base_label, action_name):
 	if button == null or not is_instance_valid(button):

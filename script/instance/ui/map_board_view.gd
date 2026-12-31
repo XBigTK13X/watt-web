@@ -1,10 +1,6 @@
 extends "res://script/instance/ui/map_canvas_view.gd"
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
-const RIGHT_STICK_PAN_DEADZONE = 0.2
-const RIGHT_STICK_PAN_SPEED = 420.0
-const LEFT_STICK_ZOOM_DEADZONE = 0.25
-const LEFT_STICK_ZOOM_SPEED = 1.25
 
 signal city_selected(city_id)
 signal purchase_cities_requested(city_ids)
@@ -75,18 +71,12 @@ func _on_canvas_ready():
 	var viewport = get_viewport()
 	if viewport != null and not viewport.gui_focus_changed.is_connected(_on_viewport_focus_changed):
 		viewport.gui_focus_changed.connect(_on_viewport_focus_changed)
-	var focus_manager = VW.Chrome.get_focus_manager() if VW != null and VW.Chrome != null else null
-	if focus_manager != null and focus_manager.has_method("register_left_stick_zoom_consumer"):
-		focus_manager.register_left_stick_zoom_consumer(self)
 	if VW != null and VW.Chrome != null and not VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
 		VW.Chrome.input_mode_changed.connect(_on_input_mode_changed)
 
 func _exit_tree():
 	if VW != null and VW.Chrome != null and VW.Chrome.input_mode_changed.is_connected(_on_input_mode_changed):
 		VW.Chrome.input_mode_changed.disconnect(_on_input_mode_changed)
-	var focus_manager = VW.Chrome.get_focus_manager() if VW != null and VW.Chrome != null else null
-	if focus_manager != null and focus_manager.has_method("unregister_left_stick_zoom_consumer"):
-		focus_manager.unregister_left_stick_zoom_consumer(self)
 
 func set_state(map_definition, game_state):
 	_map_definition = map_definition
@@ -223,80 +213,17 @@ func _apply_transform():
 	super._apply_transform()
 	_sync_reticle_overlay()
 
-func is_map_zoom_input_active():
-	if not is_visible_in_tree():
-		return false
-	return _map_reticle_active and _is_gamepad_reticle_enabled()
+func _get_zoom_focal_point():
+	return _get_reticle_screen_position() if _is_gamepad_reticle_enabled() else _get_visible_map_center()
 
-func apply_right_stick_pan(right_stick_axes, delta):
-	if not is_visible_in_tree():
-		return false
-	var pan_speed = RIGHT_STICK_PAN_SPEED * delta
-	var right_stick_moved = false
-	if abs(right_stick_axes.x) > RIGHT_STICK_PAN_DEADZONE:
-		_camera_offset.x -= right_stick_axes.x * pan_speed
-		right_stick_moved = true
-	if abs(right_stick_axes.y) > RIGHT_STICK_PAN_DEADZONE:
-		_camera_offset.y -= right_stick_axes.y * pan_speed
-		right_stick_moved = true
-	if right_stick_moved:
-		if VW != null and VW.Chrome != null:
-			VW.Chrome.set_gamepad_active(true)
-		var viewport = get_viewport()
-		var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null
-		_map_reticle_active = true
-		if focus_owner != null and is_instance_valid(focus_owner):
-			focus_owner.release_focus()
-		_apply_transform()
-		_cursor_world_pos = (_get_visible_map_center() - _camera_offset) / max(0.01, _camera_zoom)
-		_update_hovered_city_from_cursor()
-		_sync_reticle_overlay()
-	return right_stick_moved
-
-func apply_left_stick_zoom(left_stick_y, delta):
-	if not is_map_zoom_input_active():
-		return false
-	if abs(left_stick_y) <= LEFT_STICK_ZOOM_DEADZONE:
-		return false
-	var previous_zoom = _camera_zoom
-	var zoom_delta = -left_stick_y * LEFT_STICK_ZOOM_SPEED * delta
-	var focal_point = _get_reticle_screen_position()
-	_set_zoom_around_screen_point(_camera_zoom + zoom_delta, focal_point)
-	if not is_equal_approx(_camera_zoom, previous_zoom):
-		_cursor_world_pos = (focal_point - _camera_offset) / max(0.01, _camera_zoom)
-		_update_hovered_city_from_cursor()
-		_sync_reticle_overlay()
-		return true
-	return false
-
-func _process(delta):
-	_tick_map_effects(delta)
-	if not is_visible_in_tree():
-		return
-	var right_stick_axes = Vector2.ZERO
-	var left_stick_y = 0.0
-	for device_id in Input.get_connected_joypads():
-		var right_x = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X)
-		var right_y = Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_Y)
-		var device_left_y = Input.get_joy_axis(device_id, JOY_AXIS_LEFT_Y)
-		if abs(right_x) > abs(right_stick_axes.x):
-			right_stick_axes.x = right_x
-		if abs(right_y) > abs(right_stick_axes.y):
-			right_stick_axes.y = right_y
-		if abs(device_left_y) > abs(left_stick_y):
-			left_stick_y = device_left_y
-	if abs(left_stick_y) <= 0.001 and VW != null and VW.Chrome != null:
-		var focus_manager = VW.Chrome.get_focus_manager()
-		if focus_manager != null and focus_manager.has_method("get_left_stick_axis_y"):
-			left_stick_y = focus_manager.get_left_stick_axis_y()
-	apply_right_stick_pan(right_stick_axes, delta)
-	apply_left_stick_zoom(left_stick_y, delta)
-	if Input.is_action_just_pressed("zoom_in"):
-		var zoom_focal_point = _get_reticle_screen_position() if _is_gamepad_reticle_enabled() else _get_visible_map_center()
-		_set_zoom_around_screen_point(_camera_zoom + 0.12, zoom_focal_point)
-	if Input.is_action_just_pressed("zoom_out"):
-		var zoom_focal_point = _get_reticle_screen_position() if _is_gamepad_reticle_enabled() else _get_visible_map_center()
-		_set_zoom_around_screen_point(_camera_zoom - 0.12, zoom_focal_point)
+func _on_stick_pan():
+	var focus_owner = get_viewport().gui_get_focus_owner()
+	_map_reticle_active = true
+	if focus_owner != null:
+		focus_owner.release_focus()
+	_cursor_world_pos = (_get_visible_map_center() - _camera_offset) / _camera_zoom
+	_update_hovered_city_from_cursor()
+	_sync_reticle_overlay()
 
 func _unhandled_input(event):
 	if not is_visible_in_tree() or event.is_echo():

@@ -56,7 +56,10 @@ func _add_volume_slider(layout, label_prefix, setting_key, initial_percent):
 		value_label.text = str(rounded) + "%"
 	)
 
-func _keyboard_label(key_code):
+func _keyboard_label(action_name):
+	var key_code = _keybinds.get(action_name, -1)
+	if action_name == "map_pan":
+		return VW.Settings.MOUSE_BUTTON_NAMES.get(key_code, "Unbound")
 	if int(key_code) < 0:
 		return "Unbound"
 	return OS.get_keycode_string(int(key_code))
@@ -84,7 +87,7 @@ func _apply_gamepad_binding_button(action_name):
 
 func _refresh_binding_buttons():
 	for action_name in _keybind_buttons.keys():
-		_keybind_buttons[action_name].text = _keyboard_label(_keybinds.get(action_name, -1))
+		_keybind_buttons[action_name].text = _keyboard_label(action_name)
 	for action_name in _gamepad_buttons.keys():
 		_apply_gamepad_binding_button(action_name)
 
@@ -94,7 +97,7 @@ func _restore_listening_button_text():
 	if _listening_mode == "gamepad" and _gamepad_buttons.has(_listening_action):
 		_apply_gamepad_binding_button(_listening_action)
 	elif _keybind_buttons.has(_listening_action):
-		_keybind_buttons[_listening_action].text = _keyboard_label(_keybinds.get(_listening_action, -1))
+		_keybind_buttons[_listening_action].text = _keyboard_label(_listening_action)
 
 func _on_bind_button_pressed(action_name, mode):
 	_restore_listening_button_text()
@@ -102,10 +105,17 @@ func _on_bind_button_pressed(action_name, mode):
 	_listening_mode = mode
 	if mode == "gamepad":
 		_gamepad_buttons[action_name].icon = null
-		_gamepad_buttons[action_name].text = "Press a button..."
+		_gamepad_buttons[action_name].text = _gamepad_prompt(action_name)
 		_gamepad_buttons[action_name].tooltip_text = ""
 	else:
-		_keybind_buttons[action_name].text = "Press a key..."
+		_keybind_buttons[action_name].text = "Click a mouse button..." if action_name == "map_pan" else "Press a key..."
+
+func _gamepad_prompt(action_name):
+	if action_name == "map_pan":
+		return "Move a stick..."
+	if action_name in ["zoom_in", "zoom_out"]:
+		return "Stick up/down or button..."
+	return "Press a button..."
 
 func _on_gamepad_icon_style_selected(selected_index):
 	if _gamepad_icon_style_selector == null or not is_instance_valid(_gamepad_icon_style_selector):
@@ -115,7 +125,7 @@ func _on_gamepad_icon_style_selected(selected_index):
 	_refresh_binding_buttons()
 	if _listening_action != null and _listening_mode == "gamepad" and _gamepad_buttons.has(_listening_action):
 		_gamepad_buttons[_listening_action].icon = null
-		_gamepad_buttons[_listening_action].text = "Press a button..."
+		_gamepad_buttons[_listening_action].text = _gamepad_prompt(_listening_action)
 		_gamepad_buttons[_listening_action].tooltip_text = ""
 
 func _on_reset_bindings_pressed():
@@ -135,29 +145,51 @@ func _cancel_listening():
 func _input(event):
 	if _listening_action == null:
 		return
-	if _listening_mode == "gamepad":
-		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-			_cancel_listening()
-			get_viewport().set_input_as_handled()
-			return
-		if event is InputEventJoypadButton and event.pressed:
-			if event.button_index == JOY_BUTTON_START or event.button_index == JOY_BUTTON_BACK:
-				_cancel_listening()
-				get_viewport().set_input_as_handled()
-				return
-			_gamepad_binds[_listening_action] = event.button_index
-			VW.Settings.change("gamepad_controls", _listening_action, int(event.button_index))
-			VW.Settings.apply_keybinds()
-			_cancel_listening()
-			get_viewport().set_input_as_handled()
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode != KEY_ESCAPE:
-			_keybinds[_listening_action] = event.keycode
-			VW.Settings.change("controls", _listening_action, int(event.keycode))
-			VW.Settings.apply_keybinds()
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		_cancel_listening()
 		get_viewport().set_input_as_handled()
+		return
+	if _listening_mode == "gamepad":
+		var binding = null
+		if event is InputEventJoypadButton and event.pressed:
+			get_viewport().set_input_as_handled()
+			if event.button_index == JOY_BUTTON_START or event.button_index == JOY_BUTTON_BACK:
+				_cancel_listening()
+				return
+			if _listening_action != "map_pan":
+				binding = event.button_index
+		elif event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
+			if abs(event.axis_value) < 0.5:
+				return
+			if _listening_action == "map_pan":
+				for stick in VW.Settings.GAMEPAD_STICKS:
+					if event.axis in VW.Settings.GAMEPAD_STICKS[stick]:
+						binding = stick
+			elif _listening_action in ["zoom_in", "zoom_out"] and event.axis in [JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_Y]:
+				binding = VW.Settings.GAMEPAD_ZOOM_AXES.find_key([event.axis, sign(event.axis_value)])
+			elif event.axis_value > 0.0:
+				binding = VW.Settings.GAMEPAD_TRIGGER_AXES.find_key(event.axis)
+		if binding != null:
+			_gamepad_binds[_listening_action] = binding
+			VW.Settings.change("gamepad_controls", _listening_action, binding)
+			VW.Settings.apply_keybinds()
+			_cancel_listening()
+		return
+	var code
+	if _listening_action == "map_pan":
+		if not (event is InputEventMouseButton and event.pressed and VW.Settings.MOUSE_BUTTON_NAMES.has(event.button_index)):
+			return
+		code = event.button_index
+	elif event is InputEventKey and event.pressed and not event.echo:
+		code = event.keycode
+	else:
+		return
+	_keybinds[_listening_action] = code
+	VW.Settings.change("controls", _listening_action, int(code))
+	VW.Settings.apply_keybinds()
+	_cancel_listening()
+	get_viewport().set_input_as_handled()
 
 func _unhandled_input(event):
 	if _listening_action != null:
@@ -333,7 +365,7 @@ func _build_input_tab(layout):
 	_bindings_grid.add_theme_constant_override("v_separation", 8)
 	layout.add_child(_bindings_grid)
 
-	for column_title in ["Command", "Keyboard", "Gamepad"]:
+	for column_title in ["Command", "Keyboard / Mouse", "Gamepad"]:
 		var column_label = Label.new()
 		column_label.text = column_title
 		column_label.add_theme_font_size_override("font_size", 16)
@@ -349,7 +381,7 @@ func _build_input_tab(layout):
 		action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_bindings_grid.add_child(action_label)
 
-		var key_button = VW.Chrome.styled_button(_keyboard_label(_keybinds.get(action_name, -1)), 15)
+		var key_button = VW.Chrome.styled_button(_keyboard_label(action_name), 15)
 		key_button.custom_minimum_size = Vector2(180, 34)
 		VW.Chrome.pass_drag_to_scroll(key_button)
 		key_button.pressed.connect(_on_bind_button_pressed.bind(action_name, "keyboard"))

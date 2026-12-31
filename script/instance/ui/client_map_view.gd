@@ -243,9 +243,6 @@ func _fit_camera_to_map():
 	_camera_offset = fit.offset
 	_apply_transform()
 
-func _process(delta):
-	_tick_map_effects(delta)
-
 func update_state(public_state, private_state = {}):
 	_state_data = public_state
 	var phase = int(public_state.get("phase", 1))

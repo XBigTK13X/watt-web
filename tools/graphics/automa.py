@@ -24,36 +24,36 @@ ROBOT_PIECES = {
         "FIRST_CITY_DECIDING_CHOICE": ("DECIDER PICK", "Active player\npicks start city", "#3e6496"),
     },
     "auction": {
-        "AUCTION_CHEAPEST_RESOURCES": ("CHEAPEST FUEL", "Buys plant with\ncheapest fuel", "#b88424"),
-        "AUCTION_FIRST_CHOICE_MIN_BID": ("MIN BID #1", "Bids min on\nfirst plant", "#b88424"),
-        "AUCTION_MOST_CITIES": ("MOST CITIES", "Bids on highest\ncity capacity", "#b88424"),
-        "AUCTION_HIGHEST_NUMBER": ("HIGHEST #", "Bids on highest\nplant number", "#b88424"),
-        "AUCTION_SECOND_SMALLEST": ("2ND SMALLEST", "Bids on 2nd\nsmallest plant", "#b88424"),
-        "AUCTION_ALL_PLANTS": ("ALL PLANTS", "Bids on every\neligible plant", "#b88424"),
+        "AUCTION_CHEAPEST_RESOURCES": ("CHEAPEST FUEL", "Buys plant with cheapest fuel", "#b88424"),
+        "AUCTION_FIRST_CHOICE_MIN_BID": ("MIN BID #1", "Bids min on first plant", "#b88424"),
+        "AUCTION_MOST_CITIES": ("MOST CITIES", "Bids on highest city capacity", "#b88424"),
+        "AUCTION_HIGHEST_NUMBER": ("HIGHEST #", "Bids on highest plant number", "#b88424"),
+        "AUCTION_SECOND_SMALLEST": ("2ND SMALLEST", "Bids on 2nd smallest plant", "#b88424"),
+        "AUCTION_ALL_PLANTS": ("ALL PLANTS", "Bids on every eligible plant", "#b88424"),
     },
     "resource": {
-        "RESOURCE_NORMAL_AND_UNDER_5": ("ALL <= 5E", "Buys normal +\nall under 5E", "#387a4e"),
-        "RESOURCE_ALL": ("BUY ALL", "Fills all fuel\nstorage slots", "#387a4e"),
-        "RESOURCE_LAST_ALL_ELSE_NORMAL": ("LAST ALL", "Last buys all,\nelse normal", "#387a4e"),
-        "RESOURCE_NORMAL": ("NORMAL", "Buys exact fuel\nfor plants", "#387a4e"),
-        "RESOURCE_NORMAL_AND_LEAST_AVAILABLE": ("SCARCEST", "Normal + least\navailable fuel", "#387a4e"),
-        "RESOURCE_ODD_NORMAL_EVEN_ALL": ("ODD / EVEN", "Odd round norm,\neven buys all", "#387a4e"),
+        "RESOURCE_NORMAL_AND_UNDER_5": ("ALL <= 5E", "Buys normal + all under 5E", "#387a4e"),
+        "RESOURCE_ALL": ("BUY ALL", "Fills all fuel storage slots", "#387a4e"),
+        "RESOURCE_LAST_ALL_ELSE_NORMAL": ("LAST ALL", "Last buys all, else normal", "#387a4e"),
+        "RESOURCE_NORMAL": ("NORMAL", "Buys exact fuel for plants", "#387a4e"),
+        "RESOURCE_NORMAL_AND_LEAST_AVAILABLE": ("SCARCEST", "Normal + least available fuel", "#387a4e"),
+        "RESOURCE_ODD_NORMAL_EVEN_ALL": ("ODD / EVEN", "Odd round norm, even buys all", "#387a4e"),
     },
     "build": {
-        "BUILD_LAST_PLAYER_CHOOSES": ("NO PASS-THRU", "Builds without\npass-through", "#a64c32"),
-        "BUILD_MAX_FIRST_PLAYER": ("MATCH LEADER", "Builds up to\nleader count", "#a64c32"),
-        "BUILD_ONLY_SUPPLIED": ("SUPPLIED ONLY", "Builds only\npowered cities", "#a64c32"),
-        "BUILD_STEP1_UNDER_7_NEVER_FIRST": ("UNDER 7", "Step 1 cap <7\nnot first", "#a64c32"),
-        "BUILD_STEP_1_2_3": ("STEP 1 / 2 / 3", "Builds up to\ncurrent Step", "#a64c32"),
-        "BUILD_ALL_CITIES": ("ALL CITIES", "Builds as many\nas affordable", "#a64c32"),
+        "BUILD_LAST_PLAYER_CHOOSES": ("NO PASS-THRU", "Builds without pass-through", "#a64c32"),
+        "BUILD_MAX_FIRST_PLAYER": ("MATCH LEADER", "Builds up to leader count", "#a64c32"),
+        "BUILD_ONLY_SUPPLIED": ("SUPPLIED ONLY", "Builds only powered cities", "#a64c32"),
+        "BUILD_STEP1_UNDER_7_NEVER_FIRST": ("UNDER 7", "Step 1 cap <7 not first", "#a64c32"),
+        "BUILD_STEP_1_2_3": ("STEP 1 / 2 / 3", "Builds up to current Step", "#a64c32"),
+        "BUILD_ALL_CITIES": ("ALL CITIES", "Builds as many as affordable", "#a64c32"),
     },
     "ability": {
-        "ABILITY_START_100_ELEKTRO": ("100 ELEKTRO", "Starts match\nwith 100E", "#754694"),
-        "ABILITY_ALWAYS_LAST_ORDER": ("ALWAYS LAST", "Always acts\nlast in order", "#754694"),
-        "ABILITY_HALF_BID": ("HALF BID", "Pays half on\nwinning bids", "#754694"),
-        "ABILITY_CITIES_COST_10": ("10E CITIES", "All city slots\ncost 10E", "#754694"),
-        "ABILITY_FIRST_CITY_FREE": ("1ST FREE", "First city\ncosts 0E", "#754694"),
-        "ABILITY_INCOME_PLUS_1": ("INCOME +1", "Extra city\nincome step", "#754694"),
+        "ABILITY_START_100_ELEKTRO": ("100 ELEKTRO", "Starts match with 100E", "#754694"),
+        "ABILITY_ALWAYS_LAST_ORDER": ("ALWAYS LAST", "Always acts last in order", "#754694"),
+        "ABILITY_HALF_BID": ("HALF BID", "Pays half on winning bids", "#754694"),
+        "ABILITY_CITIES_COST_10": ("10E CITIES", "All city slots cost 10E", "#754694"),
+        "ABILITY_FIRST_CITY_FREE": ("1ST FREE", "First city costs 0E", "#754694"),
+        "ABILITY_INCOME_PLUS_1": ("INCOME +1", "Extra city income step", "#754694"),
     },
 }
 
@@ -251,8 +251,10 @@ def make_robot_piece_svg(slot_name, piece_key, label_title, label_desc, accent_h
     doc.path(_robot_chassis_path(slot_name), fill="none", stroke="#14110e", stroke_width=2.0)
     doc.end_layer()
 
-    card_x = 56 if slot_name == "first_city" else 22
-    card_w = 136 if slot_name == "first_city" else 204
+    is_head = slot_name == "first_city"
+    card_w = 136 if is_head else 204
+    text_cx = width * 0.5
+    card_x = text_cx - card_w * 0.5
     card_y = 14
     card_h = 58
     slot_titles = {
@@ -266,24 +268,19 @@ def make_robot_piece_svg(slot_name, piece_key, label_title, label_desc, accent_h
     doc.begin_layer("center-emblem")
     doc.rect(card_x, card_y, card_w, card_h, rx=5, ry=5, fill="url(#placard_grad)", filter="url(#robot_paper)", stroke=accent_hex, stroke_width=1.6)
     doc.rect(card_x, card_y, card_w, 16, rx=4, ry=4, fill=accent_hex)
-    if slot_name != "first_city":
-        _draw_robot_slot_icon(doc, slot_name, card_x + 22, card_y + 37, accent_hex)
+    if not is_head:
+        doc.begin_layer("slot-icon", transform=f"translate({card_x + 11} {card_y + 8}) scale(0.45)")
+        _draw_robot_slot_icon(doc, slot_name, 0, 0, accent_hex)
+        doc.end_layer()
     doc.end_layer()
 
     doc.begin_layer("typography")
-    doc.text(card_x + card_w * 0.5, card_y + 11.5, slot_titles.get(slot_name, slot_name.upper()), fill="#faf4e6", font_family=sans_family, font_size="8.5", font_weight="bold", text_anchor="middle")
-    if slot_name == "first_city":
-        text_cx = card_x + card_w * 0.5
-        doc.text(text_cx, card_y + 30, label_title, fill=ink_dark, font_family=font_family, font_size="11", font_weight="bold", text_anchor="middle")
-        lines = label_desc.split("\n")
-        for idx, line_text in enumerate(lines[:2]):
-            doc.text(text_cx, card_y + 42 + idx * 11, line_text, fill="#3f3326", font_family=sans_family, font_size="8.8", text_anchor="middle")
-    else:
-        text_x = card_x + 44
-        doc.text(text_x, card_y + 30, label_title, fill=ink_dark, font_family=font_family, font_size="11.5", font_weight="bold", text_anchor="start")
-        lines = label_desc.split("\n")
-        for idx, line_text in enumerate(lines[:2]):
-            doc.text(text_x, card_y + 42 + idx * 11, line_text, fill="#3f3326", font_family=sans_family, font_size="9.2", text_anchor="start")
+    doc.text(text_cx, card_y + 11.5, slot_titles.get(slot_name, slot_name.upper()), fill="#faf4e6", font_family=sans_family, font_size="8.5", font_weight="bold", text_anchor="middle")
+    title_y = card_y + (30 if is_head else 34)
+    desc_y = card_y + (42 if is_head else 49)
+    doc.text(text_cx, title_y, label_title, fill=ink_dark, font_family=font_family, font_size="11" if is_head else "13", font_weight="bold", text_anchor="middle")
+    for idx, line_text in enumerate(label_desc.splitlines()):
+        doc.text(text_cx, desc_y + idx * 11, line_text, fill="#3f3326", font_family=sans_family, font_size="8.8" if is_head else "10.5", text_anchor="middle")
     doc.end_layer()
     return doc
 

@@ -24,7 +24,7 @@ func run(runner):
 	_test_confirmation_gate_and_automa_tracking(runner)
 	_test_persistence_and_legacy_save(runner)
 	_test_network_undo_permissions(runner)
-	_test_host_ui_confirmation_and_hotkeys(runner)
+	await _test_host_ui_confirmation_and_hotkeys(runner)
 
 func _test_snapshot_stack_and_reference_preservation(runner):
 	var match_state = VW.GameLibrary.create_new_game({
@@ -345,16 +345,43 @@ func _test_host_ui_confirmation_and_hotkeys(runner):
 	runner.assert_true(int(created_match.action_seq) == 2, "Stale automa generation callback is ignored after undo")
 
 	host_board._commit_local_action(NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 3 })
+	VW.Chrome.set_gamepad_active(true)
 	var pass_result = host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
 	runner.assert_true(str(pass_result.get("error_code", "")) == NetworkProtocol.ERROR_CONFIRMATION_REQUIRED and host_board._is_hidden_info_dialog_open(), "Host hidden-info action opens confirmation dialog")
 
-	host_board._hidden_info_confirm_dialog.canceled.emit()
-	host_board._hidden_info_confirm_dialog.hide()
+	var dialog = host_board._hidden_info_confirm_dialog
+	runner.assert_true(dialog.get_cancel_button().has_focus(), "Host immediately focuses Cancel")
+	runner.assert_true(dialog.get_ok_button().icon == VW.Assets.get_gamepad_trigger_texture("right"), "Host Confirm shows Right Trigger")
+	VW.Chrome.set_gamepad_active(false)
+	runner.assert_true(dialog.get_ok_button().icon == VW.Assets.get_gamepad_trigger_texture("right"), "Confirm keeps its gamepad hint when there is no keyboard binding")
+	VW.Settings.change("controls", "permanent_action", KEY_F)
+	VW.Settings.apply_keybinds()
+	runner.assert_true(dialog.get_ok_button().icon == null and dialog.get_ok_button().text == "Confirm [F]", "Confirm displays a custom keyboard binding in keyboard mode")
+	VW.Settings.reset_bindings_to_default()
+	VW.Chrome.set_gamepad_active(true)
+	var accept = InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	accept.pressed = true
+	runner.get_viewport().push_input(accept)
+	accept.pressed = false
+	runner.get_viewport().push_input(accept)
+	await runner.get_tree().process_frame
 	runner.assert_true(bool(created_match.auction.active) and not host_board._is_hidden_info_dialog_open(), "Canceling confirmation dialog leaves auction active")
 
+	Input.action_press("permanent_action")
 	host_board._commit_local_action(NetworkProtocol.ACTION_PASS_AUCTION, {})
-	host_board._hidden_info_confirm_dialog.confirmed.emit()
-	host_board._hidden_info_confirm_dialog.hide()
+	var trigger = InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_RIGHT
+	trigger.device = 2
+	trigger.axis_value = 0.9
+	runner.get_viewport().push_input(trigger)
+	runner.assert_true(dialog.visible and dialog.get_cancel_button().has_focus() and created_match.auction.active, "Reopening the dialog ignores an already held trigger")
+	Input.action_release("permanent_action")
+	trigger.axis_value = 0.0
+	runner.get_viewport().push_input(trigger)
+	trigger.axis_value = 0.9
+	runner.get_viewport().push_input(trigger)
+	runner.assert_true(not dialog.visible, "Right Trigger closes the confirmation without navigating to Confirm")
 	runner.assert_true(not bool(created_match.auction.active) and created_match.players[0].plants.has(3) and host_board._undo_button.disabled, "Confirming hidden-info dialog completes auction and locks Undo button")
 
 	created_match.phase = 5

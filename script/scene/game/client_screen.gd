@@ -1,5 +1,6 @@
 extends Control
 
+const HiddenInfoConfirmDialog = preload("res://script/instance/ui/hidden_info_confirm_dialog.gd")
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const ClientMapView = preload("res://script/instance/ui/client_map_view.gd")
@@ -502,25 +503,12 @@ func _open_hidden_info_confirmation_dialog(result):
 	var parameters = details.get("parameters", {})
 	if typeof(parameters) != TYPE_DICTIONARY:
 		parameters = {}
-	var reasons = details.get("confirmation_reasons", [])
-	if typeof(reasons) != TYPE_ARRAY:
-		reasons = []
 	_pending_confirmation_payload = {
 		action_name = action_name,
 		parameters = parameters.duplicate(true)
 	}
-	var lines = []
-	for reason in reasons:
-		lines.append("- " + str(reason))
-	if lines.is_empty() and str(result.get("message", "")) != "":
-		lines.append("- " + str(result.get("message", "")))
-	lines.append("")
-	lines.append("Confirming will reveal hidden information and lock undo.")
-	var dialog = ConfirmationDialog.new()
-	dialog.name = "HiddenInfoConfirmDialog"
+	var dialog = HiddenInfoConfirmDialog.new()
 	dialog.title = "Confirm Hidden Information"
-	dialog.ok_button_text = "Confirm"
-	dialog.dialog_text = "\n".join(lines)
 	dialog.confirmed.connect(func():
 		var payload = _pending_confirmation_payload.duplicate(true)
 		_clear_pending_confirmation()
@@ -538,21 +526,9 @@ func _open_hidden_info_confirmation_dialog(result):
 		_clear_pending_confirmation()
 		_feedback_label.text = "Action cancelled."
 	)
-	dialog.window_input.connect(func(event):
-		if event.is_action_pressed("ui_cancel") and not event.is_echo():
-			dialog.get_viewport().set_input_as_handled()
-			dialog.canceled.emit()
-	)
 	add_child(dialog)
 	_confirmation_dialog = dialog
-	dialog.popup_centered()
-	var cancel_button = dialog.get_cancel_button()
-	if cancel_button != null:
-		VW.Chrome.attach_focus_ring(cancel_button)
-		cancel_button.call_deferred("grab_focus")
-	var ok_button = dialog.get_ok_button()
-	if ok_button != null:
-		VW.Chrome.attach_focus_ring(ok_button)
+	dialog.show_confirmation(details, result.get("message", ""), "Confirming will reveal hidden information and lock undo.")
 
 func _on_action_requested(action_name, parameters):
 	if VW.Network.local_seat_index == NetworkProtocol.SPECTATOR_SEAT_INDEX:

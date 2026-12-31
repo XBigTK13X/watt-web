@@ -659,6 +659,25 @@ func _test_controller_glyph_icons_and_settings(runner):
 	runner.add_child(settings_menu)
 	runner.assert_true(settings_menu._gamepad_icon_style_selector != null and settings_menu._gamepad_icon_style_selector.selected == 0, "SettingsMenu mounts Controller Icons selector defaulting to Steam Controller")
 	var undo_pad_button = settings_menu._gamepad_buttons["undo_action"]
+	var pad_buttons = settings_menu._gamepad_buttons
+	_test_map_bindings(runner, settings_menu)
+	runner.assert_true(pad_buttons["previous_panel"].get_index() == pad_buttons["next_panel"].get_index() + settings_menu._bindings_grid.columns, "Previous Panel immediately follows Next Panel")
+	var permanent_button = pad_buttons["permanent_action"]
+	runner.assert_true(permanent_button.icon == VW.Assets.get_gamepad_trigger_texture("right") and permanent_button.tooltip_text == "Right Trigger", "Permanent Action defaults to Right Trigger")
+	settings_menu._on_bind_button_pressed("permanent_action", "gamepad")
+	var button_event = InputEventJoypadButton.new()
+	button_event.button_index = JOY_BUTTON_X
+	button_event.pressed = true
+	settings_menu._input(button_event)
+	var trigger = InputEventJoypadMotion.new()
+	trigger.axis = JOY_AXIS_TRIGGER_RIGHT
+	trigger.axis_value = 1.0
+	runner.assert_true(button_event.is_action_pressed("permanent_action") and not trigger.is_action_pressed("permanent_action"), "Rebinding Permanent Action removes the old trigger")
+	settings_menu._on_bind_button_pressed("permanent_action", "gamepad")
+	settings_menu._input(trigger)
+	VW.Settings.load()
+	runner.assert_true(trigger.is_action_pressed("permanent_action") and not button_event.is_action_pressed("permanent_action"), "Rebinding to Right Trigger persists after settings reload")
+	runner.assert_true(permanent_button.icon == VW.Assets.get_gamepad_trigger_texture("right"), "Rebinding restores the trigger icon")
 	var steam_settings_icon = undo_pad_button.icon
 	runner.assert_true(undo_pad_button.text == "" and steam_settings_icon is Texture2D, "SettingsMenu bound gamepad button shows glyph icon with empty text")
 
@@ -675,6 +694,47 @@ func _test_controller_glyph_icons_and_settings(runner):
 
 	VW.Settings.set_gamepad_icon_style("steam")
 	VW.Chrome.set_gamepad_active(false)
+
+func _test_map_bindings(runner, settings_menu):
+	for direction in ["up", "down", "left", "right"]:
+		runner.assert_true(VW.Settings.action_display_name("pan_" + direction) == "Move " + direction.capitalize(), "Movement label uses Move " + direction.capitalize())
+	var key_buttons = settings_menu._keybind_buttons
+	var pad_buttons = settings_menu._gamepad_buttons
+	runner.assert_true(key_buttons["map_pan"].text == "Left Click" and pad_buttons["map_pan"].tooltip_text == "Left Stick", "Map Pan shows the mouse and whole-stick defaults")
+	runner.assert_true(VW.Settings.action_display_name("zoom_in") == "Map Zoom In" and VW.Settings.action_display_name("zoom_out") == "Map Zoom Out", "Map Zoom labels identify the map controls")
+	runner.assert_true(pad_buttons["zoom_in"].tooltip_text == "Right Stick + (Up)" and pad_buttons["zoom_out"].tooltip_text == "Right Stick - (Down)", "Map Zoom shows opposite right stick directions")
+	var zoom_key = InputEventKey.new()
+	zoom_key.pressed = true
+	zoom_key.keycode = KEY_EQUAL
+	runner.assert_true(zoom_key.is_action_pressed("zoom_in"), "Equals zooms in")
+	zoom_key.keycode = KEY_MINUS
+	runner.assert_true(zoom_key.is_action_pressed("zoom_out"), "Minus zooms out")
+
+	var drag_button = InputEventMouseButton.new()
+	drag_button.button_index = MOUSE_BUTTON_MIDDLE
+	drag_button.pressed = true
+	settings_menu._on_bind_button_pressed("map_pan", "keyboard")
+	settings_menu._input(drag_button)
+	var motion = InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_X
+	motion.axis_value = -0.8
+	settings_menu._on_bind_button_pressed("map_pan", "gamepad")
+	settings_menu._input(motion)
+	motion.axis = JOY_AXIS_LEFT_Y
+	settings_menu._on_bind_button_pressed("zoom_in", "gamepad")
+	settings_menu._input(motion)
+	motion.axis_value = 0.8
+	settings_menu._on_bind_button_pressed("zoom_out", "gamepad")
+	settings_menu._input(motion)
+	VW.Settings.load()
+	runner.assert_true(drag_button.is_action_pressed("map_pan") and key_buttons["map_pan"].text == "Middle Click", "Map Pan mouse remapping persists")
+	runner.assert_true(motion.is_action_pressed("zoom_out") and not motion.is_action_pressed("map_pan"), "Rebinding zoom out captures left stick down")
+	motion.axis_value = -0.8
+	runner.assert_true(motion.is_action_pressed("zoom_in") and not motion.is_action_pressed("zoom_out"), "Rebinding zoom in captures left stick up")
+	motion.axis = JOY_AXIS_RIGHT_Y
+	runner.assert_true(motion.is_action_pressed("map_pan") and not motion.is_action_pressed("zoom_in"), "Map Pan captures the whole stick from horizontal motion")
+	settings_menu._on_reset_bindings_pressed()
+	runner.assert_true(not drag_button.is_action_pressed("map_pan") and motion.is_action_pressed("zoom_in") and not motion.is_action_pressed("map_pan"), "Reset restores the default map controls")
 
 func _test_plant_market_polish(runner):
 	const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")

@@ -445,6 +445,18 @@ func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
 			break
 	runner.assert_true(client_plaques_non_focusable, "All ClientMapView city plaques have FOCUS_NONE")
 	runner.assert_true(client_map._reticle_overlay != null and client_map._reticle_overlay.get_index() > client_map._canvas.get_index() and client_map._reticle_overlay.z_index > 0, "ClientMapView reticle overlay renders above canvas")
+	VW.Chrome.push_focus_scope(client_map)
+	var client_origin = client_map._camera_offset
+	_move_stick(JOY_AXIS_LEFT_X, -0.8)
+	client_map._process(0.2)
+	_move_stick(JOY_AXIS_LEFT_X, 0.0)
+	runner.assert_true(client_map._camera_offset.x > client_origin.x, "Left stick pans the client map")
+	var client_zoom = client_map._camera_zoom
+	_move_stick(JOY_AXIS_RIGHT_Y, -0.8)
+	client_map._process(0.2)
+	_move_stick(JOY_AXIS_RIGHT_Y, 0.0)
+	runner.assert_true(client_map._camera_zoom > client_zoom, "Right stick zooms the client map")
+	VW.Chrome.pop_focus_scope(client_map)
 	client_map.queue_free()
 
 	var target_city_id = ""
@@ -513,6 +525,14 @@ func _test_map_plaques_non_focusable_reticle_and_hotkeys(runner):
 		VW.GameLibrary.delete_saved_game(saved_id)
 	await _wait_frames(runner, 2)
 
+func _move_stick(axis, value):
+	var motion = InputEventJoypadMotion.new()
+	motion.device = 2
+	motion.axis = axis
+	motion.axis_value = value
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+
 func _test_map_zoom_focal_points_and_stable_pan(runner):
 	VW.Chrome.set_gamepad_active(true)
 	var focus_manager = VW.Chrome.get_focus_manager()
@@ -573,46 +593,61 @@ func _test_map_zoom_focal_points_and_stable_pan(runner):
 		"Mouse wheel scroll down zooms out with current mouse position as focal point"
 	)
 
+	var drag_origin = map_view._camera_offset
+	var mouse_button = InputEventMouseButton.new()
+	mouse_button.button_index = MOUSE_BUTTON_LEFT
+	mouse_button.pressed = true
+	mouse_button.position = mouse_focal_point
+	map_view._gui_input(mouse_button)
+	var drag = InputEventMouseMotion.new()
+	drag.position = mouse_focal_point + Vector2(32, 48)
+	map_view._gui_input(drag)
+	mouse_button.pressed = false
+	map_view._gui_input(mouse_button)
+	runner.assert_true(map_view._camera_offset == drag_origin + Vector2(32, 48) and not map_view._dragging, "Map Pan defaults to left click and drag")
+
+	map_view._done_button.grab_focus()
+	var pan_origin = map_view._camera_offset
+	_move_stick(JOY_AXIS_LEFT_X, 0.7)
+	_move_stick(JOY_AXIS_LEFT_Y, 0.6)
+	runner.assert_true(map_view._done_button.has_focus(), "Map Pan does not navigate away from the focused control before panning")
 	var initial_screen_delta = map_view.world_to_screen(hamburg_city.position) - map_view.world_to_screen(berlin_city.position)
 	var all_pan_steps_stable = true
 	for _pan_step in range(6):
-		map_view.apply_right_stick_pan(Vector2(0.37, 0.29), 0.016)
+		map_view._process(0.016)
 		var render_offset = map_view.get_render_camera_offset()
 		var current_screen_delta = map_view.world_to_screen(hamburg_city.position) - map_view.world_to_screen(berlin_city.position)
 		if map_view._canvas.position != render_offset or render_offset != map_view._camera_offset.round() or current_screen_delta != initial_screen_delta:
 			all_pan_steps_stable = false
 			break
-	runner.assert_true(all_pan_steps_stable, "Right-stick map panning uses integer-snapped render transforms with invariant city/connection screen deltas")
-	runner.assert_true(map_view._map_reticle_active and map_view._reticle_overlay.reticle_visible and runner.get_viewport().gui_get_focus_owner() == null, "Right-stick panning activates gamepad target reticle and releases UI focus")
+	_move_stick(JOY_AXIS_LEFT_X, 0.0)
+	_move_stick(JOY_AXIS_LEFT_Y, 0.0)
+	runner.assert_true(map_view._camera_offset.x < pan_origin.x and map_view._camera_offset.y < pan_origin.y and is_equal_approx(map_view._camera_zoom, zoom_before_mouse), "Left stick pans both axes without zooming")
+	runner.assert_true(all_pan_steps_stable, "Left-stick map panning uses integer-snapped render transforms with invariant city/connection screen deltas")
+	runner.assert_true(map_view._map_reticle_active and map_view._reticle_overlay.reticle_visible and runner.get_viewport().gui_get_focus_owner() == null, "Left-stick panning activates gamepad target reticle and releases UI focus")
 
 	var zoom_before = map_view._camera_zoom
 	var reticle_focal_point = map_view._get_reticle_screen_position()
 	var world_under_reticle_before = (reticle_focal_point - map_view._camera_offset) / max(0.01, map_view._camera_zoom)
-	var zoom_in_motion = InputEventJoypadMotion.new()
-	zoom_in_motion.axis = JOY_AXIS_LEFT_Y
-	zoom_in_motion.axis_value = -0.85
-	runner.get_viewport().push_input(zoom_in_motion)
-	await _wait_frames(runner, 1)
-	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Left stick vertical on map view does not steal UI focus")
-	map_view.apply_left_stick_zoom(-0.85, 0.2)
+	_move_stick(JOY_AXIS_RIGHT_Y, -0.85)
+	map_view._process(0.2)
+	runner.assert_true(map_view._map_reticle_active and runner.get_viewport().gui_get_focus_owner() == null, "Right stick vertical on map view does not steal UI focus")
 	var zoom_after_in = map_view._camera_zoom
 	var reticle_screen_after_in = world_under_reticle_before * map_view._camera_zoom + map_view._camera_offset
 	runner.assert_true(
 		zoom_after_in > zoom_before and reticle_screen_after_in.distance_to(reticle_focal_point) < 0.5,
-		"Gamepad left stick up zooms in around the target focal point"
+		"Gamepad right stick up zooms in around the target focal point"
 	)
 
-	map_view.apply_left_stick_zoom(0.85, 0.2)
+	_move_stick(JOY_AXIS_RIGHT_Y, 0.85)
+	map_view._process(0.2)
 	var reticle_screen_after_out = world_under_reticle_before * map_view._camera_zoom + map_view._camera_offset
 	runner.assert_true(
 		map_view._camera_zoom < zoom_after_in and reticle_screen_after_out.distance_to(reticle_focal_point) < 0.5,
-		"Gamepad left stick down zooms out around the target focal point"
+		"Gamepad right stick down zooms out around the target focal point"
 	)
 
-	var zoom_release_motion = InputEventJoypadMotion.new()
-	zoom_release_motion.axis = JOY_AXIS_LEFT_Y
-	zoom_release_motion.axis_value = 0.0
-	runner.get_viewport().push_input(zoom_release_motion)
+	_move_stick(JOY_AXIS_RIGHT_Y, 0.0)
 	focus_manager.reset_left_stick_state()
 
 	VW.Chrome.pop_focus_scope(board)
