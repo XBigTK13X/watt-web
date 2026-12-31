@@ -4,9 +4,32 @@ const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
+const ActionLogModal = preload("res://script/instance/ui/action_log_modal.gd")
 
 func run(runner):
+	_test_action_log_is_scoped_to_match(runner)
 	_test_structured_logging_and_automa_explanations(runner)
+
+func _test_action_log_is_scoped_to_match(runner):
+	VW.EventLog.clear_history()
+	var frida_match = GameEngine.create_match({
+		seats = [
+			{ player_name = "Frida L", color = "red", control_mode = "automa_frida" },
+			{ player_name = "Frida R", color = "blue", control_mode = "automa_frida" }
+		]
+	})
+	AutomaController.take_turn_if_automa(frida_match)
+	runner.assert_true(not VW.EventLog.get_structured_history().is_empty(), "Frida turn populates the global event log")
+
+	var human_match = GameEngine.create_match({
+		seats = [
+			{ player_name = "Alice", color = "red", control_mode = "local" },
+			{ player_name = "Bob", color = "blue", control_mode = "local" }
+		]
+	})
+	runner.assert_true(ActionLogModal.structured_entries_for_render(human_match).is_empty(), "New human match starts with an empty action log after a Frida match")
+	var plain_entries = ActionLogModal.structured_entries_for_render({ history = ["Alice placed a bid"] })
+	runner.assert_true(plain_entries.size() == 1 and plain_entries[0].entry == "Alice placed a bid", "Plain history shows only the current match's entries")
 
 func _test_structured_logging_and_automa_explanations(runner):
 	VW.EventLog.clear_history()

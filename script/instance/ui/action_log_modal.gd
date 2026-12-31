@@ -178,14 +178,8 @@ static func structured_entries_for_render(game_state):
 	var entries = game_state.get("structured_history", [])
 	if entries is Array and not entries.is_empty():
 		return entries
-	var event_entries = VW.EventLog.get_structured_history()
-	if not event_entries.is_empty():
-		return event_entries
-	var plain_lines = game_state.get("history", [])
-	if plain_lines.is_empty():
-		plain_lines = VW.EventLog.get_history()
 	var fallback = []
-	for line in plain_lines:
+	for line in game_state.get("history", []):
 		fallback.append({
 			round = 0,
 			step = 0,

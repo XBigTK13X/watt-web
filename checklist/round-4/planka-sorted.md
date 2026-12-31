@@ -35,10 +35,12 @@
 
 ## L2
 - City button borders should mean something, not match region
-- When no money, show something obvious
-- Auto pass building (or anything else) if out of cash
 - Make bureaucracy payout more obvious
 - Expensive routes thicker?
 - Final standings screen is ugly
 - Move three column top header into two different components, so action arrow is easier to understand
 - Main Menu wastes a lot of space
+
+# Outstanding
+- When no money, show something obvious
+- Auto pass building (or anything else) if out of cash
