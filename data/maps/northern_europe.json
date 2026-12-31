@@ -145,14 +145,2055 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.56299,
+          0.86978
+        ],
+        [
+          0.56986,
+          0.83499
+        ],
+        [
+          0.60419,
+          0.82256
+        ],
+        [
+          0.60762,
+          0.78902
+        ],
+        [
+          0.64023,
+          0.75671
+        ],
+        [
+          0.678,
+          0.77908
+        ],
+        [
+          0.71061,
+          0.75919
+        ],
+        [
+          0.68314,
+          0.72192
+        ],
+        [
+          0.67628,
+          0.68091
+        ],
+        [
+          0.72091,
+          0.66476
+        ],
+        [
+          0.78613,
+          0.67843
+        ],
+        [
+          0.81874,
+          0.70328
+        ],
+        [
+          0.84277,
+          0.73434
+        ],
+        [
+          0.83248,
+          0.79399
+        ],
+        [
+          0.85136,
+          0.8412
+        ],
+        [
+          0.81188,
+          0.86481
+        ],
+        [
+          0.80673,
+          0.90706
+        ],
+        [
+          0.73464,
+          0.93315
+        ],
+        [
+          0.67113,
+          0.917
+        ],
+        [
+          0.63165,
+          0.88345
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.2609,
+          0.68464
+        ],
+        [
+          0.28836,
+          0.67097
+        ],
+        [
+          0.31239,
+          0.63867
+        ],
+        [
+          0.30896,
+          0.6076
+        ],
+        [
+          0.35187,
+          0.60636
+        ],
+        [
+          0.39307,
+          0.62003
+        ],
+        [
+          0.39993,
+          0.65482
+        ],
+        [
+          0.39478,
+          0.68713
+        ],
+        [
+          0.40851,
+          0.70701
+        ],
+        [
+          0.45314,
+          0.70949
+        ],
+        [
+          0.49777,
+          0.70701
+        ],
+        [
+          0.47202,
+          0.73186
+        ],
+        [
+          0.47031,
+          0.75919
+        ],
+        [
+          0.47031,
+          0.78156
+        ],
+        [
+          0.47889,
+          0.82629
+        ],
+        [
+          0.42911,
+          0.82256
+        ],
+        [
+          0.40336,
+          0.86108
+        ],
+        [
+          0.33642,
+          0.85736
+        ],
+        [
+          0.34157,
+          0.82629
+        ],
+        [
+          0.31754,
+          0.80268
+        ],
+        [
+          0.27978,
+          0.75422
+        ],
+        [
+          0.26605,
+          0.72316
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.48919,
+            0.76914
+          ],
+          [
+            0.52008,
+            0.75174
+          ],
+          [
+            0.55956,
+            0.76044
+          ],
+          [
+            0.56471,
+            0.78405
+          ],
+          [
+            0.52523,
+            0.79399
+          ],
+          [
+            0.4909,
+            0.78902
+          ]
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.11157,
+          0.82008
+        ],
+        [
+          0.12187,
+          0.78902
+        ],
+        [
+          0.18881,
+          0.78653
+        ],
+        [
+          0.24202,
+          0.7505
+        ],
+        [
+          0.2609,
+          0.74304
+        ],
+        [
+          0.25232,
+          0.76417
+        ],
+        [
+          0.27978,
+          0.77286
+        ],
+        [
+          0.27806,
+          0.79896
+        ],
+        [
+          0.24717,
+          0.80268
+        ],
+        [
+          0.29008,
+          0.81511
+        ],
+        [
+          0.28321,
+          0.83623
+        ],
+        [
+          0.23687,
+          0.8412
+        ],
+        [
+          0.16907,
+          0.84617
+        ],
+        [
+          0.16306,
+          0.88096
+        ],
+        [
+          0.13045,
+          0.87227
+        ],
+        [
+          0.1356,
+          0.85487
+        ],
+        [
+          0.10985,
+          0.84742
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.17679,
+            0.86233
+          ],
+          [
+            0.20597,
+            0.84866
+          ],
+          [
+            0.24545,
+            0.8586
+          ],
+          [
+            0.23859,
+            0.88096
+          ],
+          [
+            0.20597,
+            0.89463
+          ],
+          [
+            0.17851,
+            0.88096
+          ]
+        ],
+        [
+          [
+            0.24888,
+            0.84493
+          ],
+          [
+            0.30209,
+            0.83375
+          ],
+          [
+            0.32784,
+            0.84369
+          ],
+          [
+            0.32612,
+            0.86854
+          ],
+          [
+            0.34844,
+            0.88096
+          ],
+          [
+            0.34157,
+            0.90209
+          ],
+          [
+            0.28836,
+            0.90582
+          ],
+          [
+            0.25575,
+            0.89339
+          ],
+          [
+            0.2609,
+            0.86978
+          ]
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.57158,
+          0.13544
+        ],
+        [
+          0.56814,
+          0.16526
+        ],
+        [
+          0.50463,
+          0.17271
+        ],
+        [
+          0.4909,
+          0.20129
+        ],
+        [
+          0.45142,
+          0.21372
+        ],
+        [
+          0.43254,
+          0.27212
+        ],
+        [
+          0.40851,
+          0.30691
+        ],
+        [
+          0.38277,
+          0.32555
+        ],
+        [
+          0.3759,
+          0.37773
+        ],
+        [
+          0.35187,
+          0.40383
+        ],
+        [
+          0.36217,
+          0.43365
+        ],
+        [
+          0.31239,
+          0.45104
+        ],
+        [
+          0.29008,
+          0.48211
+        ],
+        [
+          0.29866,
+          0.53305
+        ],
+        [
+          0.30896,
+          0.54672
+        ],
+        [
+          0.2918,
+          0.5666
+        ],
+        [
+          0.32441,
+          0.59269
+        ],
+        [
+          0.30896,
+          0.6076
+        ],
+        [
+          0.31239,
+          0.63867
+        ],
+        [
+          0.28836,
+          0.67097
+        ],
+        [
+          0.2609,
+          0.68464
+        ],
+        [
+          0.22142,
+          0.71446
+        ],
+        [
+          0.18194,
+          0.7244
+        ],
+        [
+          0.1459,
+          0.74925
+        ],
+        [
+          0.1047,
+          0.74553
+        ],
+        [
+          0.07381,
+          0.72068
+        ],
+        [
+          0.02231,
+          0.70825
+        ],
+        [
+          0.0309,
+          0.67594
+        ],
+        [
+          0.07037,
+          0.66725
+        ],
+        [
+          0.0309,
+          0.64737
+        ],
+        [
+          0.01116,
+          0.63121
+        ],
+        [
+          0.0266,
+          0.59766
+        ],
+        [
+          0.07037,
+          0.55045
+        ],
+        [
+          0.12358,
+          0.53181
+        ],
+        [
+          0.13388,
+          0.5082
+        ],
+        [
+          0.17851,
+          0.4995
+        ],
+        [
+          0.16907,
+          0.46471
+        ],
+        [
+          0.23172,
+          0.44235
+        ],
+        [
+          0.26262,
+          0.40631
+        ],
+        [
+          0.29866,
+          0.38643
+        ],
+        [
+          0.29523,
+          0.3504
+        ],
+        [
+          0.32956,
+          0.31685
+        ],
+        [
+          0.34329,
+          0.27212
+        ],
+        [
+          0.34501,
+          0.25845
+        ],
+        [
+          0.33299,
+          0.22863
+        ],
+        [
+          0.39821,
+          0.22366
+        ],
+        [
+          0.43769,
+          0.1839
+        ],
+        [
+          0.37418,
+          0.19632
+        ],
+        [
+          0.42568,
+          0.16153
+        ],
+        [
+          0.47031,
+          0.14786
+        ],
+        [
+          0.44628,
+          0.12053
+        ],
+        [
+          0.48919,
+          0.10002
+        ],
+        [
+          0.48747,
+          0.07083
+        ],
+        [
+          0.55098,
+          0.05778
+        ],
+        [
+          0.57329,
+          0.08201
+        ],
+        [
+          0.60934,
+          0.07766
+        ],
+        [
+          0.63508,
+          0.04225
+        ],
+        [
+          0.69173,
+          0.05716
+        ],
+        [
+          0.71747,
+          0.02361
+        ],
+        [
+          0.77927,
+          0.03231
+        ],
+        [
+          0.83419,
+          0.02112
+        ],
+        [
+          0.91143,
+          0.04473
+        ],
+        [
+          0.88054,
+          0.06337
+        ],
+        [
+          0.94233,
+          0.08449
+        ],
+        [
+          0.88397,
+          0.12301
+        ],
+        [
+          0.83591,
+          0.1168
+        ],
+        [
+          0.84964,
+          0.08946
+        ],
+        [
+          0.80673,
+          0.07145
+        ],
+        [
+          0.76553,
+          0.09381
+        ],
+        [
+          0.7621,
+          0.13171
+        ],
+        [
+          0.71404,
+          0.1752
+        ],
+        [
+          0.64538,
+          0.16277
+        ],
+        [
+          0.60247,
+          0.13295
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.62307,
+          0.16277
+        ],
+        [
+          0.678,
+          0.1839
+        ],
+        [
+          0.68143,
+          0.22863
+        ],
+        [
+          0.69688,
+          0.26093
+        ],
+        [
+          0.69173,
+          0.31064
+        ],
+        [
+          0.71747,
+          0.33921
+        ],
+        [
+          0.74322,
+          0.35413
+        ],
+        [
+          0.71232,
+          0.38519
+        ],
+        [
+          0.72262,
+          0.41004
+        ],
+        [
+          0.66255,
+          0.44607
+        ],
+        [
+          0.61792,
+          0.46471
+        ],
+        [
+          0.58874,
+          0.50199
+        ],
+        [
+          0.60934,
+          0.54051
+        ],
+        [
+          0.56643,
+          0.55915
+        ],
+        [
+          0.57673,
+          0.58648
+        ],
+        [
+          0.55956,
+          0.60512
+        ],
+        [
+          0.57673,
+          0.63246
+        ],
+        [
+          0.62307,
+          0.63867
+        ],
+        [
+          0.65911,
+          0.66725
+        ],
+        [
+          0.70717,
+          0.65731
+        ],
+        [
+          0.7518,
+          0.66352
+        ],
+        [
+          0.79471,
+          0.64364
+        ],
+        [
+          0.85994,
+          0.62376
+        ],
+        [
+          0.82389,
+          0.59766
+        ],
+        [
+          0.8771,
+          0.56536
+        ],
+        [
+          0.94748,
+          0.5082
+        ],
+        [
+          0.9183,
+          0.47962
+        ],
+        [
+          0.89942,
+          0.41998
+        ],
+        [
+          0.8874,
+          0.37773
+        ],
+        [
+          0.89598,
+          0.3417
+        ],
+        [
+          0.87367,
+          0.292
+        ],
+        [
+          0.8977,
+          0.23608
+        ],
+        [
+          0.87024,
+          0.19384
+        ],
+        [
+          0.88054,
+          0.17023
+        ],
+        [
+          0.83934,
+          0.15035
+        ],
+        [
+          0.88397,
+          0.12301
+        ],
+        [
+          0.83591,
+          0.1168
+        ],
+        [
+          0.84964,
+          0.08946
+        ],
+        [
+          0.80673,
+          0.07145
+        ],
+        [
+          0.76553,
+          0.09381
+        ],
+        [
+          0.7621,
+          0.13171
+        ],
+        [
+          0.71404,
+          0.1752
+        ],
+        [
+          0.64538,
+          0.16277
+        ],
+        [
+          0.60247,
+          0.13295
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.57158,
+          0.13544
+        ],
+        [
+          0.56814,
+          0.16526
+        ],
+        [
+          0.50463,
+          0.17271
+        ],
+        [
+          0.4909,
+          0.20129
+        ],
+        [
+          0.45142,
+          0.21372
+        ],
+        [
+          0.43254,
+          0.27212
+        ],
+        [
+          0.40851,
+          0.30691
+        ],
+        [
+          0.38277,
+          0.32555
+        ],
+        [
+          0.3759,
+          0.37773
+        ],
+        [
+          0.35187,
+          0.40383
+        ],
+        [
+          0.36217,
+          0.43365
+        ],
+        [
+          0.31239,
+          0.45104
+        ],
+        [
+          0.29008,
+          0.48211
+        ],
+        [
+          0.29866,
+          0.53305
+        ],
+        [
+          0.30896,
+          0.54672
+        ],
+        [
+          0.2918,
+          0.5666
+        ],
+        [
+          0.32441,
+          0.59269
+        ],
+        [
+          0.30896,
+          0.6076
+        ],
+        [
+          0.35187,
+          0.60636
+        ],
+        [
+          0.39307,
+          0.62003
+        ],
+        [
+          0.39993,
+          0.65482
+        ],
+        [
+          0.39478,
+          0.68713
+        ],
+        [
+          0.40851,
+          0.70701
+        ],
+        [
+          0.45314,
+          0.70949
+        ],
+        [
+          0.49777,
+          0.70701
+        ],
+        [
+          0.54583,
+          0.70577
+        ],
+        [
+          0.55784,
+          0.67594
+        ],
+        [
+          0.55269,
+          0.67097
+        ],
+        [
+          0.56643,
+          0.64488
+        ],
+        [
+          0.52866,
+          0.62376
+        ],
+        [
+          0.47889,
+          0.61506
+        ],
+        [
+          0.47202,
+          0.57406
+        ],
+        [
+          0.50463,
+          0.53926
+        ],
+        [
+          0.50292,
+          0.51193
+        ],
+        [
+          0.53038,
+          0.47962
+        ],
+        [
+          0.57329,
+          0.45477
+        ],
+        [
+          0.6059,
+          0.41998
+        ],
+        [
+          0.56643,
+          0.38767
+        ],
+        [
+          0.58187,
+          0.36282
+        ],
+        [
+          0.65225,
+          0.35785
+        ],
+        [
+          0.67113,
+          0.33549
+        ],
+        [
+          0.71747,
+          0.33921
+        ],
+        [
+          0.69173,
+          0.31064
+        ],
+        [
+          0.69688,
+          0.26093
+        ],
+        [
+          0.68143,
+          0.22863
+        ],
+        [
+          0.678,
+          0.1839
+        ],
+        [
+          0.62307,
+          0.16277
+        ],
+        [
+          0.60247,
+          0.13295
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "troms\u00f8",
+      "name": "Troms\u00f8",
+      "region_id": "region_4",
+      "position": [
+        1380.4,
+        317.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "bod\u00f8",
+      "name": "Bod\u00f8",
+      "region_id": "region_4",
+      "position": [
+        990.3,
+        875.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "lule\u00e5",
+      "name": "Lule\u00e5",
+      "region_id": "region_6",
+      "position": [
+        1600.4,
+        1237.3
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "oulu",
+      "name": "Oulu",
+      "region_id": "region_5",
+      "position": [
+        1970.8,
+        1369.7
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "trondheim",
+      "name": "Trondheim",
+      "region_id": "region_4",
+      "position": [
+        553.8,
+        1686.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "\u00f6stersund",
+      "name": "\u00d6stersund",
+      "region_id": "region_6",
+      "position": [
+        968.9,
+        1736.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "kuopio",
+      "name": "Kuopio",
+      "region_id": "region_5",
+      "position": [
+        2130.1,
+        1790.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "sundsvall",
+      "name": "Sundsvall",
+      "region_id": "region_6",
+      "position": [
+        1222.9,
+        1922.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "pori",
+      "name": "Pori",
+      "region_id": "region_5",
+      "position": [
+        1570.0,
+        2051.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "tampere",
+      "name": "Tampere",
+      "region_id": "region_5",
+      "position": [
+        1845.6,
+        2078.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "turku",
+      "name": "Turku",
+      "region_id": "region_5",
+      "position": [
+        1571.8,
+        2217.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bergen",
+      "name": "Bergen",
+      "region_id": "region_4",
+      "position": [
+        126.1,
+        2259.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "helsinki",
+      "name": "Helsinki",
+      "region_id": "region_5",
+      "position": [
+        1974.4,
+        2309.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "espoo",
+      "name": "Espoo",
+      "region_id": "region_5",
+      "position": [
+        1749.0,
+        2316.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "oslo",
+      "name": "Oslo",
+      "region_id": "region_4",
+      "position": [
+        589.6,
+        2325.1
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "v\u00e4ster\u00e5s",
+      "name": "V\u00e4ster\u00e5s",
+      "region_id": "region_6",
+      "position": [
+        1137.0,
+        2357.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "uppsala",
+      "name": "Uppsala",
+      "region_id": "region_6",
+      "position": [
+        1367.9,
+        2361.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "karlstad",
+      "name": "Karlstad",
+      "region_id": "region_2",
+      "position": [
+        881.2,
+        2423.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "\u00f6rebro",
+      "name": "\u00d6rebro",
+      "region_id": "region_6",
+      "position": [
+        1122.7,
+        2471.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "tallinn",
+      "name": "Tallinn",
+      "region_id": "region_1",
+      "position": [
+        1868.8,
+        2473.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "stockholm",
+      "name": "Stockholm",
+      "region_id": "region_6",
+      "position": [
+        1342.8,
+        2479.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "stavanger",
+      "name": "Stavanger",
+      "region_id": "region_4",
+      "position": [
+        153.0,
+        2502.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "arendal",
+      "name": "Arendal",
+      "region_id": "region_4",
+      "position": [
+        458.9,
+        2514.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "link\u00f6ping",
+      "name": "Link\u00f6ping",
+      "region_id": "region_2",
+      "position": [
+        1144.2,
+        2625.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "tartu",
+      "name": "Tartu",
+      "region_id": "region_1",
+      "position": [
+        2105.0,
+        2681.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "g\u00f6teborg",
+      "name": "G\u00f6teborg",
+      "region_id": "region_2",
+      "position": [
+        823.9,
+        2713.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "j\u00f6nk\u00f6ping",
+      "name": "J\u00f6nk\u00f6ping",
+      "region_id": "region_2",
+      "position": [
+        1051.2,
+        2770.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "visby",
+      "name": "Visby",
+      "region_id": "region_2",
+      "position": [
+        1360.7,
+        2790.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "aalborg",
+      "name": "Aalborg",
+      "region_id": "region_3",
+      "position": [
+        645.0,
+        2826.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "r\u012bga",
+      "name": "R\u012bga",
+      "region_id": "region_1",
+      "position": [
+        1811.6,
+        2863.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "ringk\u00f8bing",
+      "name": "Ringk\u00f8bing",
+      "region_id": "region_3",
+      "position": [
+        416.0,
+        2888.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "kristianstad",
+      "name": "Kristianstad",
+      "region_id": "region_2",
+      "position": [
+        1155.0,
+        2922.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "aarhus",
+      "name": "Aarhus",
+      "region_id": "region_3",
+      "position": [
+        659.3,
+        2962.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "esbjerg",
+      "name": "Esbjerg",
+      "region_id": "region_3",
+      "position": [
+        387.4,
+        2999.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "daugavpils",
+      "name": "Daugavpils",
+      "region_id": "region_1",
+      "position": [
+        2119.3,
+        3023.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "malm\u00f6",
+      "name": "Malm\u00f6",
+      "region_id": "region_2",
+      "position": [
+        977.8,
+        3033.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "klaip\u0117da",
+      "name": "Klaip\u0117da",
+      "region_id": "region_1",
+      "position": [
+        1561.1,
+        3069.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "k\u00f8benhavn",
+      "name": "K\u00f8benhavn",
+      "region_id": "region_3",
+      "position": [
+        761.3,
+        3078.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "odense",
+      "name": "Odense",
+      "region_id": "region_3",
+      "position": [
+        541.2,
+        3121.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kaunas",
+      "name": "Kaunas",
+      "region_id": "region_1",
+      "position": [
+        1749.0,
+        3180.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "nyk\u00f8bing falster",
+      "name": "Nyk\u00f8bing Falster",
+      "region_id": "region_3",
+      "position": [
+        804.3,
+        3189.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "vilnius",
+      "name": "Vilnius",
+      "region_id": "region_1",
+      "position": [
+        2006.6,
+        3218.0
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "troms\u00f8",
+      "direction": "sw",
+      "to": "bod\u00f8",
+      "cost": 17
+    },
+    {
+      "from": "troms\u00f8",
+      "direction": "s",
+      "to": "lule\u00e5",
+      "cost": 19
+    },
+    {
+      "from": "troms\u00f8",
+      "direction": "se",
+      "to": "oulu",
+      "cost": 25
+    },
+    {
+      "from": "bod\u00f8",
+      "direction": "se",
+      "to": "lule\u00e5",
+      "cost": 16
+    },
+    {
+      "from": "bod\u00f8",
+      "direction": "sw",
+      "to": "trondheim",
+      "cost": 21
+    },
+    {
+      "from": "bod\u00f8",
+      "direction": "s",
+      "to": "\u00f6stersund",
+      "cost": 18
+    },
+    {
+      "from": "lule\u00e5",
+      "direction": "e",
+      "to": "oulu",
+      "cost": 13
+    },
+    {
+      "from": "lule\u00e5",
+      "direction": "sw",
+      "to": "\u00f6stersund",
+      "cost": 17
+    },
+    {
+      "from": "lule\u00e5",
+      "direction": "sw",
+      "to": "sundsvall",
+      "cost": 16
+    },
+    {
+      "from": "lule\u00e5",
+      "direction": "s",
+      "to": "pori",
+      "cost": 22
+    },
+    {
+      "from": "oulu",
+      "direction": "s",
+      "to": "kuopio",
+      "cost": 10
+    },
+    {
+      "from": "oulu",
+      "direction": "sw",
+      "to": "pori",
+      "cost": 15
+    },
+    {
+      "from": "oulu",
+      "direction": "s",
+      "to": "tampere",
+      "cost": 14
+    },
+    {
+      "from": "trondheim",
+      "direction": "e",
+      "to": "\u00f6stersund",
+      "cost": 9
+    },
+    {
+      "from": "trondheim",
+      "direction": "sw",
+      "to": "bergen",
+      "cost": 17
+    },
+    {
+      "from": "trondheim",
+      "direction": "s",
+      "to": "oslo",
+      "cost": 17
+    },
+    {
+      "from": "\u00f6stersund",
+      "direction": "se",
+      "to": "sundsvall",
+      "cost": 7
+    },
+    {
+      "from": "\u00f6stersund",
+      "direction": "sw",
+      "to": "oslo",
+      "cost": 18
+    },
+    {
+      "from": "\u00f6stersund",
+      "direction": "s",
+      "to": "karlstad",
+      "cost": 16
+    },
+    {
+      "from": "kuopio",
+      "direction": "sw",
+      "to": "tampere",
+      "cost": 10
+    },
+    {
+      "from": "sundsvall",
+      "direction": "e",
+      "to": "pori",
+      "cost": 17
+    },
+    {
+      "from": "sundsvall",
+      "direction": "s",
+      "to": "v\u00e4ster\u00e5s",
+      "cost": 10
+    },
+    {
+      "from": "sundsvall",
+      "direction": "s",
+      "to": "uppsala",
+      "cost": 11
+    },
+    {
+      "from": "pori",
+      "direction": "e",
+      "to": "tampere",
+      "cost": 4
+    },
+    {
+      "from": "pori",
+      "direction": "s",
+      "to": "turku",
+      "cost": 4
+    },
+    {
+      "from": "pori",
+      "direction": "sw",
+      "to": "uppsala",
+      "cost": 17
+    },
+    {
+      "from": "tampere",
+      "direction": "sw",
+      "to": "turku",
+      "cost": 5
+    },
+    {
+      "from": "tampere",
+      "direction": "se",
+      "to": "helsinki",
+      "cost": 6
+    },
+    {
+      "from": "tampere",
+      "direction": "s",
+      "to": "espoo",
+      "cost": 5
+    },
+    {
+      "from": "turku",
+      "direction": "se",
+      "to": "espoo",
+      "cost": 4
+    },
+    {
+      "from": "turku",
+      "direction": "sw",
+      "to": "uppsala",
+      "cost": 15
+    },
+    {
+      "from": "bergen",
+      "direction": "e",
+      "to": "oslo",
+      "cost": 15
+    },
+    {
+      "from": "bergen",
+      "direction": "s",
+      "to": "stavanger",
+      "cost": 9
+    },
+    {
+      "from": "helsinki",
+      "direction": "w",
+      "to": "espoo",
+      "cost": 2
+    },
+    {
+      "from": "helsinki",
+      "direction": "sw",
+      "to": "tallinn",
+      "cost": 7
+    },
+    {
+      "from": "espoo",
+      "direction": "se",
+      "to": "tallinn",
+      "cost": 7
+    },
+    {
+      "from": "oslo",
+      "direction": "e",
+      "to": "karlstad",
+      "cost": 7
+    },
+    {
+      "from": "oslo",
+      "direction": "w",
+      "to": "stavanger",
+      "cost": 11
+    },
+    {
+      "from": "oslo",
+      "direction": "sw",
+      "to": "arendal",
+      "cost": 7
+    },
+    {
+      "from": "oslo",
+      "direction": "se",
+      "to": "g\u00f6teborg",
+      "cost": 11
+    },
+    {
+      "from": "v\u00e4ster\u00e5s",
+      "direction": "e",
+      "to": "uppsala",
+      "cost": 2
+    },
+    {
+      "from": "v\u00e4ster\u00e5s",
+      "direction": "s",
+      "to": "\u00f6rebro",
+      "cost": 5
+    },
+    {
+      "from": "v\u00e4ster\u00e5s",
+      "direction": "se",
+      "to": "stockholm",
+      "cost": 4
+    },
+    {
+      "from": "uppsala",
+      "direction": "s",
+      "to": "stockholm",
+      "cost": 2
+    },
+    {
+      "from": "karlstad",
+      "direction": "e",
+      "to": "\u00f6rebro",
+      "cost": 4
+    },
+    {
+      "from": "karlstad",
+      "direction": "se",
+      "to": "link\u00f6ping",
+      "cost": 7
+    },
+    {
+      "from": "karlstad",
+      "direction": "s",
+      "to": "g\u00f6teborg",
+      "cost": 9
+    },
+    {
+      "from": "karlstad",
+      "direction": "se",
+      "to": "j\u00f6nk\u00f6ping",
+      "cost": 9
+    },
+    {
+      "from": "\u00f6rebro",
+      "direction": "e",
+      "to": "stockholm",
+      "cost": 7
+    },
+    {
+      "from": "\u00f6rebro",
+      "direction": "s",
+      "to": "link\u00f6ping",
+      "cost": 3
+    },
+    {
+      "from": "tallinn",
+      "direction": "se",
+      "to": "tartu",
+      "cost": 5
+    },
+    {
+      "from": "tallinn",
+      "direction": "s",
+      "to": "r\u012bga",
+      "cost": 11
+    },
+    {
+      "from": "stockholm",
+      "direction": "sw",
+      "to": "link\u00f6ping",
+      "cost": 7
+    },
+    {
+      "from": "stockholm",
+      "direction": "s",
+      "to": "visby",
+      "cost": 12
+    },
+    {
+      "from": "stavanger",
+      "direction": "e",
+      "to": "arendal",
+      "cost": 8
+    },
+    {
+      "from": "arendal",
+      "direction": "se",
+      "to": "g\u00f6teborg",
+      "cost": 19
+    },
+    {
+      "from": "arendal",
+      "direction": "se",
+      "to": "aalborg",
+      "cost": 16
+    },
+    {
+      "from": "arendal",
+      "direction": "s",
+      "to": "ringk\u00f8bing",
+      "cost": 19
+    },
+    {
+      "from": "link\u00f6ping",
+      "direction": "sw",
+      "to": "j\u00f6nk\u00f6ping",
+      "cost": 5
+    },
+    {
+      "from": "link\u00f6ping",
+      "direction": "se",
+      "to": "visby",
+      "cost": 9
+    },
+    {
+      "from": "link\u00f6ping",
+      "direction": "s",
+      "to": "kristianstad",
+      "cost": 9
+    },
+    {
+      "from": "tartu",
+      "direction": "sw",
+      "to": "r\u012bga",
+      "cost": 7
+    },
+    {
+      "from": "tartu",
+      "direction": "s",
+      "to": "daugavpils",
+      "cost": 9
+    },
+    {
+      "from": "g\u00f6teborg",
+      "direction": "e",
+      "to": "j\u00f6nk\u00f6ping",
+      "cost": 4
+    },
+    {
+      "from": "g\u00f6teborg",
+      "direction": "sw",
+      "to": "aalborg",
+      "cost": 11
+    },
+    {
+      "from": "g\u00f6teborg",
+      "direction": "s",
+      "to": "k\u00f8benhavn",
+      "cost": 18
+    },
+    {
+      "from": "j\u00f6nk\u00f6ping",
+      "direction": "se",
+      "to": "kristianstad",
+      "cost": 8
+    },
+    {
+      "from": "j\u00f6nk\u00f6ping",
+      "direction": "s",
+      "to": "malm\u00f6",
+      "cost": 10
+    },
+    {
+      "from": "j\u00f6nk\u00f6ping",
+      "direction": "sw",
+      "to": "k\u00f8benhavn",
+      "cost": 12
+    },
+    {
+      "from": "visby",
+      "direction": "e",
+      "to": "r\u012bga",
+      "cost": 20
+    },
+    {
+      "from": "visby",
+      "direction": "sw",
+      "to": "kristianstad",
+      "cost": 13
+    },
+    {
+      "from": "visby",
+      "direction": "se",
+      "to": "klaip\u0117da",
+      "cost": 19
+    },
+    {
+      "from": "aalborg",
+      "direction": "w",
+      "to": "ringk\u00f8bing",
+      "cost": 5
+    },
+    {
+      "from": "aalborg",
+      "direction": "s",
+      "to": "aarhus",
+      "cost": 3
+    },
+    {
+      "from": "r\u012bga",
+      "direction": "se",
+      "to": "daugavpils",
+      "cost": 7
+    },
+    {
+      "from": "r\u012bga",
+      "direction": "sw",
+      "to": "klaip\u0117da",
+      "cost": 8
+    },
+    {
+      "from": "r\u012bga",
+      "direction": "s",
+      "to": "kaunas",
+      "cost": 8
+    },
+    {
+      "from": "ringk\u00f8bing",
+      "direction": "s",
+      "to": "esbjerg",
+      "cost": 4
+    },
+    {
+      "from": "kristianstad",
+      "direction": "sw",
+      "to": "malm\u00f6",
+      "cost": 3
+    },
+    {
+      "from": "aarhus",
+      "direction": "w",
+      "to": "esbjerg",
+      "cost": 5
+    },
+    {
+      "from": "aarhus",
+      "direction": "se",
+      "to": "k\u00f8benhavn",
+      "cost": 10
+    },
+    {
+      "from": "aarhus",
+      "direction": "sw",
+      "to": "odense",
+      "cost": 7
+    },
+    {
+      "from": "esbjerg",
+      "direction": "se",
+      "to": "odense",
+      "cost": 5
+    },
+    {
+      "from": "daugavpils",
+      "direction": "sw",
+      "to": "kaunas",
+      "cost": 7
+    },
+    {
+      "from": "daugavpils",
+      "direction": "sw",
+      "to": "vilnius",
+      "cost": 5
+    },
+    {
+      "from": "malm\u00f6",
+      "direction": "w",
+      "to": "k\u00f8benhavn",
+      "cost": 3
+    },
+    {
+      "from": "klaip\u0117da",
+      "direction": "se",
+      "to": "kaunas",
+      "cost": 7
+    },
+    {
+      "from": "k\u00f8benhavn",
+      "direction": "w",
+      "to": "odense",
+      "cost": 7
+    },
+    {
+      "from": "k\u00f8benhavn",
+      "direction": "s",
+      "to": "nyk\u00f8bing falster",
+      "cost": 6
+    },
+    {
+      "from": "odense",
+      "direction": "e",
+      "to": "nyk\u00f8bing falster",
+      "cost": 8
+    },
+    {
+      "from": "kaunas",
+      "direction": "e",
+      "to": "vilnius",
+      "cost": 3
+    }
+  ],
+  "automa_start_cities": {
+    "e": "bergen",
+    "se": "troms\u00f8",
+    "s": "troms\u00f8",
+    "sw": "troms\u00f8",
+    "w": "kuopio",
+    "nw": "vilnius",
+    "n": "vilnius",
+    "ne": "esbjerg"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2606,
+    3600
   ]
 }

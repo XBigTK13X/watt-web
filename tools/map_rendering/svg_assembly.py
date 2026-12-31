@@ -151,7 +151,8 @@ def render_map_overlay_svg(map_data, theme):
         region_color = render_region_color(region_id, regions.get(region_id, {}).get("color", palette["border_steel"]))
         cx = round(city_info["x"], 1)
         cy = round(city_info["y"], 1)
-        doc.rect(cx - 50, cy - 16, 100, 32, rx=6, ry=6, fill=palette["bg_panel"], stroke=region_color, stroke_width=2.2)
+        plaque_width = max(100, len(city_info["name"]) * 7 + 8)
+        doc.rect(cx - plaque_width / 2, cy - 16, plaque_width, 32, rx=6, ry=6, fill=palette["bg_panel"], stroke=region_color, stroke_width=2.2)
         doc.text(cx, cy + 4, city_info["name"], fill=palette["text_primary"], font_family=font_family, font_size="11", font_weight="bold", text_anchor="middle")
     return doc
 

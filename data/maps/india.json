@@ -145,14 +145,1565 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.74053,
+          0.36279
+        ],
+        [
+          0.79649,
+          0.3495
+        ],
+        [
+          0.85618,
+          0.35349
+        ],
+        [
+          0.88976,
+          0.32159
+        ],
+        [
+          0.92334,
+          0.29767
+        ],
+        [
+          0.96437,
+          0.2804
+        ],
+        [
+          0.99608,
+          0.29502
+        ],
+        [
+          0.99702,
+          0.36013
+        ],
+        [
+          0.98862,
+          0.41993
+        ],
+        [
+          0.94199,
+          0.43056
+        ],
+        [
+          0.92707,
+          0.46113
+        ],
+        [
+          0.89536,
+          0.48106
+        ],
+        [
+          0.90282,
+          0.51694
+        ],
+        [
+          0.84872,
+          0.51163
+        ],
+        [
+          0.82447,
+          0.47708
+        ],
+        [
+          0.7909,
+          0.48505
+        ],
+        [
+          0.7368,
+          0.49302
+        ],
+        [
+          0.72561,
+          0.45581
+        ],
+        [
+          0.73867,
+          0.41595
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.05596,
+          0.51429
+        ],
+        [
+          0.0858,
+          0.48239
+        ],
+        [
+          0.1455,
+          0.47708
+        ],
+        [
+          0.20519,
+          0.45449
+        ],
+        [
+          0.24622,
+          0.4093
+        ],
+        [
+          0.30032,
+          0.3907
+        ],
+        [
+          0.32457,
+          0.36412
+        ],
+        [
+          0.36187,
+          0.38671
+        ],
+        [
+          0.40478,
+          0.41196
+        ],
+        [
+          0.39172,
+          0.44784
+        ],
+        [
+          0.35068,
+          0.46777
+        ],
+        [
+          0.31897,
+          0.51163
+        ],
+        [
+          0.33949,
+          0.55017
+        ],
+        [
+          0.33203,
+          0.58339
+        ],
+        [
+          0.28726,
+          0.6206
+        ],
+        [
+          0.27793,
+          0.64718
+        ],
+        [
+          0.22757,
+          0.6711
+        ],
+        [
+          0.20332,
+          0.70166
+        ],
+        [
+          0.16042,
+          0.70831
+        ],
+        [
+          0.12125,
+          0.68571
+        ],
+        [
+          0.10259,
+          0.6392
+        ],
+        [
+          0.06156,
+          0.60997
+        ],
+        [
+          0.03358,
+          0.5608
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.05596,
+          0.51429
+        ],
+        [
+          0.01865,
+          0.46379
+        ],
+        [
+          0.03544,
+          0.42126
+        ],
+        [
+          0.00933,
+          0.38405
+        ],
+        [
+          0.01865,
+          0.32159
+        ],
+        [
+          0.0858,
+          0.30698
+        ],
+        [
+          0.12684,
+          0.26445
+        ],
+        [
+          0.16415,
+          0.22857
+        ],
+        [
+          0.19959,
+          0.17674
+        ],
+        [
+          0.15855,
+          0.14884
+        ],
+        [
+          0.1343,
+          0.09834
+        ],
+        [
+          0.14923,
+          0.06512
+        ],
+        [
+          0.21265,
+          0.06113
+        ],
+        [
+          0.26861,
+          0.07708
+        ],
+        [
+          0.33389,
+          0.07309
+        ],
+        [
+          0.38053,
+          0.09435
+        ],
+        [
+          0.34322,
+          0.13953
+        ],
+        [
+          0.36187,
+          0.17542
+        ],
+        [
+          0.3283,
+          0.19402
+        ],
+        [
+          0.38426,
+          0.21927
+        ],
+        [
+          0.42156,
+          0.2485
+        ],
+        [
+          0.41037,
+          0.27774
+        ],
+        [
+          0.34695,
+          0.28306
+        ],
+        [
+          0.30964,
+          0.30432
+        ],
+        [
+          0.27793,
+          0.31628
+        ],
+        [
+          0.2798,
+          0.33621
+        ],
+        [
+          0.32457,
+          0.36412
+        ],
+        [
+          0.30032,
+          0.3907
+        ],
+        [
+          0.24622,
+          0.4093
+        ],
+        [
+          0.20519,
+          0.45449
+        ],
+        [
+          0.1455,
+          0.47708
+        ],
+        [
+          0.0858,
+          0.48239
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.16042,
+          0.70831
+        ],
+        [
+          0.20332,
+          0.70166
+        ],
+        [
+          0.22757,
+          0.6711
+        ],
+        [
+          0.27793,
+          0.64718
+        ],
+        [
+          0.28726,
+          0.6206
+        ],
+        [
+          0.33203,
+          0.58339
+        ],
+        [
+          0.33949,
+          0.55017
+        ],
+        [
+          0.38612,
+          0.5701
+        ],
+        [
+          0.41597,
+          0.60199
+        ],
+        [
+          0.44768,
+          0.61927
+        ],
+        [
+          0.48871,
+          0.63389
+        ],
+        [
+          0.43089,
+          0.66711
+        ],
+        [
+          0.41224,
+          0.70831
+        ],
+        [
+          0.44954,
+          0.72957
+        ],
+        [
+          0.46073,
+          0.76412
+        ],
+        [
+          0.41597,
+          0.7814
+        ],
+        [
+          0.39172,
+          0.81196
+        ],
+        [
+          0.38053,
+          0.85316
+        ],
+        [
+          0.35628,
+          0.88505
+        ],
+        [
+          0.31711,
+          0.90764
+        ],
+        [
+          0.26301,
+          0.88372
+        ],
+        [
+          0.24436,
+          0.82126
+        ],
+        [
+          0.20705,
+          0.77475
+        ],
+        [
+          0.1828,
+          0.74419
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.32457,
+          0.36412
+        ],
+        [
+          0.2798,
+          0.33621
+        ],
+        [
+          0.27793,
+          0.31628
+        ],
+        [
+          0.30964,
+          0.30432
+        ],
+        [
+          0.34695,
+          0.28306
+        ],
+        [
+          0.41037,
+          0.27774
+        ],
+        [
+          0.42156,
+          0.2485
+        ],
+        [
+          0.4626,
+          0.24983
+        ],
+        [
+          0.51296,
+          0.27508
+        ],
+        [
+          0.58385,
+          0.28173
+        ],
+        [
+          0.65659,
+          0.27641
+        ],
+        [
+          0.6995,
+          0.299
+        ],
+        [
+          0.74053,
+          0.29103
+        ],
+        [
+          0.76665,
+          0.31761
+        ],
+        [
+          0.74053,
+          0.36279
+        ],
+        [
+          0.73867,
+          0.41595
+        ],
+        [
+          0.68271,
+          0.4
+        ],
+        [
+          0.64354,
+          0.40797
+        ],
+        [
+          0.57452,
+          0.39867
+        ],
+        [
+          0.52043,
+          0.41196
+        ],
+        [
+          0.47006,
+          0.39601
+        ],
+        [
+          0.40478,
+          0.41196
+        ],
+        [
+          0.36187,
+          0.38671
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.40478,
+          0.41196
+        ],
+        [
+          0.47006,
+          0.39601
+        ],
+        [
+          0.52043,
+          0.41196
+        ],
+        [
+          0.57452,
+          0.39867
+        ],
+        [
+          0.64354,
+          0.40797
+        ],
+        [
+          0.68271,
+          0.4
+        ],
+        [
+          0.73867,
+          0.41595
+        ],
+        [
+          0.72561,
+          0.45581
+        ],
+        [
+          0.7368,
+          0.49302
+        ],
+        [
+          0.70882,
+          0.5103
+        ],
+        [
+          0.67711,
+          0.51163
+        ],
+        [
+          0.65473,
+          0.54884
+        ],
+        [
+          0.59131,
+          0.56877
+        ],
+        [
+          0.54841,
+          0.60332
+        ],
+        [
+          0.48871,
+          0.63389
+        ],
+        [
+          0.44768,
+          0.61927
+        ],
+        [
+          0.41597,
+          0.60199
+        ],
+        [
+          0.38612,
+          0.5701
+        ],
+        [
+          0.33949,
+          0.55017
+        ],
+        [
+          0.31897,
+          0.51163
+        ],
+        [
+          0.35068,
+          0.46777
+        ],
+        [
+          0.39172,
+          0.44784
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_1",
+      "region_6"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "srinagar",
+      "name": "Srinagar",
+      "region_id": "region_3",
+      "position": [
+        487.1,
+        341.6
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "ludhiana",
+      "name": "Ludhiana",
+      "region_id": "region_3",
+      "position": [
+        688.0,
+        710.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "delhi a",
+      "name": "Delhi A",
+      "region_id": "region_3",
+      "position": [
+        720.6,
+        959.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "delhi b",
+      "name": "Delhi B",
+      "region_id": "region_3",
+      "position": [
+        722.5,
+        1047.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "kathmandu",
+      "name": "Kathmandu",
+      "region_id": "region_5",
+      "position": [
+        1576.0,
+        1086.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "agra",
+      "name": "Agra",
+      "region_id": "region_5",
+      "position": [
+        862.2,
+        1170.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "darjeeling",
+      "name": "Darjeeling",
+      "region_id": "region_5",
+      "position": [
+        1861.2,
+        1177.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "lakhnau",
+      "name": "Lakhnau",
+      "region_id": "region_5",
+      "position": [
+        1160.7,
+        1179.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "region_id": "region_3",
+      "position": [
+        569.4,
+        1181.7
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "dibrugarh",
+      "name": "Dibrugarh",
+      "region_id": "region_1",
+      "position": [
+        2492.7,
+        1187.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "kanpur",
+      "name": "Kanpur",
+      "region_id": "region_5",
+      "position": [
+        1005.7,
+        1315.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "patna",
+      "name": "Patna",
+      "region_id": "region_5",
+      "position": [
+        1566.5,
+        1336.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "varanasi",
+      "name": "Varanasi",
+      "region_id": "region_5",
+      "position": [
+        1317.7,
+        1359.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "shillong",
+      "name": "Shillong",
+      "region_id": "region_1",
+      "position": [
+        2171.2,
+        1415.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "imphal",
+      "name": "Imphal",
+      "region_id": "region_1",
+      "position": [
+        2456.4,
+        1417.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "udaipur",
+      "name": "Udaipur",
+      "region_id": "region_3",
+      "position": [
+        370.3,
+        1438.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "dhanbad",
+      "name": "Dhanbad",
+      "region_id": "region_6",
+      "position": [
+        1593.2,
+        1529.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "aizawl",
+      "name": "Aizawl",
+      "region_id": "region_1",
+      "position": [
+        2330.1,
+        1543.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "bhopal",
+      "name": "Bhopal",
+      "region_id": "region_2",
+      "position": [
+        766.5,
+        1545.3
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "dhaka",
+      "name": "Dhaka",
+      "region_id": "region_1",
+      "position": [
+        2058.3,
+        1552.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "ahmedabad",
+      "name": "Ahmedabad",
+      "region_id": "region_3",
+      "position": [
+        255.5,
+        1610.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "khulna",
+      "name": "Khulna",
+      "region_id": "region_1",
+      "position": [
+        1970.3,
+        1690.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "indore",
+      "name": "Indore",
+      "region_id": "region_2",
+      "position": [
+        577.0,
+        1692.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "jabalpur",
+      "name": "Jabalpur",
+      "region_id": "region_6",
+      "position": [
+        1089.9,
+        1709.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "kolkata",
+      "name": "Kolkata",
+      "region_id": "region_6",
+      "position": [
+        1734.9,
+        1721.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "chittagong",
+      "name": "Chittagong",
+      "region_id": "region_1",
+      "position": [
+        2209.5,
+        1751.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "sambalpur",
+      "name": "Sambalpur",
+      "region_id": "region_6",
+      "position": [
+        1409.5,
+        1776.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "surat",
+      "name": "Surat",
+      "region_id": "region_2",
+      "position": [
+        280.4,
+        1813.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "nagpur",
+      "name": "Nagpur",
+      "region_id": "region_6",
+      "position": [
+        927.2,
+        1826.6
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "bhubaneswar",
+      "name": "Bhubaneswar",
+      "region_id": "region_6",
+      "position": [
+        1600.9,
+        1929.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mumbai a",
+      "name": "Mumbai A",
+      "region_id": "region_2",
+      "position": [
+        198.1,
+        2023.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "pune",
+      "name": "Pune",
+      "region_id": "region_2",
+      "position": [
+        473.7,
+        2105.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "mumbai b",
+      "name": "Mumbai B",
+      "region_id": "region_2",
+      "position": [
+        198.1,
+        2111.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "visakhapatnam",
+      "name": "Visakhapatnam",
+      "region_id": "region_6",
+      "position": [
+        1333.0,
+        2153.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "hyderabad",
+      "name": "Hyderabad",
+      "region_id": "region_4",
+      "position": [
+        860.3,
+        2232.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "goa",
+      "name": "Goa",
+      "region_id": "region_2",
+      "position": [
+        393.3,
+        2442.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bangalore a",
+      "name": "Bangalore A",
+      "region_id": "region_4",
+      "position": [
+        760.8,
+        2582.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "bangalore b",
+      "name": "Bangalore B",
+      "region_id": "region_4",
+      "position": [
+        762.7,
+        2670.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai",
+      "region_id": "region_4",
+      "position": [
+        1074.6,
+        2691.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "coimbatore",
+      "name": "Coimbatore",
+      "region_id": "region_4",
+      "position": [
+        743.5,
+        2898.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "madurai",
+      "name": "Madurai",
+      "region_id": "region_4",
+      "position": [
+        867.9,
+        3018.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "thiruvananthapuram",
+      "name": "Thiruvananthapuram",
+      "region_id": "region_4",
+      "position": [
+        814.3,
+        3160.3
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "srinagar",
+      "direction": "se",
+      "to": "ludhiana",
+      "cost": 15
+    },
+    {
+      "from": "ludhiana",
+      "direction": "s",
+      "to": "delhi a",
+      "cost": 9
+    },
+    {
+      "from": "delhi a",
+      "direction": "s",
+      "to": "delhi b",
+      "cost": 0
+    },
+    {
+      "from": "delhi b",
+      "direction": "se",
+      "to": "agra",
+      "cost": 6
+    },
+    {
+      "from": "delhi b",
+      "direction": "sw",
+      "to": "jaipur",
+      "cost": 7
+    },
+    {
+      "from": "kathmandu",
+      "direction": "e",
+      "to": "darjeeling",
+      "cost": 13
+    },
+    {
+      "from": "kathmandu",
+      "direction": "w",
+      "to": "lakhnau",
+      "cost": 15
+    },
+    {
+      "from": "kathmandu",
+      "direction": "s",
+      "to": "patna",
+      "cost": 10
+    },
+    {
+      "from": "agra",
+      "direction": "e",
+      "to": "lakhnau",
+      "cost": 8
+    },
+    {
+      "from": "agra",
+      "direction": "w",
+      "to": "jaipur",
+      "cost": 6
+    },
+    {
+      "from": "agra",
+      "direction": "se",
+      "to": "kanpur",
+      "cost": 8
+    },
+    {
+      "from": "darjeeling",
+      "direction": "sw",
+      "to": "patna",
+      "cost": 11
+    },
+    {
+      "from": "darjeeling",
+      "direction": "se",
+      "to": "shillong",
+      "cost": 12
+    },
+    {
+      "from": "lakhnau",
+      "direction": "sw",
+      "to": "kanpur",
+      "cost": 3
+    },
+    {
+      "from": "lakhnau",
+      "direction": "e",
+      "to": "patna",
+      "cost": 11
+    },
+    {
+      "from": "lakhnau",
+      "direction": "se",
+      "to": "varanasi",
+      "cost": 7
+    },
+    {
+      "from": "jaipur",
+      "direction": "e",
+      "to": "kanpur",
+      "cost": 12
+    },
+    {
+      "from": "jaipur",
+      "direction": "sw",
+      "to": "udaipur",
+      "cost": 9
+    },
+    {
+      "from": "jaipur",
+      "direction": "se",
+      "to": "bhopal",
+      "cost": 12
+    },
+    {
+      "from": "dibrugarh",
+      "direction": "sw",
+      "to": "shillong",
+      "cost": 9
+    },
+    {
+      "from": "dibrugarh",
+      "direction": "s",
+      "to": "imphal",
+      "cost": 11
+    },
+    {
+      "from": "kanpur",
+      "direction": "e",
+      "to": "varanasi",
+      "cost": 8
+    },
+    {
+      "from": "kanpur",
+      "direction": "sw",
+      "to": "bhopal",
+      "cost": 13
+    },
+    {
+      "from": "kanpur",
+      "direction": "s",
+      "to": "jabalpur",
+      "cost": 11
+    },
+    {
+      "from": "patna",
+      "direction": "w",
+      "to": "varanasi",
+      "cost": 5
+    },
+    {
+      "from": "patna",
+      "direction": "e",
+      "to": "shillong",
+      "cost": 18
+    },
+    {
+      "from": "patna",
+      "direction": "s",
+      "to": "dhanbad",
+      "cost": 8
+    },
+    {
+      "from": "varanasi",
+      "direction": "sw",
+      "to": "jabalpur",
+      "cost": 11
+    },
+    {
+      "from": "shillong",
+      "direction": "e",
+      "to": "imphal",
+      "cost": 12
+    },
+    {
+      "from": "shillong",
+      "direction": "sw",
+      "to": "dhaka",
+      "cost": 10
+    },
+    {
+      "from": "imphal",
+      "direction": "sw",
+      "to": "aizawl",
+      "cost": 7
+    },
+    {
+      "from": "udaipur",
+      "direction": "e",
+      "to": "bhopal",
+      "cost": 11
+    },
+    {
+      "from": "udaipur",
+      "direction": "sw",
+      "to": "ahmedabad",
+      "cost": 6
+    },
+    {
+      "from": "dhanbad",
+      "direction": "e",
+      "to": "dhaka",
+      "cost": 14
+    },
+    {
+      "from": "dhanbad",
+      "direction": "se",
+      "to": "kolkata",
+      "cost": 9
+    },
+    {
+      "from": "dhanbad",
+      "direction": "sw",
+      "to": "sambalpur",
+      "cost": 8
+    },
+    {
+      "from": "aizawl",
+      "direction": "w",
+      "to": "dhaka",
+      "cost": 8
+    },
+    {
+      "from": "aizawl",
+      "direction": "sw",
+      "to": "chittagong",
+      "cost": 7
+    },
+    {
+      "from": "bhopal",
+      "direction": "w",
+      "to": "ahmedabad",
+      "cost": 11
+    },
+    {
+      "from": "bhopal",
+      "direction": "sw",
+      "to": "indore",
+      "cost": 4
+    },
+    {
+      "from": "bhopal",
+      "direction": "se",
+      "to": "jabalpur",
+      "cost": 8
+    },
+    {
+      "from": "bhopal",
+      "direction": "se",
+      "to": "nagpur",
+      "cost": 7
+    },
+    {
+      "from": "dhaka",
+      "direction": "sw",
+      "to": "khulna",
+      "cost": 6
+    },
+    {
+      "from": "dhaka",
+      "direction": "se",
+      "to": "chittagong",
+      "cost": 7
+    },
+    {
+      "from": "ahmedabad",
+      "direction": "e",
+      "to": "indore",
+      "cost": 8
+    },
+    {
+      "from": "ahmedabad",
+      "direction": "s",
+      "to": "surat",
+      "cost": 7
+    },
+    {
+      "from": "khulna",
+      "direction": "w",
+      "to": "kolkata",
+      "cost": 3
+    },
+    {
+      "from": "indore",
+      "direction": "w",
+      "to": "surat",
+      "cost": 10
+    },
+    {
+      "from": "indore",
+      "direction": "e",
+      "to": "nagpur",
+      "cost": 10
+    },
+    {
+      "from": "indore",
+      "direction": "s",
+      "to": "pune",
+      "cost": 15
+    },
+    {
+      "from": "jabalpur",
+      "direction": "e",
+      "to": "sambalpur",
+      "cost": 13
+    },
+    {
+      "from": "jabalpur",
+      "direction": "sw",
+      "to": "nagpur",
+      "cost": 8
+    },
+    {
+      "from": "kolkata",
+      "direction": "sw",
+      "to": "bhubaneswar",
+      "cost": 11
+    },
+    {
+      "from": "sambalpur",
+      "direction": "w",
+      "to": "nagpur",
+      "cost": 13
+    },
+    {
+      "from": "sambalpur",
+      "direction": "se",
+      "to": "bhubaneswar",
+      "cost": 7
+    },
+    {
+      "from": "sambalpur",
+      "direction": "s",
+      "to": "visakhapatnam",
+      "cost": 12
+    },
+    {
+      "from": "surat",
+      "direction": "s",
+      "to": "mumbai a",
+      "cost": 6
+    },
+    {
+      "from": "nagpur",
+      "direction": "sw",
+      "to": "pune",
+      "cost": 17
+    },
+    {
+      "from": "nagpur",
+      "direction": "se",
+      "to": "visakhapatnam",
+      "cost": 17
+    },
+    {
+      "from": "nagpur",
+      "direction": "s",
+      "to": "hyderabad",
+      "cost": 12
+    },
+    {
+      "from": "bhubaneswar",
+      "direction": "sw",
+      "to": "visakhapatnam",
+      "cost": 12
+    },
+    {
+      "from": "mumbai a",
+      "direction": "e",
+      "to": "pune",
+      "cost": 4
+    },
+    {
+      "from": "mumbai a",
+      "direction": "s",
+      "to": "mumbai b",
+      "cost": 0
+    },
+    {
+      "from": "pune",
+      "direction": "e",
+      "to": "hyderabad",
+      "cost": 13
+    },
+    {
+      "from": "mumbai b",
+      "direction": "se",
+      "to": "goa",
+      "cost": 11
+    },
+    {
+      "from": "visakhapatnam",
+      "direction": "w",
+      "to": "hyderabad",
+      "cost": 13
+    },
+    {
+      "from": "visakhapatnam",
+      "direction": "sw",
+      "to": "chennai",
+      "cost": 17
+    },
+    {
+      "from": "hyderabad",
+      "direction": "sw",
+      "to": "goa",
+      "cost": 15
+    },
+    {
+      "from": "hyderabad",
+      "direction": "s",
+      "to": "bangalore a",
+      "cost": 14
+    },
+    {
+      "from": "goa",
+      "direction": "se",
+      "to": "bangalore b",
+      "cost": 14
+    },
+    {
+      "from": "goa",
+      "direction": "se",
+      "to": "coimbatore",
+      "cost": 18
+    },
+    {
+      "from": "bangalore a",
+      "direction": "s",
+      "to": "bangalore b",
+      "cost": 0
+    },
+    {
+      "from": "bangalore b",
+      "direction": "e",
+      "to": "chennai",
+      "cost": 9
+    },
+    {
+      "from": "bangalore b",
+      "direction": "s",
+      "to": "coimbatore",
+      "cost": 9
+    },
+    {
+      "from": "bangalore b",
+      "direction": "s",
+      "to": "madurai",
+      "cost": 10
+    },
+    {
+      "from": "chennai",
+      "direction": "sw",
+      "to": "madurai",
+      "cost": 12
+    },
+    {
+      "from": "coimbatore",
+      "direction": "se",
+      "to": "madurai",
+      "cost": 6
+    },
+    {
+      "from": "coimbatore",
+      "direction": "s",
+      "to": "thiruvananthapuram",
+      "cost": 10
+    },
+    {
+      "from": "madurai",
+      "direction": "s",
+      "to": "thiruvananthapuram",
+      "cost": 7
+    }
+  ],
+  "automa_start_cities": {
+    "e": "mumbai a",
+    "se": "srinagar",
+    "s": "srinagar",
+    "sw": "dibrugarh",
+    "w": "dibrugarh",
+    "nw": "thiruvananthapuram",
+    "n": "thiruvananthapuram",
+    "ne": "thiruvananthapuram"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2565,
+    3600
   ]
 }
