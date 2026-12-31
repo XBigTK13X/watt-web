@@ -1,5 +1,6 @@
 import math
 import os
+from graphics.cards import make_card_frame_svg
 from graphics.svg_builder import SvgDocument, run_rasterize_tasks
 
 DIRECTION_ANGLES = {
@@ -71,25 +72,7 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     compass_dir = str(card_data.get("compass_direction_1" if side_index == 0 else "compass_direction_2", "n"))
     build_cnt = int(card_data.get("build1" if side_index == 0 else "build2", 1))
 
-    doc = SvgDocument(width, height)
-    filters = theme.get("filters", {})
-    doc.add_linear_gradient("frida_parchment", [("0%", "#f5ecd8", 1.0), ("100%", "#e3d3b1", 1.0)])
-    doc.add_linen_filter(
-        "frida_linen",
-        base_frequency=filters.get("parchment_freq", 0.035),
-        num_octaves=filters.get("parchment_octaves", 3),
-        seed=23 + side_index,
-        opacity=filters.get("parchment_opacity", 0.09),
-    )
-
-    doc.begin_layer("background-texture")
-    doc.rect(0, 0, width, height, fill="url(#frida_parchment)", filter="url(#frida_linen)")
-    doc.end_layer()
-
-    doc.begin_layer("border-frame")
-    doc.rect(1.5, 1.5, width - 3, height - 3, fill="none", stroke="#3b2e1e", stroke_width=2.4)
-    doc.rect(5.5, 5.5, width - 11, height - 11, rx=5, ry=5, fill="none", stroke="#a6926c", stroke_width=1.0, stroke_opacity="0.75")
-    doc.end_layer()
+    doc = make_card_frame_svg(width, height, theme, seed=23 + side_index)
 
     card_id = str(card_data.get("id", "F01")).upper()
     header_fill = "#2d4c6e" if side_index == 0 else "#6e462d"
@@ -102,9 +85,10 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     hy = bld_y + 25
 
     doc.begin_layer("center-emblem")
-    doc.rect(10, auct_y, width - 20, 46, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
+    for row_y, row_height in [(auct_y, 46), (res_y, 42), (bld_y, 50)]:
+        doc.rect(10, row_y, width - 20, row_height, rx=7, ry=7, fill="#fff9e9", fill_opacity="0.45")
     if market_slot > 0:
-        doc.rect(14, auct_y + 8, 34, 30, rx=4, ry=4, fill="#2b241c", stroke=ink_dark, stroke_width=1.3)
+        doc.rect(14, auct_y + 8, 34, 30, rx=4, ry=4, fill="#2b241c")
         icon_cx = width - 22
         icon_cy = auct_y + 23
         icon_scale = 0.50
@@ -123,9 +107,7 @@ def make_frida_side_card_svg(card_data, side_index, theme):
         path_data = "M " + " L ".join(f"{point_x:.1f},{point_y:.1f}" for point_x, point_y in scaled_points)
         doc.add_raw(f'<path d="{path_data}" fill="none" stroke="#18140e" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>')
         doc.add_raw(f'<path d="{path_data}" fill="none" stroke="#facc24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
-    doc.rect(10, res_y, width - 20, 42, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
     doc.polygon([(22, res_y + 21), (30, res_y + 10), (41, res_y + 15), (38, res_y + 32), (24, res_y + 30)], fill="#5c4230", stroke=ink_dark, stroke_width=1.3)
-    doc.rect(10, bld_y, width - 20, 50, rx=5, ry=5, fill="#f7f0df", stroke="#8a7452", stroke_width=1.3)
     comp_radius = 19.0
     doc.circle(comp_cx, comp_cy, comp_radius, fill="#efe3c8", stroke="none")
     for start_deg, end_deg in [(-72.0, 72.0), (108.0, 252.0)]:
@@ -176,7 +158,7 @@ def make_frida_side_card_svg(card_data, side_index, theme):
     doc.end_layer()
 
     doc.begin_layer("typography")
-    doc.rect(10, 10, width - 20, 26, rx=4, ry=4, fill=header_fill, stroke=ink_dark, stroke_width=1.4)
+    doc.rect(10, 10, width - 20, 26, rx=4, ry=4, fill=header_fill)
     doc.text(width * 0.5, 28, f"{card_id} - {side_suffix}", fill="#faf4e6", font_family=font_family, font_size="13", font_weight="bold", text_anchor="middle")
     if market_slot <= 0:
         doc.text(width * 0.5, auct_y + 29, "PASS", fill="#962b2b", font_family=font_family, font_size="18", font_weight="bold", text_anchor="middle")

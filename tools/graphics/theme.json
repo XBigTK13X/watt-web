@@ -40,15 +40,14 @@
     "small": 4,
     "medium": 6,
     "large": 10,
-    "card": 10
+    "card": 14
   },
   "layout": {
     "safe_margin": 12,
     "inner_gutter": 6,
     "card_header_height": 30,
     "card_illustration_height": 62,
-    "card_border_width": 2.4,
-    "card_inner_stroke": 1.0
+    "card_border_width": 2.0
   },
   "filters": {
     "parchment_freq": 0.045,

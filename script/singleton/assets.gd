@@ -249,14 +249,14 @@ func get_plant_card_texture(deck_id, plant_definition):
 	if plant_definition == null:
 		return null
 	var card_name = "step3" if plant_definition.is_step_three else ("plant_" + str(plant_definition.number).pad_zeros(2))
-	return _load_cached_texture("res://asset/generated/graphics/card/" + str(deck_id) + "/" + card_name + ".jpg")
+	return _load_cached_texture("res://asset/generated/graphics/card/" + str(deck_id) + "/" + card_name + ".png")
 
 func get_frida_card_texture(card_id, side_index = 0):
 	var cleaned = str(card_id).strip_edges().to_lower()
 	if cleaned == "":
 		return null
 	var side_suffix = "left" if int(side_index) == 0 else "right"
-	return _load_cached_texture("res://asset/generated/graphics/automa/frida_" + cleaned + "_" + side_suffix + ".jpg")
+	return _load_cached_texture("res://asset/generated/graphics/automa/frida_" + cleaned + "_" + side_suffix + ".png")
 
 func get_robot_piece_texture(slot_name, piece_key):
 	var slot_clean = str(slot_name).strip_edges().to_lower()

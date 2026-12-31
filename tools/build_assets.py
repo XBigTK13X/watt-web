@@ -29,10 +29,6 @@ def _is_opaque_jpeg_asset(rel_name):
         return True
     if rel_name.startswith("map/") and rel_name.endswith("_base"):
         return True
-    if rel_name.startswith("card/"):
-        return True
-    if rel_name.startswith("automa/frida_"):
-        return True
     return False
 
 
@@ -46,7 +42,7 @@ def sync_godot_assets(root_dir, png_dirs, entries):
     automa_dir = os.path.join(asset_root, "automa")
     if os.path.isdir(automa_dir):
         for fname in os.listdir(automa_dir):
-            if fname.startswith("frida_") and not (fname.endswith("_left.jpg") or fname.endswith("_right.jpg") or fname.endswith("_left.jpg.import") or fname.endswith("_right.jpg.import")):
+            if fname.startswith("frida_") and not fname.endswith(("_left.png", "_right.png", "_left.png.import", "_right.png.import")):
                 _remove_if_exists(os.path.join(automa_dir, fname))
 
     sorted_entries = sorted(entries.items())

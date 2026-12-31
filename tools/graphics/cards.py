@@ -1,6 +1,5 @@
 import os
 from graphics.svg_builder import SvgDocument, run_rasterize_tasks
-from graphics.tokens import make_ornate_panel_svg
 
 
 FUEL_BANNER_COLORS = {
@@ -13,8 +12,27 @@ FUEL_BANNER_COLORS = {
 }
 
 
-def make_card_frame_svg(width, height, bg_color, border_color, inner_border):
-    return make_ornate_panel_svg(width, height, bg_color, "#14110e", border_color, inner_border, radius=10, corner_rivets=False)
+def make_card_frame_svg(width, height, theme, seed=17, top="#f5ecd8", bottom="#e3d3b1", edge="#3b2e1e"):
+    doc = SvgDocument(width, height)
+    radius = theme["radii"]["card"]
+    border = theme["layout"]["card_border_width"]
+    filters = theme["filters"]
+    doc.add_linear_gradient("card_stock", [("0%", top, 1.0), ("100%", bottom, 1.0)])
+    doc.add_linen_filter(
+        "card_linen",
+        base_frequency=filters["parchment_freq"],
+        num_octaves=filters["parchment_octaves"],
+        seed=seed,
+        opacity=filters["parchment_opacity"],
+    )
+    doc.begin_layer("background-texture")
+    doc.rect(0, 0, width, height, rx=radius, ry=radius, fill=edge)
+    doc.rect(
+        border, border, width - 2 * border, height - 2 * border,
+        rx=radius - border, ry=radius - border, fill="url(#card_stock)", filter="url(#card_linen)",
+    )
+    doc.end_layer()
+    return doc
 
 
 def draw_fuel_glyph(doc, fuel_type, center_x, center_y, tokens_data, scale=1.0):
@@ -87,12 +105,11 @@ def _draw_plant_illustration(doc, card_data, x0, y0, box_w, box_h):
     sky_top = "#d6e2e6" if not is_eco else "#cde0d5"
     sky_bot = "#efe6d1" if not is_eco else "#e9ead6"
     doc.add_linear_gradient("sky_grad", [("0%", sky_top, 1.0), ("100%", sky_bot, 1.0)])
-    doc.rect(x0, y0, box_w, box_h, rx=5, ry=5, fill="url(#sky_grad)", stroke="#a6926c", stroke_width=1.1)
+    doc.rect(x0, y0, box_w, box_h, rx=5, ry=5, fill="url(#sky_grad)", fill_opacity="0.85")
 
     ground_y = y0 + box_h - 8
     ground_col = "#8e9972" if is_eco else "#a89878"
     doc.rect(x0 + 1, ground_y, box_w - 2, 7, rx=2, ry=2, fill=ground_col, fill_opacity="0.65")
-    doc.line(x0 + 2, ground_y, x0 + box_w - 2, ground_y, stroke="#5e513d", stroke_width=0.9, stroke_opacity="0.6")
 
     cx = x0 + box_w * 0.5
     ink = "#2d241b"
@@ -170,37 +187,15 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     banner_bg, banner_fg = FUEL_BANNER_COLORS.get(banner_key, ("#3b3226", "#f5ead6"))
     ink_dark = palette.get("ink_dark", "#231c14")
 
-    doc = SvgDocument(width, height)
-    filters = theme.get("filters", {})
+    doc = make_card_frame_svg(width, height, theme, seed=int(card_data.get("number", 7)) + 17)
     layout = theme.get("layout", {})
     margin = int(layout.get("safe_margin", 12))
     gutter = int(layout.get("inner_gutter", 6))
-    border_w = float(layout.get("card_border_width", 2.4))
-    inner_stroke = float(layout.get("card_inner_stroke", 1.0))
-
-    doc.add_linear_gradient("card_parchment", [("0%", "#f5ecd8", 1.0), ("100%", "#e3d3b1", 1.0)])
-    doc.add_linen_filter(
-        "card_linen",
-        base_frequency=filters.get("parchment_freq", 0.035),
-        num_octaves=filters.get("parchment_octaves", 3),
-        seed=int(card_data.get("number", 7)) + 17,
-        opacity=filters.get("parchment_opacity", 0.09),
-    )
-
-    doc.begin_layer("background-texture")
-    doc.rect(0, 0, width, height, fill="url(#card_parchment)", filter="url(#card_linen)")
-    doc.end_layer()
-
-    doc.begin_layer("border-frame")
-    doc.rect(1.5, 1.5, width - 3, height - 3, fill="none", stroke="#3b2e1e", stroke_width=border_w)
-    doc.rect(5.5, 5.5, width - 11, height - 11, rx=5, ry=5, fill="none", stroke="#a6926c", stroke_width=inner_stroke, stroke_opacity="0.75")
-    doc.end_layer()
 
     if is_step3:
         doc.begin_layer("center-emblem")
-        doc.rect(14, 16, width - 28, 38, rx=5, ry=5, fill="#2e2316", stroke="#9e7a34", stroke_width=1.6)
-        doc.circle(width / 2, 116, 32, fill="#dfd0ae", stroke="#6e5320", stroke_width=2.4)
-        doc.circle(width / 2, 116, 26, fill="none", stroke="#9e7a34", stroke_width=1.1)
+        doc.rect(14, 16, width - 28, 38, rx=5, ry=5, fill="#2e2316")
+        doc.circle(width / 2, 116, 32, fill="#dfd0ae", fill_opacity="0.45", stroke="#6e5320", stroke_width=2)
         doc.end_layer()
         doc.begin_layer("typography")
         doc.text(width / 2, 42, "STEP 3", fill="#f3d47c", font_family=font_family, font_size="20", font_weight="bold", text_anchor="middle")
@@ -213,9 +208,7 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     fuel_cost = int(card_data.get("fuel_cost", 0))
     cities_powered = int(card_data.get("cities_powered", 0))
     accepted_fuels = card_data.get("accepted_fuels", [])
-    pill_label = "HYBRID" if is_hybrid else ("ECO" if is_eco else fuel_type.upper())
-    pill_w = 72
-    pill_x = width - margin - pill_w
+    fuel_label = "HYBRID" if is_hybrid else ("ECO" if is_eco else fuel_type.upper())
     header_h = int(layout.get("card_header_height", 30))
     illus_y = 44
     illus_h = 66
@@ -230,7 +223,6 @@ def make_plant_card_svg(card_data, theme, tokens_data):
 
     doc.begin_layer("center-emblem")
     _draw_plant_illustration(doc, card_data, margin, illus_y, illus_w, illus_h)
-    doc.rect(cities_x, illus_y, cities_w, illus_h, rx=5, ry=5, fill="#efe3c8", stroke="#8a7452", stroke_width=1.4)
     doc.polygon(
         [(cities_cx, cities_cy - 27), (cities_cx - 22, cities_cy - 8), (cities_cx - 18, cities_cy - 8), (cities_cx - 18, cities_cy + 27), (cities_cx + 18, cities_cy + 27), (cities_cx + 18, cities_cy - 8), (cities_cx + 22, cities_cy - 8)],
         fill="#e5ac3c",
@@ -238,8 +230,7 @@ def make_plant_card_svg(card_data, theme, tokens_data):
         stroke_width=1.8,
         stroke_linejoin="round",
     )
-    doc.rect(margin, bar_y, width - margin * 2, bar_h, rx=6, ry=6, fill="#f7f0df", stroke="#6e5a3e", stroke_width=1.6)
-    doc.line(margin + 3, bar_y + 2, width - margin - 3, bar_y + 2, stroke="#ffffff", stroke_width=1.0, stroke_opacity="0.7")
+    doc.rect(margin, bar_y, width - margin * 2, bar_h, rx=7, ry=7, fill="#fff9e9", fill_opacity="0.45")
     if is_eco:
         draw_fuel_glyph(doc, "ecological", width * 0.5, bar_cy, tokens_data, scale=1.9)
     elif is_hybrid:
@@ -250,10 +241,9 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     doc.end_layer()
 
     doc.begin_layer("typography")
-    doc.rect(margin, 10, 52, header_h, rx=5, ry=5, fill=banner_bg, stroke=ink_dark, stroke_width=1.6)
+    doc.rect(margin, 10, 52, header_h, rx=5, ry=5, fill=banner_bg)
     doc.text(margin + 26, 33, f"{number:02d}", fill=banner_fg, font_family=font_family, font_size="22", font_weight="bold", text_anchor="middle")
-    doc.rect(pill_x, 14, pill_w, 22, rx=11, ry=11, fill="#efe3c8", stroke=banner_bg, stroke_width=1.4)
-    doc.text(pill_x + pill_w * 0.5, 29, pill_label, fill=ink_dark, font_family=sans_family, font_size="10", font_weight="bold", text_anchor="middle")
+    doc.text((width + 52) * 0.5, 29, fuel_label, fill=ink_dark, font_family=sans_family, font_size="11", font_weight="bold", text_anchor="middle")
     doc.text(cities_cx, cities_cy + 21, str(cities_powered), fill="#140e08", font_family=font_family, font_size="38", font_weight="bold", text_anchor="middle")
     if not is_eco:
         doc.text(42, bar_cy + 15, str(fuel_cost), fill=ink_dark, font_family=font_family, font_size="41", font_weight="bold", text_anchor="middle")
@@ -271,11 +261,17 @@ def generate_all_cards(theme, tokens_data, plants_data, svg_dir, png_dirs, inclu
     width = int(dims["width"])
     height = int(dims["height"])
 
+    frames = {
+        "standard": (palette["bg_panel_alt"], palette["border_brass"]),
+        "step3": (palette["card_step3_bg"], palette["border_brass_bright"]),
+        "ecological": ("#19261d", tokens_data["resource_types"]["ecological"]["outline"]),
+        "hybrid": ("#24201b", "#d8cba8"),
+    }
     tasks = [
-        ("ui/card_frame_standard", "ui", lambda: make_card_frame_svg(width, height, palette["bg_panel_alt"], palette["border_brass"], palette["border_brass_dark"])),
-        ("ui/card_frame_step3", "ui", lambda: make_card_frame_svg(width, height, palette["card_step3_bg"], palette["border_brass_bright"], palette["border_brass"])),
-        ("ui/card_frame_ecological", "ui", lambda: make_card_frame_svg(width, height, "#19261d", tokens_data["resource_types"]["ecological"]["outline"], palette["border_brass_dark"])),
-        ("ui/card_frame_hybrid", "ui", lambda: make_card_frame_svg(width, height, "#24201b", "#d8cba8", palette["border_brass_dark"])),
+        (f"ui/card_frame_{name}", "ui", lambda bg=background, edge=outline: make_card_frame_svg(
+            width, height, theme, top=bg, bottom="#14110e", edge=edge,
+        ))
+        for name, (background, outline) in frames.items()
     ]
 
     if include_decks:
