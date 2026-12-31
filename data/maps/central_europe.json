@@ -145,14 +145,1707 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.48291,
+          0.09375
+        ],
+        [
+          0.57153,
+          0.08984
+        ],
+        [
+          0.66016,
+          0.08984
+        ],
+        [
+          0.68909,
+          0.08464
+        ],
+        [
+          0.74878,
+          0.09375
+        ],
+        [
+          0.78133,
+          0.13411
+        ],
+        [
+          0.76506,
+          0.17318
+        ],
+        [
+          0.81389,
+          0.19792
+        ],
+        [
+          0.8573,
+          0.24479
+        ],
+        [
+          0.879,
+          0.27083
+        ],
+        [
+          0.93145,
+          0.29427
+        ],
+        [
+          0.94773,
+          0.31641
+        ],
+        [
+          0.90432,
+          0.35026
+        ],
+        [
+          0.89166,
+          0.40365
+        ],
+        [
+          0.91517,
+          0.4362
+        ],
+        [
+          0.87538,
+          0.46094
+        ],
+        [
+          0.80846,
+          0.44922
+        ],
+        [
+          0.77048,
+          0.48177
+        ],
+        [
+          0.71261,
+          0.48958
+        ],
+        [
+          0.67101,
+          0.50651
+        ],
+        [
+          0.59685,
+          0.51432
+        ],
+        [
+          0.57334,
+          0.5026
+        ],
+        [
+          0.5028,
+          0.50391
+        ],
+        [
+          0.46482,
+          0.49349
+        ],
+        [
+          0.45035,
+          0.45312
+        ],
+        [
+          0.47748,
+          0.42708
+        ],
+        [
+          0.46663,
+          0.39193
+        ],
+        [
+          0.49738,
+          0.36719
+        ],
+        [
+          0.56972,
+          0.36068
+        ],
+        [
+          0.59143,
+          0.34375
+        ],
+        [
+          0.58419,
+          0.29688
+        ],
+        [
+          0.56791,
+          0.2526
+        ],
+        [
+          0.53355,
+          0.20703
+        ],
+        [
+          0.51366,
+          0.14844
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.53355,
+          0.71094
+        ],
+        [
+          0.61132,
+          0.70312
+        ],
+        [
+          0.64026,
+          0.67188
+        ],
+        [
+          0.70718,
+          0.64974
+        ],
+        [
+          0.74335,
+          0.61589
+        ],
+        [
+          0.7958,
+          0.60026
+        ],
+        [
+          0.8157,
+          0.56641
+        ],
+        [
+          0.88443,
+          0.55729
+        ],
+        [
+          0.91156,
+          0.53776
+        ],
+        [
+          0.9622,
+          0.54297
+        ],
+        [
+          0.98209,
+          0.58854
+        ],
+        [
+          0.9622,
+          0.63802
+        ],
+        [
+          0.98571,
+          0.69271
+        ],
+        [
+          0.96401,
+          0.7526
+        ],
+        [
+          0.9405,
+          0.78125
+        ],
+        [
+          0.85368,
+          0.79688
+        ],
+        [
+          0.81027,
+          0.85026
+        ],
+        [
+          0.75059,
+          0.86849
+        ],
+        [
+          0.68548,
+          0.85286
+        ],
+        [
+          0.61675,
+          0.82292
+        ],
+        [
+          0.57334,
+          0.78516
+        ],
+        [
+          0.53898,
+          0.76302
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.59685,
+          0.51432
+        ],
+        [
+          0.67101,
+          0.50651
+        ],
+        [
+          0.71261,
+          0.48958
+        ],
+        [
+          0.77048,
+          0.48177
+        ],
+        [
+          0.80846,
+          0.44922
+        ],
+        [
+          0.87538,
+          0.46094
+        ],
+        [
+          0.9206,
+          0.49089
+        ],
+        [
+          0.91156,
+          0.53776
+        ],
+        [
+          0.88443,
+          0.55729
+        ],
+        [
+          0.8157,
+          0.56641
+        ],
+        [
+          0.7958,
+          0.60026
+        ],
+        [
+          0.74335,
+          0.61589
+        ],
+        [
+          0.70718,
+          0.64974
+        ],
+        [
+          0.64026,
+          0.67188
+        ],
+        [
+          0.61132,
+          0.70312
+        ],
+        [
+          0.53355,
+          0.71094
+        ],
+        [
+          0.51366,
+          0.67448
+        ],
+        [
+          0.52451,
+          0.63932
+        ],
+        [
+          0.56611,
+          0.61198
+        ],
+        [
+          0.57877,
+          0.5612
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.48291,
+          0.09375
+        ],
+        [
+          0.51366,
+          0.14844
+        ],
+        [
+          0.53355,
+          0.20703
+        ],
+        [
+          0.56791,
+          0.2526
+        ],
+        [
+          0.58419,
+          0.29688
+        ],
+        [
+          0.59143,
+          0.34375
+        ],
+        [
+          0.56972,
+          0.36068
+        ],
+        [
+          0.49738,
+          0.36719
+        ],
+        [
+          0.46663,
+          0.39193
+        ],
+        [
+          0.47748,
+          0.42708
+        ],
+        [
+          0.45035,
+          0.45312
+        ],
+        [
+          0.46482,
+          0.49349
+        ],
+        [
+          0.42503,
+          0.50521
+        ],
+        [
+          0.37258,
+          0.49219
+        ],
+        [
+          0.32556,
+          0.5
+        ],
+        [
+          0.25683,
+          0.49479
+        ],
+        [
+          0.24236,
+          0.46094
+        ],
+        [
+          0.19533,
+          0.4388
+        ],
+        [
+          0.17001,
+          0.39844
+        ],
+        [
+          0.1465,
+          0.36589
+        ],
+        [
+          0.09767,
+          0.34245
+        ],
+        [
+          0.0633,
+          0.27995
+        ],
+        [
+          0.09405,
+          0.24479
+        ],
+        [
+          0.15554,
+          0.21094
+        ],
+        [
+          0.20619,
+          0.15885
+        ],
+        [
+          0.23151,
+          0.12891
+        ],
+        [
+          0.27853,
+          0.10026
+        ],
+        [
+          0.32917,
+          0.09896
+        ],
+        [
+          0.36354,
+          0.1224
+        ],
+        [
+          0.40514,
+          0.10938
+        ],
+        [
+          0.44493,
+          0.10156
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.25683,
+          0.49479
+        ],
+        [
+          0.32556,
+          0.5
+        ],
+        [
+          0.37258,
+          0.49219
+        ],
+        [
+          0.42503,
+          0.50521
+        ],
+        [
+          0.46482,
+          0.49349
+        ],
+        [
+          0.5028,
+          0.50391
+        ],
+        [
+          0.57334,
+          0.5026
+        ],
+        [
+          0.59685,
+          0.51432
+        ],
+        [
+          0.57877,
+          0.5612
+        ],
+        [
+          0.56611,
+          0.61198
+        ],
+        [
+          0.52451,
+          0.63932
+        ],
+        [
+          0.47748,
+          0.65365
+        ],
+        [
+          0.39971,
+          0.64583
+        ],
+        [
+          0.36354,
+          0.6862
+        ],
+        [
+          0.30385,
+          0.70312
+        ],
+        [
+          0.24598,
+          0.67578
+        ],
+        [
+          0.18448,
+          0.66797
+        ],
+        [
+          0.11756,
+          0.63281
+        ],
+        [
+          0.09405,
+          0.58724
+        ],
+        [
+          0.13022,
+          0.55078
+        ],
+        [
+          0.16278,
+          0.50781
+        ],
+        [
+          0.20438,
+          0.4987
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.30385,
+          0.70312
+        ],
+        [
+          0.36354,
+          0.6862
+        ],
+        [
+          0.39971,
+          0.64583
+        ],
+        [
+          0.47748,
+          0.65365
+        ],
+        [
+          0.52451,
+          0.63932
+        ],
+        [
+          0.51366,
+          0.67448
+        ],
+        [
+          0.53355,
+          0.71094
+        ],
+        [
+          0.53898,
+          0.76302
+        ],
+        [
+          0.57334,
+          0.78516
+        ],
+        [
+          0.61675,
+          0.82292
+        ],
+        [
+          0.57153,
+          0.84766
+        ],
+        [
+          0.51004,
+          0.88542
+        ],
+        [
+          0.46301,
+          0.89974
+        ],
+        [
+          0.36896,
+          0.90495
+        ],
+        [
+          0.28577,
+          0.89062
+        ],
+        [
+          0.21704,
+          0.89844
+        ],
+        [
+          0.13927,
+          0.90234
+        ],
+        [
+          0.09043,
+          0.8737
+        ],
+        [
+          0.07777,
+          0.82161
+        ],
+        [
+          0.1465,
+          0.80729
+        ],
+        [
+          0.20076,
+          0.8112
+        ],
+        [
+          0.2297,
+          0.77995
+        ],
+        [
+          0.25864,
+          0.76953
+        ],
+        [
+          0.28938,
+          0.73958
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "bia\u0142ystok",
+      "name": "Bia\u0142ystok",
+      "region_id": "region_1",
+      "position": [
+        1857.4,
+        419.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "gdynia",
+      "name": "Gdynia",
+      "region_id": "region_4",
+      "position": [
+        771.6,
+        422.8
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "gda\u0144sk",
+      "name": "Gda\u0144sk",
+      "region_id": "region_4",
+      "position": [
+        914.2,
+        518.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "warszawa",
+      "name": "Warszawa",
+      "region_id": "region_1",
+      "position": [
+        1639.9,
+        874.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bydgoszcz",
+      "name": "Bydgoszcz",
+      "region_id": "region_4",
+      "position": [
+        966.7,
+        882.2
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "lublin",
+      "name": "Lublin",
+      "region_id": "region_1",
+      "position": [
+        2031.8,
+        1019.1
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "szczecin",
+      "name": "Szczecin",
+      "region_id": "region_4",
+      "position": [
+        287.8,
+        1095.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "\u0142\u00f3d\u017a",
+      "name": "\u0141\u00f3d\u017a",
+      "region_id": "region_4",
+      "position": [
+        1411.1,
+        1174.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "pozna\u0144",
+      "name": "Pozna\u0144",
+      "region_id": "region_4",
+      "position": [
+        844.8,
+        1189.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "cz\u0119stochowa",
+      "name": "Cz\u0119stochowa",
+      "region_id": "region_1",
+      "position": [
+        1424.2,
+        1397.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "wroc\u0142aw",
+      "name": "Wroc\u0142aw",
+      "region_id": "region_4",
+      "position": [
+        1079.2,
+        1553.4
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "sosnowiec",
+      "name": "Sosnowiec",
+      "region_id": "region_1",
+      "position": [
+        1589.2,
+        1555.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "krak\u00f3w",
+      "name": "Krak\u00f3w",
+      "region_id": "region_1",
+      "position": [
+        1838.6,
+        1555.3
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "katowice",
+      "name": "Katowice",
+      "region_id": "region_1",
+      "position": [
+        1516.1,
+        1705.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "pre\u0161ov",
+      "name": "Pre\u0161ov",
+      "region_id": "region_3",
+      "position": [
+        2144.3,
+        1716.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "poprad",
+      "name": "Poprad",
+      "region_id": "region_3",
+      "position": [
+        1953.0,
+        1875.9
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "ostrava",
+      "name": "Ostrava",
+      "region_id": "region_5",
+      "position": [
+        1401.7,
+        1889.1
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "\u00fast\u00ed nad labem",
+      "name": "\u00dast\u00ed nad Labem",
+      "region_id": "region_5",
+      "position": [
+        507.3,
+        1894.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ko\u0161ice",
+      "name": "Ko\u0161ice",
+      "region_id": "region_3",
+      "position": [
+        2243.7,
+        1898.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "hradec kr\u00e1lov\u00e9",
+      "name": "Hradec Kr\u00e1lov\u00e9",
+      "region_id": "region_5",
+      "position": [
+        972.3,
+        1928.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "\u017eilina",
+      "name": "\u017dilina",
+      "region_id": "region_3",
+      "position": [
+        1634.2,
+        1947.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "ny\u00edregyh\u00e1za",
+      "name": "Ny\u00edregyh\u00e1za",
+      "region_id": "region_2",
+      "position": [
+        2433.1,
+        2065.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "praha",
+      "name": "Praha",
+      "region_id": "region_5",
+      "position": [
+        704.1,
+        2097.2
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "brno",
+      "name": "Brno",
+      "region_id": "region_5",
+      "position": [
+        1184.2,
+        2112.2
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "miskolc",
+      "name": "Miskolc",
+      "region_id": "region_2",
+      "position": [
+        2157.4,
+        2125.3
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "bansk\u00e1 bystrica",
+      "name": "Bansk\u00e1 Bystrica",
+      "region_id": "region_3",
+      "position": [
+        1812.4,
+        2140.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "trnava",
+      "name": "Trnava",
+      "region_id": "region_3",
+      "position": [
+        1534.9,
+        2249.1
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "plze\u0148",
+      "name": "Plze\u0148",
+      "region_id": "region_5",
+      "position": [
+        481.0,
+        2280.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "\u010desk\u00e9 bud\u011bjovice",
+      "name": "\u010cesk\u00e9 Bud\u011bjovice",
+      "region_id": "region_5",
+      "position": [
+        801.7,
+        2376.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "budapest",
+      "name": "Budapest",
+      "region_id": "region_2",
+      "position": [
+        1926.8,
+        2449.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "bratislava",
+      "name": "Bratislava",
+      "region_id": "region_3",
+      "position": [
+        1454.2,
+        2462.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "wien",
+      "name": "Wien",
+      "region_id": "region_6",
+      "position": [
+        1236.7,
+        2472.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "kecskem\u00e9t",
+      "name": "Kecskem\u00e9t",
+      "region_id": "region_2",
+      "position": [
+        2187.4,
+        2584.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "gy\u0151r",
+      "name": "Gy\u0151r",
+      "region_id": "region_2",
+      "position": [
+        1694.2,
+        2590.3
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "linz",
+      "name": "Linz",
+      "region_id": "region_6",
+      "position": [
+        887.9,
+        2644.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "szeged",
+      "name": "Szeged",
+      "region_id": "region_2",
+      "position": [
+        2382.4,
+        2738.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "salzburg",
+      "name": "Salzburg",
+      "region_id": "region_6",
+      "position": [
+        685.4,
+        2860.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "graz",
+      "name": "Graz",
+      "region_id": "region_6",
+      "position": [
+        1283.6,
+        2884.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "p\u00e9cs",
+      "name": "P\u00e9cs",
+      "region_id": "region_2",
+      "position": [
+        1971.8,
+        2976.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "klagenfurt",
+      "name": "Klagenfurt",
+      "region_id": "region_6",
+      "position": [
+        1158.0,
+        3117.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "villach",
+      "name": "Villach",
+      "region_id": "region_6",
+      "position": [
+        912.3,
+        3143.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "innsbruck",
+      "name": "Innsbruck",
+      "region_id": "region_6",
+      "position": [
+        417.2,
+        3149.1
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "bia\u0142ystok",
+      "direction": "w",
+      "to": "gda\u0144sk",
+      "cost": 20
+    },
+    {
+      "from": "bia\u0142ystok",
+      "direction": "sw",
+      "to": "warszawa",
+      "cost": 14
+    },
+    {
+      "from": "bia\u0142ystok",
+      "direction": "s",
+      "to": "lublin",
+      "cost": 15
+    },
+    {
+      "from": "gdynia",
+      "direction": "se",
+      "to": "gda\u0144sk",
+      "cost": 0
+    },
+    {
+      "from": "gdynia",
+      "direction": "sw",
+      "to": "szczecin",
+      "cost": 17
+    },
+    {
+      "from": "gda\u0144sk",
+      "direction": "s",
+      "to": "bydgoszcz",
+      "cost": 8
+    },
+    {
+      "from": "warszawa",
+      "direction": "w",
+      "to": "bydgoszcz",
+      "cost": 15
+    },
+    {
+      "from": "warszawa",
+      "direction": "e",
+      "to": "lublin",
+      "cost": 10
+    },
+    {
+      "from": "warszawa",
+      "direction": "sw",
+      "to": "\u0142\u00f3d\u017a",
+      "cost": 7
+    },
+    {
+      "from": "bydgoszcz",
+      "direction": "w",
+      "to": "szczecin",
+      "cost": 15
+    },
+    {
+      "from": "bydgoszcz",
+      "direction": "se",
+      "to": "\u0142\u00f3d\u017a",
+      "cost": 12
+    },
+    {
+      "from": "bydgoszcz",
+      "direction": "s",
+      "to": "pozna\u0144",
+      "cost": 7
+    },
+    {
+      "from": "lublin",
+      "direction": "w",
+      "to": "\u0142\u00f3d\u017a",
+      "cost": 16
+    },
+    {
+      "from": "lublin",
+      "direction": "sw",
+      "to": "cz\u0119stochowa",
+      "cost": 17
+    },
+    {
+      "from": "lublin",
+      "direction": "s",
+      "to": "krak\u00f3w",
+      "cost": 16
+    },
+    {
+      "from": "lublin",
+      "direction": "s",
+      "to": "pre\u0161ov",
+      "cost": 20
+    },
+    {
+      "from": "szczecin",
+      "direction": "e",
+      "to": "pozna\u0144",
+      "cost": 14
+    },
+    {
+      "from": "szczecin",
+      "direction": "se",
+      "to": "wroc\u0142aw",
+      "cost": 22
+    },
+    {
+      "from": "\u0142\u00f3d\u017a",
+      "direction": "w",
+      "to": "pozna\u0144",
+      "cost": 13
+    },
+    {
+      "from": "\u0142\u00f3d\u017a",
+      "direction": "s",
+      "to": "cz\u0119stochowa",
+      "cost": 7
+    },
+    {
+      "from": "\u0142\u00f3d\u017a",
+      "direction": "sw",
+      "to": "wroc\u0142aw",
+      "cost": 12
+    },
+    {
+      "from": "pozna\u0144",
+      "direction": "se",
+      "to": "wroc\u0142aw",
+      "cost": 9
+    },
+    {
+      "from": "cz\u0119stochowa",
+      "direction": "sw",
+      "to": "wroc\u0142aw",
+      "cost": 9
+    },
+    {
+      "from": "cz\u0119stochowa",
+      "direction": "se",
+      "to": "sosnowiec",
+      "cost": 4
+    },
+    {
+      "from": "cz\u0119stochowa",
+      "direction": "e",
+      "to": "krak\u00f3w",
+      "cost": 6
+    },
+    {
+      "from": "wroc\u0142aw",
+      "direction": "se",
+      "to": "ostrava",
+      "cost": 11
+    },
+    {
+      "from": "wroc\u0142aw",
+      "direction": "sw",
+      "to": "\u00fast\u00ed nad labem",
+      "cost": 17
+    },
+    {
+      "from": "wroc\u0142aw",
+      "direction": "s",
+      "to": "hradec kr\u00e1lov\u00e9",
+      "cost": 10
+    },
+    {
+      "from": "sosnowiec",
+      "direction": "e",
+      "to": "krak\u00f3w",
+      "cost": 4
+    },
+    {
+      "from": "sosnowiec",
+      "direction": "sw",
+      "to": "katowice",
+      "cost": 0
+    },
+    {
+      "from": "krak\u00f3w",
+      "direction": "se",
+      "to": "pre\u0161ov",
+      "cost": 13
+    },
+    {
+      "from": "krak\u00f3w",
+      "direction": "s",
+      "to": "poprad",
+      "cost": 11
+    },
+    {
+      "from": "krak\u00f3w",
+      "direction": "sw",
+      "to": "ostrava",
+      "cost": 7
+    },
+    {
+      "from": "krak\u00f3w",
+      "direction": "sw",
+      "to": "\u017eilina",
+      "cost": 12
+    },
+    {
+      "from": "katowice",
+      "direction": "sw",
+      "to": "ostrava",
+      "cost": 4
+    },
+    {
+      "from": "pre\u0161ov",
+      "direction": "sw",
+      "to": "poprad",
+      "cost": 7
+    },
+    {
+      "from": "pre\u0161ov",
+      "direction": "se",
+      "to": "ko\u0161ice",
+      "cost": 2
+    },
+    {
+      "from": "poprad",
+      "direction": "e",
+      "to": "ko\u0161ice",
+      "cost": 6
+    },
+    {
+      "from": "poprad",
+      "direction": "w",
+      "to": "\u017eilina",
+      "cost": 11
+    },
+    {
+      "from": "poprad",
+      "direction": "se",
+      "to": "miskolc",
+      "cost": 9
+    },
+    {
+      "from": "poprad",
+      "direction": "sw",
+      "to": "bansk\u00e1 bystrica",
+      "cost": 11
+    },
+    {
+      "from": "ostrava",
+      "direction": "w",
+      "to": "hradec kr\u00e1lov\u00e9",
+      "cost": 16
+    },
+    {
+      "from": "ostrava",
+      "direction": "e",
+      "to": "\u017eilina",
+      "cost": 7
+    },
+    {
+      "from": "ostrava",
+      "direction": "sw",
+      "to": "brno",
+      "cost": 12
+    },
+    {
+      "from": "\u00fast\u00ed nad labem",
+      "direction": "e",
+      "to": "hradec kr\u00e1lov\u00e9",
+      "cost": 10
+    },
+    {
+      "from": "\u00fast\u00ed nad labem",
+      "direction": "se",
+      "to": "praha",
+      "cost": 6
+    },
+    {
+      "from": "\u00fast\u00ed nad labem",
+      "direction": "s",
+      "to": "plze\u0148",
+      "cost": 9
+    },
+    {
+      "from": "ko\u0161ice",
+      "direction": "se",
+      "to": "ny\u00edregyh\u00e1za",
+      "cost": 8
+    },
+    {
+      "from": "ko\u0161ice",
+      "direction": "s",
+      "to": "miskolc",
+      "cost": 4
+    },
+    {
+      "from": "hradec kr\u00e1lov\u00e9",
+      "direction": "sw",
+      "to": "praha",
+      "cost": 8
+    },
+    {
+      "from": "hradec kr\u00e1lov\u00e9",
+      "direction": "se",
+      "to": "brno",
+      "cost": 9
+    },
+    {
+      "from": "\u017eilina",
+      "direction": "w",
+      "to": "brno",
+      "cost": 14
+    },
+    {
+      "from": "\u017eilina",
+      "direction": "se",
+      "to": "bansk\u00e1 bystrica",
+      "cost": 6
+    },
+    {
+      "from": "\u017eilina",
+      "direction": "s",
+      "to": "trnava",
+      "cost": 10
+    },
+    {
+      "from": "ny\u00edregyh\u00e1za",
+      "direction": "w",
+      "to": "miskolc",
+      "cost": 7
+    },
+    {
+      "from": "ny\u00edregyh\u00e1za",
+      "direction": "s",
+      "to": "szeged",
+      "cost": 16
+    },
+    {
+      "from": "praha",
+      "direction": "e",
+      "to": "brno",
+      "cost": 13
+    },
+    {
+      "from": "praha",
+      "direction": "sw",
+      "to": "plze\u0148",
+      "cost": 7
+    },
+    {
+      "from": "praha",
+      "direction": "s",
+      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "cost": 10
+    },
+    {
+      "from": "brno",
+      "direction": "e",
+      "to": "trnava",
+      "cost": 10
+    },
+    {
+      "from": "brno",
+      "direction": "sw",
+      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "cost": 15
+    },
+    {
+      "from": "brno",
+      "direction": "se",
+      "to": "bratislava",
+      "cost": 10
+    },
+    {
+      "from": "brno",
+      "direction": "s",
+      "to": "wien",
+      "cost": 8
+    },
+    {
+      "from": "miskolc",
+      "direction": "w",
+      "to": "bansk\u00e1 bystrica",
+      "cost": 11
+    },
+    {
+      "from": "miskolc",
+      "direction": "sw",
+      "to": "budapest",
+      "cost": 9
+    },
+    {
+      "from": "miskolc",
+      "direction": "s",
+      "to": "kecskem\u00e9t",
+      "cost": 10
+    },
+    {
+      "from": "bansk\u00e1 bystrica",
+      "direction": "w",
+      "to": "trnava",
+      "cost": 10
+    },
+    {
+      "from": "bansk\u00e1 bystrica",
+      "direction": "s",
+      "to": "budapest",
+      "cost": 12
+    },
+    {
+      "from": "trnava",
+      "direction": "se",
+      "to": "budapest",
+      "cost": 9
+    },
+    {
+      "from": "trnava",
+      "direction": "s",
+      "to": "bratislava",
+      "cost": 2
+    },
+    {
+      "from": "trnava",
+      "direction": "se",
+      "to": "gy\u0151r",
+      "cost": 5
+    },
+    {
+      "from": "plze\u0148",
+      "direction": "e",
+      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "cost": 11
+    },
+    {
+      "from": "\u010desk\u00e9 bud\u011bjovice",
+      "direction": "e",
+      "to": "wien",
+      "cost": 14
+    },
+    {
+      "from": "\u010desk\u00e9 bud\u011bjovice",
+      "direction": "s",
+      "to": "linz",
+      "cost": 8
+    },
+    {
+      "from": "budapest",
+      "direction": "se",
+      "to": "kecskem\u00e9t",
+      "cost": 6
+    },
+    {
+      "from": "budapest",
+      "direction": "sw",
+      "to": "gy\u0151r",
+      "cost": 5
+    },
+    {
+      "from": "budapest",
+      "direction": "s",
+      "to": "p\u00e9cs",
+      "cost": 12
+    },
+    {
+      "from": "bratislava",
+      "direction": "w",
+      "to": "wien",
+      "cost": 3
+    },
+    {
+      "from": "bratislava",
+      "direction": "se",
+      "to": "gy\u0151r",
+      "cost": 6
+    },
+    {
+      "from": "wien",
+      "direction": "e",
+      "to": "gy\u0151r",
+      "cost": 8
+    },
+    {
+      "from": "wien",
+      "direction": "sw",
+      "to": "linz",
+      "cost": 11
+    },
+    {
+      "from": "wien",
+      "direction": "s",
+      "to": "graz",
+      "cost": 12
+    },
+    {
+      "from": "kecskem\u00e9t",
+      "direction": "se",
+      "to": "szeged",
+      "cost": 5
+    },
+    {
+      "from": "kecskem\u00e9t",
+      "direction": "sw",
+      "to": "p\u00e9cs",
+      "cost": 11
+    },
+    {
+      "from": "gy\u0151r",
+      "direction": "sw",
+      "to": "graz",
+      "cost": 14
+    },
+    {
+      "from": "gy\u0151r",
+      "direction": "se",
+      "to": "p\u00e9cs",
+      "cost": 15
+    },
+    {
+      "from": "linz",
+      "direction": "sw",
+      "to": "salzburg",
+      "cost": 9
+    },
+    {
+      "from": "linz",
+      "direction": "se",
+      "to": "graz",
+      "cost": 16
+    },
+    {
+      "from": "szeged",
+      "direction": "sw",
+      "to": "p\u00e9cs",
+      "cost": 12
+    },
+    {
+      "from": "salzburg",
+      "direction": "e",
+      "to": "graz",
+      "cost": 22
+    },
+    {
+      "from": "salzburg",
+      "direction": "se",
+      "to": "klagenfurt",
+      "cost": 20
+    },
+    {
+      "from": "salzburg",
+      "direction": "sw",
+      "to": "innsbruck",
+      "cost": 15
+    },
+    {
+      "from": "graz",
+      "direction": "e",
+      "to": "p\u00e9cs",
+      "cost": 19
+    },
+    {
+      "from": "graz",
+      "direction": "sw",
+      "to": "klagenfurt",
+      "cost": 10
+    },
+    {
+      "from": "klagenfurt",
+      "direction": "w",
+      "to": "villach",
+      "cost": 4
+    },
+    {
+      "from": "villach",
+      "direction": "w",
+      "to": "innsbruck",
+      "cost": 22
+    }
+  ],
+  "automa_start_cities": {
+    "e": "szczecin",
+    "se": "gdynia",
+    "s": "bia\u0142ystok",
+    "sw": "bia\u0142ystok",
+    "w": "ny\u00edregyh\u00e1za",
+    "nw": "szeged",
+    "n": "innsbruck",
+    "ne": "innsbruck"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2592,
+    3600
   ]
 }

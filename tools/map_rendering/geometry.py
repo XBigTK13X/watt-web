@@ -4,13 +4,19 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 DISTINCT_REGION_COLORS = {
-    "region_1": "#2566a8",
-    "region_2": "#7b3fa0",
-    "region_3": "#d96b18",
-    "region_4": "#c43535",
-    "region_5": "#298548",
-    "region_6": "#cfa219",
+    "#3a7ca5": "#2566a8",
+    "#8f5d9c": "#7b3fa0",
+    "#d97724": "#d96b18",
+    "#c94c4c": "#c43535",
+    "#4a8f5c": "#298548",
+    "#c7a328": "#cfa219",
 }
+
+
+def render_region_color(region_id, color):
+    if region_id.startswith("region_"):
+        return DISTINCT_REGION_COLORS.get(color.lower(), color)
+    return color
 
 
 def hex_to_rgb(hex_color):
@@ -174,7 +180,7 @@ def build_organic_region_hulls(map_data, width, height):
             polygons.append([(round(px, 1), round(py, 1)) for px, py in organic])
         hulls[region_id] = {
             "polygons": polygons,
-            "color": DISTINCT_REGION_COLORS.get(region_id, region_info.get("color", "#4a6fa5")),
+            "color": render_region_color(region_id, region_info.get("color", "#4a6fa5")),
             "name": region_info.get("name", region_id),
             "label_pos": region_info.get("label_pos", []),
             "cities": pts,

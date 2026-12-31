@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
-from map_rendering.geometry import DISTINCT_REGION_COLORS, generate_fbm, hex_to_rgb
+from map_rendering.geometry import generate_fbm, hex_to_rgb
 
 def render_cartographic_terrain(map_data, theme, width, height, hulls):
     palette = theme["palette"]

@@ -30,9 +30,11 @@ The scan cuts through Launceston. The lower part of its plaque gives its center.
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.
-- Measure `ring_radii` at the bright bands between the dark outlines around costs. Set `ring_threshold` for the brightness difference between a band and its outlines.
+- Set `scan_filename` when the stitched image name differs from the map ID plus `.jpg`, as with `central-europe.jpg`.
+- Measure `ring_radii` at the bright bands between the dark outlines around costs. For dark bands on a light background, set `dark_rings` to `true`. Set `ring_threshold` for the brightness difference between a band and its outlines.
 - Run with `--detect-only` to get city centers, cost circles and candidate routes. Each route contains two zero-based city indices and corresponds to the ring at the same index. Check these against the scan, especially where several lines run close together.
 - Set `id` to the existing map ID and choose `render_size` for the game. Record `expected_rings` and one ring center per printed value in `cost_examples`. The extractor compares each numeral with the samples for its ring size.
+- For a damaged price label, use `cost_corrections` with entries of the form `[x, y, cost]` after verifying the value. In Brazil, the seam crosses the Curitiba to Porto Alegre price. The full board in `airef/physical/map/web/brazil.jpg` confirms the cost of 11.
 - Trace simplified region polygons in scan pixels. Labels are intentionally hidden. An optional `label` point records a preferred position for future use. Regions are numbered in list order. List city names within each region in detection order, top to bottom and then left to right for ties.
 - Use `islands` for additional polygons in the same region. For cropped boards, `top_padding` extends the canvas above the scan, so positions in that margin have negative scan coordinates. The preview uses `supplement.bounds` in scan pixels as left, top, width and height.
 - Use `additional_cities` for reviewed centers missing from detection and `additional_routes` for missing links with a known cost. The extractor sorts all centers together. Set `expected_components` when the printed graph has more than one connected network.

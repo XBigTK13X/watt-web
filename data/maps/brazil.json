@@ -145,14 +145,1553 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.63015,
+          0.36143
+        ],
+        [
+          0.69638,
+          0.36013
+        ],
+        [
+          0.75367,
+          0.35882
+        ],
+        [
+          0.80201,
+          0.34577
+        ],
+        [
+          0.86645,
+          0.31837
+        ],
+        [
+          0.87719,
+          0.28445
+        ],
+        [
+          0.93448,
+          0.29358
+        ],
+        [
+          0.97207,
+          0.32881
+        ],
+        [
+          0.98102,
+          0.36534
+        ],
+        [
+          0.96491,
+          0.40318
+        ],
+        [
+          0.92911,
+          0.44363
+        ],
+        [
+          0.87182,
+          0.48539
+        ],
+        [
+          0.81633,
+          0.48017
+        ],
+        [
+          0.74114,
+          0.46059
+        ],
+        [
+          0.68206,
+          0.4345
+        ],
+        [
+          0.657,
+          0.39666
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.41532,
+          0.35491
+        ],
+        [
+          0.49588,
+          0.36143
+        ],
+        [
+          0.56928,
+          0.35621
+        ],
+        [
+          0.63015,
+          0.36143
+        ],
+        [
+          0.657,
+          0.39666
+        ],
+        [
+          0.68206,
+          0.4345
+        ],
+        [
+          0.74114,
+          0.46059
+        ],
+        [
+          0.81633,
+          0.48017
+        ],
+        [
+          0.87182,
+          0.48539
+        ],
+        [
+          0.85571,
+          0.52062
+        ],
+        [
+          0.8217,
+          0.57672
+        ],
+        [
+          0.76262,
+          0.5715
+        ],
+        [
+          0.70175,
+          0.56106
+        ],
+        [
+          0.66058,
+          0.5702
+        ],
+        [
+          0.61762,
+          0.59108
+        ],
+        [
+          0.59255,
+          0.6237
+        ],
+        [
+          0.51557,
+          0.63283
+        ],
+        [
+          0.46366,
+          0.63935
+        ],
+        [
+          0.44576,
+          0.60673
+        ],
+        [
+          0.44039,
+          0.56237
+        ],
+        [
+          0.42427,
+          0.50365
+        ],
+        [
+          0.42069,
+          0.44233
+        ],
+        [
+          0.41532,
+          0.39535
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.31865,
+          0.56498
+        ],
+        [
+          0.39384,
+          0.57281
+        ],
+        [
+          0.44039,
+          0.56237
+        ],
+        [
+          0.44576,
+          0.60673
+        ],
+        [
+          0.46366,
+          0.63935
+        ],
+        [
+          0.47977,
+          0.66936
+        ],
+        [
+          0.53348,
+          0.69676
+        ],
+        [
+          0.56749,
+          0.72547
+        ],
+        [
+          0.61045,
+          0.74243
+        ],
+        [
+          0.59255,
+          0.77636
+        ],
+        [
+          0.55317,
+          0.80637
+        ],
+        [
+          0.50483,
+          0.85334
+        ],
+        [
+          0.44755,
+          0.88987
+        ],
+        [
+          0.39742,
+          0.83768
+        ],
+        [
+          0.31686,
+          0.79854
+        ],
+        [
+          0.36878,
+          0.75809
+        ],
+        [
+          0.40279,
+          0.72547
+        ],
+        [
+          0.39742,
+          0.6785
+        ],
+        [
+          0.32044,
+          0.64327
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.41353,
+          0.27792
+        ],
+        [
+          0.4744,
+          0.24139
+        ],
+        [
+          0.50662,
+          0.20746
+        ],
+        [
+          0.5478,
+          0.19703
+        ],
+        [
+          0.60687,
+          0.22182
+        ],
+        [
+          0.66595,
+          0.22704
+        ],
+        [
+          0.71429,
+          0.25444
+        ],
+        [
+          0.77515,
+          0.26357
+        ],
+        [
+          0.8396,
+          0.2727
+        ],
+        [
+          0.87719,
+          0.28445
+        ],
+        [
+          0.86645,
+          0.31837
+        ],
+        [
+          0.80201,
+          0.34577
+        ],
+        [
+          0.75367,
+          0.35882
+        ],
+        [
+          0.69638,
+          0.36013
+        ],
+        [
+          0.63015,
+          0.36143
+        ],
+        [
+          0.56928,
+          0.35621
+        ],
+        [
+          0.49588,
+          0.36143
+        ],
+        [
+          0.41532,
+          0.35491
+        ],
+        [
+          0.38131,
+          0.31707
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.46366,
+          0.63935
+        ],
+        [
+          0.51557,
+          0.63283
+        ],
+        [
+          0.59255,
+          0.6237
+        ],
+        [
+          0.61762,
+          0.59108
+        ],
+        [
+          0.66058,
+          0.5702
+        ],
+        [
+          0.70175,
+          0.56106
+        ],
+        [
+          0.76262,
+          0.5715
+        ],
+        [
+          0.8217,
+          0.57672
+        ],
+        [
+          0.80917,
+          0.6237
+        ],
+        [
+          0.75546,
+          0.66284
+        ],
+        [
+          0.70712,
+          0.69937
+        ],
+        [
+          0.65521,
+          0.71112
+        ],
+        [
+          0.61045,
+          0.74243
+        ],
+        [
+          0.56749,
+          0.72547
+        ],
+        [
+          0.53348,
+          0.69676
+        ],
+        [
+          0.47977,
+          0.66936
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.01969,
+          0.38883
+        ],
+        [
+          0.04296,
+          0.35099
+        ],
+        [
+          0.06624,
+          0.30532
+        ],
+        [
+          0.04475,
+          0.27401
+        ],
+        [
+          0.06445,
+          0.22573
+        ],
+        [
+          0.05192,
+          0.1892
+        ],
+        [
+          0.14322,
+          0.19311
+        ],
+        [
+          0.19334,
+          0.16962
+        ],
+        [
+          0.20766,
+          0.11874
+        ],
+        [
+          0.25958,
+          0.12526
+        ],
+        [
+          0.30612,
+          0.11352
+        ],
+        [
+          0.33656,
+          0.16571
+        ],
+        [
+          0.39563,
+          0.1631
+        ],
+        [
+          0.46903,
+          0.13178
+        ],
+        [
+          0.50125,
+          0.15005
+        ],
+        [
+          0.50662,
+          0.20746
+        ],
+        [
+          0.4744,
+          0.24139
+        ],
+        [
+          0.41353,
+          0.27792
+        ],
+        [
+          0.38131,
+          0.31707
+        ],
+        [
+          0.41532,
+          0.35491
+        ],
+        [
+          0.41532,
+          0.39535
+        ],
+        [
+          0.42069,
+          0.44233
+        ],
+        [
+          0.42427,
+          0.50365
+        ],
+        [
+          0.44039,
+          0.56237
+        ],
+        [
+          0.39384,
+          0.57281
+        ],
+        [
+          0.31865,
+          0.56498
+        ],
+        [
+          0.29717,
+          0.50757
+        ],
+        [
+          0.24347,
+          0.48539
+        ],
+        [
+          0.17812,
+          0.45277
+        ],
+        [
+          0.12531,
+          0.42276
+        ],
+        [
+          0.06266,
+          0.43319
+        ],
+        [
+          0.0179,
+          0.42797
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "boa vista",
+      "name": "Boa Vista",
+      "region_id": "region_6",
+      "position": [
+        648.6,
+        553.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "macap\u00e1",
+      "name": "Macap\u00e1",
+      "region_id": "region_6",
+      "position": [
+        1256.2,
+        686.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bel\u00e9m",
+      "name": "Bel\u00e9m",
+      "region_id": "region_4",
+      "position": [
+        1458.1,
+        814.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "s\u00e3o lu\u00eds",
+      "name": "S\u00e3o Lu\u00eds",
+      "region_id": "region_4",
+      "position": [
+        1745.7,
+        911.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "manaus",
+      "name": "Manaus",
+      "region_id": "region_6",
+      "position": [
+        538.1,
+        1018.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "parna\u00edba",
+      "name": "Parna\u00edba",
+      "region_id": "region_4",
+      "position": [
+        1943.8,
+        1025.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "fortaleza",
+      "name": "Fortaleza",
+      "region_id": "region_4",
+      "position": [
+        2199.0,
+        1069.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "marab\u00e1",
+      "name": "Marab\u00e1",
+      "region_id": "region_4",
+      "position": [
+        1298.1,
+        1088.7
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "natal",
+      "name": "Natal",
+      "region_id": "region_1",
+      "position": [
+        2429.5,
+        1155.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "imperatriz",
+      "name": "Imperatriz",
+      "region_id": "region_4",
+      "position": [
+        1572.4,
+        1195.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "teresina",
+      "name": "Teresina",
+      "region_id": "region_4",
+      "position": [
+        1919.1,
+        1222.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "jo\u00e3o pessoa",
+      "name": "Jo\u00e3o Pessoa",
+      "region_id": "region_1",
+      "position": [
+        2509.5,
+        1302.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "campina grande",
+      "name": "Campina Grande",
+      "region_id": "region_1",
+      "position": [
+        2235.3,
+        1323.0
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "porto velho",
+      "name": "Porto Velho",
+      "region_id": "region_6",
+      "position": [
+        482.9,
+        1382.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "recife",
+      "name": "Recife",
+      "region_id": "region_1",
+      "position": [
+        2477.2,
+        1446.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "petrolina",
+      "name": "Petrolina",
+      "region_id": "region_1",
+      "position": [
+        1981.9,
+        1464.0
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "rio branco",
+      "name": "Rio Branco",
+      "region_id": "region_6",
+      "position": [
+        126.7,
+        1486.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "palmas",
+      "name": "Palmas",
+      "region_id": "region_2",
+      "position": [
+        1460.0,
+        1505.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "macei\u00f3",
+      "name": "Macei\u00f3",
+      "region_id": "region_1",
+      "position": [
+        2389.5,
+        1585.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "vilhena",
+      "name": "Vilhena",
+      "region_id": "region_6",
+      "position": [
+        692.4,
+        1673.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "aracaju",
+      "name": "Aracaju",
+      "region_id": "region_1",
+      "position": [
+        2279.0,
+        1709.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "porangatu",
+      "name": "Porangatu",
+      "region_id": "region_2",
+      "position": [
+        1330.5,
+        1734.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "salvador",
+      "name": "Salvador",
+      "region_id": "region_2",
+      "position": [
+        2191.4,
+        1841.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bras\u00edlia",
+      "name": "Bras\u00edlia",
+      "region_id": "region_2",
+      "position": [
+        1505.7,
+        1866.0
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "cuiab\u00e1",
+      "name": "Cuiab\u00e1",
+      "region_id": "region_6",
+      "position": [
+        941.9,
+        1934.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "montes claros",
+      "name": "Montes Claros",
+      "region_id": "region_2",
+      "position": [
+        1801.0,
+        1936.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "goi\u00e2nia",
+      "name": "Goi\u00e2nia",
+      "region_id": "region_2",
+      "position": [
+        1341.9,
+        2024.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "belo horizonte",
+      "name": "Belo Horizonte",
+      "region_id": "region_5",
+      "position": [
+        1745.7,
+        2180.3
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "uberl\u00e2ndia",
+      "name": "Uberl\u00e2ndia",
+      "region_id": "region_2",
+      "position": [
+        1448.6,
+        2207.0
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "vit\u00f3ria",
+      "name": "Vit\u00f3ria",
+      "region_id": "region_5",
+      "position": [
+        2071.4,
+        2233.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "campo grande",
+      "name": "Campo Grande",
+      "region_id": "region_3",
+      "position": [
+        959.0,
+        2248.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "s\u00e3o gon\u00e7alo",
+      "name": "S\u00e3o Gon\u00e7alo",
+      "region_id": "region_5",
+      "position": [
+        1915.2,
+        2376.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "campinas",
+      "name": "Campinas",
+      "region_id": "region_5",
+      "position": [
+        1408.6,
+        2384.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "rio de janeiro",
+      "name": "Rio de Janeiro",
+      "region_id": "region_5",
+      "position": [
+        1812.4,
+        2473.6
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "londrina",
+      "name": "Londrina",
+      "region_id": "region_3",
+      "position": [
+        1147.6,
+        2475.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "guarulhos",
+      "name": "Guarulhos",
+      "region_id": "region_5",
+      "position": [
+        1532.4,
+        2500.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "s\u00e3o paulo",
+      "name": "S\u00e3o Paulo",
+      "region_id": "region_5",
+      "position": [
+        1633.3,
+        2607.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "curitiba",
+      "name": "Curitiba",
+      "region_id": "region_3",
+      "position": [
+        1378.1,
+        2631.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "florian\u00f3polis",
+      "name": "Florian\u00f3polis",
+      "region_id": "region_3",
+      "position": [
+        1498.1,
+        2801.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "uruguaiana",
+      "name": "Uruguaiana",
+      "region_id": "region_3",
+      "position": [
+        980.0,
+        2881.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "porto alegre",
+      "name": "Porto Alegre",
+      "region_id": "region_3",
+      "position": [
+        1328.6,
+        2955.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "pelotas",
+      "name": "Pelotas",
+      "region_id": "region_3",
+      "position": [
+        1225.7,
+        3109.9
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "boa vista",
+      "direction": "e",
+      "to": "macap\u00e1",
+      "cost": 22
+    },
+    {
+      "from": "boa vista",
+      "direction": "s",
+      "to": "manaus",
+      "cost": 13
+    },
+    {
+      "from": "boa vista",
+      "direction": "sw",
+      "to": "rio branco",
+      "cost": 30
+    },
+    {
+      "from": "macap\u00e1",
+      "direction": "se",
+      "to": "bel\u00e9m",
+      "cost": 10
+    },
+    {
+      "from": "macap\u00e1",
+      "direction": "sw",
+      "to": "manaus",
+      "cost": 18
+    },
+    {
+      "from": "macap\u00e1",
+      "direction": "s",
+      "to": "marab\u00e1",
+      "cost": 16
+    },
+    {
+      "from": "bel\u00e9m",
+      "direction": "e",
+      "to": "s\u00e3o lu\u00eds",
+      "cost": 10
+    },
+    {
+      "from": "bel\u00e9m",
+      "direction": "sw",
+      "to": "marab\u00e1",
+      "cost": 9
+    },
+    {
+      "from": "bel\u00e9m",
+      "direction": "s",
+      "to": "imperatriz",
+      "cost": 9
+    },
+    {
+      "from": "s\u00e3o lu\u00eds",
+      "direction": "se",
+      "to": "parna\u00edba",
+      "cost": 5
+    },
+    {
+      "from": "s\u00e3o lu\u00eds",
+      "direction": "sw",
+      "to": "imperatriz",
+      "cost": 9
+    },
+    {
+      "from": "s\u00e3o lu\u00eds",
+      "direction": "se",
+      "to": "teresina",
+      "cost": 8
+    },
+    {
+      "from": "manaus",
+      "direction": "e",
+      "to": "marab\u00e1",
+      "cost": 22
+    },
+    {
+      "from": "manaus",
+      "direction": "s",
+      "to": "porto velho",
+      "cost": 15
+    },
+    {
+      "from": "manaus",
+      "direction": "sw",
+      "to": "rio branco",
+      "cost": 23
+    },
+    {
+      "from": "manaus",
+      "direction": "s",
+      "to": "vilhena",
+      "cost": 21
+    },
+    {
+      "from": "parna\u00edba",
+      "direction": "e",
+      "to": "fortaleza",
+      "cost": 7
+    },
+    {
+      "from": "parna\u00edba",
+      "direction": "s",
+      "to": "teresina",
+      "cost": 5
+    },
+    {
+      "from": "fortaleza",
+      "direction": "e",
+      "to": "natal",
+      "cost": 8
+    },
+    {
+      "from": "fortaleza",
+      "direction": "sw",
+      "to": "teresina",
+      "cost": 10
+    },
+    {
+      "from": "fortaleza",
+      "direction": "sw",
+      "to": "petrolina",
+      "cost": 14
+    },
+    {
+      "from": "marab\u00e1",
+      "direction": "e",
+      "to": "imperatriz",
+      "cost": 4
+    },
+    {
+      "from": "marab\u00e1",
+      "direction": "s",
+      "to": "palmas",
+      "cost": 10
+    },
+    {
+      "from": "marab\u00e1",
+      "direction": "sw",
+      "to": "vilhena",
+      "cost": 31
+    },
+    {
+      "from": "marab\u00e1",
+      "direction": "s",
+      "to": "porangatu",
+      "cost": 17
+    },
+    {
+      "from": "natal",
+      "direction": "se",
+      "to": "jo\u00e3o pessoa",
+      "cost": 3
+    },
+    {
+      "from": "natal",
+      "direction": "sw",
+      "to": "campina grande",
+      "cost": 4
+    },
+    {
+      "from": "imperatriz",
+      "direction": "e",
+      "to": "teresina",
+      "cost": 11
+    },
+    {
+      "from": "imperatriz",
+      "direction": "s",
+      "to": "palmas",
+      "cost": 9
+    },
+    {
+      "from": "teresina",
+      "direction": "s",
+      "to": "petrolina",
+      "cost": 12
+    },
+    {
+      "from": "jo\u00e3o pessoa",
+      "direction": "s",
+      "to": "recife",
+      "cost": 2
+    },
+    {
+      "from": "campina grande",
+      "direction": "se",
+      "to": "recife",
+      "cost": 3
+    },
+    {
+      "from": "campina grande",
+      "direction": "sw",
+      "to": "petrolina",
+      "cost": 12
+    },
+    {
+      "from": "campina grande",
+      "direction": "se",
+      "to": "macei\u00f3",
+      "cost": 6
+    },
+    {
+      "from": "porto velho",
+      "direction": "w",
+      "to": "rio branco",
+      "cost": 10
+    },
+    {
+      "from": "porto velho",
+      "direction": "se",
+      "to": "vilhena",
+      "cost": 12
+    },
+    {
+      "from": "recife",
+      "direction": "sw",
+      "to": "macei\u00f3",
+      "cost": 3
+    },
+    {
+      "from": "petrolina",
+      "direction": "w",
+      "to": "palmas",
+      "cost": 19
+    },
+    {
+      "from": "petrolina",
+      "direction": "se",
+      "to": "aracaju",
+      "cost": 11
+    },
+    {
+      "from": "petrolina",
+      "direction": "se",
+      "to": "salvador",
+      "cost": 10
+    },
+    {
+      "from": "petrolina",
+      "direction": "sw",
+      "to": "bras\u00edlia",
+      "cost": 22
+    },
+    {
+      "from": "petrolina",
+      "direction": "s",
+      "to": "montes claros",
+      "cost": 19
+    },
+    {
+      "from": "rio branco",
+      "direction": "e",
+      "to": "vilhena",
+      "cost": 18
+    },
+    {
+      "from": "palmas",
+      "direction": "sw",
+      "to": "porangatu",
+      "cost": 8
+    },
+    {
+      "from": "palmas",
+      "direction": "s",
+      "to": "bras\u00edlia",
+      "cost": 13
+    },
+    {
+      "from": "macei\u00f3",
+      "direction": "sw",
+      "to": "aracaju",
+      "cost": 3
+    },
+    {
+      "from": "vilhena",
+      "direction": "e",
+      "to": "porangatu",
+      "cost": 23
+    },
+    {
+      "from": "vilhena",
+      "direction": "se",
+      "to": "cuiab\u00e1",
+      "cost": 10
+    },
+    {
+      "from": "aracaju",
+      "direction": "sw",
+      "to": "salvador",
+      "cost": 4
+    },
+    {
+      "from": "porangatu",
+      "direction": "se",
+      "to": "bras\u00edlia",
+      "cost": 6
+    },
+    {
+      "from": "porangatu",
+      "direction": "sw",
+      "to": "cuiab\u00e1",
+      "cost": 16
+    },
+    {
+      "from": "porangatu",
+      "direction": "s",
+      "to": "goi\u00e2nia",
+      "cost": 8
+    },
+    {
+      "from": "salvador",
+      "direction": "w",
+      "to": "montes claros",
+      "cost": 16
+    },
+    {
+      "from": "salvador",
+      "direction": "s",
+      "to": "vit\u00f3ria",
+      "cost": 16
+    },
+    {
+      "from": "bras\u00edlia",
+      "direction": "e",
+      "to": "montes claros",
+      "cost": 9
+    },
+    {
+      "from": "bras\u00edlia",
+      "direction": "sw",
+      "to": "goi\u00e2nia",
+      "cost": 4
+    },
+    {
+      "from": "bras\u00edlia",
+      "direction": "se",
+      "to": "belo horizonte",
+      "cost": 14
+    },
+    {
+      "from": "bras\u00edlia",
+      "direction": "s",
+      "to": "uberl\u00e2ndia",
+      "cost": 8
+    },
+    {
+      "from": "cuiab\u00e1",
+      "direction": "e",
+      "to": "goi\u00e2nia",
+      "cost": 15
+    },
+    {
+      "from": "cuiab\u00e1",
+      "direction": "s",
+      "to": "campo grande",
+      "cost": 13
+    },
+    {
+      "from": "montes claros",
+      "direction": "s",
+      "to": "belo horizonte",
+      "cost": 8
+    },
+    {
+      "from": "montes claros",
+      "direction": "se",
+      "to": "vit\u00f3ria",
+      "cost": 14
+    },
+    {
+      "from": "goi\u00e2nia",
+      "direction": "se",
+      "to": "uberl\u00e2ndia",
+      "cost": 7
+    },
+    {
+      "from": "goi\u00e2nia",
+      "direction": "sw",
+      "to": "campo grande",
+      "cost": 16
+    },
+    {
+      "from": "belo horizonte",
+      "direction": "w",
+      "to": "uberl\u00e2ndia",
+      "cost": 10
+    },
+    {
+      "from": "belo horizonte",
+      "direction": "e",
+      "to": "vit\u00f3ria",
+      "cost": 9
+    },
+    {
+      "from": "belo horizonte",
+      "direction": "se",
+      "to": "s\u00e3o gon\u00e7alo",
+      "cost": 7
+    },
+    {
+      "from": "belo horizonte",
+      "direction": "sw",
+      "to": "guarulhos",
+      "cost": 10
+    },
+    {
+      "from": "uberl\u00e2ndia",
+      "direction": "w",
+      "to": "campo grande",
+      "cost": 13
+    },
+    {
+      "from": "uberl\u00e2ndia",
+      "direction": "s",
+      "to": "campinas",
+      "cost": 9
+    },
+    {
+      "from": "uberl\u00e2ndia",
+      "direction": "sw",
+      "to": "londrina",
+      "cost": 12
+    },
+    {
+      "from": "vit\u00f3ria",
+      "direction": "sw",
+      "to": "s\u00e3o gon\u00e7alo",
+      "cost": 6
+    },
+    {
+      "from": "campo grande",
+      "direction": "se",
+      "to": "londrina",
+      "cost": 10
+    },
+    {
+      "from": "s\u00e3o gon\u00e7alo",
+      "direction": "sw",
+      "to": "rio de janeiro",
+      "cost": 0
+    },
+    {
+      "from": "campinas",
+      "direction": "w",
+      "to": "londrina",
+      "cost": 9
+    },
+    {
+      "from": "campinas",
+      "direction": "se",
+      "to": "guarulhos",
+      "cost": 0
+    },
+    {
+      "from": "campinas",
+      "direction": "s",
+      "to": "curitiba",
+      "cost": 6
+    },
+    {
+      "from": "rio de janeiro",
+      "direction": "sw",
+      "to": "s\u00e3o paulo",
+      "cost": 7
+    },
+    {
+      "from": "londrina",
+      "direction": "se",
+      "to": "curitiba",
+      "cost": 7
+    },
+    {
+      "from": "londrina",
+      "direction": "s",
+      "to": "uruguaiana",
+      "cost": 18
+    },
+    {
+      "from": "londrina",
+      "direction": "s",
+      "to": "porto alegre",
+      "cost": 16
+    },
+    {
+      "from": "guarulhos",
+      "direction": "se",
+      "to": "s\u00e3o paulo",
+      "cost": 0
+    },
+    {
+      "from": "s\u00e3o paulo",
+      "direction": "sw",
+      "to": "florian\u00f3polis",
+      "cost": 9
+    },
+    {
+      "from": "curitiba",
+      "direction": "se",
+      "to": "florian\u00f3polis",
+      "cost": 4
+    },
+    {
+      "from": "curitiba",
+      "direction": "s",
+      "to": "porto alegre",
+      "cost": 11
+    },
+    {
+      "from": "florian\u00f3polis",
+      "direction": "sw",
+      "to": "porto alegre",
+      "cost": 7
+    },
+    {
+      "from": "uruguaiana",
+      "direction": "e",
+      "to": "porto alegre",
+      "cost": 10
+    },
+    {
+      "from": "uruguaiana",
+      "direction": "se",
+      "to": "pelotas",
+      "cost": 9
+    },
+    {
+      "from": "porto alegre",
+      "direction": "sw",
+      "to": "pelotas",
+      "cost": 4
+    }
+  ],
+  "automa_start_cities": {
+    "e": "rio branco",
+    "se": "boa vista",
+    "s": "boa vista",
+    "sw": "natal",
+    "w": "jo\u00e3o pessoa",
+    "nw": "pelotas",
+    "n": "pelotas",
+    "ne": "uruguaiana"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2660,
+    3650
   ]
 }

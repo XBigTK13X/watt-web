@@ -1,6 +1,6 @@
 import math
 from graphics.svg_builder import SvgDocument
-from map_rendering.geometry import DISTINCT_REGION_COLORS
+from map_rendering.geometry import render_region_color
 from map_rendering.labels import (
     LABEL_HEIGHT, LABEL_WIDTH, SHOW_REGION_LABELS, compass_position, place_region_labels, title_width,
 )
@@ -147,7 +147,8 @@ def render_map_overlay_svg(map_data, theme):
 
     regions = map_data.get("regions", {})
     for city_id, city_info in city_lookup.items():
-        region_color = DISTINCT_REGION_COLORS.get(city_info["region_id"], regions.get(city_info["region_id"], {}).get("color", palette["border_steel"]))
+        region_id = city_info["region_id"]
+        region_color = render_region_color(region_id, regions.get(region_id, {}).get("color", palette["border_steel"]))
         cx = round(city_info["x"], 1)
         cy = round(city_info["y"], 1)
         doc.rect(cx - 50, cy - 16, 100, 32, rx=6, ry=6, fill=palette["bg_panel"], stroke=region_color, stroke_width=2.2)

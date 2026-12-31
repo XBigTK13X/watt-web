@@ -63,7 +63,7 @@ def closest_ring(rings, column, row):
     return index
 
 
-def read_costs(image, rings, examples):
+def read_costs(image, rings, examples, corrections=()):
     patches = []
     for column, row, radius in rings:
         span = int(radius * 0.78)
@@ -76,8 +76,12 @@ def read_costs(image, rings, examples):
         reference = patches[index][5:-5, 5:-5]
         samples.setdefault(rings[index][2], {})[int(cost)] = (reference - reference.mean()) / reference.std()
 
+    reviewed = {closest_ring(rings, column, row): cost for column, row, cost in corrections}
     costs = []
     for index, (column, row, radius) in enumerate(rings):
+        if index in reviewed:
+            costs.append(reviewed[index])
+            continue
         windows = np.lib.stride_tricks.sliding_window_view(patches[index], (44, 44))
         deviation = np.maximum(windows.std(axis=(-1, -2)), 1)
         matches = [
@@ -162,7 +166,7 @@ def build_map(image, recipe, centers, rings, routes):
         raise ValueError("Missing or duplicate city labels")
     for column, row, source, target in recipe["route_corrections"]:
         routes[closest_ring(rings, column, row)] = [indices[source], indices[target]]
-    costs = read_costs(image, rings, recipe["cost_examples"])
+    costs = read_costs(image, rings, recipe["cost_examples"], recipe.get("cost_corrections", []))
     for source, target, cost in recipe.get("additional_routes", []):
         routes.append([indices[source], indices[target]])
         costs.append(cost)
@@ -231,7 +235,8 @@ def main():
         image = photo.convert("L")
     gray = np.asarray(image.resize((image.width // SCALE, image.height // SCALE)), dtype=np.float32)
     centers = detect_cities(gray, recipe["city_template"], recipe["city_threshold"])
-    rings = detect_rings(gray, recipe["ring_radii"], recipe["ring_threshold"])
+    ring_image = -gray if recipe.get("dark_rings") else gray
+    rings = detect_rings(ring_image, recipe["ring_radii"], recipe["ring_threshold"])
     print(f"Detected {len(centers)} cities and {len(rings)} cost labels")
     if recipe.get("additional_cities"):
         centers = np.vstack((centers, recipe["additional_cities"]))

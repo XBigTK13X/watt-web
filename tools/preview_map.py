@@ -26,7 +26,7 @@ def build_preview(map_id, output):
             raise FileNotFoundError(path)
         return quote(os.path.relpath(path, destination))
 
-    photo = os.path.join("airef", "physical", "map", "stitch", map_id + ".jpg")
+    photo = os.path.join("airef", "physical", "map", "stitch", recipe.get("scan_filename", map_id + ".jpg"))
     with Image.open(os.path.join(ROOT, photo)) as scan:
         width, height = scan.size
     padding = recipe.get("top_padding", 0)

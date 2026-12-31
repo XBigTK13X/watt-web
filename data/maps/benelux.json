@@ -145,14 +145,1339 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.16123,
+          0.58518
+        ],
+        [
+          0.22112,
+          0.57321
+        ],
+        [
+          0.29851,
+          0.57986
+        ],
+        [
+          0.36669,
+          0.58186
+        ],
+        [
+          0.41275,
+          0.59981
+        ],
+        [
+          0.46619,
+          0.61577
+        ],
+        [
+          0.52331,
+          0.63971
+        ],
+        [
+          0.58964,
+          0.62907
+        ],
+        [
+          0.62834,
+          0.64636
+        ],
+        [
+          0.69467,
+          0.63838
+        ],
+        [
+          0.71863,
+          0.69158
+        ],
+        [
+          0.68362,
+          0.7368
+        ],
+        [
+          0.66335,
+          0.77936
+        ],
+        [
+          0.70942,
+          0.82192
+        ],
+        [
+          0.71679,
+          0.8831
+        ],
+        [
+          0.67256,
+          0.91768
+        ],
+        [
+          0.5878,
+          0.90039
+        ],
+        [
+          0.52331,
+          0.8698
+        ],
+        [
+          0.48646,
+          0.81793
+        ],
+        [
+          0.41644,
+          0.78069
+        ],
+        [
+          0.35931,
+          0.72749
+        ],
+        [
+          0.29114,
+          0.70488
+        ],
+        [
+          0.20638,
+          0.66631
+        ],
+        [
+          0.17874,
+          0.62641
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.21006,
+          0.4349
+        ],
+        [
+          0.25244,
+          0.38968
+        ],
+        [
+          0.30219,
+          0.38303
+        ],
+        [
+          0.34826,
+          0.36042
+        ],
+        [
+          0.39432,
+          0.39101
+        ],
+        [
+          0.46803,
+          0.40298
+        ],
+        [
+          0.52699,
+          0.37904
+        ],
+        [
+          0.58412,
+          0.37505
+        ],
+        [
+          0.6394,
+          0.38436
+        ],
+        [
+          0.64308,
+          0.42559
+        ],
+        [
+          0.66704,
+          0.4482
+        ],
+        [
+          0.72231,
+          0.45618
+        ],
+        [
+          0.77391,
+          0.48278
+        ],
+        [
+          0.75548,
+          0.528
+        ],
+        [
+          0.71126,
+          0.5546
+        ],
+        [
+          0.68362,
+          0.59183
+        ],
+        [
+          0.69467,
+          0.63838
+        ],
+        [
+          0.62834,
+          0.64636
+        ],
+        [
+          0.58964,
+          0.62907
+        ],
+        [
+          0.60254,
+          0.57986
+        ],
+        [
+          0.56385,
+          0.52534
+        ],
+        [
+          0.51225,
+          0.49608
+        ],
+        [
+          0.46619,
+          0.47214
+        ],
+        [
+          0.39617,
+          0.45485
+        ],
+        [
+          0.32615,
+          0.48278
+        ],
+        [
+          0.25613,
+          0.46017
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.34826,
+          0.36042
+        ],
+        [
+          0.35931,
+          0.29791
+        ],
+        [
+          0.42196,
+          0.27796
+        ],
+        [
+          0.44776,
+          0.22609
+        ],
+        [
+          0.5012,
+          0.17024
+        ],
+        [
+          0.56753,
+          0.17157
+        ],
+        [
+          0.61913,
+          0.18619
+        ],
+        [
+          0.59886,
+          0.22609
+        ],
+        [
+          0.63571,
+          0.25269
+        ],
+        [
+          0.64677,
+          0.29658
+        ],
+        [
+          0.63387,
+          0.33249
+        ],
+        [
+          0.6394,
+          0.38436
+        ],
+        [
+          0.58412,
+          0.37505
+        ],
+        [
+          0.52699,
+          0.37904
+        ],
+        [
+          0.46803,
+          0.40298
+        ],
+        [
+          0.39432,
+          0.39101
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.04607,
+          0.4748
+        ],
+        [
+          0.10319,
+          0.43224
+        ],
+        [
+          0.16584,
+          0.42559
+        ],
+        [
+          0.21006,
+          0.4349
+        ],
+        [
+          0.25613,
+          0.46017
+        ],
+        [
+          0.32615,
+          0.48278
+        ],
+        [
+          0.39617,
+          0.45485
+        ],
+        [
+          0.46619,
+          0.47214
+        ],
+        [
+          0.51225,
+          0.49608
+        ],
+        [
+          0.56385,
+          0.52534
+        ],
+        [
+          0.60254,
+          0.57986
+        ],
+        [
+          0.58964,
+          0.62907
+        ],
+        [
+          0.52331,
+          0.63971
+        ],
+        [
+          0.46619,
+          0.61577
+        ],
+        [
+          0.41275,
+          0.59981
+        ],
+        [
+          0.36669,
+          0.58186
+        ],
+        [
+          0.29851,
+          0.57986
+        ],
+        [
+          0.22112,
+          0.57321
+        ],
+        [
+          0.16123,
+          0.58518
+        ],
+        [
+          0.10872,
+          0.57454
+        ],
+        [
+          0.06818,
+          0.528
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.5012,
+          0.17024
+        ],
+        [
+          0.51594,
+          0.11305
+        ],
+        [
+          0.57306,
+          0.08645
+        ],
+        [
+          0.60991,
+          0.12901
+        ],
+        [
+          0.66335,
+          0.11172
+        ],
+        [
+          0.71494,
+          0.07182
+        ],
+        [
+          0.79786,
+          0.07714
+        ],
+        [
+          0.85683,
+          0.06317
+        ],
+        [
+          0.9379,
+          0.07913
+        ],
+        [
+          0.96739,
+          0.13433
+        ],
+        [
+          0.925,
+          0.18221
+        ],
+        [
+          0.93422,
+          0.24338
+        ],
+        [
+          0.86973,
+          0.27663
+        ],
+        [
+          0.90289,
+          0.30057
+        ],
+        [
+          0.94896,
+          0.32717
+        ],
+        [
+          0.92685,
+          0.37106
+        ],
+        [
+          0.83472,
+          0.36973
+        ],
+        [
+          0.76838,
+          0.40697
+        ],
+        [
+          0.72231,
+          0.45618
+        ],
+        [
+          0.66704,
+          0.4482
+        ],
+        [
+          0.64308,
+          0.42559
+        ],
+        [
+          0.6394,
+          0.38436
+        ],
+        [
+          0.63387,
+          0.33249
+        ],
+        [
+          0.64677,
+          0.29658
+        ],
+        [
+          0.63571,
+          0.25269
+        ],
+        [
+          0.67072,
+          0.21678
+        ],
+        [
+          0.68915,
+          0.16625
+        ],
+        [
+          0.62834,
+          0.14896
+        ],
+        [
+          0.56753,
+          0.17157
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "leeuwarden",
+      "name": "Leeuwarden",
+      "region_id": "region_5",
+      "position": [
+        1965.2,
+        359.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "groningen",
+      "name": "Groningen",
+      "region_id": "region_5",
+      "position": [
+        2333.2,
+        397.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "den helder",
+      "name": "Den Helder",
+      "region_id": "region_5",
+      "position": [
+        1421.0,
+        485.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "zaanstad",
+      "name": "Zaanstad",
+      "region_id": "region_3",
+      "position": [
+        1490.0,
+        765.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "haarlem",
+      "name": "Haarlem",
+      "region_id": "region_3",
+      "position": [
+        1273.4,
+        822.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "amsterdam",
+      "name": "Amsterdam",
+      "region_id": "region_3",
+      "position": [
+        1503.4,
+        971.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "leiden",
+      "name": "Leiden",
+      "region_id": "region_3",
+      "position": [
+        1210.2,
+        1040.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "apeldoorn",
+      "name": "Apeldoorn",
+      "region_id": "region_5",
+      "position": [
+        1925.0,
+        1079.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "den haag",
+      "name": "Den Haag",
+      "region_id": "region_3",
+      "position": [
+        1012.8,
+        1132.8
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "utrecht",
+      "name": "Utrecht",
+      "region_id": "region_3",
+      "position": [
+        1476.5,
+        1192.2
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "enschede",
+      "name": "Enschede",
+      "region_id": "region_5",
+      "position": [
+        2319.7,
+        1242.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "arnhem",
+      "name": "Arnhem",
+      "region_id": "region_5",
+      "position": [
+        1877.1,
+        1293.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "rotterdam",
+      "name": "Rotterdam",
+      "region_id": "region_3",
+      "position": [
+        1145.0,
+        1324.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "den bosch",
+      "name": "Den Bosch",
+      "region_id": "region_2",
+      "position": [
+        1536.0,
+        1500.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "nijmegen",
+      "name": "Nijmegen",
+      "region_id": "region_5",
+      "position": [
+        1785.1,
+        1500.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "middelburg",
+      "name": "Middelburg",
+      "region_id": "region_2",
+      "position": [
+        681.3,
+        1506.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "breda",
+      "name": "Breda",
+      "region_id": "region_2",
+      "position": [
+        1181.4,
+        1567.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "oostende",
+      "name": "Oostende",
+      "region_id": "region_4",
+      "position": [
+        255.8,
+        1653.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "tilburg",
+      "name": "Tilburg",
+      "region_id": "region_2",
+      "position": [
+        1380.7,
+        1678.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "brugge",
+      "name": "Brugge",
+      "region_id": "region_4",
+      "position": [
+        499.2,
+        1711.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "antwerpen",
+      "name": "Antwerpen",
+      "region_id": "region_4",
+      "position": [
+        1016.6,
+        1770.6
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "venlo",
+      "name": "Venlo",
+      "region_id": "region_2",
+      "position": [
+        1909.6,
+        1797.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "eindhoven",
+      "name": "Eindhoven",
+      "region_id": "region_2",
+      "position": [
+        1583.9,
+        1837.6
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "gent",
+      "name": "Gent",
+      "region_id": "region_4",
+      "position": [
+        675.5,
+        1893.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kortrijk",
+      "name": "Kortrijk",
+      "region_id": "region_4",
+      "position": [
+        395.7,
+        1994.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "brussel",
+      "name": "Brussel",
+      "region_id": "region_4",
+      "position": [
+        955.3,
+        2011.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "leuven",
+      "name": "Leuven",
+      "region_id": "region_4",
+      "position": [
+        1192.9,
+        2098.0
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "bruxelles",
+      "name": "Bruxelles",
+      "region_id": "region_1",
+      "position": [
+        941.9,
+        2178.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "maastricht",
+      "name": "Maastricht",
+      "region_id": "region_2",
+      "position": [
+        1652.8,
+        2186.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "mons",
+      "name": "Mons",
+      "region_id": "region_1",
+      "position": [
+        690.8,
+        2335.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "li\u00e8ge",
+      "name": "Li\u00e8ge",
+      "region_id": "region_1",
+      "position": [
+        1530.2,
+        2419.8
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "namur",
+      "name": "Namur",
+      "region_id": "region_1",
+      "position": [
+        1215.9,
+        2446.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "charleroi",
+      "name": "Charleroi",
+      "region_id": "region_1",
+      "position": [
+        926.6,
+        2488.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "arlon",
+      "name": "Arlon",
+      "region_id": "region_1",
+      "position": [
+        1467.0,
+        3049.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "luxembourg",
+      "name": "Luxembourg",
+      "region_id": "region_1",
+      "position": [
+        1721.8,
+        3205.0
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "leeuwarden",
+      "direction": "e",
+      "to": "groningen",
+      "cost": 6
+    },
+    {
+      "from": "leeuwarden",
+      "direction": "w",
+      "to": "den helder",
+      "cost": 13
+    },
+    {
+      "from": "leeuwarden",
+      "direction": "s",
+      "to": "apeldoorn",
+      "cost": 15
+    },
+    {
+      "from": "groningen",
+      "direction": "sw",
+      "to": "apeldoorn",
+      "cost": 13
+    },
+    {
+      "from": "groningen",
+      "direction": "s",
+      "to": "enschede",
+      "cost": 12
+    },
+    {
+      "from": "den helder",
+      "direction": "s",
+      "to": "zaanstad",
+      "cost": 6
+    },
+    {
+      "from": "den helder",
+      "direction": "sw",
+      "to": "haarlem",
+      "cost": 7
+    },
+    {
+      "from": "zaanstad",
+      "direction": "w",
+      "to": "haarlem",
+      "cost": 2
+    },
+    {
+      "from": "zaanstad",
+      "direction": "s",
+      "to": "amsterdam",
+      "cost": 1
+    },
+    {
+      "from": "haarlem",
+      "direction": "se",
+      "to": "amsterdam",
+      "cost": 2
+    },
+    {
+      "from": "haarlem",
+      "direction": "s",
+      "to": "leiden",
+      "cost": 3
+    },
+    {
+      "from": "amsterdam",
+      "direction": "w",
+      "to": "leiden",
+      "cost": 4
+    },
+    {
+      "from": "amsterdam",
+      "direction": "e",
+      "to": "apeldoorn",
+      "cost": 7
+    },
+    {
+      "from": "amsterdam",
+      "direction": "s",
+      "to": "utrecht",
+      "cost": 4
+    },
+    {
+      "from": "leiden",
+      "direction": "sw",
+      "to": "den haag",
+      "cost": 2
+    },
+    {
+      "from": "leiden",
+      "direction": "se",
+      "to": "utrecht",
+      "cost": 4
+    },
+    {
+      "from": "leiden",
+      "direction": "s",
+      "to": "rotterdam",
+      "cost": 3
+    },
+    {
+      "from": "apeldoorn",
+      "direction": "w",
+      "to": "utrecht",
+      "cost": 6
+    },
+    {
+      "from": "apeldoorn",
+      "direction": "e",
+      "to": "enschede",
+      "cost": 9
+    },
+    {
+      "from": "apeldoorn",
+      "direction": "s",
+      "to": "arnhem",
+      "cost": 3
+    },
+    {
+      "from": "den haag",
+      "direction": "se",
+      "to": "rotterdam",
+      "cost": 3
+    },
+    {
+      "from": "utrecht",
+      "direction": "e",
+      "to": "arnhem",
+      "cost": 6
+    },
+    {
+      "from": "utrecht",
+      "direction": "w",
+      "to": "rotterdam",
+      "cost": 5
+    },
+    {
+      "from": "utrecht",
+      "direction": "s",
+      "to": "den bosch",
+      "cost": 8
+    },
+    {
+      "from": "enschede",
+      "direction": "w",
+      "to": "arnhem",
+      "cost": 7
+    },
+    {
+      "from": "arnhem",
+      "direction": "sw",
+      "to": "nijmegen",
+      "cost": 2
+    },
+    {
+      "from": "rotterdam",
+      "direction": "se",
+      "to": "den bosch",
+      "cost": 11
+    },
+    {
+      "from": "rotterdam",
+      "direction": "s",
+      "to": "breda",
+      "cost": 8
+    },
+    {
+      "from": "den bosch",
+      "direction": "e",
+      "to": "nijmegen",
+      "cost": 6
+    },
+    {
+      "from": "den bosch",
+      "direction": "w",
+      "to": "breda",
+      "cost": 5
+    },
+    {
+      "from": "den bosch",
+      "direction": "sw",
+      "to": "tilburg",
+      "cost": 3
+    },
+    {
+      "from": "den bosch",
+      "direction": "s",
+      "to": "eindhoven",
+      "cost": 4
+    },
+    {
+      "from": "nijmegen",
+      "direction": "se",
+      "to": "venlo",
+      "cost": 7
+    },
+    {
+      "from": "nijmegen",
+      "direction": "sw",
+      "to": "eindhoven",
+      "cost": 7
+    },
+    {
+      "from": "middelburg",
+      "direction": "e",
+      "to": "breda",
+      "cost": 9
+    },
+    {
+      "from": "middelburg",
+      "direction": "se",
+      "to": "antwerpen",
+      "cost": 8
+    },
+    {
+      "from": "breda",
+      "direction": "se",
+      "to": "tilburg",
+      "cost": 2
+    },
+    {
+      "from": "breda",
+      "direction": "sw",
+      "to": "antwerpen",
+      "cost": 5
+    },
+    {
+      "from": "oostende",
+      "direction": "e",
+      "to": "brugge",
+      "cost": 2
+    },
+    {
+      "from": "oostende",
+      "direction": "s",
+      "to": "kortrijk",
+      "cost": 5
+    },
+    {
+      "from": "tilburg",
+      "direction": "w",
+      "to": "antwerpen",
+      "cost": 6
+    },
+    {
+      "from": "tilburg",
+      "direction": "se",
+      "to": "eindhoven",
+      "cost": 4
+    },
+    {
+      "from": "brugge",
+      "direction": "e",
+      "to": "antwerpen",
+      "cost": 9
+    },
+    {
+      "from": "brugge",
+      "direction": "se",
+      "to": "gent",
+      "cost": 3
+    },
+    {
+      "from": "brugge",
+      "direction": "s",
+      "to": "kortrijk",
+      "cost": 4
+    },
+    {
+      "from": "antwerpen",
+      "direction": "e",
+      "to": "eindhoven",
+      "cost": 8
+    },
+    {
+      "from": "antwerpen",
+      "direction": "w",
+      "to": "gent",
+      "cost": 5
+    },
+    {
+      "from": "antwerpen",
+      "direction": "s",
+      "to": "brussel",
+      "cost": 4
+    },
+    {
+      "from": "antwerpen",
+      "direction": "se",
+      "to": "leuven",
+      "cost": 4
+    },
+    {
+      "from": "venlo",
+      "direction": "w",
+      "to": "eindhoven",
+      "cost": 5
+    },
+    {
+      "from": "venlo",
+      "direction": "sw",
+      "to": "maastricht",
+      "cost": 10
+    },
+    {
+      "from": "eindhoven",
+      "direction": "sw",
+      "to": "leuven",
+      "cost": 9
+    },
+    {
+      "from": "eindhoven",
+      "direction": "s",
+      "to": "maastricht",
+      "cost": 8
+    },
+    {
+      "from": "gent",
+      "direction": "w",
+      "to": "kortrijk",
+      "cost": 4
+    },
+    {
+      "from": "gent",
+      "direction": "se",
+      "to": "brussel",
+      "cost": 7
+    },
+    {
+      "from": "kortrijk",
+      "direction": "e",
+      "to": "bruxelles",
+      "cost": 10
+    },
+    {
+      "from": "kortrijk",
+      "direction": "se",
+      "to": "mons",
+      "cost": 8
+    },
+    {
+      "from": "brussel",
+      "direction": "e",
+      "to": "leuven",
+      "cost": 2
+    },
+    {
+      "from": "brussel",
+      "direction": "s",
+      "to": "bruxelles",
+      "cost": 0
+    },
+    {
+      "from": "leuven",
+      "direction": "e",
+      "to": "maastricht",
+      "cost": 7
+    },
+    {
+      "from": "leuven",
+      "direction": "se",
+      "to": "li\u00e8ge",
+      "cost": 7
+    },
+    {
+      "from": "leuven",
+      "direction": "s",
+      "to": "namur",
+      "cost": 5
+    },
+    {
+      "from": "bruxelles",
+      "direction": "sw",
+      "to": "mons",
+      "cost": 5
+    },
+    {
+      "from": "bruxelles",
+      "direction": "se",
+      "to": "namur",
+      "cost": 5
+    },
+    {
+      "from": "bruxelles",
+      "direction": "s",
+      "to": "charleroi",
+      "cost": 5
+    },
+    {
+      "from": "maastricht",
+      "direction": "sw",
+      "to": "li\u00e8ge",
+      "cost": 3
+    },
+    {
+      "from": "mons",
+      "direction": "se",
+      "to": "charleroi",
+      "cost": 4
+    },
+    {
+      "from": "li\u00e8ge",
+      "direction": "w",
+      "to": "namur",
+      "cost": 6
+    },
+    {
+      "from": "li\u00e8ge",
+      "direction": "s",
+      "to": "arlon",
+      "cost": 18
+    },
+    {
+      "from": "li\u00e8ge",
+      "direction": "s",
+      "to": "luxembourg",
+      "cost": 20
+    },
+    {
+      "from": "namur",
+      "direction": "w",
+      "to": "charleroi",
+      "cost": 3
+    },
+    {
+      "from": "namur",
+      "direction": "se",
+      "to": "arlon",
+      "cost": 16
+    },
+    {
+      "from": "charleroi",
+      "direction": "se",
+      "to": "arlon",
+      "cost": 18
+    },
+    {
+      "from": "arlon",
+      "direction": "se",
+      "to": "luxembourg",
+      "cost": 5
+    }
+  ],
+  "automa_start_cities": {
+    "e": "oostende",
+    "se": "den helder",
+    "s": "leeuwarden",
+    "sw": "groningen",
+    "w": "groningen",
+    "nw": "luxembourg",
+    "n": "luxembourg",
+    "ne": "mons"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2600,
+    3600
   ]
 }
