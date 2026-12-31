@@ -404,7 +404,7 @@ func _test_round3_settings_audio_and_menus(runner):
 		{ player_name = "L1", color = "blue", control_mode = SeatRegistry.CONTROL_LOCAL },
 		{ player_name = "R1", color = "green", control_mode = SeatRegistry.CONTROL_REMOTE }
 	])
-	runner.assert_true(registry.is_human_mode(SeatRegistry.CONTROL_HUMAN) and registry.is_human_mode(SeatRegistry.CONTROL_LOCAL) and registry.is_human_mode(SeatRegistry.CONTROL_REMOTE), "SeatRegistry treats human, local, and remote as human modes")
+	runner.assert_true(SeatRegistry.is_human_mode(SeatRegistry.CONTROL_HUMAN) and SeatRegistry.is_human_mode(SeatRegistry.CONTROL_LOCAL) and SeatRegistry.is_human_mode(SeatRegistry.CONTROL_REMOTE), "SeatRegistry treats human, local, and remote as human modes")
 	runner.assert_true(registry.assign_peer_to_seat(10, "dev10", 0), "Remote client can claim a Human seat")
 
 	var ClientConnect = load("res://script/scene/game/client_connect.gd")

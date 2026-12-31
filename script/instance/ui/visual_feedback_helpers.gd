@@ -1,6 +1,7 @@
 extends RefCounted
 
 const GameConstants = preload("res://script/generated/game_constants.gd")
+const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
 
 class AutoPassBadge:
 	extends Control
@@ -20,6 +21,8 @@ class AutoPassBadge:
 		draw_arc(center, radius, 0.0, TAU, 32, red, 1.6, true)
 
 static func add_auto_pass_badge(house, player, state):
+	if not SeatRegistry.is_human_mode(player.get("control_mode", SeatRegistry.CONTROL_LOCAL)):
+		return
 	if int(player.get("auto_pass_round", -1)) != int(state.get("round_number", 1)):
 		return
 	var badge = AutoPassBadge.new()

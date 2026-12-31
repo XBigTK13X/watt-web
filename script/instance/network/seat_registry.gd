@@ -22,7 +22,7 @@ func configure_seats(seat_configs):
 			connected = str(config.get("control_mode", CONTROL_LOCAL)) != CONTROL_REMOTE
 		})
 
-func is_human_mode(control_mode):
+static func is_human_mode(control_mode):
 	return str(control_mode) != CONTROL_AUTOMA_FRIDA and str(control_mode) != CONTROL_AUTOMA_ROBOTS
 
 func assign_peer_to_seat(peer_id, device_id, seat_index):

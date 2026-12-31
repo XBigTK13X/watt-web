@@ -1,6 +1,7 @@
 extends RefCounted
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
@@ -10,6 +11,7 @@ func run(runner):
 	_test_resources(runner)
 	_test_building(runner)
 	_test_special_costs(runner)
+	_test_automa_turns(runner)
 
 func _match():
 	return GameEngine.create_match({
@@ -115,3 +117,25 @@ func _test_special_costs(runner):
 	state.players[2].elektro = 0
 	GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_PASS_PHASE)
 	runner.assert_true(state.phase == 4 and GameEngine.active_seat(state) == 2, "A free first city stays available at zero Elektro")
+
+func _test_automa_turns(runner):
+	for mode in ["automa_robots", "automa_frida"]:
+		for phase in [2, 3, 4]:
+			var state = _match()
+			state.round_number = 2
+			state.phase = phase
+			state.active_turn_position = 0 if phase == 2 else 2
+			var player = state.players[1]
+			player.control_mode = mode
+			player.elektro = 0
+			player.plants = [4]
+			GameEngine.apply_action(state, GameEngine.active_seat(state), NetworkProtocol.ACTION_PASS_PHASE)
+			runner.assert_true(GameEngine.active_seat(state) == 1 and not player.has("auto_pass_round"), mode + " keeps its own zero-Elektro turn in phase " + str(phase))
+
+		var auction = _match()
+		auction.players[1].control_mode = mode
+		auction.players[1].elektro = 0
+		GameEngine.apply_action(auction, 0, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, { plant_number = 4 })
+		var acted = AutomaController.take_turn_if_automa(auction)
+		var entry = auction.structured_history.back()
+		runner.assert_true(acted and entry.action_type == NetworkProtocol.ACTION_PASS_AUCTION and entry.seat_index == 1 and not auction.players[1].has("auto_pass_round"), mode + " passes through its own bidding rules without a funds reminder")

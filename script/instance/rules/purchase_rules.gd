@@ -5,6 +5,7 @@ const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
+const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
 
 static func resolve_auto_passes(state, engine):
 	while not state.finished and int(state.phase) in [2, 3, 4]:
@@ -12,7 +13,7 @@ static func resolve_auto_passes(state, engine):
 		if seat_index < 0 or bool(state.get("pending_plant_replacement", {}).get("active", false)):
 			return
 		var player = state.players[seat_index]
-		if player.control_mode == "automa_frida":
+		if not SeatRegistry.is_human_mode(player.control_mode):
 			return
 		var minimum = _unaffordable_minimum(state, player)
 		if minimum < 0:
@@ -50,8 +51,6 @@ static func _unaffordable_minimum(state, player):
 				if costs.is_empty():
 					return -1
 				minimum_bid = costs.min()
-			if player.control_mode == "automa_robots":
-				minimum_bid = RobotsExpansion.effective_bid_cost(player, minimum_bid)
 			return minimum_bid if minimum_bid > budget else -1
 		3:
 			var minimum = -1
