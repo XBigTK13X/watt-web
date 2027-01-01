@@ -88,6 +88,16 @@ uv run --project tools python tools/render_map.py --maps europe
 uv run --project tools python tools/preview_map.py europe
 ```
 
+## Middle East
+
+The recipe scales the 1000 × 1364 web photo by eight and frames the playable area between rows 170 and 1170 of the original. It detects 42 cities and 84 numbered connections. The [aligned Tesera photo](../../airef/physical/map/hunt/middle_east/README.md) clarifies the labels and confirms the 9-cost connection between Doha and Abu Dhabi.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/middle-east.jpg tools/map_extraction/middle_east.json --output work/middle_east.json
+uv run --project tools python tools/render_map.py --maps middle_east
+uv run --project tools python tools/preview_map.py middle_east
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.

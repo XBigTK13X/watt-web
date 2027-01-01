@@ -149,14 +149,2119 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#cd80a8",
+      "polygon": [
+        [
+          0.2305,
+          0.281
+        ],
+        [
+          0.23,
+          0.281
+        ],
+        [
+          0.2305,
+          0.2805
+        ],
+        [
+          0.249,
+          0.261
+        ],
+        [
+          0.274,
+          0.239
+        ],
+        [
+          0.295,
+          0.215
+        ],
+        [
+          0.3,
+          0.188
+        ],
+        [
+          0.3,
+          0.154
+        ],
+        [
+          0.301,
+          0.123
+        ],
+        [
+          0.334,
+          0.114
+        ],
+        [
+          0.369,
+          0.114
+        ],
+        [
+          0.395,
+          0.1
+        ],
+        [
+          0.388,
+          0.061
+        ],
+        [
+          0.392,
+          0.033
+        ],
+        [
+          0.422,
+          0.043
+        ],
+        [
+          0.447,
+          0.056
+        ],
+        [
+          0.474,
+          0.035
+        ],
+        [
+          0.502,
+          0.024
+        ],
+        [
+          0.513,
+          0.051
+        ],
+        [
+          0.499,
+          0.074
+        ],
+        [
+          0.531,
+          0.097
+        ],
+        [
+          0.534,
+          0.124
+        ],
+        [
+          0.567,
+          0.134
+        ],
+        [
+          0.606,
+          0.147
+        ],
+        [
+          0.653,
+          0.141
+        ],
+        [
+          0.685,
+          0.14
+        ],
+        [
+          0.711,
+          0.108
+        ],
+        [
+          0.742,
+          0.1
+        ],
+        [
+          0.77,
+          0.081
+        ],
+        [
+          0.811,
+          0.096
+        ],
+        [
+          0.839,
+          0.119
+        ],
+        [
+          0.88,
+          0.128
+        ],
+        [
+          0.902,
+          0.145
+        ],
+        [
+          0.899,
+          0.18
+        ],
+        [
+          0.877,
+          0.211
+        ],
+        [
+          0.89,
+          0.235
+        ],
+        [
+          0.87,
+          0.276
+        ],
+        [
+          0.835,
+          0.269
+        ],
+        [
+          0.799,
+          0.261
+        ],
+        [
+          0.759,
+          0.255
+        ],
+        [
+          0.72,
+          0.248
+        ],
+        [
+          0.68,
+          0.24
+        ],
+        [
+          0.642,
+          0.229
+        ],
+        [
+          0.605,
+          0.222
+        ],
+        [
+          0.578,
+          0.251
+        ],
+        [
+          0.5535,
+          0.2725
+        ],
+        [
+          0.553,
+          0.273
+        ],
+        [
+          0.5525,
+          0.273
+        ],
+        [
+          0.511,
+          0.275
+        ],
+        [
+          0.469,
+          0.275
+        ],
+        [
+          0.422,
+          0.277
+        ],
+        [
+          0.369,
+          0.277
+        ],
+        [
+          0.326,
+          0.278
+        ],
+        [
+          0.28,
+          0.279
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#9c694c",
+      "polygon": [
+        [
+          0.199,
+          0.602
+        ],
+        [
+          0.241,
+          0.607
+        ],
+        [
+          0.291,
+          0.613
+        ],
+        [
+          0.338,
+          0.617
+        ],
+        [
+          0.387,
+          0.623
+        ],
+        [
+          0.44,
+          0.63
+        ],
+        [
+          0.484,
+          0.634
+        ],
+        [
+          0.5175,
+          0.638
+        ],
+        [
+          0.518,
+          0.638
+        ],
+        [
+          0.51825,
+          0.6385
+        ],
+        [
+          0.534,
+          0.668
+        ],
+        [
+          0.55,
+          0.701
+        ],
+        [
+          0.568,
+          0.738
+        ],
+        [
+          0.585,
+          0.77
+        ],
+        [
+          0.602,
+          0.805
+        ],
+        [
+          0.622,
+          0.844
+        ],
+        [
+          0.606,
+          0.863
+        ],
+        [
+          0.579,
+          0.881
+        ],
+        [
+          0.582,
+          0.903
+        ],
+        [
+          0.547,
+          0.915
+        ],
+        [
+          0.518,
+          0.905
+        ],
+        [
+          0.492,
+          0.922
+        ],
+        [
+          0.468,
+          0.954
+        ],
+        [
+          0.432,
+          0.965
+        ],
+        [
+          0.399,
+          0.945
+        ],
+        [
+          0.366,
+          0.957
+        ],
+        [
+          0.353,
+          0.923
+        ],
+        [
+          0.307,
+          0.913
+        ],
+        [
+          0.295,
+          0.881
+        ],
+        [
+          0.338,
+          0.855
+        ],
+        [
+          0.332,
+          0.817
+        ],
+        [
+          0.291,
+          0.784
+        ],
+        [
+          0.283,
+          0.754
+        ],
+        [
+          0.263,
+          0.733
+        ],
+        [
+          0.241,
+          0.695
+        ],
+        [
+          0.22,
+          0.665
+        ],
+        [
+          0.171,
+          0.656
+        ],
+        [
+          0.159,
+          0.623
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.4965,
+          0.44975
+        ],
+        [
+          0.496,
+          0.45
+        ],
+        [
+          0.49575,
+          0.4505
+        ],
+        [
+          0.485,
+          0.472
+        ],
+        [
+          0.477,
+          0.496
+        ],
+        [
+          0.495,
+          0.515
+        ],
+        [
+          0.516,
+          0.54
+        ],
+        [
+          0.52,
+          0.577
+        ],
+        [
+          0.519,
+          0.608
+        ],
+        [
+          0.518,
+          0.6375
+        ],
+        [
+          0.518,
+          0.638
+        ],
+        [
+          0.51825,
+          0.6385
+        ],
+        [
+          0.534,
+          0.668
+        ],
+        [
+          0.55,
+          0.701
+        ],
+        [
+          0.568,
+          0.738
+        ],
+        [
+          0.585,
+          0.77
+        ],
+        [
+          0.602,
+          0.805
+        ],
+        [
+          0.622,
+          0.844
+        ],
+        [
+          0.651,
+          0.831
+        ],
+        [
+          0.68,
+          0.837
+        ],
+        [
+          0.719,
+          0.833
+        ],
+        [
+          0.73,
+          0.805
+        ],
+        [
+          0.754,
+          0.778
+        ],
+        [
+          0.789,
+          0.76
+        ],
+        [
+          0.8,
+          0.727
+        ],
+        [
+          0.807,
+          0.703
+        ],
+        [
+          0.846,
+          0.677
+        ],
+        [
+          0.862,
+          0.642
+        ],
+        [
+          0.873,
+          0.615
+        ],
+        [
+          0.852,
+          0.581
+        ],
+        [
+          0.816,
+          0.579
+        ],
+        [
+          0.792,
+          0.561
+        ],
+        [
+          0.779,
+          0.522
+        ],
+        [
+          0.774,
+          0.504
+        ],
+        [
+          0.739,
+          0.504
+        ],
+        [
+          0.715,
+          0.528
+        ],
+        [
+          0.706,
+          0.559
+        ],
+        [
+          0.675,
+          0.564
+        ],
+        [
+          0.651,
+          0.588
+        ],
+        [
+          0.627,
+          0.595
+        ],
+        [
+          0.606,
+          0.581
+        ],
+        [
+          0.632,
+          0.548
+        ],
+        [
+          0.61,
+          0.519
+        ],
+        [
+          0.577,
+          0.531
+        ],
+        [
+          0.56,
+          0.503
+        ],
+        [
+          0.565,
+          0.468
+        ],
+        [
+          0.535,
+          0.461
+        ],
+        [
+          0.519,
+          0.44
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.111,
+          0.127
+        ],
+        [
+          0.137,
+          0.115
+        ],
+        [
+          0.165,
+          0.138
+        ],
+        [
+          0.202,
+          0.137
+        ],
+        [
+          0.225,
+          0.112
+        ],
+        [
+          0.266,
+          0.109
+        ],
+        [
+          0.301,
+          0.123
+        ],
+        [
+          0.3,
+          0.154
+        ],
+        [
+          0.3,
+          0.188
+        ],
+        [
+          0.295,
+          0.215
+        ],
+        [
+          0.274,
+          0.239
+        ],
+        [
+          0.249,
+          0.261
+        ],
+        [
+          0.2305,
+          0.2805
+        ],
+        [
+          0.23,
+          0.281
+        ],
+        [
+          0.23,
+          0.2815
+        ],
+        [
+          0.23,
+          0.309
+        ],
+        [
+          0.204,
+          0.334
+        ],
+        [
+          0.19,
+          0.353
+        ],
+        [
+          0.19,
+          0.375
+        ],
+        [
+          0.161,
+          0.396
+        ],
+        [
+          0.148,
+          0.416
+        ],
+        [
+          0.101,
+          0.425
+        ],
+        [
+          0.095,
+          0.449
+        ],
+        [
+          0.077,
+          0.466
+        ],
+        [
+          0.06,
+          0.442
+        ],
+        [
+          0.051,
+          0.414
+        ],
+        [
+          0.049,
+          0.385
+        ],
+        [
+          0.056,
+          0.354
+        ],
+        [
+          0.043,
+          0.329
+        ],
+        [
+          0.05,
+          0.296
+        ],
+        [
+          0.089,
+          0.285
+        ],
+        [
+          0.108,
+          0.261
+        ],
+        [
+          0.073,
+          0.251
+        ],
+        [
+          0.064,
+          0.22
+        ],
+        [
+          0.11,
+          0.202
+        ],
+        [
+          0.126,
+          0.174
+        ],
+        [
+          0.101,
+          0.155
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.55337,
+          0.2735
+        ],
+        [
+          0.553,
+          0.273
+        ],
+        [
+          0.5535,
+          0.2725
+        ],
+        [
+          0.578,
+          0.251
+        ],
+        [
+          0.605,
+          0.222
+        ],
+        [
+          0.642,
+          0.229
+        ],
+        [
+          0.68,
+          0.24
+        ],
+        [
+          0.72,
+          0.248
+        ],
+        [
+          0.759,
+          0.255
+        ],
+        [
+          0.799,
+          0.261
+        ],
+        [
+          0.835,
+          0.269
+        ],
+        [
+          0.87,
+          0.276
+        ],
+        [
+          0.883,
+          0.307
+        ],
+        [
+          0.917,
+          0.34
+        ],
+        [
+          0.905,
+          0.357
+        ],
+        [
+          0.937,
+          0.365
+        ],
+        [
+          0.939,
+          0.403
+        ],
+        [
+          0.917,
+          0.417
+        ],
+        [
+          0.932,
+          0.441
+        ],
+        [
+          0.953,
+          0.45
+        ],
+        [
+          0.952,
+          0.492
+        ],
+        [
+          0.953,
+          0.543
+        ],
+        [
+          0.926,
+          0.551
+        ],
+        [
+          0.896,
+          0.542
+        ],
+        [
+          0.859,
+          0.536
+        ],
+        [
+          0.831,
+          0.532
+        ],
+        [
+          0.8,
+          0.525
+        ],
+        [
+          0.789,
+          0.49
+        ],
+        [
+          0.765,
+          0.483
+        ],
+        [
+          0.738,
+          0.481
+        ],
+        [
+          0.708,
+          0.503
+        ],
+        [
+          0.678,
+          0.491
+        ],
+        [
+          0.646,
+          0.482
+        ],
+        [
+          0.607,
+          0.454
+        ],
+        [
+          0.605,
+          0.426
+        ],
+        [
+          0.57337,
+          0.3835
+        ],
+        [
+          0.573,
+          0.383
+        ],
+        [
+          0.5735,
+          0.3825
+        ],
+        [
+          0.593,
+          0.361
+        ],
+        [
+          0.61,
+          0.335
+        ],
+        [
+          0.591,
+          0.319
+        ],
+        [
+          0.573,
+          0.298
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.095,
+          0.449
+        ],
+        [
+          0.101,
+          0.425
+        ],
+        [
+          0.148,
+          0.416
+        ],
+        [
+          0.161,
+          0.396
+        ],
+        [
+          0.19,
+          0.375
+        ],
+        [
+          0.19,
+          0.353
+        ],
+        [
+          0.204,
+          0.334
+        ],
+        [
+          0.23,
+          0.309
+        ],
+        [
+          0.23,
+          0.2815
+        ],
+        [
+          0.23,
+          0.281
+        ],
+        [
+          0.2305,
+          0.281
+        ],
+        [
+          0.28,
+          0.279
+        ],
+        [
+          0.326,
+          0.278
+        ],
+        [
+          0.369,
+          0.277
+        ],
+        [
+          0.422,
+          0.277
+        ],
+        [
+          0.469,
+          0.275
+        ],
+        [
+          0.511,
+          0.275
+        ],
+        [
+          0.5525,
+          0.273
+        ],
+        [
+          0.553,
+          0.273
+        ],
+        [
+          0.55337,
+          0.2735
+        ],
+        [
+          0.573,
+          0.298
+        ],
+        [
+          0.591,
+          0.319
+        ],
+        [
+          0.61,
+          0.335
+        ],
+        [
+          0.593,
+          0.361
+        ],
+        [
+          0.5735,
+          0.3825
+        ],
+        [
+          0.573,
+          0.383
+        ],
+        [
+          0.5725,
+          0.38288
+        ],
+        [
+          0.547,
+          0.375
+        ],
+        [
+          0.528,
+          0.379
+        ],
+        [
+          0.532,
+          0.4
+        ],
+        [
+          0.539,
+          0.429
+        ],
+        [
+          0.516,
+          0.439
+        ],
+        [
+          0.4965,
+          0.44975
+        ],
+        [
+          0.496,
+          0.45
+        ],
+        [
+          0.49575,
+          0.4505
+        ],
+        [
+          0.485,
+          0.472
+        ],
+        [
+          0.477,
+          0.496
+        ],
+        [
+          0.495,
+          0.515
+        ],
+        [
+          0.516,
+          0.54
+        ],
+        [
+          0.52,
+          0.577
+        ],
+        [
+          0.519,
+          0.608
+        ],
+        [
+          0.518,
+          0.6375
+        ],
+        [
+          0.518,
+          0.638
+        ],
+        [
+          0.5175,
+          0.638
+        ],
+        [
+          0.484,
+          0.634
+        ],
+        [
+          0.44,
+          0.63
+        ],
+        [
+          0.387,
+          0.623
+        ],
+        [
+          0.338,
+          0.617
+        ],
+        [
+          0.291,
+          0.613
+        ],
+        [
+          0.241,
+          0.607
+        ],
+        [
+          0.199,
+          0.602
+        ],
+        [
+          0.177,
+          0.573
+        ],
+        [
+          0.164,
+          0.535
+        ],
+        [
+          0.148,
+          0.495
+        ],
+        [
+          0.129,
+          0.469
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_1",
+      "region_6"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "tabriz",
+      "name": "Tabriz",
+      "region_id": "region_1",
+      "position": [
+        1642.5,
+        319.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "gorgan",
+      "name": "Gorgan",
+      "region_id": "region_1",
+      "position": [
+        2657.7,
+        452.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "al-hasakah",
+      "name": "Al-Hasakah",
+      "region_id": "region_4",
+      "position": [
+        906.3,
+        486.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "mosul",
+      "name": "Mosul",
+      "region_id": "region_1",
+      "position": [
+        1282.5,
+        504.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "aleppo",
+      "name": "Aleppo",
+      "region_id": "region_4",
+      "position": [
+        486.9,
+        526.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mashhad",
+      "name": "Mashhad",
+      "region_id": "region_1",
+      "position": [
+        3096.9,
+        576.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "tehran",
+      "name": "Tehran",
+      "region_id": "region_1",
+      "position": [
+        2286.9,
+        623.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "kermanshah",
+      "name": "Kermanshah",
+      "region_id": "region_1",
+      "position": [
+        1806.3,
+        803.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "beirut",
+      "name": "Beirut",
+      "region_id": "region_4",
+      "position": [
+        353.7,
+        836.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "baghdad",
+      "name": "Baghdad",
+      "region_id": "region_1",
+      "position": [
+        1419.3,
+        890.1
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "damascus",
+      "name": "Damascus",
+      "region_id": "region_4",
+      "position": [
+        684.9,
+        945.9
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "isfahan",
+      "name": "Isfahan",
+      "region_id": "region_5",
+      "position": [
+        2256.3,
+        998.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "najaf",
+      "name": "Najaf",
+      "region_id": "region_6",
+      "position": [
+        1296.9,
+        1113.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "yazd",
+      "name": "Yazd",
+      "region_id": "region_5",
+      "position": [
+        2601.9,
+        1122.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "jerusalem",
+      "name": "Jerusalem",
+      "region_id": "region_4",
+      "position": [
+        288.9,
+        1124.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "amman",
+      "name": "Amman",
+      "region_id": "region_4",
+      "position": [
+        623.7,
+        1170.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "ahvaz",
+      "name": "Ahvaz",
+      "region_id": "region_6",
+      "position": [
+        1998.9,
+        1197.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "basra",
+      "name": "Basra",
+      "region_id": "region_6",
+      "position": [
+        1642.5,
+        1257.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kerman",
+      "name": "Kerman",
+      "region_id": "region_5",
+      "position": [
+        2830.5,
+        1334.7
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "zahedan",
+      "name": "Zahedan",
+      "region_id": "region_5",
+      "position": [
+        3240.9,
+        1386.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "shiraz",
+      "name": "Shiraz",
+      "region_id": "region_5",
+      "position": [
+        2348.1,
+        1412.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "aqaba",
+      "name": "Aqaba",
+      "region_id": "region_4",
+      "position": [
+        393.3,
+        1422.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kuwait city",
+      "name": "Kuwait City",
+      "region_id": "region_6",
+      "position": [
+        1809.9,
+        1482.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "bandar abbas",
+      "name": "Bandar Abbas",
+      "region_id": "region_5",
+      "position": [
+        2738.7,
+        1660.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "manama",
+      "name": "Manama",
+      "region_id": "region_3",
+      "position": [
+        1926.9,
+        1743.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "buraydah",
+      "name": "Buraydah",
+      "region_id": "region_6",
+      "position": [
+        1305.9,
+        1818.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "dubai",
+      "name": "Dubai",
+      "region_id": "region_3",
+      "position": [
+        2717.1,
+        1878.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "chabahar",
+      "name": "Chabahar",
+      "region_id": "region_5",
+      "position": [
+        3242.7,
+        1880.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "doha",
+      "name": "Doha",
+      "region_id": "region_3",
+      "position": [
+        2157.3,
+        1964.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "medina",
+      "name": "Medina",
+      "region_id": "region_6",
+      "position": [
+        965.7,
+        2052.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "riyadh",
+      "name": "Riyadh",
+      "region_id": "region_6",
+      "position": [
+        1606.5,
+        2056.5
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "abu dhabi",
+      "name": "Abu Dhabi",
+      "region_id": "region_3",
+      "position": [
+        2506.5,
+        2097.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "muscat",
+      "name": "Muscat",
+      "region_id": "region_3",
+      "position": [
+        2990.7,
+        2175.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "jeddah",
+      "name": "Jeddah",
+      "region_id": "region_2",
+      "position": [
+        695.7,
+        2283.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "nizwa",
+      "name": "Nizwa",
+      "region_id": "region_3",
+      "position": [
+        2582.1,
+        2308.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "mecca",
+      "name": "Mecca",
+      "region_id": "region_2",
+      "position": [
+        1023.3,
+        2457.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "abha",
+      "name": "Abha",
+      "region_id": "region_2",
+      "position": [
+        1106.1,
+        2772.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "salalah",
+      "name": "Salalah",
+      "region_id": "region_3",
+      "position": [
+        2513.7,
+        2931.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "sana'a",
+      "name": "Sana'a",
+      "region_id": "region_2",
+      "position": [
+        1539.9,
+        3068.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "al-hudaydah",
+      "name": "Al-Hudaydah",
+      "region_id": "region_2",
+      "position": [
+        1156.5,
+        3201.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mukalla",
+      "name": "Mukalla",
+      "region_id": "region_2",
+      "position": [
+        2004.3,
+        3208.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "aden",
+      "name": "Aden",
+      "region_id": "region_2",
+      "position": [
+        1568.7,
+        3388.5
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "tabriz",
+      "direction": "sw",
+      "to": "mosul",
+      "cost": 13
+    },
+    {
+      "from": "tabriz",
+      "direction": "se",
+      "to": "tehran",
+      "cost": 13
+    },
+    {
+      "from": "tabriz",
+      "direction": "s",
+      "to": "kermanshah",
+      "cost": 13
+    },
+    {
+      "from": "gorgan",
+      "direction": "e",
+      "to": "mashhad",
+      "cost": 12
+    },
+    {
+      "from": "gorgan",
+      "direction": "sw",
+      "to": "tehran",
+      "cost": 9
+    },
+    {
+      "from": "al-hasakah",
+      "direction": "e",
+      "to": "mosul",
+      "cost": 4
+    },
+    {
+      "from": "al-hasakah",
+      "direction": "w",
+      "to": "aleppo",
+      "cost": 7
+    },
+    {
+      "from": "al-hasakah",
+      "direction": "se",
+      "to": "baghdad",
+      "cost": 11
+    },
+    {
+      "from": "al-hasakah",
+      "direction": "sw",
+      "to": "damascus",
+      "cost": 14
+    },
+    {
+      "from": "mosul",
+      "direction": "se",
+      "to": "kermanshah",
+      "cost": 18
+    },
+    {
+      "from": "mosul",
+      "direction": "s",
+      "to": "baghdad",
+      "cost": 8
+    },
+    {
+      "from": "aleppo",
+      "direction": "sw",
+      "to": "beirut",
+      "cost": 9
+    },
+    {
+      "from": "aleppo",
+      "direction": "se",
+      "to": "damascus",
+      "cost": 8
+    },
+    {
+      "from": "mashhad",
+      "direction": "w",
+      "to": "tehran",
+      "cost": 19
+    },
+    {
+      "from": "mashhad",
+      "direction": "sw",
+      "to": "yazd",
+      "cost": 18
+    },
+    {
+      "from": "mashhad",
+      "direction": "s",
+      "to": "zahedan",
+      "cost": 20
+    },
+    {
+      "from": "tehran",
+      "direction": "w",
+      "to": "kermanshah",
+      "cost": 13
+    },
+    {
+      "from": "tehran",
+      "direction": "s",
+      "to": "isfahan",
+      "cost": 9
+    },
+    {
+      "from": "tehran",
+      "direction": "se",
+      "to": "yazd",
+      "cost": 12
+    },
+    {
+      "from": "kermanshah",
+      "direction": "w",
+      "to": "baghdad",
+      "cost": 8
+    },
+    {
+      "from": "kermanshah",
+      "direction": "se",
+      "to": "isfahan",
+      "cost": 13
+    },
+    {
+      "from": "kermanshah",
+      "direction": "se",
+      "to": "ahvaz",
+      "cost": 11
+    },
+    {
+      "from": "beirut",
+      "direction": "e",
+      "to": "damascus",
+      "cost": 4
+    },
+    {
+      "from": "beirut",
+      "direction": "s",
+      "to": "jerusalem",
+      "cost": 6
+    },
+    {
+      "from": "baghdad",
+      "direction": "w",
+      "to": "damascus",
+      "cost": 16
+    },
+    {
+      "from": "baghdad",
+      "direction": "sw",
+      "to": "najaf",
+      "cost": 4
+    },
+    {
+      "from": "baghdad",
+      "direction": "se",
+      "to": "basra",
+      "cost": 12
+    },
+    {
+      "from": "damascus",
+      "direction": "e",
+      "to": "najaf",
+      "cost": 15
+    },
+    {
+      "from": "damascus",
+      "direction": "s",
+      "to": "amman",
+      "cost": 4
+    },
+    {
+      "from": "isfahan",
+      "direction": "e",
+      "to": "yazd",
+      "cost": 7
+    },
+    {
+      "from": "isfahan",
+      "direction": "sw",
+      "to": "ahvaz",
+      "cost": 11
+    },
+    {
+      "from": "isfahan",
+      "direction": "s",
+      "to": "shiraz",
+      "cost": 10
+    },
+    {
+      "from": "najaf",
+      "direction": "se",
+      "to": "basra",
+      "cost": 10
+    },
+    {
+      "from": "najaf",
+      "direction": "s",
+      "to": "buraydah",
+      "cost": 14
+    },
+    {
+      "from": "yazd",
+      "direction": "se",
+      "to": "kerman",
+      "cost": 7
+    },
+    {
+      "from": "yazd",
+      "direction": "sw",
+      "to": "shiraz",
+      "cost": 9
+    },
+    {
+      "from": "jerusalem",
+      "direction": "e",
+      "to": "amman",
+      "cost": 3
+    },
+    {
+      "from": "jerusalem",
+      "direction": "s",
+      "to": "aqaba",
+      "cost": 6
+    },
+    {
+      "from": "amman",
+      "direction": "sw",
+      "to": "aqaba",
+      "cost": 7
+    },
+    {
+      "from": "ahvaz",
+      "direction": "w",
+      "to": "basra",
+      "cost": 3
+    },
+    {
+      "from": "ahvaz",
+      "direction": "se",
+      "to": "shiraz",
+      "cost": 11
+    },
+    {
+      "from": "ahvaz",
+      "direction": "sw",
+      "to": "kuwait city",
+      "cost": 7
+    },
+    {
+      "from": "basra",
+      "direction": "se",
+      "to": "kuwait city",
+      "cost": 5
+    },
+    {
+      "from": "kerman",
+      "direction": "e",
+      "to": "zahedan",
+      "cost": 10
+    },
+    {
+      "from": "kerman",
+      "direction": "w",
+      "to": "shiraz",
+      "cost": 11
+    },
+    {
+      "from": "kerman",
+      "direction": "s",
+      "to": "bandar abbas",
+      "cost": 13
+    },
+    {
+      "from": "zahedan",
+      "direction": "sw",
+      "to": "bandar abbas",
+      "cost": 14
+    },
+    {
+      "from": "zahedan",
+      "direction": "s",
+      "to": "chabahar",
+      "cost": 13
+    },
+    {
+      "from": "shiraz",
+      "direction": "se",
+      "to": "bandar abbas",
+      "cost": 14
+    },
+    {
+      "from": "aqaba",
+      "direction": "se",
+      "to": "medina",
+      "cost": 17
+    },
+    {
+      "from": "aqaba",
+      "direction": "s",
+      "to": "jeddah",
+      "cost": 23
+    },
+    {
+      "from": "kuwait city",
+      "direction": "se",
+      "to": "manama",
+      "cost": 12
+    },
+    {
+      "from": "kuwait city",
+      "direction": "sw",
+      "to": "buraydah",
+      "cost": 12
+    },
+    {
+      "from": "bandar abbas",
+      "direction": "se",
+      "to": "chabahar",
+      "cost": 15
+    },
+    {
+      "from": "manama",
+      "direction": "w",
+      "to": "buraydah",
+      "cost": 12
+    },
+    {
+      "from": "manama",
+      "direction": "se",
+      "to": "doha",
+      "cost": 6
+    },
+    {
+      "from": "manama",
+      "direction": "sw",
+      "to": "riyadh",
+      "cost": 10
+    },
+    {
+      "from": "buraydah",
+      "direction": "sw",
+      "to": "medina",
+      "cost": 10
+    },
+    {
+      "from": "buraydah",
+      "direction": "se",
+      "to": "riyadh",
+      "cost": 7
+    },
+    {
+      "from": "dubai",
+      "direction": "sw",
+      "to": "abu dhabi",
+      "cost": 2
+    },
+    {
+      "from": "dubai",
+      "direction": "se",
+      "to": "muscat",
+      "cost": 9
+    },
+    {
+      "from": "doha",
+      "direction": "w",
+      "to": "riyadh",
+      "cost": 12
+    },
+    {
+      "from": "doha",
+      "direction": "e",
+      "to": "abu dhabi",
+      "cost": 9
+    },
+    {
+      "from": "medina",
+      "direction": "e",
+      "to": "riyadh",
+      "cost": 15
+    },
+    {
+      "from": "medina",
+      "direction": "sw",
+      "to": "jeddah",
+      "cost": 7
+    },
+    {
+      "from": "medina",
+      "direction": "s",
+      "to": "mecca",
+      "cost": 7
+    },
+    {
+      "from": "riyadh",
+      "direction": "e",
+      "to": "nizwa",
+      "cost": 23
+    },
+    {
+      "from": "riyadh",
+      "direction": "sw",
+      "to": "mecca",
+      "cost": 17
+    },
+    {
+      "from": "riyadh",
+      "direction": "sw",
+      "to": "abha",
+      "cost": 19
+    },
+    {
+      "from": "abu dhabi",
+      "direction": "e",
+      "to": "muscat",
+      "cost": 3
+    },
+    {
+      "from": "abu dhabi",
+      "direction": "s",
+      "to": "nizwa",
+      "cost": 3
+    },
+    {
+      "from": "muscat",
+      "direction": "w",
+      "to": "nizwa",
+      "cost": 7
+    },
+    {
+      "from": "muscat",
+      "direction": "sw",
+      "to": "salalah",
+      "cost": 21
+    },
+    {
+      "from": "jeddah",
+      "direction": "se",
+      "to": "mecca",
+      "cost": 1
+    },
+    {
+      "from": "nizwa",
+      "direction": "s",
+      "to": "salalah",
+      "cost": 18
+    },
+    {
+      "from": "mecca",
+      "direction": "s",
+      "to": "abha",
+      "cost": 12
+    },
+    {
+      "from": "abha",
+      "direction": "se",
+      "to": "sana'a",
+      "cost": 11
+    },
+    {
+      "from": "abha",
+      "direction": "s",
+      "to": "al-hudaydah",
+      "cost": 10
+    },
+    {
+      "from": "salalah",
+      "direction": "w",
+      "to": "sana'a",
+      "cost": 25
+    },
+    {
+      "from": "salalah",
+      "direction": "sw",
+      "to": "mukalla",
+      "cost": 15
+    },
+    {
+      "from": "sana'a",
+      "direction": "w",
+      "to": "al-hudaydah",
+      "cost": 5
+    },
+    {
+      "from": "sana'a",
+      "direction": "e",
+      "to": "mukalla",
+      "cost": 14
+    },
+    {
+      "from": "al-hudaydah",
+      "direction": "se",
+      "to": "aden",
+      "cost": 9
+    },
+    {
+      "from": "mukalla",
+      "direction": "w",
+      "to": "aden",
+      "cost": 13
+    }
+  ],
+  "automa_start_cities": {
+    "e": "jerusalem",
+    "se": "aleppo",
+    "s": "tabriz",
+    "sw": "mashhad",
+    "w": "chabahar",
+    "nw": "salalah",
+    "n": "aden",
+    "ne": "al-hudaydah"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    3600,
+    3600
   ]
 }
