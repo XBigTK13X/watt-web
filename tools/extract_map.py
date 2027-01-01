@@ -127,8 +127,18 @@ def build_map(image, recipe, centers, rings, routes):
     def translate(point):
         return int(point[0]), int(point[1]) + top_padding
 
+    left, top, width, height = recipe.get("view_box", [0, -top_padding, *canvas_size])
+    inset = recipe.get("inset")
+    if inset:
+        inset_mask = Image.new("1", canvas_size)
+        ImageDraw.Draw(inset_mask).polygon([translate(point) for point in inset["outline"]], fill=1)
+        transform = np.array(inset["transform"])
+
     def normalize(point):
-        return [round(value / length, 5) for value, length in zip(translate(point), canvas_size)]
+        column, row = point
+        if inset and inset_mask.getpixel(translate(point)):
+            column, row = transform @ [column, row, 1]
+        return [round(float(column - left) / width, 5), round(float(row - top) / height, 5)]
 
     regions = {}
     cities = {}

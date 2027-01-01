@@ -54,11 +54,32 @@ mkdir -p work
 uv run --project tools python tools/extract_map.py airef/physical/map/web/korea.jpg tools/map_extraction/korea.json --output work/korea.json
 ```
 
+## Japan
+
+The recipe scales the 2816 × 2112 web photo by three. It uses the dark outlines of the price circles and includes 20 manually reviewed city centers and 10 numbered routes missed by detection. The three unnumbered links cost zero.
+
+Hokkaido shares the orange region with northern Honshu. The headland and inlet near Aomori appear twice in the photo. Matching them places Hakodate northeast of Aomori across the strait. The recipe moves Hokkaido and its three cities together and assigns the printed 15-cost circle to one ordinary Aomori to Hakodate connection.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/japan.jpg tools/map_extraction/japan.json --output work/japan.json
+```
+
+## Russia
+
+The recipe scales the 2816 × 2112 web photo by three and uses the English names on the upper line of each city label. Kaliningrad belongs to the same region as Moscow. The two unnumbered links, Moscow to Yaroslavl and Tula to Ryazan, cost zero.
+
+The photo shows 89 numbered routes. The recipe matches 79 price circles, records the other 10 routes in `additional_routes` and adds the reviewed centers of Murmansk, St. Petersburg and Kaliningrad.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/russia.jpg tools/map_extraction/russia.json --output work/russia.json
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.
 - Set `scan_filename` when the photo name differs from the map ID plus `.jpg`, as with `central-europe.jpg`. The preview looks in `airef/physical/map/stitch` unless `scan_folder` names another folder under `airef/physical/map`.
 - Set `scan_scale` to an integer enlargement factor for smaller photos. Use scaled pixel coordinates for all measurements, including padding and supplement bounds.
+- For a displaced inset, trace its `outline` in the source photo. Set `inset.transform` to a two-row affine matrix mapping scaled scan coordinates `[x, y, 1]` to the aligned position. Detection and region membership use the original scan. The comparison preview clips the rest of the photo to `inset.main_outline` and applies the same transform to the inset. Use `view_box` to frame the assembled map as left, top, width and height.
 - Measure `ring_radii` at the bright bands between the dark outlines around costs. For dark bands on a light background, set `dark_rings` to `true`. Set `ring_threshold` for the brightness difference between a band and its outlines.
 - Run with `--detect-only` to get city centers, cost circles and candidate routes. Each route contains two zero-based city indices and corresponds to the ring at the same index. Check these against the scan, especially where several lines run close together.
 - List false detections in `ignored_rings` as pixel centers `[x, y]`. France has six circular details near cities that resemble cost labels. The extractor excludes them before matching routes and checking `expected_rings`.

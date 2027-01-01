@@ -32,6 +32,7 @@ def build_preview(map_id, output):
     with Image.open(os.path.join(ROOT, photo)) as scan:
         width, height = scan.width * scale, scan.height * scale
     padding = recipe.get("top_padding", 0)
+    left, top, span, depth = recipe.get("view_box", [0, -padding, width, height + padding])
     payload = {
         "title": board["display_name"],
         "size": board["render_size"],
@@ -39,10 +40,28 @@ def build_preview(map_id, output):
         "connections": board["connections"],
         "regions": len(board["regions"]),
         "photo": resource(photo),
-        "padding": padding / (height + padding),
+        "scan_bounds": [-left / span, -top / depth, width / span, height / depth],
         "base": resource("tools", "dist", "png", "1x", "map", f"map_{map_id}_base.png"),
         "overlay": resource("tools", "dist", "svg", "map", f"map_{map_id}_overlay.svg"),
     }
+    if "inset" in recipe:
+        inset = recipe["inset"]
+        horizontal, vertical = inset["transform"]
+        scale_x = board["render_size"][0] / span
+        scale_y = board["render_size"][1] / depth
+
+        def outline(points):
+            return [[column / width, row / height] for column, row in points]
+
+        payload["inset"] = {
+            "main": outline(inset["main_outline"]),
+            "outline": outline(inset["outline"]),
+            "matrix": [
+                horizontal[0], vertical[0] * scale_y / scale_x,
+                horizontal[1] * scale_x / scale_y, vertical[1],
+                horizontal[2] * scale_x, vertical[2] * scale_y,
+            ],
+        }
     if "supplement" in recipe:
         supplement = recipe["supplement"]
         left, top, span, depth = supplement["bounds"]
