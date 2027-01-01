@@ -122,6 +122,18 @@ uv run --project tools python tools/render_map.py --maps quebec
 uv run --project tools python tools/preview_map.py quebec
 ```
 
+## South Africa
+
+The recipe scales the 1390 × 1000 web photo by eight. It detects 29 domestic spaces and 57 numbered routes. The six [international flags](../../airef/physical/map/hunt/south_africa/README.md) are recorded as single spaces named for the neighboring countries. Their printed cost of 30 includes the house. The one-player limit and building cost exception belong to the rules.
+
+Cape Town, Durban, Johannesburg and Pretoria each have an upper space A and a lower space B linked at zero cost. Where lines meet near a divider, the recipe assigns Mbombela to Pretoria A, Rustenburg to Pretoria B, Germiston to Johannesburg A and Klerksdorp to Johannesburg B. The 26-cost line runs from Springbok to De Aar.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/south-africa.jpg tools/map_extraction/south_africa.json --output work/south_africa.json
+uv run --project tools python tools/render_map.py --maps south_africa
+uv run --project tools python tools/preview_map.py south_africa
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.

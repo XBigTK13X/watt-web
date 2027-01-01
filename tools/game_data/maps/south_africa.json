@@ -149,14 +149,1957 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#9c694c",
+      "polygon": [
+        [
+          0.27338,
+          0.139
+        ],
+        [
+          0.27338,
+          0.182
+        ],
+        [
+          0.27338,
+          0.22
+        ],
+        [
+          0.2741,
+          0.26
+        ],
+        [
+          0.28921,
+          0.277
+        ],
+        [
+          0.3,
+          0.304
+        ],
+        [
+          0.31007,
+          0.342
+        ],
+        [
+          0.3,
+          0.382
+        ],
+        [
+          0.30144,
+          0.396
+        ],
+        [
+          0.32446,
+          0.394
+        ],
+        [
+          0.34317,
+          0.402
+        ],
+        [
+          0.3518,
+          0.384
+        ],
+        [
+          0.36259,
+          0.381
+        ],
+        [
+          0.37122,
+          0.365
+        ],
+        [
+          0.38489,
+          0.357
+        ],
+        [
+          0.39353,
+          0.325
+        ],
+        [
+          0.4,
+          0.3
+        ],
+        [
+          0.41727,
+          0.294
+        ],
+        [
+          0.43453,
+          0.306
+        ],
+        [
+          0.44604,
+          0.316
+        ],
+        [
+          0.46475,
+          0.325
+        ],
+        [
+          0.48633,
+          0.323
+        ],
+        [
+          0.5,
+          0.329
+        ],
+        [
+          0.51007,
+          0.346
+        ],
+        [
+          0.51295,
+          0.36
+        ],
+        [
+          0.53669,
+          0.36
+        ],
+        [
+          0.56835,
+          0.36
+        ],
+        [
+          0.6018,
+          0.36
+        ],
+        [
+          0.60216,
+          0.36
+        ],
+        [
+          0.60207,
+          0.3605
+        ],
+        [
+          0.59856,
+          0.394
+        ],
+        [
+          0.59496,
+          0.427
+        ],
+        [
+          0.59137,
+          0.459
+        ],
+        [
+          0.58858,
+          0.4845
+        ],
+        [
+          0.58849,
+          0.485
+        ],
+        [
+          0.58822,
+          0.4855
+        ],
+        [
+          0.5777,
+          0.505
+        ],
+        [
+          0.55468,
+          0.508
+        ],
+        [
+          0.53309,
+          0.51
+        ],
+        [
+          0.5223,
+          0.54
+        ],
+        [
+          0.51727,
+          0.57
+        ],
+        [
+          0.5116,
+          0.5985
+        ],
+        [
+          0.51151,
+          0.599
+        ],
+        [
+          0.51115,
+          0.59913
+        ],
+        [
+          0.48129,
+          0.61
+        ],
+        [
+          0.45324,
+          0.62
+        ],
+        [
+          0.42446,
+          0.631
+        ],
+        [
+          0.39712,
+          0.642
+        ],
+        [
+          0.36978,
+          0.652
+        ],
+        [
+          0.34101,
+          0.663
+        ],
+        [
+          0.31223,
+          0.674
+        ],
+        [
+          0.28417,
+          0.684
+        ],
+        [
+          0.25396,
+          0.696
+        ],
+        [
+          0.22446,
+          0.707
+        ],
+        [
+          0.18345,
+          0.722
+        ],
+        [
+          0.16906,
+          0.677
+        ],
+        [
+          0.15683,
+          0.645
+        ],
+        [
+          0.14388,
+          0.596
+        ],
+        [
+          0.13669,
+          0.562
+        ],
+        [
+          0.11655,
+          0.519
+        ],
+        [
+          0.0964,
+          0.489
+        ],
+        [
+          0.07554,
+          0.454
+        ],
+        [
+          0.06691,
+          0.42
+        ],
+        [
+          0.05755,
+          0.373
+        ],
+        [
+          0.04964,
+          0.337
+        ],
+        [
+          0.04964,
+          0.303
+        ],
+        [
+          0.04604,
+          0.259
+        ],
+        [
+          0.03741,
+          0.22
+        ],
+        [
+          0.03381,
+          0.181
+        ],
+        [
+          0.03094,
+          0.139
+        ],
+        [
+          0.06619,
+          0.139
+        ],
+        [
+          0.09928,
+          0.139
+        ],
+        [
+          0.13165,
+          0.139
+        ],
+        [
+          0.16475,
+          0.139
+        ],
+        [
+          0.20072,
+          0.139
+        ],
+        [
+          0.23165,
+          0.139
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.27338,
+          0.139
+        ],
+        [
+          0.27338,
+          0.182
+        ],
+        [
+          0.27338,
+          0.22
+        ],
+        [
+          0.2741,
+          0.26
+        ],
+        [
+          0.28921,
+          0.277
+        ],
+        [
+          0.3,
+          0.304
+        ],
+        [
+          0.31007,
+          0.342
+        ],
+        [
+          0.3,
+          0.382
+        ],
+        [
+          0.30144,
+          0.396
+        ],
+        [
+          0.32446,
+          0.394
+        ],
+        [
+          0.34317,
+          0.402
+        ],
+        [
+          0.3518,
+          0.384
+        ],
+        [
+          0.36259,
+          0.381
+        ],
+        [
+          0.37122,
+          0.365
+        ],
+        [
+          0.38489,
+          0.357
+        ],
+        [
+          0.39353,
+          0.325
+        ],
+        [
+          0.4,
+          0.3
+        ],
+        [
+          0.41727,
+          0.294
+        ],
+        [
+          0.43453,
+          0.306
+        ],
+        [
+          0.44604,
+          0.316
+        ],
+        [
+          0.46475,
+          0.325
+        ],
+        [
+          0.48633,
+          0.323
+        ],
+        [
+          0.5,
+          0.329
+        ],
+        [
+          0.51007,
+          0.346
+        ],
+        [
+          0.51295,
+          0.36
+        ],
+        [
+          0.53669,
+          0.36
+        ],
+        [
+          0.56835,
+          0.36
+        ],
+        [
+          0.6018,
+          0.36
+        ],
+        [
+          0.60216,
+          0.36
+        ],
+        [
+          0.60216,
+          0.3595
+        ],
+        [
+          0.60432,
+          0.335
+        ],
+        [
+          0.63094,
+          0.331
+        ],
+        [
+          0.66259,
+          0.329
+        ],
+        [
+          0.69209,
+          0.326
+        ],
+        [
+          0.69712,
+          0.295
+        ],
+        [
+          0.70144,
+          0.268
+        ],
+        [
+          0.70432,
+          0.241
+        ],
+        [
+          0.72446,
+          0.231
+        ],
+        [
+          0.74388,
+          0.219
+        ],
+        [
+          0.76259,
+          0.208
+        ],
+        [
+          0.78129,
+          0.196
+        ],
+        [
+          0.77482,
+          0.169
+        ],
+        [
+          0.77266,
+          0.143
+        ],
+        [
+          0.76331,
+          0.106
+        ],
+        [
+          0.78201,
+          0.078
+        ],
+        [
+          0.8,
+          0.05
+        ],
+        [
+          0.81583,
+          0.018
+        ],
+        [
+          0.78777,
+          0.018
+        ],
+        [
+          0.76259,
+          0.018
+        ],
+        [
+          0.73885,
+          0.018
+        ],
+        [
+          0.71295,
+          0.018
+        ],
+        [
+          0.71295,
+          0.056
+        ],
+        [
+          0.71223,
+          0.094
+        ],
+        [
+          0.71223,
+          0.139
+        ],
+        [
+          0.67554,
+          0.139
+        ],
+        [
+          0.63957,
+          0.139
+        ],
+        [
+          0.60504,
+          0.139
+        ],
+        [
+          0.56906,
+          0.139
+        ],
+        [
+          0.53525,
+          0.139
+        ],
+        [
+          0.50647,
+          0.139
+        ],
+        [
+          0.46906,
+          0.139
+        ],
+        [
+          0.43813,
+          0.139
+        ],
+        [
+          0.40504,
+          0.139
+        ],
+        [
+          0.36906,
+          0.139
+        ],
+        [
+          0.33597,
+          0.139
+        ],
+        [
+          0.30504,
+          0.139
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.60207,
+          0.3605
+        ],
+        [
+          0.60216,
+          0.36
+        ],
+        [
+          0.60216,
+          0.3595
+        ],
+        [
+          0.60432,
+          0.335
+        ],
+        [
+          0.63094,
+          0.331
+        ],
+        [
+          0.66259,
+          0.329
+        ],
+        [
+          0.69209,
+          0.326
+        ],
+        [
+          0.69712,
+          0.295
+        ],
+        [
+          0.70144,
+          0.268
+        ],
+        [
+          0.70432,
+          0.241
+        ],
+        [
+          0.72446,
+          0.231
+        ],
+        [
+          0.74388,
+          0.219
+        ],
+        [
+          0.76259,
+          0.208
+        ],
+        [
+          0.78129,
+          0.196
+        ],
+        [
+          0.77482,
+          0.169
+        ],
+        [
+          0.77266,
+          0.143
+        ],
+        [
+          0.76331,
+          0.106
+        ],
+        [
+          0.78201,
+          0.078
+        ],
+        [
+          0.8,
+          0.05
+        ],
+        [
+          0.81583,
+          0.018
+        ],
+        [
+          0.84532,
+          0.018
+        ],
+        [
+          0.87338,
+          0.018
+        ],
+        [
+          0.9,
+          0.018
+        ],
+        [
+          0.92374,
+          0.018
+        ],
+        [
+          0.93669,
+          0.043
+        ],
+        [
+          0.93813,
+          0.085
+        ],
+        [
+          0.93525,
+          0.131
+        ],
+        [
+          0.93741,
+          0.175
+        ],
+        [
+          0.93597,
+          0.21
+        ],
+        [
+          0.93381,
+          0.234
+        ],
+        [
+          0.91727,
+          0.253
+        ],
+        [
+          0.89209,
+          0.271
+        ],
+        [
+          0.86475,
+          0.284
+        ],
+        [
+          0.8446,
+          0.297
+        ],
+        [
+          0.83022,
+          0.314
+        ],
+        [
+          0.81942,
+          0.341
+        ],
+        [
+          0.83525,
+          0.355
+        ],
+        [
+          0.83094,
+          0.401
+        ],
+        [
+          0.80791,
+          0.4
+        ],
+        [
+          0.79281,
+          0.4
+        ],
+        [
+          0.79137,
+          0.43
+        ],
+        [
+          0.77122,
+          0.431
+        ],
+        [
+          0.75899,
+          0.48
+        ],
+        [
+          0.74748,
+          0.526
+        ],
+        [
+          0.71942,
+          0.528
+        ],
+        [
+          0.68849,
+          0.529
+        ],
+        [
+          0.65971,
+          0.53
+        ],
+        [
+          0.64317,
+          0.52
+        ],
+        [
+          0.62806,
+          0.513
+        ],
+        [
+          0.61151,
+          0.501
+        ],
+        [
+          0.58885,
+          0.48525
+        ],
+        [
+          0.58849,
+          0.485
+        ],
+        [
+          0.58858,
+          0.4845
+        ],
+        [
+          0.59137,
+          0.459
+        ],
+        [
+          0.59496,
+          0.427
+        ],
+        [
+          0.59856,
+          0.394
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.58822,
+          0.4855
+        ],
+        [
+          0.58849,
+          0.485
+        ],
+        [
+          0.58885,
+          0.48525
+        ],
+        [
+          0.61151,
+          0.501
+        ],
+        [
+          0.62806,
+          0.513
+        ],
+        [
+          0.64317,
+          0.52
+        ],
+        [
+          0.65971,
+          0.53
+        ],
+        [
+          0.68849,
+          0.529
+        ],
+        [
+          0.71942,
+          0.528
+        ],
+        [
+          0.74748,
+          0.526
+        ],
+        [
+          0.75899,
+          0.48
+        ],
+        [
+          0.77122,
+          0.431
+        ],
+        [
+          0.79137,
+          0.43
+        ],
+        [
+          0.79281,
+          0.4
+        ],
+        [
+          0.80791,
+          0.4
+        ],
+        [
+          0.83094,
+          0.401
+        ],
+        [
+          0.8223,
+          0.445
+        ],
+        [
+          0.81583,
+          0.488
+        ],
+        [
+          0.82662,
+          0.521
+        ],
+        [
+          0.80863,
+          0.544
+        ],
+        [
+          0.78345,
+          0.566
+        ],
+        [
+          0.77194,
+          0.592
+        ],
+        [
+          0.76691,
+          0.621
+        ],
+        [
+          0.76619,
+          0.663
+        ],
+        [
+          0.7295,
+          0.671
+        ],
+        [
+          0.71583,
+          0.701
+        ],
+        [
+          0.69568,
+          0.728
+        ],
+        [
+          0.68129,
+          0.763
+        ],
+        [
+          0.65612,
+          0.776
+        ],
+        [
+          0.64317,
+          0.8
+        ],
+        [
+          0.62806,
+          0.776
+        ],
+        [
+          0.61079,
+          0.75
+        ],
+        [
+          0.59137,
+          0.72
+        ],
+        [
+          0.57122,
+          0.691
+        ],
+        [
+          0.55036,
+          0.658
+        ],
+        [
+          0.53022,
+          0.628
+        ],
+        [
+          0.51187,
+          0.5995
+        ],
+        [
+          0.51151,
+          0.599
+        ],
+        [
+          0.5116,
+          0.5985
+        ],
+        [
+          0.51727,
+          0.57
+        ],
+        [
+          0.5223,
+          0.54
+        ],
+        [
+          0.53309,
+          0.51
+        ],
+        [
+          0.55468,
+          0.508
+        ],
+        [
+          0.5777,
+          0.505
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.18345,
+          0.722
+        ],
+        [
+          0.22446,
+          0.707
+        ],
+        [
+          0.25396,
+          0.696
+        ],
+        [
+          0.28417,
+          0.684
+        ],
+        [
+          0.31223,
+          0.674
+        ],
+        [
+          0.34101,
+          0.663
+        ],
+        [
+          0.36978,
+          0.652
+        ],
+        [
+          0.39712,
+          0.642
+        ],
+        [
+          0.42446,
+          0.631
+        ],
+        [
+          0.45324,
+          0.62
+        ],
+        [
+          0.48129,
+          0.61
+        ],
+        [
+          0.51115,
+          0.59913
+        ],
+        [
+          0.51151,
+          0.599
+        ],
+        [
+          0.51187,
+          0.5995
+        ],
+        [
+          0.53022,
+          0.628
+        ],
+        [
+          0.55036,
+          0.658
+        ],
+        [
+          0.57122,
+          0.691
+        ],
+        [
+          0.59137,
+          0.72
+        ],
+        [
+          0.61079,
+          0.75
+        ],
+        [
+          0.62806,
+          0.776
+        ],
+        [
+          0.64317,
+          0.8
+        ],
+        [
+          0.63525,
+          0.828
+        ],
+        [
+          0.61367,
+          0.853
+        ],
+        [
+          0.58417,
+          0.862
+        ],
+        [
+          0.56331,
+          0.882
+        ],
+        [
+          0.54029,
+          0.9
+        ],
+        [
+          0.52086,
+          0.918
+        ],
+        [
+          0.4964,
+          0.918
+        ],
+        [
+          0.48273,
+          0.92
+        ],
+        [
+          0.46331,
+          0.909
+        ],
+        [
+          0.43669,
+          0.91
+        ],
+        [
+          0.40935,
+          0.914
+        ],
+        [
+          0.38705,
+          0.919
+        ],
+        [
+          0.36187,
+          0.923
+        ],
+        [
+          0.33669,
+          0.928
+        ],
+        [
+          0.31511,
+          0.926
+        ],
+        [
+          0.29137,
+          0.939
+        ],
+        [
+          0.26978,
+          0.961
+        ],
+        [
+          0.25683,
+          0.956
+        ],
+        [
+          0.23669,
+          0.932
+        ],
+        [
+          0.2223,
+          0.924
+        ],
+        [
+          0.20288,
+          0.913
+        ],
+        [
+          0.19424,
+          0.899
+        ],
+        [
+          0.19856,
+          0.865
+        ],
+        [
+          0.18058,
+          0.82
+        ],
+        [
+          0.1964,
+          0.805
+        ],
+        [
+          0.19784,
+          0.767
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "zimbabwe",
+      "name": "Zimbabwe",
+      "region_id": "region_2",
+      "position": [
+        0.76259,
+        0.032
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "musina",
+      "name": "Musina",
+      "region_id": "region_2",
+      "position": [
+        0.73939,
+        0.12575
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mozambique",
+      "name": "Mozambique",
+      "region_id": "region_3",
+      "position": [
+        0.85252,
+        0.169
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "botswana",
+      "name": "Botswana",
+      "region_id": "region_2",
+      "position": [
+        0.47986,
+        0.186
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "polokwane",
+      "name": "Polokwane",
+      "region_id": "region_2",
+      "position": [
+        0.68112,
+        0.19075
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "pretoria a",
+      "name": "Pretoria A",
+      "region_id": "region_2",
+      "position": [
+        0.64406,
+        0.27225
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mbombela",
+      "name": "Mbombela",
+      "region_id": "region_3",
+      "position": [
+        0.75198,
+        0.28825
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "pretoria b",
+      "name": "Pretoria B",
+      "region_id": "region_2",
+      "position": [
+        0.64406,
+        0.30475
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "namibia",
+      "name": "Namibia",
+      "region_id": "region_1",
+      "position": [
+        0.17266,
+        0.329
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "rustenburg",
+      "name": "Rustenburg",
+      "region_id": "region_2",
+      "position": [
+        0.56601,
+        0.32975
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "johannesburg a",
+      "name": "Johannesburg A",
+      "region_id": "region_3",
+      "position": [
+        0.63939,
+        0.36525
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "germiston",
+      "name": "Germiston",
+      "region_id": "region_3",
+      "position": [
+        0.70845,
+        0.37625
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "eswatini",
+      "name": "Eswatini",
+      "region_id": "region_3",
+      "position": [
+        0.78273,
+        0.377
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "klerksdorp",
+      "name": "Klerksdorp",
+      "region_id": "region_1",
+      "position": [
+        0.56205,
+        0.38725
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "johannesburg b",
+      "name": "Johannesburg B",
+      "region_id": "region_3",
+      "position": [
+        0.63939,
+        0.39825
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "kuruman",
+      "name": "Kuruman",
+      "region_id": "region_1",
+      "position": [
+        0.4268,
+        0.41675
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "welkom",
+      "name": "Welkom",
+      "region_id": "region_1",
+      "position": [
+        0.5545,
+        0.46775
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "upington",
+      "name": "Upington",
+      "region_id": "region_1",
+      "position": [
+        0.32896,
+        0.49325
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ladysmith",
+      "name": "Ladysmith",
+      "region_id": "region_3",
+      "position": [
+        0.69802,
+        0.49825
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "richards bay",
+      "name": "Richards Bay",
+      "region_id": "region_4",
+      "position": [
+        0.80737,
+        0.52175
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "kimberley",
+      "name": "Kimberley",
+      "region_id": "region_1",
+      "position": [
+        0.48112,
+        0.54225
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "bloemfontein",
+      "name": "Bloemfontein",
+      "region_id": "region_4",
+      "position": [
+        0.55881,
+        0.55625
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "pietermaritzburg",
+      "name": "Pietermaritzburg",
+      "region_id": "region_4",
+      "position": [
+        0.71996,
+        0.55875
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "lesotho",
+      "name": "Lesotho",
+      "region_id": "region_4",
+      "position": [
+        0.6446,
+        0.573
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "springbok",
+      "name": "Springbok",
+      "region_id": "region_1",
+      "position": [
+        0.18903,
+        0.58175
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "durban a",
+      "name": "Durban A",
+      "region_id": "region_4",
+      "position": [
+        0.75378,
+        0.61825
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "durban b",
+      "name": "Durban B",
+      "region_id": "region_4",
+      "position": [
+        0.75378,
+        0.65075
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "mthatha",
+      "name": "Mthatha",
+      "region_id": "region_4",
+      "position": [
+        0.66996,
+        0.73525
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "de aar",
+      "name": "De Aar",
+      "region_id": "region_5",
+      "position": [
+        0.46169,
+        0.73625
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "beaufort west",
+      "name": "Beaufort West",
+      "region_id": "region_5",
+      "position": [
+        0.37068,
+        0.78325
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "east london",
+      "name": "East London",
+      "region_id": "region_5",
+      "position": [
+        0.61313,
+        0.83375
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "cape town a",
+      "name": "Cape Town A",
+      "region_id": "region_5",
+      "position": [
+        0.20629,
+        0.87125
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "port elizabeth",
+      "name": "Port Elizabeth",
+      "region_id": "region_5",
+      "position": [
+        0.51205,
+        0.90325
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "cape town b",
+      "name": "Cape Town B",
+      "region_id": "region_5",
+      "position": [
+        0.20629,
+        0.90375
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "george",
+      "name": "George",
+      "region_id": "region_5",
+      "position": [
+        0.37932,
+        0.90675
+      ],
+      "max_connections": 4
+    }
+  ],
+  "connections": [
+    {
+      "from": "zimbabwe",
+      "direction": "s",
+      "to": "musina",
+      "cost": 30
+    },
+    {
+      "from": "musina",
+      "direction": "sw",
+      "to": "polokwane",
+      "cost": 8
+    },
+    {
+      "from": "musina",
+      "direction": "s",
+      "to": "mbombela",
+      "cost": 15
+    },
+    {
+      "from": "mozambique",
+      "direction": "sw",
+      "to": "mbombela",
+      "cost": 30
+    },
+    {
+      "from": "botswana",
+      "direction": "se",
+      "to": "rustenburg",
+      "cost": 30
+    },
+    {
+      "from": "polokwane",
+      "direction": "sw",
+      "to": "pretoria a",
+      "cost": 11
+    },
+    {
+      "from": "polokwane",
+      "direction": "se",
+      "to": "mbombela",
+      "cost": 10
+    },
+    {
+      "from": "pretoria a",
+      "direction": "e",
+      "to": "mbombela",
+      "cost": 13
+    },
+    {
+      "from": "pretoria a",
+      "direction": "s",
+      "to": "pretoria b",
+      "cost": 0
+    },
+    {
+      "from": "mbombela",
+      "direction": "sw",
+      "to": "johannesburg a",
+      "cost": 13
+    },
+    {
+      "from": "mbombela",
+      "direction": "sw",
+      "to": "germiston",
+      "cost": 13
+    },
+    {
+      "from": "pretoria b",
+      "direction": "w",
+      "to": "rustenburg",
+      "cost": 4
+    },
+    {
+      "from": "pretoria b",
+      "direction": "s",
+      "to": "johannesburg a",
+      "cost": 2
+    },
+    {
+      "from": "namibia",
+      "direction": "s",
+      "to": "springbok",
+      "cost": 30
+    },
+    {
+      "from": "rustenburg",
+      "direction": "e",
+      "to": "johannesburg a",
+      "cost": 4
+    },
+    {
+      "from": "rustenburg",
+      "direction": "sw",
+      "to": "kuruman",
+      "cost": 18
+    },
+    {
+      "from": "johannesburg a",
+      "direction": "s",
+      "to": "johannesburg b",
+      "cost": 0
+    },
+    {
+      "from": "johannesburg a",
+      "direction": "e",
+      "to": "germiston",
+      "cost": 1
+    },
+    {
+      "from": "germiston",
+      "direction": "e",
+      "to": "eswatini",
+      "cost": 30
+    },
+    {
+      "from": "germiston",
+      "direction": "s",
+      "to": "ladysmith",
+      "cost": 13
+    },
+    {
+      "from": "klerksdorp",
+      "direction": "e",
+      "to": "johannesburg b",
+      "cost": 7
+    },
+    {
+      "from": "klerksdorp",
+      "direction": "w",
+      "to": "kuruman",
+      "cost": 12
+    },
+    {
+      "from": "klerksdorp",
+      "direction": "s",
+      "to": "welkom",
+      "cost": 5
+    },
+    {
+      "from": "johannesburg b",
+      "direction": "se",
+      "to": "ladysmith",
+      "cost": 13
+    },
+    {
+      "from": "johannesburg b",
+      "direction": "sw",
+      "to": "bloemfontein",
+      "cost": 16
+    },
+    {
+      "from": "kuruman",
+      "direction": "sw",
+      "to": "upington",
+      "cost": 11
+    },
+    {
+      "from": "kuruman",
+      "direction": "se",
+      "to": "kimberley",
+      "cost": 8
+    },
+    {
+      "from": "welkom",
+      "direction": "sw",
+      "to": "kimberley",
+      "cost": 9
+    },
+    {
+      "from": "welkom",
+      "direction": "s",
+      "to": "bloemfontein",
+      "cost": 6
+    },
+    {
+      "from": "upington",
+      "direction": "e",
+      "to": "kimberley",
+      "cost": 14
+    },
+    {
+      "from": "upington",
+      "direction": "sw",
+      "to": "springbok",
+      "cost": 16
+    },
+    {
+      "from": "upington",
+      "direction": "se",
+      "to": "de aar",
+      "cost": 16
+    },
+    {
+      "from": "ladysmith",
+      "direction": "e",
+      "to": "richards bay",
+      "cost": 10
+    },
+    {
+      "from": "ladysmith",
+      "direction": "w",
+      "to": "bloemfontein",
+      "cost": 19
+    },
+    {
+      "from": "ladysmith",
+      "direction": "se",
+      "to": "pietermaritzburg",
+      "cost": 5
+    },
+    {
+      "from": "richards bay",
+      "direction": "w",
+      "to": "pietermaritzburg",
+      "cost": 9
+    },
+    {
+      "from": "richards bay",
+      "direction": "sw",
+      "to": "durban a",
+      "cost": 9
+    },
+    {
+      "from": "kimberley",
+      "direction": "e",
+      "to": "bloemfontein",
+      "cost": 6
+    },
+    {
+      "from": "kimberley",
+      "direction": "s",
+      "to": "de aar",
+      "cost": 10
+    },
+    {
+      "from": "bloemfontein",
+      "direction": "e",
+      "to": "lesotho",
+      "cost": 30
+    },
+    {
+      "from": "bloemfontein",
+      "direction": "se",
+      "to": "mthatha",
+      "cost": 18
+    },
+    {
+      "from": "bloemfontein",
+      "direction": "sw",
+      "to": "de aar",
+      "cost": 13
+    },
+    {
+      "from": "bloemfontein",
+      "direction": "s",
+      "to": "east london",
+      "cost": 22
+    },
+    {
+      "from": "pietermaritzburg",
+      "direction": "se",
+      "to": "durban a",
+      "cost": 3
+    },
+    {
+      "from": "pietermaritzburg",
+      "direction": "s",
+      "to": "mthatha",
+      "cost": 12
+    },
+    {
+      "from": "springbok",
+      "direction": "e",
+      "to": "de aar",
+      "cost": 26
+    },
+    {
+      "from": "springbok",
+      "direction": "se",
+      "to": "beaufort west",
+      "cost": 24
+    },
+    {
+      "from": "springbok",
+      "direction": "s",
+      "to": "cape town a",
+      "cost": 22
+    },
+    {
+      "from": "durban a",
+      "direction": "s",
+      "to": "durban b",
+      "cost": 0
+    },
+    {
+      "from": "durban b",
+      "direction": "sw",
+      "to": "mthatha",
+      "cost": 13
+    },
+    {
+      "from": "mthatha",
+      "direction": "sw",
+      "to": "east london",
+      "cost": 8
+    },
+    {
+      "from": "de aar",
+      "direction": "w",
+      "to": "beaufort west",
+      "cost": 10
+    },
+    {
+      "from": "de aar",
+      "direction": "se",
+      "to": "east london",
+      "cost": 22
+    },
+    {
+      "from": "de aar",
+      "direction": "se",
+      "to": "port elizabeth",
+      "cost": 18
+    },
+    {
+      "from": "de aar",
+      "direction": "sw",
+      "to": "george",
+      "cost": 17
+    },
+    {
+      "from": "beaufort west",
+      "direction": "w",
+      "to": "cape town a",
+      "cost": 22
+    },
+    {
+      "from": "beaufort west",
+      "direction": "s",
+      "to": "george",
+      "cost": 8
+    },
+    {
+      "from": "east london",
+      "direction": "sw",
+      "to": "port elizabeth",
+      "cost": 13
+    },
+    {
+      "from": "cape town a",
+      "direction": "s",
+      "to": "cape town b",
+      "cost": 0
+    },
+    {
+      "from": "port elizabeth",
+      "direction": "w",
+      "to": "george",
+      "cost": 12
+    },
+    {
+      "from": "cape town b",
+      "direction": "e",
+      "to": "george",
+      "cost": 16
+    }
+  ],
+  "automa_start_cities": {
+    "e": "namibia",
+    "se": "namibia",
+    "s": "zimbabwe",
+    "sw": "zimbabwe",
+    "w": "mozambique",
+    "nw": "durban b",
+    "n": "george",
+    "ne": "cape town b"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    3600,
+    2590
   ]
 }
