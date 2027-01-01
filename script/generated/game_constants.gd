@@ -67,7 +67,7 @@ const MAP_RENDER_SIZES = {
 	"japan": Vector2i(4480, 1920),
 	"korea": Vector2i(2988, 3600),
 	"middle_east": Vector2i(3600, 3600),
-	"north_america": Vector2i(1200, 820),
+	"north_america": Vector2i(3600, 2464),
 	"northern_europe": Vector2i(2606, 3600),
 	"quebec": Vector2i(1200, 820),
 	"russia": Vector2i(3920, 2940),

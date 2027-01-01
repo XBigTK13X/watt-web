@@ -98,6 +98,18 @@ uv run --project tools python tools/render_map.py --maps middle_east
 uv run --project tools python tools/preview_map.py middle_east
 ```
 
+## North America
+
+The recipe scales the 2048 × 1402 expansion photo by four. It detects 47 city spaces and 76 price circles. The reviewed coordinates add Edmonton and Calgary, and `additional_routes` supplies 21 numbered connections. All 12 [cost checks](../../airef/physical/map/hunt/north_america/cost-checks.csv) agree with the extracted costs.
+
+New York and Mexico City each have an upper space A and a lower space B joined at zero cost. The expansion photo shows the 11-cost line from Pittsburgh entering New York B. The 10-cost line from Guadalajara meets the divider between the Mexico City spaces, so the recipe assigns it to B along the line of approach. The 17-cost line from Monterrey enters A.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/north-america.jpg tools/map_extraction/north_america.json --output work/north_america.json
+uv run --project tools python tools/render_map.py --maps north_america
+uv run --project tools python tools/preview_map.py north_america
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.

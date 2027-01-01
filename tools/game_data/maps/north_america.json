@@ -149,14 +149,2345 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.39014,
+          0.31027
+        ],
+        [
+          0.4248,
+          0.30956
+        ],
+        [
+          0.4541,
+          0.30884
+        ],
+        [
+          0.4751,
+          0.30456
+        ],
+        [
+          0.49316,
+          0.28887
+        ],
+        [
+          0.50342,
+          0.27175
+        ],
+        [
+          0.50928,
+          0.25036
+        ],
+        [
+          0.51172,
+          0.22183
+        ],
+        [
+          0.51318,
+          0.1933
+        ],
+        [
+          0.51123,
+          0.16476
+        ],
+        [
+          0.52832,
+          0.17546
+        ],
+        [
+          0.53955,
+          0.19044
+        ],
+        [
+          0.56201,
+          0.19757
+        ],
+        [
+          0.58057,
+          0.20827
+        ],
+        [
+          0.59912,
+          0.21255
+        ],
+        [
+          0.6167,
+          0.22967
+        ],
+        [
+          0.61914,
+          0.26106
+        ],
+        [
+          0.62158,
+          0.29387
+        ],
+        [
+          0.625,
+          0.3281
+        ],
+        [
+          0.62695,
+          0.36448
+        ],
+        [
+          0.61328,
+          0.37589
+        ],
+        [
+          0.58984,
+          0.37946
+        ],
+        [
+          0.56641,
+          0.3816
+        ],
+        [
+          0.55615,
+          0.39943
+        ],
+        [
+          0.55469,
+          0.42653
+        ],
+        [
+          0.56885,
+          0.44365
+        ],
+        [
+          0.58838,
+          0.45506
+        ],
+        [
+          0.60205,
+          0.48074
+        ],
+        [
+          0.58496,
+          0.50713
+        ],
+        [
+          0.56592,
+          0.52354
+        ],
+        [
+          0.53906,
+          0.52211
+        ],
+        [
+          0.50928,
+          0.50571
+        ],
+        [
+          0.47754,
+          0.49073
+        ],
+        [
+          0.44775,
+          0.48217
+        ],
+        [
+          0.41602,
+          0.48502
+        ],
+        [
+          0.38623,
+          0.49715
+        ],
+        [
+          0.36475,
+          0.50499
+        ],
+        [
+          0.35254,
+          0.48573
+        ],
+        [
+          0.34375,
+          0.46648
+        ],
+        [
+          0.33887,
+          0.44223
+        ],
+        [
+          0.35889,
+          0.42154
+        ],
+        [
+          0.36621,
+          0.40442
+        ],
+        [
+          0.37549,
+          0.37375
+        ],
+        [
+          0.38184,
+          0.34165
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#cd80a8",
+      "polygon": [
+        [
+          0.14502,
+          0.03495
+        ],
+        [
+          0.18066,
+          0.03067
+        ],
+        [
+          0.22461,
+          0.02782
+        ],
+        [
+          0.26074,
+          0.02496
+        ],
+        [
+          0.29688,
+          0.0214
+        ],
+        [
+          0.3335,
+          0.01854
+        ],
+        [
+          0.37012,
+          0.01712
+        ],
+        [
+          0.40723,
+          0.01641
+        ],
+        [
+          0.40869,
+          0.0378
+        ],
+        [
+          0.42041,
+          0.05492
+        ],
+        [
+          0.44287,
+          0.05706
+        ],
+        [
+          0.45947,
+          0.0806
+        ],
+        [
+          0.45557,
+          0.10057
+        ],
+        [
+          0.4668,
+          0.11341
+        ],
+        [
+          0.47217,
+          0.13481
+        ],
+        [
+          0.49121,
+          0.14979
+        ],
+        [
+          0.51123,
+          0.16476
+        ],
+        [
+          0.51318,
+          0.1933
+        ],
+        [
+          0.51172,
+          0.22183
+        ],
+        [
+          0.50928,
+          0.25036
+        ],
+        [
+          0.50342,
+          0.27175
+        ],
+        [
+          0.49316,
+          0.28887
+        ],
+        [
+          0.4751,
+          0.30456
+        ],
+        [
+          0.4541,
+          0.30884
+        ],
+        [
+          0.4248,
+          0.30956
+        ],
+        [
+          0.39014,
+          0.31027
+        ],
+        [
+          0.36621,
+          0.28317
+        ],
+        [
+          0.34375,
+          0.26106
+        ],
+        [
+          0.32617,
+          0.2418
+        ],
+        [
+          0.3125,
+          0.22183
+        ],
+        [
+          0.29004,
+          0.22111
+        ],
+        [
+          0.26123,
+          0.22111
+        ],
+        [
+          0.22705,
+          0.22111
+        ],
+        [
+          0.19238,
+          0.22183
+        ],
+        [
+          0.15674,
+          0.22183
+        ],
+        [
+          0.12793,
+          0.22397
+        ],
+        [
+          0.12695,
+          0.20257
+        ],
+        [
+          0.1377,
+          0.18402
+        ],
+        [
+          0.15674,
+          0.1669
+        ],
+        [
+          0.15186,
+          0.14693
+        ],
+        [
+          0.12988,
+          0.12839
+        ],
+        [
+          0.13525,
+          0.08631
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.20166,
+          0.51284
+        ],
+        [
+          0.19922,
+          0.48573
+        ],
+        [
+          0.2002,
+          0.45649
+        ],
+        [
+          0.20801,
+          0.43509
+        ],
+        [
+          0.23193,
+          0.42154
+        ],
+        [
+          0.26025,
+          0.4194
+        ],
+        [
+          0.2915,
+          0.41797
+        ],
+        [
+          0.31787,
+          0.41655
+        ],
+        [
+          0.33887,
+          0.44223
+        ],
+        [
+          0.34375,
+          0.46648
+        ],
+        [
+          0.35254,
+          0.48573
+        ],
+        [
+          0.36475,
+          0.50499
+        ],
+        [
+          0.36914,
+          0.53281
+        ],
+        [
+          0.36768,
+          0.56633
+        ],
+        [
+          0.36182,
+          0.58773
+        ],
+        [
+          0.35352,
+          0.61198
+        ],
+        [
+          0.36328,
+          0.62839
+        ],
+        [
+          0.38428,
+          0.64051
+        ],
+        [
+          0.40771,
+          0.65121
+        ],
+        [
+          0.42529,
+          0.65621
+        ],
+        [
+          0.41504,
+          0.68331
+        ],
+        [
+          0.41846,
+          0.7097
+        ],
+        [
+          0.43018,
+          0.72896
+        ],
+        [
+          0.45264,
+          0.74465
+        ],
+        [
+          0.4751,
+          0.75321
+        ],
+        [
+          0.48438,
+          0.78174
+        ],
+        [
+          0.49023,
+          0.79743
+        ],
+        [
+          0.5127,
+          0.78388
+        ],
+        [
+          0.521,
+          0.75535
+        ],
+        [
+          0.5459,
+          0.75107
+        ],
+        [
+          0.54395,
+          0.7903
+        ],
+        [
+          0.53564,
+          0.8174
+        ],
+        [
+          0.54102,
+          0.85663
+        ],
+        [
+          0.5127,
+          0.85449
+        ],
+        [
+          0.47949,
+          0.85164
+        ],
+        [
+          0.44727,
+          0.85021
+        ],
+        [
+          0.42383,
+          0.83666
+        ],
+        [
+          0.3999,
+          0.8174
+        ],
+        [
+          0.36963,
+          0.80243
+        ],
+        [
+          0.3418,
+          0.78459
+        ],
+        [
+          0.31641,
+          0.76534
+        ],
+        [
+          0.3042,
+          0.72753
+        ],
+        [
+          0.29834,
+          0.69401
+        ],
+        [
+          0.27979,
+          0.6612
+        ],
+        [
+          0.2666,
+          0.63267
+        ],
+        [
+          0.25781,
+          0.6077
+        ],
+        [
+          0.2417,
+          0.57917
+        ],
+        [
+          0.23242,
+          0.54708
+        ],
+        [
+          0.22119,
+          0.5271
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.7417,
+          0.20114
+        ],
+        [
+          0.76367,
+          0.1826
+        ],
+        [
+          0.79248,
+          0.1719
+        ],
+        [
+          0.82031,
+          0.16405
+        ],
+        [
+          0.83984,
+          0.1505
+        ],
+        [
+          0.87158,
+          0.1398
+        ],
+        [
+          0.87549,
+          0.17618
+        ],
+        [
+          0.87988,
+          0.21469
+        ],
+        [
+          0.88525,
+          0.24964
+        ],
+        [
+          0.88818,
+          0.28745
+        ],
+        [
+          0.86914,
+          0.30528
+        ],
+        [
+          0.85059,
+          0.3067
+        ],
+        [
+          0.83398,
+          0.32668
+        ],
+        [
+          0.8252,
+          0.35378
+        ],
+        [
+          0.80713,
+          0.38588
+        ],
+        [
+          0.78516,
+          0.38802
+        ],
+        [
+          0.76367,
+          0.39016
+        ],
+        [
+          0.75049,
+          0.3709
+        ],
+        [
+          0.75342,
+          0.35449
+        ],
+        [
+          0.75732,
+          0.32525
+        ],
+        [
+          0.74609,
+          0.29886
+        ],
+        [
+          0.7373,
+          0.27175
+        ],
+        [
+          0.72852,
+          0.23894
+        ],
+        [
+          0.7251,
+          0.21327
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.36475,
+          0.50499
+        ],
+        [
+          0.38623,
+          0.49715
+        ],
+        [
+          0.41602,
+          0.48502
+        ],
+        [
+          0.44775,
+          0.48217
+        ],
+        [
+          0.47754,
+          0.49073
+        ],
+        [
+          0.50928,
+          0.50571
+        ],
+        [
+          0.53906,
+          0.52211
+        ],
+        [
+          0.56592,
+          0.52354
+        ],
+        [
+          0.58496,
+          0.50713
+        ],
+        [
+          0.60205,
+          0.48074
+        ],
+        [
+          0.62695,
+          0.48003
+        ],
+        [
+          0.6499,
+          0.48359
+        ],
+        [
+          0.66895,
+          0.49572
+        ],
+        [
+          0.6875,
+          0.50571
+        ],
+        [
+          0.70654,
+          0.51641
+        ],
+        [
+          0.69141,
+          0.54565
+        ],
+        [
+          0.68555,
+          0.56205
+        ],
+        [
+          0.69092,
+          0.59058
+        ],
+        [
+          0.67969,
+          0.60913
+        ],
+        [
+          0.68408,
+          0.63481
+        ],
+        [
+          0.69824,
+          0.65692
+        ],
+        [
+          0.6958,
+          0.67832
+        ],
+        [
+          0.67432,
+          0.68688
+        ],
+        [
+          0.65967,
+          0.67047
+        ],
+        [
+          0.646,
+          0.63909
+        ],
+        [
+          0.63672,
+          0.60057
+        ],
+        [
+          0.61963,
+          0.57632
+        ],
+        [
+          0.59375,
+          0.57489
+        ],
+        [
+          0.56738,
+          0.59629
+        ],
+        [
+          0.54639,
+          0.58845
+        ],
+        [
+          0.5249,
+          0.5699
+        ],
+        [
+          0.50146,
+          0.57204
+        ],
+        [
+          0.47363,
+          0.58417
+        ],
+        [
+          0.44873,
+          0.59914
+        ],
+        [
+          0.43311,
+          0.61626
+        ],
+        [
+          0.43701,
+          0.63837
+        ],
+        [
+          0.42529,
+          0.65621
+        ],
+        [
+          0.40771,
+          0.65121
+        ],
+        [
+          0.38428,
+          0.64051
+        ],
+        [
+          0.36328,
+          0.62839
+        ],
+        [
+          0.35352,
+          0.61198
+        ],
+        [
+          0.36182,
+          0.58773
+        ],
+        [
+          0.36768,
+          0.56633
+        ],
+        [
+          0.36914,
+          0.53281
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.6167,
+          0.22967
+        ],
+        [
+          0.62988,
+          0.25392
+        ],
+        [
+          0.64746,
+          0.25892
+        ],
+        [
+          0.66309,
+          0.2368
+        ],
+        [
+          0.67188,
+          0.22183
+        ],
+        [
+          0.69531,
+          0.21612
+        ],
+        [
+          0.7251,
+          0.21327
+        ],
+        [
+          0.72852,
+          0.23894
+        ],
+        [
+          0.7373,
+          0.27175
+        ],
+        [
+          0.74609,
+          0.29886
+        ],
+        [
+          0.75732,
+          0.32525
+        ],
+        [
+          0.75342,
+          0.35449
+        ],
+        [
+          0.75049,
+          0.3709
+        ],
+        [
+          0.76367,
+          0.39016
+        ],
+        [
+          0.75488,
+          0.42011
+        ],
+        [
+          0.7373,
+          0.43581
+        ],
+        [
+          0.7334,
+          0.45364
+        ],
+        [
+          0.74658,
+          0.47147
+        ],
+        [
+          0.74023,
+          0.49643
+        ],
+        [
+          0.70654,
+          0.51641
+        ],
+        [
+          0.6875,
+          0.50571
+        ],
+        [
+          0.66895,
+          0.49572
+        ],
+        [
+          0.6499,
+          0.48359
+        ],
+        [
+          0.62695,
+          0.48003
+        ],
+        [
+          0.60205,
+          0.48074
+        ],
+        [
+          0.58838,
+          0.45506
+        ],
+        [
+          0.56885,
+          0.44365
+        ],
+        [
+          0.55469,
+          0.42653
+        ],
+        [
+          0.55615,
+          0.39943
+        ],
+        [
+          0.56641,
+          0.3816
+        ],
+        [
+          0.58984,
+          0.37946
+        ],
+        [
+          0.61328,
+          0.37589
+        ],
+        [
+          0.62695,
+          0.36448
+        ],
+        [
+          0.625,
+          0.3281
+        ],
+        [
+          0.62158,
+          0.29387
+        ],
+        [
+          0.61914,
+          0.26106
+        ]
+      ]
+    },
+    "region_7": {
+      "name": "Region 7",
+      "color": "#9c694c",
+      "polygon": [
+        [
+          0.12793,
+          0.22397
+        ],
+        [
+          0.15674,
+          0.22183
+        ],
+        [
+          0.19238,
+          0.22183
+        ],
+        [
+          0.22705,
+          0.22111
+        ],
+        [
+          0.26123,
+          0.22111
+        ],
+        [
+          0.29004,
+          0.22111
+        ],
+        [
+          0.3125,
+          0.22183
+        ],
+        [
+          0.32617,
+          0.2418
+        ],
+        [
+          0.34375,
+          0.26106
+        ],
+        [
+          0.36621,
+          0.28317
+        ],
+        [
+          0.39014,
+          0.31027
+        ],
+        [
+          0.38184,
+          0.34165
+        ],
+        [
+          0.37549,
+          0.37375
+        ],
+        [
+          0.36621,
+          0.40442
+        ],
+        [
+          0.35889,
+          0.42154
+        ],
+        [
+          0.33887,
+          0.44223
+        ],
+        [
+          0.31787,
+          0.41655
+        ],
+        [
+          0.2915,
+          0.41797
+        ],
+        [
+          0.26025,
+          0.4194
+        ],
+        [
+          0.23193,
+          0.42154
+        ],
+        [
+          0.20801,
+          0.43509
+        ],
+        [
+          0.2002,
+          0.45649
+        ],
+        [
+          0.19922,
+          0.48573
+        ],
+        [
+          0.20166,
+          0.51284
+        ],
+        [
+          0.18799,
+          0.5214
+        ],
+        [
+          0.16504,
+          0.5271
+        ],
+        [
+          0.15283,
+          0.50642
+        ],
+        [
+          0.14795,
+          0.48288
+        ],
+        [
+          0.12891,
+          0.46362
+        ],
+        [
+          0.12402,
+          0.43295
+        ],
+        [
+          0.13672,
+          0.40799
+        ],
+        [
+          0.12744,
+          0.38302
+        ],
+        [
+          0.11328,
+          0.36234
+        ],
+        [
+          0.10693,
+          0.33238
+        ],
+        [
+          0.10742,
+          0.30599
+        ],
+        [
+          0.11279,
+          0.27603
+        ],
+        [
+          0.11621,
+          0.24893
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.20166,
+            0.51284
+          ],
+          [
+            0.21094,
+            0.54494
+          ],
+          [
+            0.21777,
+            0.57632
+          ],
+          [
+            0.22803,
+            0.60628
+          ],
+          [
+            0.23535,
+            0.63623
+          ],
+          [
+            0.24658,
+            0.67118
+          ],
+          [
+            0.2334,
+            0.65763
+          ],
+          [
+            0.21826,
+            0.6291
+          ],
+          [
+            0.20654,
+            0.59415
+          ],
+          [
+            0.19482,
+            0.55991
+          ],
+          [
+            0.18799,
+            0.5214
+          ]
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_1",
+      "region_6"
+    ],
+    [
+      "region_1",
+      "region_7"
+    ],
+    [
+      "region_2",
+      "region_7"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_7"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "edmonton",
+      "name": "Edmonton",
+      "region_id": "region_2",
+      "position": [
+        0.26489,
+        0.04387
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "calgary",
+      "name": "Calgary",
+      "region_id": "region_2",
+      "position": [
+        0.22729,
+        0.08951
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "winnipeg",
+      "name": "Winnipeg",
+      "region_id": "region_2",
+      "position": [
+        0.4397,
+        0.12589
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "regina",
+      "name": "Regina",
+      "region_id": "region_2",
+      "position": [
+        0.33276,
+        0.12874
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "vancouver",
+      "name": "Vancouver",
+      "region_id": "region_2",
+      "position": [
+        0.16772,
+        0.13445
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "qu\u00e9bec",
+      "name": "Qu\u00e9bec",
+      "region_id": "region_4",
+      "position": [
+        0.84351,
+        0.17939
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "seattle",
+      "name": "Seattle",
+      "region_id": "region_2",
+      "position": [
+        0.16235,
+        0.18581
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "minneapolis",
+      "name": "Minneapolis",
+      "region_id": "region_2",
+      "position": [
+        0.46655,
+        0.22076
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ottawa",
+      "name": "Ottawa",
+      "region_id": "region_4",
+      "position": [
+        0.75513,
+        0.22361
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "montr\u00e9al",
+      "name": "Montr\u00e9al",
+      "region_id": "region_4",
+      "position": [
+        0.84009,
+        0.2286
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "milwaukee",
+      "name": "Milwaukee",
+      "region_id": "region_1",
+      "position": [
+        0.5481,
+        0.23431
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto",
+      "region_id": "region_6",
+      "position": [
+        0.69507,
+        0.24501
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "portland",
+      "name": "Portland",
+      "region_id": "region_7",
+      "position": [
+        0.15112,
+        0.24572
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "salt lake city",
+      "name": "Salt Lake City",
+      "region_id": "region_7",
+      "position": [
+        0.25854,
+        0.28067
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "chicago",
+      "name": "Chicago",
+      "region_id": "region_1",
+      "position": [
+        0.55396,
+        0.28495
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "boston",
+      "name": "Boston",
+      "region_id": "region_4",
+      "position": [
+        0.85718,
+        0.28495
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "detroit",
+      "name": "Detroit",
+      "region_id": "region_6",
+      "position": [
+        0.65991,
+        0.28566
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "new york a",
+      "name": "New York A",
+      "region_id": "region_4",
+      "position": [
+        0.78882,
+        0.2878
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "new york b",
+      "name": "New York B",
+      "region_id": "region_4",
+      "position": [
+        0.79126,
+        0.31562
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "pittsburgh",
+      "name": "Pittsburgh",
+      "region_id": "region_6",
+      "position": [
+        0.71704,
+        0.31847
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "denver",
+      "name": "Denver",
+      "region_id": "region_7",
+      "position": [
+        0.31519,
+        0.33417
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "indianapolis",
+      "name": "Indianapolis",
+      "region_id": "region_1",
+      "position": [
+        0.57935,
+        0.33987
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "san francisco",
+      "name": "San Francisco",
+      "region_id": "region_7",
+      "position": [
+        0.12866,
+        0.34272
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "kansas city",
+      "name": "Kansas City",
+      "region_id": "region_1",
+      "position": [
+        0.43872,
+        0.34772
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "columbus",
+      "name": "Columbus",
+      "region_id": "region_6",
+      "position": [
+        0.66284,
+        0.3577
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "philadelphia",
+      "name": "Philadelphia",
+      "region_id": "region_4",
+      "position": [
+        0.79224,
+        0.36698
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "las vegas",
+      "name": "Las Vegas",
+      "region_id": "region_7",
+      "position": [
+        0.21802,
+        0.37268
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "st. louis",
+      "name": "St. Louis",
+      "region_id": "region_1",
+      "position": [
+        0.5188,
+        0.37696
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "nashville",
+      "name": "Nashville",
+      "region_id": "region_6",
+      "position": [
+        0.59888,
+        0.40549
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "washington",
+      "name": "Washington",
+      "region_id": "region_6",
+      "position": [
+        0.73511,
+        0.40621
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "oklahoma city",
+      "name": "Oklahoma City",
+      "region_id": "region_1",
+      "position": [
+        0.42212,
+        0.44116
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "los angeles",
+      "name": "Los Angeles",
+      "region_id": "region_7",
+      "position": [
+        0.1394,
+        0.45043
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "albuquerque",
+      "name": "Albuquerque",
+      "region_id": "region_3",
+      "position": [
+        0.29419,
+        0.46255
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "memphis",
+      "name": "Memphis",
+      "region_id": "region_1",
+      "position": [
+        0.53979,
+        0.46826
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "charlotte",
+      "name": "Charlotte",
+      "region_id": "region_6",
+      "position": [
+        0.7146,
+        0.47254
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "dallas",
+      "name": "Dallas",
+      "region_id": "region_5",
+      "position": [
+        0.45239,
+        0.50606
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "san diego",
+      "name": "San Diego",
+      "region_id": "region_7",
+      "position": [
+        0.16968,
+        0.50749
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "atlanta",
+      "name": "Atlanta",
+      "region_id": "region_5",
+      "position": [
+        0.64233,
+        0.51462
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "juarez",
+      "name": "Juarez",
+      "region_id": "region_3",
+      "position": [
+        0.28784,
+        0.53388
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "houston",
+      "name": "Houston",
+      "region_id": "region_5",
+      "position": [
+        0.47241,
+        0.56455
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "new orleans",
+      "name": "New Orleans",
+      "region_id": "region_5",
+      "position": [
+        0.56079,
+        0.57097
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "jacksonville",
+      "name": "Jacksonville",
+      "region_id": "region_5",
+      "position": [
+        0.67407,
+        0.58238
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "san antonio",
+      "name": "San Antonio",
+      "region_id": "region_5",
+      "position": [
+        0.40503,
+        0.60307
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "chihuahua",
+      "name": "Chihuahua",
+      "region_id": "region_3",
+      "position": [
+        0.29175,
+        0.61163
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "miami",
+      "name": "Miami",
+      "region_id": "region_5",
+      "position": [
+        0.67896,
+        0.65799
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "monterrey",
+      "name": "Monterrey",
+      "region_id": "region_3",
+      "position": [
+        0.3894,
+        0.68081
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "guadalajara",
+      "name": "Guadalajara",
+      "region_id": "region_3",
+      "position": [
+        0.36011,
+        0.75071
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mexico city a",
+      "name": "Mexico City A",
+      "region_id": "region_3",
+      "position": [
+        0.45581,
+        0.76854
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "mexico city b",
+      "name": "Mexico City B",
+      "region_id": "region_3",
+      "position": [
+        0.45532,
+        0.80421
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "edmonton",
+      "direction": "sw",
+      "to": "calgary",
+      "cost": 5
+    },
+    {
+      "from": "edmonton",
+      "direction": "se",
+      "to": "regina",
+      "cost": 15
+    },
+    {
+      "from": "calgary",
+      "direction": "e",
+      "to": "regina",
+      "cost": 14
+    },
+    {
+      "from": "calgary",
+      "direction": "sw",
+      "to": "vancouver",
+      "cost": 16
+    },
+    {
+      "from": "winnipeg",
+      "direction": "w",
+      "to": "regina",
+      "cost": 11
+    },
+    {
+      "from": "winnipeg",
+      "direction": "s",
+      "to": "minneapolis",
+      "cost": 13
+    },
+    {
+      "from": "winnipeg",
+      "direction": "sw",
+      "to": "denver",
+      "cost": 26
+    },
+    {
+      "from": "regina",
+      "direction": "w",
+      "to": "vancouver",
+      "cost": 28
+    },
+    {
+      "from": "regina",
+      "direction": "sw",
+      "to": "salt lake city",
+      "cost": 29
+    },
+    {
+      "from": "regina",
+      "direction": "s",
+      "to": "denver",
+      "cost": 24
+    },
+    {
+      "from": "vancouver",
+      "direction": "s",
+      "to": "seattle",
+      "cost": 4
+    },
+    {
+      "from": "qu\u00e9bec",
+      "direction": "s",
+      "to": "montr\u00e9al",
+      "cost": 5
+    },
+    {
+      "from": "seattle",
+      "direction": "s",
+      "to": "portland",
+      "cost": 5
+    },
+    {
+      "from": "minneapolis",
+      "direction": "e",
+      "to": "milwaukee",
+      "cost": 10
+    },
+    {
+      "from": "minneapolis",
+      "direction": "sw",
+      "to": "denver",
+      "cost": 23
+    },
+    {
+      "from": "minneapolis",
+      "direction": "s",
+      "to": "kansas city",
+      "cost": 14
+    },
+    {
+      "from": "ottawa",
+      "direction": "e",
+      "to": "montr\u00e9al",
+      "cost": 3
+    },
+    {
+      "from": "ottawa",
+      "direction": "w",
+      "to": "toronto",
+      "cost": 8
+    },
+    {
+      "from": "ottawa",
+      "direction": "se",
+      "to": "new york a",
+      "cost": 13
+    },
+    {
+      "from": "montr\u00e9al",
+      "direction": "se",
+      "to": "boston",
+      "cost": 9
+    },
+    {
+      "from": "montr\u00e9al",
+      "direction": "sw",
+      "to": "new york a",
+      "cost": 12
+    },
+    {
+      "from": "milwaukee",
+      "direction": "s",
+      "to": "chicago",
+      "cost": 3
+    },
+    {
+      "from": "toronto",
+      "direction": "sw",
+      "to": "detroit",
+      "cost": 8
+    },
+    {
+      "from": "toronto",
+      "direction": "e",
+      "to": "new york a",
+      "cost": 14
+    },
+    {
+      "from": "toronto",
+      "direction": "se",
+      "to": "pittsburgh",
+      "cost": 11
+    },
+    {
+      "from": "portland",
+      "direction": "e",
+      "to": "salt lake city",
+      "cost": 22
+    },
+    {
+      "from": "portland",
+      "direction": "s",
+      "to": "san francisco",
+      "cost": 20
+    },
+    {
+      "from": "portland",
+      "direction": "se",
+      "to": "las vegas",
+      "cost": 22
+    },
+    {
+      "from": "salt lake city",
+      "direction": "se",
+      "to": "denver",
+      "cost": 14
+    },
+    {
+      "from": "salt lake city",
+      "direction": "sw",
+      "to": "las vegas",
+      "cost": 14
+    },
+    {
+      "from": "chicago",
+      "direction": "e",
+      "to": "detroit",
+      "cost": 10
+    },
+    {
+      "from": "chicago",
+      "direction": "se",
+      "to": "indianapolis",
+      "cost": 6
+    },
+    {
+      "from": "chicago",
+      "direction": "w",
+      "to": "kansas city",
+      "cost": 16
+    },
+    {
+      "from": "chicago",
+      "direction": "sw",
+      "to": "st. louis",
+      "cost": 9
+    },
+    {
+      "from": "boston",
+      "direction": "w",
+      "to": "new york a",
+      "cost": 7
+    },
+    {
+      "from": "detroit",
+      "direction": "sw",
+      "to": "indianapolis",
+      "cost": 10
+    },
+    {
+      "from": "detroit",
+      "direction": "s",
+      "to": "columbus",
+      "cost": 7
+    },
+    {
+      "from": "new york a",
+      "direction": "s",
+      "to": "new york b",
+      "cost": 0
+    },
+    {
+      "from": "new york b",
+      "direction": "w",
+      "to": "pittsburgh",
+      "cost": 11
+    },
+    {
+      "from": "new york b",
+      "direction": "s",
+      "to": "philadelphia",
+      "cost": 3
+    },
+    {
+      "from": "pittsburgh",
+      "direction": "sw",
+      "to": "columbus",
+      "cost": 6
+    },
+    {
+      "from": "pittsburgh",
+      "direction": "se",
+      "to": "philadelphia",
+      "cost": 9
+    },
+    {
+      "from": "pittsburgh",
+      "direction": "s",
+      "to": "washington",
+      "cost": 7
+    },
+    {
+      "from": "denver",
+      "direction": "e",
+      "to": "kansas city",
+      "cost": 19
+    },
+    {
+      "from": "denver",
+      "direction": "w",
+      "to": "las vegas",
+      "cost": 25
+    },
+    {
+      "from": "denver",
+      "direction": "se",
+      "to": "oklahoma city",
+      "cost": 17
+    },
+    {
+      "from": "denver",
+      "direction": "s",
+      "to": "albuquerque",
+      "cost": 12
+    },
+    {
+      "from": "indianapolis",
+      "direction": "e",
+      "to": "columbus",
+      "cost": 7
+    },
+    {
+      "from": "indianapolis",
+      "direction": "sw",
+      "to": "st. louis",
+      "cost": 8
+    },
+    {
+      "from": "indianapolis",
+      "direction": "se",
+      "to": "nashville",
+      "cost": 9
+    },
+    {
+      "from": "san francisco",
+      "direction": "e",
+      "to": "las vegas",
+      "cost": 16
+    },
+    {
+      "from": "san francisco",
+      "direction": "s",
+      "to": "los angeles",
+      "cost": 12
+    },
+    {
+      "from": "kansas city",
+      "direction": "e",
+      "to": "st. louis",
+      "cost": 8
+    },
+    {
+      "from": "kansas city",
+      "direction": "s",
+      "to": "oklahoma city",
+      "cost": 10
+    },
+    {
+      "from": "kansas city",
+      "direction": "se",
+      "to": "memphis",
+      "cost": 14
+    },
+    {
+      "from": "columbus",
+      "direction": "sw",
+      "to": "nashville",
+      "cost": 15
+    },
+    {
+      "from": "columbus",
+      "direction": "se",
+      "to": "washington",
+      "cost": 12
+    },
+    {
+      "from": "philadelphia",
+      "direction": "sw",
+      "to": "washington",
+      "cost": 5
+    },
+    {
+      "from": "las vegas",
+      "direction": "sw",
+      "to": "los angeles",
+      "cost": 8
+    },
+    {
+      "from": "las vegas",
+      "direction": "se",
+      "to": "albuquerque",
+      "cost": 18
+    },
+    {
+      "from": "st. louis",
+      "direction": "e",
+      "to": "nashville",
+      "cost": 9
+    },
+    {
+      "from": "st. louis",
+      "direction": "s",
+      "to": "memphis",
+      "cost": 9
+    },
+    {
+      "from": "nashville",
+      "direction": "e",
+      "to": "washington",
+      "cost": 22
+    },
+    {
+      "from": "nashville",
+      "direction": "sw",
+      "to": "memphis",
+      "cost": 7
+    },
+    {
+      "from": "nashville",
+      "direction": "e",
+      "to": "charlotte",
+      "cost": 12
+    },
+    {
+      "from": "nashville",
+      "direction": "se",
+      "to": "atlanta",
+      "cost": 8
+    },
+    {
+      "from": "washington",
+      "direction": "sw",
+      "to": "charlotte",
+      "cost": 12
+    },
+    {
+      "from": "oklahoma city",
+      "direction": "w",
+      "to": "albuquerque",
+      "cost": 18
+    },
+    {
+      "from": "oklahoma city",
+      "direction": "e",
+      "to": "memphis",
+      "cost": 15
+    },
+    {
+      "from": "oklahoma city",
+      "direction": "se",
+      "to": "dallas",
+      "cost": 7
+    },
+    {
+      "from": "los angeles",
+      "direction": "e",
+      "to": "albuquerque",
+      "cost": 25
+    },
+    {
+      "from": "los angeles",
+      "direction": "se",
+      "to": "san diego",
+      "cost": 3
+    },
+    {
+      "from": "albuquerque",
+      "direction": "s",
+      "to": "juarez",
+      "cost": 9
+    },
+    {
+      "from": "memphis",
+      "direction": "w",
+      "to": "dallas",
+      "cost": 15
+    },
+    {
+      "from": "memphis",
+      "direction": "e",
+      "to": "atlanta",
+      "cost": 12
+    },
+    {
+      "from": "memphis",
+      "direction": "s",
+      "to": "new orleans",
+      "cost": 14
+    },
+    {
+      "from": "charlotte",
+      "direction": "w",
+      "to": "atlanta",
+      "cost": 8
+    },
+    {
+      "from": "charlotte",
+      "direction": "sw",
+      "to": "jacksonville",
+      "cost": 12
+    },
+    {
+      "from": "dallas",
+      "direction": "w",
+      "to": "juarez",
+      "cost": 19
+    },
+    {
+      "from": "dallas",
+      "direction": "se",
+      "to": "houston",
+      "cost": 8
+    },
+    {
+      "from": "dallas",
+      "direction": "e",
+      "to": "new orleans",
+      "cost": 16
+    },
+    {
+      "from": "dallas",
+      "direction": "sw",
+      "to": "san antonio",
+      "cost": 9
+    },
+    {
+      "from": "san diego",
+      "direction": "e",
+      "to": "juarez",
+      "cost": 22
+    },
+    {
+      "from": "atlanta",
+      "direction": "sw",
+      "to": "new orleans",
+      "cost": 16
+    },
+    {
+      "from": "atlanta",
+      "direction": "se",
+      "to": "jacksonville",
+      "cost": 10
+    },
+    {
+      "from": "juarez",
+      "direction": "e",
+      "to": "san antonio",
+      "cost": 18
+    },
+    {
+      "from": "juarez",
+      "direction": "s",
+      "to": "chihuahua",
+      "cost": 8
+    },
+    {
+      "from": "houston",
+      "direction": "e",
+      "to": "new orleans",
+      "cost": 12
+    },
+    {
+      "from": "houston",
+      "direction": "w",
+      "to": "san antonio",
+      "cost": 6
+    },
+    {
+      "from": "new orleans",
+      "direction": "e",
+      "to": "jacksonville",
+      "cost": 20
+    },
+    {
+      "from": "jacksonville",
+      "direction": "s",
+      "to": "miami",
+      "cost": 12
+    },
+    {
+      "from": "san antonio",
+      "direction": "w",
+      "to": "chihuahua",
+      "cost": 16
+    },
+    {
+      "from": "san antonio",
+      "direction": "s",
+      "to": "monterrey",
+      "cost": 10
+    },
+    {
+      "from": "chihuahua",
+      "direction": "se",
+      "to": "monterrey",
+      "cost": 14
+    },
+    {
+      "from": "chihuahua",
+      "direction": "se",
+      "to": "guadalajara",
+      "cost": 23
+    },
+    {
+      "from": "monterrey",
+      "direction": "sw",
+      "to": "guadalajara",
+      "cost": 16
+    },
+    {
+      "from": "monterrey",
+      "direction": "se",
+      "to": "mexico city a",
+      "cost": 17
+    },
+    {
+      "from": "guadalajara",
+      "direction": "e",
+      "to": "mexico city b",
+      "cost": 10
+    },
+    {
+      "from": "mexico city a",
+      "direction": "s",
+      "to": "mexico city b",
+      "cost": 0
+    }
+  ],
+  "automa_start_cities": {
+    "e": "san francisco",
+    "se": "vancouver",
+    "s": "edmonton",
+    "sw": "qu\u00e9bec",
+    "w": "boston",
+    "nw": "miami",
+    "n": "mexico city b",
+    "ne": "san diego"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    3600,
+    2464
   ]
 }
