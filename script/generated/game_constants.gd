@@ -69,7 +69,7 @@ const MAP_RENDER_SIZES = {
 	"middle_east": Vector2i(3600, 3600),
 	"north_america": Vector2i(3600, 2464),
 	"northern_europe": Vector2i(2606, 3600),
-	"quebec": Vector2i(1200, 820),
+	"quebec": Vector2i(4480, 3221),
 	"russia": Vector2i(3920, 2940),
 	"sample_map": Vector2i(1200, 820),
 	"south_africa": Vector2i(1200, 820),

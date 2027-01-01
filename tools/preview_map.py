@@ -47,24 +47,34 @@ def build_preview(map_id, output=None):
         "base": resource("tools", "dist", "png", "1x", "map", f"map_{map_id}_base.png"),
         "overlay": resource("tools", "dist", "svg", "map", f"map_{map_id}_overlay.svg"),
     }
-    if "inset" in recipe:
-        inset = recipe["inset"]
+
+    def outline(points):
+        return [[column / width, row / height] for column, row in points]
+
+    def aligned_inset(inset, points):
         horizontal, vertical = inset["transform"]
         scale_x = board["render_size"][0] / span
         scale_y = board["render_size"][1] / depth
-
-        def outline(points):
-            return [[column / width, row / height] for column, row in points]
-
-        payload["inset"] = {
-            "main": outline(inset["main_outline"]),
-            "outline": outline(inset["outline"]),
+        return {
+            "outline": outline(points),
             "matrix": [
                 horizontal[0], vertical[0] * scale_y / scale_x,
                 horizontal[1] * scale_x / scale_y, vertical[1],
                 horizontal[2] * scale_x, vertical[2] * scale_y,
             ],
         }
+
+    if "inset" in recipe:
+        inset = recipe["inset"]
+        payload["inset"] = aligned_inset(inset, inset["outline"])
+        payload["inset"]["main"] = outline(inset["main_outline"])
+    if "city_insets" in recipe:
+        payload["city_insets"] = []
+        for inset in recipe["city_insets"]:
+            column, row, inset_width, inset_height = inset["bounds"]
+            right, bottom = column + inset_width, row + inset_height
+            points = [(column, row), (right, row), (right, bottom), (column, bottom)]
+            payload["city_insets"].append(aligned_inset(inset, points))
     if "supplement" in recipe:
         supplement = recipe["supplement"]
         left, top, span, depth = supplement["bounds"]

@@ -110,12 +110,25 @@ uv run --project tools python tools/render_map.py --maps north_america
 uv run --project tools python tools/preview_map.py north_america
 ```
 
+## Quebec
+
+The recipe scales the 1000 × 719 web photo by eight. It detects 42 cities and 56 price circles. The [aligned screenshot](../../airef/physical/map/hunt/quebec/README.md) confirms the 3-cost link from Repentigny to the Montréal hub. The board has nine unnumbered links, including four in Montréal and three in Québec.
+
+The printed routes end at shared hubs. The recipe assigns each route to a city on the side it approaches. Lachute connects to Laval, Repentigny to Longueuil, Vaudreuil-Dorion to Pointe-Claire and Brossard to Montréal. At the Québec hub, Jonquière, St-Siméon and Shawinigan connect to Charlesbourg, Trois-Rivières and Victoriaville to Beauport, and Montmagny and St-Georges to Québec. Select **Align city insets** in the comparison to place the two printed groups over their hubs.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/quebec.jpg tools/map_extraction/quebec.json --output work/quebec.json
+uv run --project tools python tools/render_map.py --maps quebec
+uv run --project tools python tools/preview_map.py quebec
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.
 - Set `scan_filename` when the photo name differs from the map ID plus `.jpg`, as with `central-europe.jpg`. The preview looks in `airef/physical/map/stitch` unless `scan_folder` names another folder under `airef/physical/map`.
 - Set `scan_scale` to an integer enlargement factor for smaller photos. Use scaled pixel coordinates for all measurements, including padding and supplement bounds.
 - For a displaced inset, trace its `outline` in the source photo. Set `inset.transform` to a two-row affine matrix mapping scaled scan coordinates `[x, y, 1]` to the aligned position. Detection and region membership use the original scan. The comparison preview clips the rest of the photo to `inset.main_outline` and applies the same transform to the inset. Use `view_box` to frame the assembled map as left, top, width and height.
+- For groups of cities printed separately from their regions, use `city_insets`. Each entry has `bounds` in scaled pixels as left, top, width and height, and a two-row affine `transform`. The extractor moves those centers before matching routes and assigning regions, keeping the original detection order for city names.
 - Measure `ring_radii` at the bright bands between the dark outlines around costs. For dark bands on a light background, set `dark_rings` to `true`. Set `ring_threshold` for the brightness difference between a band and its outlines.
 - Run with `--detect-only` to get city centers, cost circles and candidate routes. Each route contains two zero-based city indices and corresponds to the ring at the same index. Check these against the scan, especially where several lines run close together.
 - List false detections in `ignored_rings` as pixel centers `[x, y]`. France has six circular details near cities that resemble cost labels. The extractor excludes them before matching routes and checking `expected_rings`.

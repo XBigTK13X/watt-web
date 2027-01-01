@@ -36,6 +36,17 @@ def detect_cities(gray, template, threshold):
     return peaks(scores, threshold, height)
 
 
+def align_city_insets(centers, insets):
+    aligned = centers.astype(float)
+    columns, rows = centers.T
+    for inset in insets:
+        left, top, width, height = inset["bounds"]
+        inside = (columns >= left) & (columns < left + width) & (rows >= top) & (rows < top + height)
+        transform = np.asarray(inset["transform"])
+        aligned[inside] = centers[inside] @ transform[:, :2].T + transform[:, 2]
+    return aligned
+
+
 def detect_rings(gray, radii, threshold):
     extent = math.ceil(max(radii) * 1.4 / SCALE)
     offsets = np.arange(-extent, extent + 1) * SCALE
@@ -261,6 +272,8 @@ def main():
         centers = np.vstack((centers, recipe["additional_cities"]))
         centers = centers[np.lexsort((centers[:, 0], centers[:, 1]))]
         print(f"Including reviewed coordinates for a total of {len(centers)} cities")
+    if recipe.get("city_insets"):
+        centers = align_city_insets(centers, recipe["city_insets"])
     routes = find_routes(centers, rings, recipe["city_template"])
     if args.detect_only:
         result = {"cities": centers.tolist(), "rings": rings, "routes": routes}

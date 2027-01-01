@@ -36,6 +36,7 @@ footer { padding: 10px 18px; font-size: 13px }
   <div><h1></h1><span id="summary"></span></div>
   <nav>
     <select id="jump" aria-label="Center on city"><option value="">Find a city</option></select>
+    <label hidden><input type="checkbox" id="align"> Align city insets</label>
     <label><input type="checkbox" id="show"> Overlay routes on scan</label>
     <button id="minus" aria-label="Zoom out">−</button><output></output><button id="plus" aria-label="Zoom in">+</button>
     <button id="fit">Fit map</button>
@@ -80,16 +81,29 @@ const scan = find('#scan')
 const [scanLeft, scanTop, scanWidth, scanHeight] = data.scan_bounds
 Object.assign(scan.style, {left: percent(scanLeft), top: percent(scanTop), width: percent(scanWidth), height: percent(scanHeight)})
 scan.src = data.photo
-if (data.inset) {
-  const polygon = points => 'polygon(' + points.map(point => point.map(percent).join(' ')).join(', ') + ')'
+const polygon = points => 'polygon(' + points.map(point => point.map(percent).join(' ')).join(', ') + ')'
+function addInset({outline, matrix}) {
   const inset = scan.cloneNode()
   inset.removeAttribute('id')
   inset.alt = 'Aligned inset'
-  scan.style.clipPath = polygon(data.inset.main)
-  inset.style.clipPath = polygon(data.inset.outline)
+  inset.style.clipPath = polygon(outline)
   inset.style.transformOrigin = '0 0'
-  inset.style.transform = 'matrix(' + data.inset.matrix.join(', ') + ')'
+  inset.style.transform = 'matrix(' + matrix.join(', ') + ')'
   scan.after(inset)
+  return inset
+}
+if (data.city_insets) {
+  const align = find('#align')
+  const insets = data.city_insets.map(addInset)
+  align.parentElement.hidden = false
+  align.onchange = () => {
+    for (const inset of insets) inset.hidden = !align.checked
+  }
+  align.onchange()
+}
+if (data.inset) {
+  addInset(data.inset)
+  scan.style.clipPath = polygon(data.inset.main)
   find('h2').textContent = 'Board with aligned inset'
   const original = document.createElement('a')
   original.href = data.photo

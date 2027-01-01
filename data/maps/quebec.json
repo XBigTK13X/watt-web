@@ -149,14 +149,1773 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.019,
+          0.13491
+        ],
+        [
+          0.025,
+          0.11822
+        ],
+        [
+          0.068,
+          0.11822
+        ],
+        [
+          0.118,
+          0.11822
+        ],
+        [
+          0.171,
+          0.11822
+        ],
+        [
+          0.227,
+          0.11822
+        ],
+        [
+          0.281,
+          0.11683
+        ],
+        [
+          0.284,
+          0.18637
+        ],
+        [
+          0.287,
+          0.25174
+        ],
+        [
+          0.291,
+          0.32128
+        ],
+        [
+          0.295,
+          0.38943
+        ],
+        [
+          0.299,
+          0.45758
+        ],
+        [
+          0.303,
+          0.52156
+        ],
+        [
+          0.305,
+          0.56745
+        ],
+        [
+          0.305,
+          0.60501
+        ],
+        [
+          0.299,
+          0.64673
+        ],
+        [
+          0.292,
+          0.67872
+        ],
+        [
+          0.283,
+          0.70097
+        ],
+        [
+          0.269,
+          0.73435
+        ],
+        [
+          0.255,
+          0.75522
+        ],
+        [
+          0.232,
+          0.74548
+        ],
+        [
+          0.209,
+          0.75661
+        ],
+        [
+          0.185,
+          0.74548
+        ],
+        [
+          0.18,
+          0.71349
+        ],
+        [
+          0.163,
+          0.69263
+        ],
+        [
+          0.143,
+          0.66898
+        ],
+        [
+          0.125,
+          0.64951
+        ],
+        [
+          0.095,
+          0.63839
+        ],
+        [
+          0.066,
+          0.62726
+        ],
+        [
+          0.048,
+          0.60223
+        ],
+        [
+          0.03,
+          0.5758
+        ],
+        [
+          0.019,
+          0.53547
+        ],
+        [
+          0.019,
+          0.47844
+        ],
+        [
+          0.019,
+          0.41446
+        ],
+        [
+          0.019,
+          0.35605
+        ],
+        [
+          0.019,
+          0.29068
+        ],
+        [
+          0.019,
+          0.2267
+        ],
+        [
+          0.019,
+          0.17663
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.327,
+          0.11683
+        ],
+        [
+          0.362,
+          0.11544
+        ],
+        [
+          0.372,
+          0.10292
+        ],
+        [
+          0.372,
+          0.04451
+        ],
+        [
+          0.378,
+          0.02364
+        ],
+        [
+          0.425,
+          0.02225
+        ],
+        [
+          0.421,
+          0.07928
+        ],
+        [
+          0.416,
+          0.14325
+        ],
+        [
+          0.411,
+          0.20167
+        ],
+        [
+          0.406,
+          0.26426
+        ],
+        [
+          0.401,
+          0.32684
+        ],
+        [
+          0.396,
+          0.39499
+        ],
+        [
+          0.435,
+          0.39499
+        ],
+        [
+          0.472,
+          0.39499
+        ],
+        [
+          0.474,
+          0.44367
+        ],
+        [
+          0.476,
+          0.49374
+        ],
+        [
+          0.477,
+          0.54103
+        ],
+        [
+          0.479,
+          0.58832
+        ],
+        [
+          0.481,
+          0.63561
+        ],
+        [
+          0.482,
+          0.68428
+        ],
+        [
+          0.466,
+          0.68428
+        ],
+        [
+          0.444,
+          0.68567
+        ],
+        [
+          0.433,
+          0.65369
+        ],
+        [
+          0.419,
+          0.64395
+        ],
+        [
+          0.406,
+          0.66759
+        ],
+        [
+          0.395,
+          0.68707
+        ],
+        [
+          0.377,
+          0.69819
+        ],
+        [
+          0.35,
+          0.70236
+        ],
+        [
+          0.329,
+          0.70654
+        ],
+        [
+          0.307,
+          0.70236
+        ],
+        [
+          0.283,
+          0.70097
+        ],
+        [
+          0.292,
+          0.67872
+        ],
+        [
+          0.299,
+          0.64673
+        ],
+        [
+          0.305,
+          0.60501
+        ],
+        [
+          0.305,
+          0.56745
+        ],
+        [
+          0.303,
+          0.52156
+        ],
+        [
+          0.299,
+          0.45758
+        ],
+        [
+          0.295,
+          0.38943
+        ],
+        [
+          0.291,
+          0.32128
+        ],
+        [
+          0.287,
+          0.25174
+        ],
+        [
+          0.284,
+          0.18637
+        ],
+        [
+          0.281,
+          0.11683
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.435,
+          0.39499
+        ],
+        [
+          0.396,
+          0.39499
+        ],
+        [
+          0.401,
+          0.32684
+        ],
+        [
+          0.406,
+          0.26426
+        ],
+        [
+          0.411,
+          0.20167
+        ],
+        [
+          0.416,
+          0.14325
+        ],
+        [
+          0.421,
+          0.07928
+        ],
+        [
+          0.425,
+          0.02225
+        ],
+        [
+          0.472,
+          0.02225
+        ],
+        [
+          0.523,
+          0.02225
+        ],
+        [
+          0.578,
+          0.02225
+        ],
+        [
+          0.628,
+          0.02225
+        ],
+        [
+          0.681,
+          0.02225
+        ],
+        [
+          0.735,
+          0.02225
+        ],
+        [
+          0.79,
+          0.02225
+        ],
+        [
+          0.842,
+          0.02225
+        ],
+        [
+          0.889,
+          0.02225
+        ],
+        [
+          0.937,
+          0.02225
+        ],
+        [
+          0.981,
+          0.02225
+        ],
+        [
+          0.981,
+          0.10014
+        ],
+        [
+          0.956,
+          0.09458
+        ],
+        [
+          0.931,
+          0.10292
+        ],
+        [
+          0.901,
+          0.09736
+        ],
+        [
+          0.88,
+          0.10709
+        ],
+        [
+          0.856,
+          0.11683
+        ],
+        [
+          0.833,
+          0.121
+        ],
+        [
+          0.823,
+          0.15577
+        ],
+        [
+          0.805,
+          0.17385
+        ],
+        [
+          0.785,
+          0.17942
+        ],
+        [
+          0.78,
+          0.2128
+        ],
+        [
+          0.756,
+          0.24618
+        ],
+        [
+          0.727,
+          0.26287
+        ],
+        [
+          0.695,
+          0.27538
+        ],
+        [
+          0.672,
+          0.29485
+        ],
+        [
+          0.654,
+          0.31015
+        ],
+        [
+          0.636,
+          0.34214
+        ],
+        [
+          0.619,
+          0.37135
+        ],
+        [
+          0.609,
+          0.39499
+        ],
+        [
+          0.577,
+          0.39499
+        ],
+        [
+          0.548,
+          0.39499
+        ],
+        [
+          0.525,
+          0.40612
+        ],
+        [
+          0.501,
+          0.39499
+        ],
+        [
+          0.472,
+          0.39499
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#9c694c",
+      "polygon": [
+        [
+          0.578,
+          0.5146
+        ],
+        [
+          0.603,
+          0.49096
+        ],
+        [
+          0.622,
+          0.47566
+        ],
+        [
+          0.632,
+          0.44367
+        ],
+        [
+          0.647,
+          0.41586
+        ],
+        [
+          0.668,
+          0.40612
+        ],
+        [
+          0.679,
+          0.36996
+        ],
+        [
+          0.701,
+          0.33102
+        ],
+        [
+          0.729,
+          0.31293
+        ],
+        [
+          0.748,
+          0.29346
+        ],
+        [
+          0.773,
+          0.27677
+        ],
+        [
+          0.803,
+          0.26008
+        ],
+        [
+          0.838,
+          0.24061
+        ],
+        [
+          0.866,
+          0.24478
+        ],
+        [
+          0.896,
+          0.24061
+        ],
+        [
+          0.934,
+          0.24896
+        ],
+        [
+          0.961,
+          0.26843
+        ],
+        [
+          0.978,
+          0.29068
+        ],
+        [
+          0.975,
+          0.33797
+        ],
+        [
+          0.944,
+          0.35466
+        ],
+        [
+          0.915,
+          0.38665
+        ],
+        [
+          0.891,
+          0.40473
+        ],
+        [
+          0.87,
+          0.39499
+        ],
+        [
+          0.85,
+          0.38387
+        ],
+        [
+          0.825,
+          0.42559
+        ],
+        [
+          0.793,
+          0.41725
+        ],
+        [
+          0.773,
+          0.42698
+        ],
+        [
+          0.761,
+          0.40751
+        ],
+        [
+          0.73,
+          0.40751
+        ],
+        [
+          0.73,
+          0.41864
+        ],
+        [
+          0.714,
+          0.41864
+        ],
+        [
+          0.713,
+          0.46175
+        ],
+        [
+          0.696,
+          0.48122
+        ],
+        [
+          0.672,
+          0.49791
+        ],
+        [
+          0.66,
+          0.47983
+        ],
+        [
+          0.642,
+          0.51599
+        ],
+        [
+          0.61,
+          0.57719
+        ],
+        [
+          0.585,
+          0.57024
+        ],
+        [
+          0.564,
+          0.54659
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#cd80a8",
+      "polygon": [
+        [
+          0.472,
+          0.39499
+        ],
+        [
+          0.501,
+          0.39499
+        ],
+        [
+          0.525,
+          0.40612
+        ],
+        [
+          0.548,
+          0.39499
+        ],
+        [
+          0.577,
+          0.39499
+        ],
+        [
+          0.609,
+          0.39499
+        ],
+        [
+          0.626,
+          0.4089
+        ],
+        [
+          0.626,
+          0.4395
+        ],
+        [
+          0.607,
+          0.45341
+        ],
+        [
+          0.594,
+          0.48261
+        ],
+        [
+          0.573,
+          0.50765
+        ],
+        [
+          0.559,
+          0.5299
+        ],
+        [
+          0.564,
+          0.54659
+        ],
+        [
+          0.585,
+          0.57024
+        ],
+        [
+          0.61,
+          0.57719
+        ],
+        [
+          0.608,
+          0.61613
+        ],
+        [
+          0.605,
+          0.66064
+        ],
+        [
+          0.597,
+          0.69958
+        ],
+        [
+          0.571,
+          0.72879
+        ],
+        [
+          0.555,
+          0.74965
+        ],
+        [
+          0.55,
+          0.78025
+        ],
+        [
+          0.535,
+          0.7872
+        ],
+        [
+          0.519,
+          0.77051
+        ],
+        [
+          0.503,
+          0.74687
+        ],
+        [
+          0.496,
+          0.71627
+        ],
+        [
+          0.482,
+          0.68428
+        ],
+        [
+          0.481,
+          0.63561
+        ],
+        [
+          0.479,
+          0.58832
+        ],
+        [
+          0.477,
+          0.54103
+        ],
+        [
+          0.476,
+          0.49374
+        ],
+        [
+          0.474,
+          0.44367
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.329,
+          0.70654
+        ],
+        [
+          0.35,
+          0.70236
+        ],
+        [
+          0.377,
+          0.69819
+        ],
+        [
+          0.395,
+          0.68707
+        ],
+        [
+          0.406,
+          0.66759
+        ],
+        [
+          0.419,
+          0.64395
+        ],
+        [
+          0.433,
+          0.65369
+        ],
+        [
+          0.444,
+          0.68567
+        ],
+        [
+          0.466,
+          0.68428
+        ],
+        [
+          0.482,
+          0.68428
+        ],
+        [
+          0.496,
+          0.71627
+        ],
+        [
+          0.503,
+          0.74687
+        ],
+        [
+          0.519,
+          0.77051
+        ],
+        [
+          0.535,
+          0.7872
+        ],
+        [
+          0.5,
+          0.78581
+        ],
+        [
+          0.463,
+          0.78581
+        ],
+        [
+          0.439,
+          0.7872
+        ],
+        [
+          0.432,
+          0.8178
+        ],
+        [
+          0.404,
+          0.82337
+        ],
+        [
+          0.37,
+          0.82197
+        ],
+        [
+          0.351,
+          0.81224
+        ],
+        [
+          0.342,
+          0.7886
+        ],
+        [
+          0.314,
+          0.7872
+        ],
+        [
+          0.307,
+          0.75661
+        ],
+        [
+          0.319,
+          0.73018
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "sept-\u00eeles",
+      "name": "Sept-\u00celes",
+      "region_id": "region_3",
+      "position": [
+        3795.7,
+        285.6
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "port-cartier",
+      "name": "Port-Cartier",
+      "region_id": "region_3",
+      "position": [
+        3565.0,
+        453.6
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "baie-comeau",
+      "name": "Baie-Comeau",
+      "region_id": "region_3",
+      "position": [
+        3271.5,
+        751.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "ste-anne-des-monts",
+      "name": "Ste-Anne-des-Monts",
+      "region_id": "region_4",
+      "position": [
+        3753.1,
+        843.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "matane",
+      "name": "Matane",
+      "region_id": "region_4",
+      "position": [
+        3453.0,
+        955.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "gasp\u00e9",
+      "name": "Gasp\u00e9",
+      "region_id": "region_4",
+      "position": [
+        4293.0,
+        968.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "alma",
+      "name": "Alma",
+      "region_id": "region_3",
+      "position": [
+        2272.5,
+        991.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "amos",
+      "name": "Amos",
+      "region_id": "region_1",
+      "position": [
+        449.1,
+        1015.8
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "chicoutimi",
+      "name": "Chicoutimi",
+      "region_id": "region_3",
+      "position": [
+        2509.9,
+        1053.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "roberval",
+      "name": "Roberval",
+      "region_id": "region_3",
+      "position": [
+        2017.1,
+        1109.9
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "rimouski",
+      "name": "Rimouski",
+      "region_id": "region_4",
+      "position": [
+        3166.2,
+        1114.4
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "rouyn-noranda",
+      "name": "Rouyn-Noranda",
+      "region_id": "region_1",
+      "position": [
+        189.3,
+        1195.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "jonqui\u00e8re",
+      "name": "Jonqui\u00e8re",
+      "region_id": "region_3",
+      "position": [
+        2344.2,
+        1226.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "val-d'or",
+      "name": "Val-d'Or",
+      "region_id": "region_1",
+      "position": [
+        556.6,
+        1275.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "pointe-\u00e0-la-croix",
+      "name": "Pointe-\u00e0-la-Croix",
+      "region_id": "region_4",
+      "position": [
+        3699.4,
+        1286.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "st-sim\u00e9on",
+      "name": "St-Sim\u00e9on",
+      "region_id": "region_5",
+      "position": [
+        2709.3,
+        1340.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "rivi\u00e8re-du-loup",
+      "name": "Rivi\u00e8re-du-Loup",
+      "region_id": "region_4",
+      "position": [
+        2931.0,
+        1410.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "shawinigan",
+      "name": "Shawinigan",
+      "region_id": "region_2",
+      "position": [
+        1936.5,
+        1663.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "montmagny",
+      "name": "Montmagny",
+      "region_id": "region_4",
+      "position": [
+        2644.3,
+        1763.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mont-laurier",
+      "name": "Mont-Laurier",
+      "region_id": "region_1",
+      "position": [
+        1217.4,
+        1851.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "trois-rivi\u00e8res",
+      "name": "Trois-Rivi\u00e8res",
+      "region_id": "region_2",
+      "position": [
+        1994.7,
+        1882.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "maniwaki",
+      "name": "Maniwaki",
+      "region_id": "region_1",
+      "position": [
+        1004.6,
+        1983.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "repentigny",
+      "name": "Repentigny",
+      "region_id": "region_2",
+      "position": [
+        1761.8,
+        2059.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "victoriaville",
+      "name": "Victoriaville",
+      "region_id": "region_5",
+      "position": [
+        2270.2,
+        2064.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "st-georges",
+      "name": "St-Georges",
+      "region_id": "region_5",
+      "position": [
+        2615.2,
+        2084.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "drummondville",
+      "name": "Drummondville",
+      "region_id": "region_2",
+      "position": [
+        2064.2,
+        2133.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "lachute",
+      "name": "Lachute",
+      "region_id": "region_2",
+      "position": [
+        1423.5,
+        2185.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "st-hyacinthe",
+      "name": "St-Hyacinthe",
+      "region_id": "region_6",
+      "position": [
+        1869.3,
+        2283.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "gatineau",
+      "name": "Gatineau",
+      "region_id": "region_1",
+      "position": [
+        1130.1,
+        2337.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "hull",
+      "name": "Hull",
+      "region_id": "region_1",
+      "position": [
+        915.0,
+        2339.6
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "sherbrooke",
+      "name": "Sherbrooke",
+      "region_id": "region_5",
+      "position": [
+        2337.4,
+        2388.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "granby",
+      "name": "Granby",
+      "region_id": "region_6",
+      "position": [
+        2055.2,
+        2415.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "vaudreuil-dorion",
+      "name": "Vaudreuil-Dorion",
+      "region_id": "region_6",
+      "position": [
+        1479.5,
+        2429.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "brossard",
+      "name": "Brossard",
+      "region_id": "region_6",
+      "position": [
+        1869.3,
+        2550.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "valleyfield",
+      "name": "Valleyfield",
+      "region_id": "region_6",
+      "position": [
+        1652.0,
+        2559.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "laval",
+      "name": "Laval",
+      "region_id": "region_2",
+      "position": [
+        1567.2,
+        2191.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "longueuil",
+      "name": "Longueuil",
+      "region_id": "region_2",
+      "position": [
+        1706.2,
+        2191.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "charlesbourg",
+      "name": "Charlesbourg",
+      "region_id": "region_5",
+      "position": [
+        2342.9,
+        1644.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "pointe-claire",
+      "name": "Pointe-Claire",
+      "region_id": "region_6",
+      "position": [
+        1527.1,
+        2318.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "montr\u00e9al",
+      "name": "Montr\u00e9al",
+      "region_id": "region_6",
+      "position": [
+        1664.5,
+        2318.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "beauport",
+      "name": "Beauport",
+      "region_id": "region_5",
+      "position": [
+        2265.4,
+        1793.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "qu\u00e9bec",
+      "name": "Qu\u00e9bec",
+      "region_id": "region_5",
+      "position": [
+        2423.5,
+        1793.8
+      ],
+      "max_connections": 4
+    }
+  ],
+  "connections": [
+    {
+      "from": "sept-\u00eeles",
+      "direction": "sw",
+      "to": "port-cartier",
+      "cost": 6
+    },
+    {
+      "from": "port-cartier",
+      "direction": "sw",
+      "to": "baie-comeau",
+      "cost": 16
+    },
+    {
+      "from": "baie-comeau",
+      "direction": "w",
+      "to": "chicoutimi",
+      "cost": 23
+    },
+    {
+      "from": "baie-comeau",
+      "direction": "sw",
+      "to": "st-sim\u00e9on",
+      "cost": 23
+    },
+    {
+      "from": "ste-anne-des-monts",
+      "direction": "w",
+      "to": "matane",
+      "cost": 10
+    },
+    {
+      "from": "ste-anne-des-monts",
+      "direction": "e",
+      "to": "gasp\u00e9",
+      "cost": 21
+    },
+    {
+      "from": "ste-anne-des-monts",
+      "direction": "s",
+      "to": "pointe-\u00e0-la-croix",
+      "cost": 16
+    },
+    {
+      "from": "matane",
+      "direction": "sw",
+      "to": "rimouski",
+      "cost": 11
+    },
+    {
+      "from": "matane",
+      "direction": "se",
+      "to": "pointe-\u00e0-la-croix",
+      "cost": 15
+    },
+    {
+      "from": "gasp\u00e9",
+      "direction": "sw",
+      "to": "pointe-\u00e0-la-croix",
+      "cost": 25
+    },
+    {
+      "from": "alma",
+      "direction": "e",
+      "to": "chicoutimi",
+      "cost": 4
+    },
+    {
+      "from": "alma",
+      "direction": "s",
+      "to": "jonqui\u00e8re",
+      "cost": 4
+    },
+    {
+      "from": "amos",
+      "direction": "sw",
+      "to": "rouyn-noranda",
+      "cost": 9
+    },
+    {
+      "from": "amos",
+      "direction": "s",
+      "to": "val-d'or",
+      "cost": 8
+    },
+    {
+      "from": "chicoutimi",
+      "direction": "sw",
+      "to": "jonqui\u00e8re",
+      "cost": 0
+    },
+    {
+      "from": "roberval",
+      "direction": "e",
+      "to": "jonqui\u00e8re",
+      "cost": 10
+    },
+    {
+      "from": "roberval",
+      "direction": "s",
+      "to": "shawinigan",
+      "cost": 25
+    },
+    {
+      "from": "rimouski",
+      "direction": "sw",
+      "to": "rivi\u00e8re-du-loup",
+      "cost": 12
+    },
+    {
+      "from": "rouyn-noranda",
+      "direction": "e",
+      "to": "val-d'or",
+      "cost": 12
+    },
+    {
+      "from": "jonqui\u00e8re",
+      "direction": "e",
+      "to": "st-sim\u00e9on",
+      "cost": 16
+    },
+    {
+      "from": "jonqui\u00e8re",
+      "direction": "s",
+      "to": "charlesbourg",
+      "cost": 21
+    },
+    {
+      "from": "val-d'or",
+      "direction": "se",
+      "to": "maniwaki",
+      "cost": 24
+    },
+    {
+      "from": "st-sim\u00e9on",
+      "direction": "sw",
+      "to": "charlesbourg",
+      "cost": 18
+    },
+    {
+      "from": "rivi\u00e8re-du-loup",
+      "direction": "sw",
+      "to": "montmagny",
+      "cost": 16
+    },
+    {
+      "from": "shawinigan",
+      "direction": "w",
+      "to": "mont-laurier",
+      "cost": 28
+    },
+    {
+      "from": "shawinigan",
+      "direction": "s",
+      "to": "trois-rivi\u00e8res",
+      "cost": 3
+    },
+    {
+      "from": "shawinigan",
+      "direction": "e",
+      "to": "charlesbourg",
+      "cost": 14
+    },
+    {
+      "from": "montmagny",
+      "direction": "s",
+      "to": "st-georges",
+      "cost": 12
+    },
+    {
+      "from": "montmagny",
+      "direction": "w",
+      "to": "qu\u00e9bec",
+      "cost": 5
+    },
+    {
+      "from": "mont-laurier",
+      "direction": "sw",
+      "to": "maniwaki",
+      "cost": 5
+    },
+    {
+      "from": "mont-laurier",
+      "direction": "se",
+      "to": "lachute",
+      "cost": 18
+    },
+    {
+      "from": "mont-laurier",
+      "direction": "s",
+      "to": "gatineau",
+      "cost": 16
+    },
+    {
+      "from": "trois-rivi\u00e8res",
+      "direction": "sw",
+      "to": "repentigny",
+      "cost": 13
+    },
+    {
+      "from": "trois-rivi\u00e8res",
+      "direction": "se",
+      "to": "victoriaville",
+      "cost": 9
+    },
+    {
+      "from": "trois-rivi\u00e8res",
+      "direction": "s",
+      "to": "drummondville",
+      "cost": 9
+    },
+    {
+      "from": "trois-rivi\u00e8res",
+      "direction": "e",
+      "to": "beauport",
+      "cost": 15
+    },
+    {
+      "from": "maniwaki",
+      "direction": "s",
+      "to": "hull",
+      "cost": 15
+    },
+    {
+      "from": "repentigny",
+      "direction": "se",
+      "to": "st-hyacinthe",
+      "cost": 7
+    },
+    {
+      "from": "repentigny",
+      "direction": "sw",
+      "to": "longueuil",
+      "cost": 3
+    },
+    {
+      "from": "victoriaville",
+      "direction": "e",
+      "to": "st-georges",
+      "cost": 10
+    },
+    {
+      "from": "victoriaville",
+      "direction": "w",
+      "to": "drummondville",
+      "cost": 6
+    },
+    {
+      "from": "victoriaville",
+      "direction": "s",
+      "to": "sherbrooke",
+      "cost": 9
+    },
+    {
+      "from": "victoriaville",
+      "direction": "n",
+      "to": "beauport",
+      "cost": 12
+    },
+    {
+      "from": "st-georges",
+      "direction": "sw",
+      "to": "sherbrooke",
+      "cost": 15
+    },
+    {
+      "from": "st-georges",
+      "direction": "nw",
+      "to": "qu\u00e9bec",
+      "cost": 12
+    },
+    {
+      "from": "drummondville",
+      "direction": "sw",
+      "to": "st-hyacinthe",
+      "cost": 6
+    },
+    {
+      "from": "drummondville",
+      "direction": "se",
+      "to": "sherbrooke",
+      "cost": 9
+    },
+    {
+      "from": "drummondville",
+      "direction": "s",
+      "to": "granby",
+      "cost": 4
+    },
+    {
+      "from": "lachute",
+      "direction": "sw",
+      "to": "gatineau",
+      "cost": 14
+    },
+    {
+      "from": "lachute",
+      "direction": "e",
+      "to": "laval",
+      "cost": 6
+    },
+    {
+      "from": "st-hyacinthe",
+      "direction": "se",
+      "to": "granby",
+      "cost": 4
+    },
+    {
+      "from": "st-hyacinthe",
+      "direction": "s",
+      "to": "brossard",
+      "cost": 5
+    },
+    {
+      "from": "gatineau",
+      "direction": "w",
+      "to": "hull",
+      "cost": 0
+    },
+    {
+      "from": "sherbrooke",
+      "direction": "w",
+      "to": "granby",
+      "cost": 8
+    },
+    {
+      "from": "vaudreuil-dorion",
+      "direction": "se",
+      "to": "valleyfield",
+      "cost": 4
+    },
+    {
+      "from": "vaudreuil-dorion",
+      "direction": "ne",
+      "to": "pointe-claire",
+      "cost": 3
+    },
+    {
+      "from": "brossard",
+      "direction": "w",
+      "to": "valleyfield",
+      "cost": 8
+    },
+    {
+      "from": "brossard",
+      "direction": "nw",
+      "to": "montr\u00e9al",
+      "cost": 4
+    },
+    {
+      "from": "laval",
+      "direction": "e",
+      "to": "longueuil",
+      "cost": 0
+    },
+    {
+      "from": "laval",
+      "direction": "s",
+      "to": "pointe-claire",
+      "cost": 0
+    },
+    {
+      "from": "longueuil",
+      "direction": "s",
+      "to": "montr\u00e9al",
+      "cost": 0
+    },
+    {
+      "from": "charlesbourg",
+      "direction": "sw",
+      "to": "beauport",
+      "cost": 0
+    },
+    {
+      "from": "charlesbourg",
+      "direction": "se",
+      "to": "qu\u00e9bec",
+      "cost": 0
+    },
+    {
+      "from": "pointe-claire",
+      "direction": "e",
+      "to": "montr\u00e9al",
+      "cost": 0
+    },
+    {
+      "from": "beauport",
+      "direction": "e",
+      "to": "qu\u00e9bec",
+      "cost": 0
+    }
+  ],
+  "automa_start_cities": {
+    "e": "rouyn-noranda",
+    "se": "rouyn-noranda",
+    "s": "sept-\u00eeles",
+    "sw": "sept-\u00eeles",
+    "w": "gasp\u00e9",
+    "nw": "gasp\u00e9",
+    "n": "valleyfield",
+    "ne": "hull"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    4480,
+    3221
   ]
 }
