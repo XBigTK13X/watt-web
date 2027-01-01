@@ -76,6 +76,18 @@ The photo shows 89 numbered routes. The recipe matches 79 price circles, records
 uv run --project tools python tools/extract_map.py airef/physical/map/web/russia.jpg tools/map_extraction/russia.json --output work/russia.json
 ```
 
+## Europe
+
+The recipe scales the 2048 × 1377 expansion photo by four. It detects all 49 cities across seven regions and reads 61 price circles. The photo is angled and soft near the edges, so the recipe supplies 43 more numbered connections in `additional_routes`. The 18-cost line from London ends at Randstad.
+
+The [Europe references](../../airef/physical/map/hunt/europe/README.md) include a Deluxe photo for resolving blurred labels and 14 independent cost checks. The expansion photo determines region colors and placement.
+
+```bash
+uv run --project tools python tools/extract_map.py airef/physical/map/web/europe.jpg tools/map_extraction/europe.json --output work/europe.json
+uv run --project tools python tools/render_map.py --maps europe
+uv run --project tools python tools/preview_map.py europe
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.
