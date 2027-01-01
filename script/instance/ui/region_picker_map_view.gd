@@ -1,5 +1,7 @@
 extends Control
 
+signal region_clicked(region_id)
+
 const GameConstants = preload("res://script/generated/game_constants.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
 
@@ -9,10 +11,14 @@ var _fit_zoom = 1.0
 var _fit_offset = Vector2.ZERO
 var _backdrop_rect = null
 var _map_base_rect = null
+var _interactive = false
+var _mask_image = null
+var _mask_map_id = ""
 
 func _ready():
 	clip_contents = true
 	focus_mode = Control.FOCUS_NONE
+	_apply_interactive_state()
 
 	_backdrop_rect = ColorRect.new()
 	_backdrop_rect.show_behind_parent = true
@@ -26,11 +32,80 @@ func _ready():
 
 	resized.connect(_on_resized)
 
+func set_interactive(enabled):
+	_interactive = bool(enabled)
+	_apply_interactive_state()
+
+func _apply_interactive_state():
+	mouse_filter = Control.MOUSE_FILTER_STOP if _interactive else Control.MOUSE_FILTER_IGNORE
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if _interactive else Control.CURSOR_ARROW
+
 func set_map_and_regions(map_definition, chosen_regions):
 	_map_definition = map_definition
 	_chosen_regions = chosen_regions.duplicate()
+	if _map_definition == null or _mask_map_id != _map_definition.id:
+		_mask_image = null
+		_mask_map_id = ""
 	_update_fit_transform()
 	queue_redraw()
+
+func _gui_input(event):
+	if not _interactive or _map_definition == null:
+		return
+	var click_position = Vector2(-1.0, -1.0)
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		click_position = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		click_position = event.position
+	else:
+		return
+	var region_id = _resolve_region_at_point(click_position)
+	if region_id != "":
+		accept_event()
+		emit_signal("region_clicked", region_id)
+
+func _ensure_mask_image():
+	if _map_definition == null:
+		return null
+	if _mask_image != null and _mask_map_id == _map_definition.id:
+		return _mask_image
+	var mask_texture = VW.Assets.get_map_region_mask_texture(_map_definition.id)
+	if mask_texture == null:
+		return null
+	_mask_image = mask_texture.get_image()
+	_mask_map_id = _map_definition.id
+	return _mask_image
+
+func _resolve_region_at_point(local_position):
+	if _map_definition == null or _fit_zoom <= 0.0:
+		return ""
+	var map_position = (local_position - _fit_offset) / _fit_zoom
+	var base_texture = VW.Assets.get_map_base_texture(_map_definition.id)
+	var mask_image = _ensure_mask_image()
+	if base_texture != null and mask_image != null:
+		var base_size = base_texture.get_size()
+		if base_size.x > 0.0 and base_size.y > 0.0:
+			var normalized_x = map_position.x / base_size.x
+			var normalized_y = map_position.y / base_size.y
+			if normalized_x >= 0.0 and normalized_x <= 1.0 and normalized_y >= 0.0 and normalized_y <= 1.0:
+				var pixel_x = clampi(int(floor(normalized_x * float(mask_image.get_width()))), 0, mask_image.get_width() - 1)
+				var pixel_y = clampi(int(floor(normalized_y * float(mask_image.get_height()))), 0, mask_image.get_height() - 1)
+				var pixel_color = mask_image.get_pixel(pixel_x, pixel_y)
+				var region_index = int(round(pixel_color.r * 255.0 / 20.0))
+				if region_index > 0:
+					var region_ids = _map_definition.regions.keys()
+					region_ids.sort()
+					if region_index - 1 < region_ids.size():
+						return str(region_ids[region_index - 1])
+	var best_region_id = ""
+	var best_distance = 26.0
+	for city in _map_definition.cities.values():
+		var city_screen_position = city.position * _fit_zoom + _fit_offset
+		var screen_distance = local_position.distance_to(city_screen_position)
+		if screen_distance < best_distance:
+			best_distance = screen_distance
+			best_region_id = str(city.region_id)
+	return best_region_id
 
 func _on_resized():
 	_update_fit_transform()

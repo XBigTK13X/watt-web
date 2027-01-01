@@ -1,6 +1,11 @@
 {
   "id": "japan",
   "display_name": "Japan",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Optional two-region network start with tight island geography and high sea connection costs.",
   "enabled": false,
   "start_resources": [
     1,

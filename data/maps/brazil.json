@@ -1,6 +1,11 @@
 {
   "id": "brazil",
   "display_name": "Brazil",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Garbage is Biogas; no Biogas plants removed in setup; Plant #14 placed under #13; custom resource refill.",
   "enabled": false,
   "start_resources": [
     1,
@@ -944,7 +949,7 @@
     },
     {
       "id": "salvador",
-      "name": "Salvador",
+      "name": "Salvador da Bahia",
       "region_id": "region_2",
       "position": [
         2191.4,

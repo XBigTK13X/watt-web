@@ -8,6 +8,7 @@ from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
+PREVIEW_DIR = os.path.join(ROOT, "work", "mapcompare")
 
 
 def read_json(*parts):
@@ -15,7 +16,9 @@ def read_json(*parts):
         return json.load(handle)
 
 
-def build_preview(map_id, output):
+def build_preview(map_id, output=None):
+    if output is None:
+        output = os.path.join(PREVIEW_DIR, f"{map_id}-comparison.html")
     board = read_json("game_data", "maps", map_id + ".json")
     recipe = read_json("map_extraction", map_id + ".json")
     destination = os.path.dirname(os.path.abspath(output))
@@ -77,6 +80,7 @@ def build_preview(map_id, output):
     os.makedirs(destination, exist_ok=True)
     with open(output, "w", encoding="utf-8") as handle:
         handle.write(template.replace("__MAP_DATA__", json.dumps(payload).replace("<", "\\u003c")))
+    return output
 
 
 def main():
@@ -84,9 +88,8 @@ def main():
     parser.add_argument("maps", nargs="+", help="Map IDs with extraction recipes and rendered layers")
     args = parser.parse_args()
     for index, map_id in enumerate(args.maps, 1):
-        output = os.path.join(ROOT, "work", f"{map_id}-comparison.html")
-        print(f"Writing comparison {index}/{len(args.maps)}: {output}")
-        build_preview(map_id, output)
+        output = build_preview(map_id)
+        print(f"Wrote comparison {index}/{len(args.maps)}: {output}")
 
 
 if __name__ == "__main__":

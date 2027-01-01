@@ -1515,5 +1515,19 @@
         "is_hybrid": false
       }
     ]
+  },
+  "deck_metadata": {
+    "base_game": {
+      "display_name": "Base Game",
+      "rules_summary": "Coal/oil hybrids and an ecological #50."
+    },
+    "new_plants_1": {
+      "display_name": "New Plants 1",
+      "rules_summary": "Cheaper opening market (#01-#08), early uranium (#08), and plants powering up to eight cities."
+    },
+    "new_plants_2": {
+      "display_name": "New Plants 2",
+      "rules_summary": "Oil/garbage hybrids, more coal and garbage plants, and a seven city uranium #50."
+    }
   }
 }

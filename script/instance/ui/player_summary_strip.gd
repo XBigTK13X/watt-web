@@ -51,6 +51,34 @@ func focus_default_control():
 		return true
 	return false
 
+func _get_active_tab_scroll():
+	if _player_tabs == null or not is_instance_valid(_player_tabs):
+		return null
+	var current_tab_control = _player_tabs.get_current_tab_control()
+	return current_tab_control if current_tab_control is ScrollContainer else null
+
+func try_gamepad_scroll_before_nav(focus_owner, direction):
+	if direction.y >= 0.0:
+		return false
+	var tab_bar = _player_tabs.get_tab_bar() if _player_tabs != null and is_instance_valid(_player_tabs) else null
+	if focus_owner != tab_bar:
+		return false
+	var tab_scroll = _get_active_tab_scroll()
+	if tab_scroll == null or tab_scroll.scroll_vertical <= 0:
+		return false
+	return VW.Chrome.scroll_container_by(tab_scroll, direction)
+
+func try_gamepad_scroll_fallback(focus_owner, direction):
+	if direction.y <= 0.0:
+		return false
+	var tab_bar = _player_tabs.get_tab_bar() if _player_tabs != null and is_instance_valid(_player_tabs) else null
+	if focus_owner != tab_bar:
+		return false
+	var tab_scroll = _get_active_tab_scroll()
+	if tab_scroll == null:
+		return false
+	return VW.Chrome.scroll_container_by(tab_scroll, direction)
+
 func _update_responsive_layout():
 	var is_portrait = VW.is_portrait()
 	for row_box in _responsive_rows:

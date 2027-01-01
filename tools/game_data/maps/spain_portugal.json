@@ -1,6 +1,11 @@
 {
   "id": "spain_portugal",
   "display_name": "Spain & Portugal",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Portugal nuclear ban; wind plants #18, #22, #27 enter at Step 2; uranium starts at 5 with no Step 1 refill.",
   "enabled": false,
   "start_resources": [
     1,

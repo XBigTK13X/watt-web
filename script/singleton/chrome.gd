@@ -58,6 +58,12 @@ func push_focus_scope(scope_control, restore_focus_control = null):
 func pop_focus_scope(scope_control):
 	get_focus_manager().pop_focus_scope(scope_control)
 
+func is_control_in_active_scope(control):
+	return get_focus_manager().is_control_in_active_scope(control)
+
+func scroll_container_by(scroll_container, direction, step_pixels = 100):
+	return get_focus_manager().scroll_container_by(scroll_container, direction, step_pixels)
+
 func is_text_input_focused():
 	var viewport = get_viewport()
 	if viewport == null:

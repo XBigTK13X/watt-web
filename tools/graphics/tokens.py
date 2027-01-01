@@ -245,6 +245,42 @@ def make_hybrid_badge_svg(tokens_data):
     return doc
 
 
+def make_hybrid_garbage_oil_badge_svg(tokens_data):
+    doc = SvgDocument(48, 48)
+    garbage_info = tokens_data["resource_types"]["garbage"]
+    oil_info = tokens_data["resource_types"]["oil"]
+    doc.add_drop_shadow("hyb_go_shadow", dx=0, dy=2, std_dev=1.5, opacity=0.5)
+    doc.add_linear_gradient("hyb_garb_grad", [("0%", garbage_info["highlight"], 1.0), ("100%", garbage_info["fill"], 1.0)])
+    doc.add_linear_gradient("hyb_go_oil_grad", [("0%", oil_info["highlight"], 1.0), ("55%", oil_info["fill"], 1.0), ("100%", "#12151c", 1.0)], x1="0%", y1="0%", x2="100%", y2="0%")
+    doc.add_def('<clipPath id="hyb_go_tl"><polygon points="0,0 48,0 0,48" /></clipPath>')
+    doc.add_def('<clipPath id="hyb_go_br"><polygon points="48,0 48,48 0,48" /></clipPath>')
+    doc.add_raw('<g filter="url(#hyb_go_shadow)">')
+    doc.add_raw('<g clip-path="url(#hyb_go_tl)">')
+    doc.path(
+        RESOURCE_PATHS["garbage_body"],
+        fill="url(#hyb_garb_grad)",
+        stroke=garbage_info["outline"],
+        stroke_width=2.2,
+        stroke_linejoin="round",
+    )
+    doc.rect(10, 10, 28, 5, rx=2, ry=2, fill=garbage_info["highlight"], stroke=garbage_info["outline"], stroke_width=1.8)
+    doc.rect(19, 6, 10, 4, rx=1.5, ry=1.5, fill="none", stroke=garbage_info["outline"], stroke_width=2.0)
+    doc.line(19, 19, 20, 36, stroke=garbage_info["outline"], stroke_width=1.6, stroke_linecap="round", stroke_opacity="0.75")
+    doc.line(24, 19, 24, 36, stroke=garbage_info["outline"], stroke_width=1.6, stroke_linecap="round", stroke_opacity="0.75")
+    doc.line(29, 19, 28, 36, stroke=garbage_info["outline"], stroke_width=1.6, stroke_linecap="round", stroke_opacity="0.75")
+    doc.add_raw("</g>")
+    doc.add_raw('<g clip-path="url(#hyb_go_br)">')
+    doc.rect(12, 8, 24, 32, rx=4, ry=4, fill="url(#hyb_go_oil_grad)", stroke=oil_info["outline"], stroke_width=2.2)
+    doc.rect(13, 19, 22, 10, fill="#cfa446", fill_opacity="0.88")
+    doc.line(11, 16, 37, 16, stroke=oil_info["outline"], stroke_width=2.2, stroke_linecap="round")
+    doc.line(11, 32, 37, 32, stroke=oil_info["outline"], stroke_width=2.2, stroke_linecap="round")
+    doc.rect(15, 10, 4, 28, rx=2, ry=2, fill="#ffffff", fill_opacity="0.14")
+    doc.add_raw("</g>")
+    doc.line(6, 42, 42, 6, stroke="#f5ecd8", stroke_width=2.4, stroke_dasharray="3.2,2.6", stroke_linecap="butt")
+    doc.add_raw("</g>")
+    return doc
+
+
 def make_power_bolt_svg(theme):
     doc = SvgDocument(48, 48)
     doc.add_drop_shadow("bolt_shadow", dx=0, dy=2, std_dev=1.5, opacity=0.5)
@@ -378,6 +414,7 @@ def generate_all_tokens(theme, tokens_data, svg_dir, png_dirs):
         ("icon/resource_uranium", "icon", lambda: make_uranium_svg(tokens_data["resource_types"]["uranium"])),
         ("icon/plant_ecological", "icon", lambda: make_ecological_svg(tokens_data["resource_types"]["ecological"])),
         ("icon/plant_hybrid_badge", "icon", lambda: make_hybrid_badge_svg(tokens_data)),
+        ("icon/plant_hybrid_garbage_oil_badge", "icon", lambda: make_hybrid_garbage_oil_badge_svg(tokens_data)),
         ("icon/power_bolt", "icon", lambda: make_power_bolt_svg(theme)),
         ("icon/action_confirm", "icon", lambda: make_action_badge_svg("#2c7a47", "#1b4d2c", "check", theme)),
         ("icon/action_pass", "icon", lambda: make_action_badge_svg("#8e3232", "#591d1d", "cross", theme)),

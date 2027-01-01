@@ -263,10 +263,14 @@ func _unhandled_input(event):
 		if event.axis_value >= 0.5:
 			if not _l2_pressed:
 				_l2_pressed = true
-				_toggle_action_log_modal()
-				get_viewport().set_input_as_handled()
+				var action_log_visible = _action_log_modal != null and is_instance_valid(_action_log_modal) and _action_log_modal.visible
+				if action_log_visible or VW.Chrome.is_control_in_active_scope(self):
+					_toggle_action_log_modal()
+					get_viewport().set_input_as_handled()
 		elif event.axis_value < 0.35:
 			_l2_pressed = false
+		return
+	if not VW.Chrome.is_control_in_active_scope(self):
 		return
 	if _tab_container == null:
 		return
@@ -297,12 +301,10 @@ func _unhandled_input(event):
 			return
 		if _is_hidden_info_dialog_open():
 			return
-		if VW.Chrome.get_focus_manager().get_active_scope() != get_viewport():
-			return
 		_request_local_undo()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pass_action") and not event.is_echo():
-		if VW.Chrome.is_text_input_focused() or VW.Chrome.get_focus_manager().get_active_scope() != get_viewport():
+		if VW.Chrome.is_text_input_focused():
 			return
 		var phase = int(_game_state.get("phase", 1))
 		if phase == 2:

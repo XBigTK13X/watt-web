@@ -65,7 +65,13 @@ def sync_godot_assets(root_dir, png_dirs, entries):
             _remove_if_exists(dst_base + ".png")
             _remove_if_exists(dst_base + ".png.import")
             with Image.open(src_path) as img:
-                img.convert("RGB").save(dst_path, format="JPEG", quality=95, optimize=True)
+                rgb_image = img.convert("RGB")
+                rgb_image.save(dst_path, format="JPEG", quality=95, optimize=True)
+                if rel_name.startswith("map/") and rel_name.endswith("_base"):
+                    preview_base = dst_base[:-5] + "_preview"
+                    preview_image = rgb_image.copy()
+                    preview_image.thumbnail((420, 420), Image.Resampling.LANCZOS)
+                    preview_image.save(preview_base + ".jpg", format="JPEG", quality=88, optimize=True)
             ext = "jpg"
         else:
             dst_path = dst_base + ".png"

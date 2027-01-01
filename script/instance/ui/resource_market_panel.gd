@@ -165,7 +165,7 @@ func focus_default_control():
 func _unhandled_input(event):
 	if not is_visible_in_tree() or event.is_echo():
 		return
-	if VW.Chrome.is_text_input_focused():
+	if VW.Chrome.is_text_input_focused() or not VW.Chrome.is_control_in_active_scope(self):
 		return
 	if event.is_action_pressed("quick_bid") and _purchase_button != null and not _purchase_button.disabled:
 		_on_purchase_pressed()

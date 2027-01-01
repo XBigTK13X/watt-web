@@ -1,6 +1,11 @@
 {
   "id": "northern_europe",
   "display_name": "Northern Europe",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Region-specific replacement plants; Denmark/Norway nuclear ban; Step 2 triggers if all cities are occupied.",
   "enabled": false,
   "start_resources": [
     1,

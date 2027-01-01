@@ -193,6 +193,12 @@ func get_gamepad_trigger_texture(trigger_side, style_id = ""):
 func get_map_base_texture(map_id):
 	return _load_cached_texture("res://asset/generated/graphics/map/map_" + str(map_id) + "_base.jpg")
 
+func get_map_preview_texture(map_id):
+	var preview_texture = _load_cached_texture("res://asset/generated/graphics/map/map_" + str(map_id) + "_preview.jpg")
+	if preview_texture != null:
+		return preview_texture
+	return get_map_base_texture(map_id)
+
 func get_map_overlay_texture(map_id):
 	return _load_cached_texture("res://asset/generated/graphics/map/map_" + str(map_id) + "_overlay.png")
 
@@ -313,6 +319,8 @@ func get_resource_texture(resource_type):
 	var loaded = null
 	if key == "ecological":
 		loaded = get_icon_texture("plant_ecological")
+	elif key == "hybrid_oil_garbage":
+		loaded = get_icon_texture("plant_hybrid_garbage_oil_badge")
 	elif key.begins_with("hybrid"):
 		loaded = get_icon_texture("plant_hybrid_badge")
 	else:

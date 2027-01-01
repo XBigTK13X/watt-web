@@ -1,6 +1,11 @@
 {
   "id": "france",
   "display_name": "France",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Triple-node Paris (0 connection cost), uranium starts at 5, Plant #11 on top of deck, and #13 removed.",
   "enabled": false,
   "start_resources": [
     1,

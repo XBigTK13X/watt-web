@@ -1,6 +1,11 @@
 {
   "id": "russia",
   "display_name": "Russia",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Restricted plant market size with custom Step transitions and regional resource replenishment.",
   "enabled": false,
   "start_resources": [
     1,

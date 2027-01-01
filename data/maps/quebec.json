@@ -1,6 +1,10 @@
 {
   "id": "quebec",
   "display_name": "Quebec",
+  "editions": [
+    "original"
+  ],
+  "rules_summary": "Hydroelectric focus with ecological plant adjustments and custom resource replenishment.",
   "enabled": false,
   "start_resources": [
     1,

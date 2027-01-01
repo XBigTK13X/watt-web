@@ -176,6 +176,11 @@ func _input(event):
 			VW.Settings.apply_keybinds()
 			_cancel_listening()
 		return
+	if event is InputEventJoypadButton and event.pressed:
+		if event.is_action_pressed("ui_cancel") or event.button_index == JOY_BUTTON_START or event.button_index == JOY_BUTTON_BACK:
+			_cancel_listening()
+			get_viewport().set_input_as_handled()
+			return
 	var code
 	if _listening_action == "map_pan":
 		if not (event is InputEventMouseButton and event.pressed and VW.Settings.MOUSE_BUTTON_NAMES.has(event.button_index)):

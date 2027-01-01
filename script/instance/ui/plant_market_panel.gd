@@ -287,7 +287,7 @@ func _ready():
 func _unhandled_input(event):
 	if not is_visible_in_tree() or not _is_local_turn or event.is_echo():
 		return
-	if VW.Chrome.is_text_input_focused():
+	if VW.Chrome.is_text_input_focused() or not VW.Chrome.is_control_in_active_scope(self):
 		return
 	if _auction_box != null and _auction_box.visible:
 		if event.is_action_pressed("quick_bid"):

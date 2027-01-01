@@ -1,6 +1,11 @@
 {
   "id": "benelux",
   "display_name": "Benelux",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Cheaper oil (1), pricier coal (3), ecological plants expand actual market to 5, and lowest plant removed every bureaucracy.",
   "enabled": false,
   "start_resources": [
     1,

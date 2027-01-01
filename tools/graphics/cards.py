@@ -9,6 +9,8 @@ FUEL_BANNER_COLORS = {
     "uranium": ("#8f242b", "#fdf4f0"),
     "ecological": ("#276e45", "#f2faf4"),
     "hybrid": ("#6b4b2a", "#f7efe0"),
+    "hybrid_oil_coal": ("#6b4b2a", "#f7efe0"),
+    "hybrid_oil_garbage": ("#6e682a", "#fdf7e3"),
 }
 
 
@@ -70,7 +72,7 @@ def draw_fuel_glyph(doc, fuel_type, center_x, center_y, tokens_data, scale=1.0):
         doc.circle(0, 0, 11, fill=fill, stroke=ink, stroke_width=1.6)
         doc.line(0, -6, 0, 7, stroke="#f7f4eb", stroke_width=2.0, stroke_linecap="round")
         doc.polygon([(0, -7), (7, -1), (0, 2)], fill="#f7f4eb")
-    elif fuel_type == "hybrid":
+    elif fuel_type in ("hybrid", "hybrid_oil_coal"):
         coal_fill = tokens_data["resource_types"]["coal"]["fill"]
         oil_fill = tokens_data["resource_types"]["oil"]["fill"]
         doc.add_def('<clipPath id="card_hyb_tl"><polygon points="-14,-14 14,-14 -14,14" /></clipPath>')
@@ -86,6 +88,28 @@ def draw_fuel_glyph(doc, fuel_type, center_x, center_y, tokens_data, scale=1.0):
         doc.polygon([(-7, -4), (0, -9), (5, -4), (-1, 1)], fill="#a86f49", fill_opacity="0.55")
         doc.add_raw("</g>")
         doc.add_raw('<g clip-path="url(#card_hyb_br)">')
+        doc.rect(-8, -11, 16, 22, rx=2.5, ry=2.5, fill=oil_fill, stroke=ink, stroke_width=1.6)
+        doc.rect(-7, -3, 14, 6, fill="#d4a74a", fill_opacity="0.92")
+        doc.line(-8, -5, 8, -5, stroke=ink, stroke_width=1.2)
+        doc.line(-8, 5, 8, 5, stroke=ink, stroke_width=1.2)
+        doc.add_raw("</g>")
+        doc.line(-11.5, 11.5, 11.5, -11.5, stroke="#f7f0df", stroke_width=1.8, stroke_dasharray="2.4,2.0", stroke_linecap="butt")
+    elif fuel_type == "hybrid_oil_garbage":
+        garbage_fill = tokens_data["resource_types"]["garbage"]["fill"]
+        oil_fill = tokens_data["resource_types"]["oil"]["fill"]
+        doc.add_def('<clipPath id="card_hyb_go_tl"><polygon points="-14,-14 14,-14 -14,14" /></clipPath>')
+        doc.add_def('<clipPath id="card_hyb_go_br"><polygon points="14,-14 14,14 -14,14" /></clipPath>')
+        doc.add_raw('<g clip-path="url(#card_hyb_go_tl)">')
+        doc.polygon(
+            [(-8, -7), (8, -7), (6, 11), (-6, 11)],
+            fill=garbage_fill,
+            stroke=ink,
+            stroke_width=1.6,
+            stroke_linejoin="round",
+        )
+        doc.rect(-10, -11, 20, 4, rx=1.5, ry=1.5, fill="#e3cf5b", stroke=ink, stroke_width=1.4)
+        doc.add_raw("</g>")
+        doc.add_raw('<g clip-path="url(#card_hyb_go_br)">')
         doc.rect(-8, -11, 16, 22, rx=2.5, ry=2.5, fill=oil_fill, stroke=ink, stroke_width=1.6)
         doc.rect(-7, -3, 14, 6, fill="#d4a74a", fill_opacity="0.92")
         doc.line(-8, -5, 8, -5, stroke=ink, stroke_width=1.2)
@@ -155,6 +179,13 @@ def _draw_plant_illustration(doc, card_data, x0, y0, box_w, box_h):
         doc.rect(cx - 18, ground_y - 11, 18, 11, rx=2, ry=2, fill="#453b2c", stroke=ink, stroke_width=1.0)
         doc.polyline([(cx + 14, ground_y - 16), (cx + 28, ground_y - 26), (cx + 28, ground_y - 15)], fill="none", stroke=ink, stroke_width=1.6)
         doc.rect(cx + 23, ground_y - 15, 10, 6, fill="#b89f48", stroke=ink, stroke_width=1.0)
+    elif fuel_type == "hybrid_oil_garbage":
+        doc.polygon([(cx - 34, ground_y), (cx - 34, ground_y - 14), (cx - 20, ground_y - 21), (cx - 10, ground_y - 14), (cx - 10, ground_y)], fill="#8c7a5b", stroke=ink, stroke_width=1.1)
+        doc.rect(cx - 28, ground_y - 9, 12, 9, rx=1.5, ry=1.5, fill="#453b2c", stroke=ink, stroke_width=1.0)
+        doc.rect(cx - 10, ground_y - 18, 20, 18, rx=1.5, ry=1.5, fill="#9a8844", stroke=ink, stroke_width=1.2)
+        doc.polygon([(cx - 6, ground_y - 18), (cx - 4, ground_y - 30), (cx, ground_y - 30), (cx + 2, ground_y - 18)], fill="#69603f", stroke=ink, stroke_width=1.1)
+        doc.rect(cx + 14, ground_y - 15, 18, 15, rx=5, ry=3, fill="#4d5866", stroke=ink, stroke_width=1.2)
+        doc.line(cx + 14, ground_y - 8, cx + 32, ground_y - 8, stroke="#c28e2c", stroke_width=1.6)
     elif is_hybrid:
         doc.polygon([(cx - 34, ground_y), (cx - 22, ground_y - 14), (cx - 12, ground_y - 14), (cx - 12, ground_y)], fill="#5c4230", stroke=ink, stroke_width=1.1)
         doc.rect(cx - 12, ground_y - 18, 22, 18, rx=1.5, ry=1.5, fill="#70665a", stroke=ink, stroke_width=1.2)
@@ -183,7 +214,7 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     fuel_type = card_data.get("fuel_type", "coal")
     is_hybrid = bool(card_data.get("is_hybrid", False))
     is_eco = bool(card_data.get("is_ecological", False))
-    banner_key = "hybrid" if is_hybrid else fuel_type
+    banner_key = fuel_type if fuel_type in FUEL_BANNER_COLORS else ("hybrid" if is_hybrid else fuel_type)
     banner_bg, banner_fg = FUEL_BANNER_COLORS.get(banner_key, ("#3b3226", "#f5ead6"))
     ink_dark = palette.get("ink_dark", "#231c14")
 
@@ -208,7 +239,16 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     fuel_cost = int(card_data.get("fuel_cost", 0))
     cities_powered = int(card_data.get("cities_powered", 0))
     accepted_fuels = card_data.get("accepted_fuels", [])
-    fuel_label = "HYBRID" if is_hybrid else ("ECO" if is_eco else fuel_type.upper())
+    if fuel_type == "hybrid_oil_coal":
+        fuel_label = "HYBRID C/O"
+    elif fuel_type == "hybrid_oil_garbage":
+        fuel_label = "HYBRID G/O"
+    elif is_hybrid:
+        fuel_label = "HYBRID"
+    elif is_eco:
+        fuel_label = "ECO"
+    else:
+        fuel_label = fuel_type.upper()
     header_h = int(layout.get("card_header_height", 30))
     illus_y = 44
     illus_h = 66
@@ -234,7 +274,8 @@ def make_plant_card_svg(card_data, theme, tokens_data):
     if is_eco:
         draw_fuel_glyph(doc, "ecological", width * 0.5, bar_cy, tokens_data, scale=1.9)
     elif is_hybrid:
-        draw_fuel_glyph(doc, "hybrid", 98, bar_cy, tokens_data, scale=1.85)
+        hybrid_glyph_key = fuel_type if fuel_type in ("hybrid_oil_coal", "hybrid_oil_garbage") else "hybrid"
+        draw_fuel_glyph(doc, hybrid_glyph_key, 98, bar_cy, tokens_data, scale=1.85)
     else:
         glyph_fuel = accepted_fuels[0] if accepted_fuels else fuel_type
         draw_fuel_glyph(doc, glyph_fuel, 98, bar_cy, tokens_data, scale=1.85)

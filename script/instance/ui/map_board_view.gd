@@ -228,7 +228,7 @@ func _on_stick_pan():
 func _unhandled_input(event):
 	if not is_visible_in_tree() or event.is_echo():
 		return
-	if VW.Chrome.is_text_input_focused():
+	if VW.Chrome.is_text_input_focused() or not VW.Chrome.is_control_in_active_scope(self):
 		return
 	var viewport = get_viewport()
 	var focus_owner = viewport.gui_get_focus_owner() if viewport != null else null

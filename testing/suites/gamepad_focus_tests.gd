@@ -193,9 +193,9 @@ func _test_match_setup_line_edit_and_region_cancel(runner):
 	runner.get_tree().root.add_child(setup)
 	await _wait_frames(runner, 3)
 
-	runner.assert_true(setup._seat_rows.size() > 0, "MATCH_SETUP builds seat rows")
-	if setup._seat_rows.size() > 0:
-		var name_input = setup._seat_rows[0].name_input
+	runner.assert_true(setup._seats_step.seat_rows.size() > 0, "MATCH_SETUP builds seat rows")
+	if setup._seats_step.seat_rows.size() > 0:
+		var name_input = setup._seats_step.seat_rows[0].name_input
 		name_input.grab_focus()
 		await _wait_frames(runner, 2)
 		runner.assert_true(not name_input.is_editing(), "MATCH_SETUP LineEdit does not auto-enter edit() in gamepad mode")
@@ -204,43 +204,63 @@ func _test_match_setup_line_edit_and_region_cancel(runner):
 		var after_right = runner.get_viewport().gui_get_focus_owner()
 		runner.assert_true(after_right != name_input, "MATCH_SETUP LineEdit allows ui_right traversal out when not editing")
 
-	setup._open_region_picker("germany", 2)
+	var seats_option = setup._seats_step.seats_option
+	seats_option.select(seats_option.get_item_index(2))
+	seats_option.item_selected.emit(seats_option.selected)
+	setup._map_step.select_map("germany", false)
+	setup.go_to_step(MatchSetup.STEP_REGIONS)
 	await _wait_frames(runner, 2)
-	runner.assert_true(setup._region_picker_box.visible, "MATCH_SETUP opens region picker")
-	runner.assert_true(setup._region_picker_map != null, "MATCH_SETUP region picker includes map preview")
-	runner.assert_true(setup._region_picker_status.text.find("0 / 3") >= 0, "MATCH_SETUP region picker starts at 0 / 3")
-	runner.assert_true(setup._launch_match_button.disabled, "MATCH_SETUP launch button disabled until enough regions enabled")
+	runner.assert_true(setup._regions_step.visible, "MATCH_SETUP opens region picker step")
+	runner.assert_true(setup._regions_step.region_picker_map != null, "MATCH_SETUP region picker includes map preview")
+	runner.assert_true(setup._regions_step.status_label.text.find("0 / 3") >= 0, "MATCH_SETUP region picker starts at 0 / 3")
+	runner.assert_true(setup._next_button.disabled, "MATCH_SETUP Next button disabled until enough regions enabled")
 
-	var region_one_button = setup._region_buttons["region_1"]
-	var region_two_button = setup._region_buttons["region_2"]
-	var region_four_button = setup._region_buttons["region_4"]
-	var region_five_button = setup._region_buttons["region_5"]
-	var region_six_button = setup._region_buttons["region_6"]
+	var region_one_button = setup._regions_step.region_buttons["region_1"]
+	var region_two_button = setup._regions_step.region_buttons["region_2"]
+	var region_four_button = setup._regions_step.region_buttons["region_4"]
+	var region_five_button = setup._regions_step.region_buttons["region_5"]
+	var region_six_button = setup._regions_step.region_buttons["region_6"]
 
 	region_one_button.button_pressed = true
 	await _wait_frames(runner, 1)
-	runner.assert_true(setup._chosen_regions == ["region_1"], "MATCH_SETUP enables first region regardless")
-	runner.assert_true(setup._region_picker_status.text.find("1 / 3") >= 0, "MATCH_SETUP updates status to 1 / 3")
+	runner.assert_true(setup._regions_step.chosen_regions == ["region_1"], "MATCH_SETUP enables first region regardless")
+	runner.assert_true(setup._regions_step.status_label.text.find("1 / 3") >= 0, "MATCH_SETUP updates status to 1 / 3")
 
 	region_six_button.button_pressed = true
 	await _wait_frames(runner, 1)
-	runner.assert_true(not region_six_button.button_pressed and setup._chosen_regions.size() == 1, "MATCH_SETUP blocks non-adjacent region")
-	runner.assert_true(setup._region_picker_warning.text != "", "MATCH_SETUP shows warning for non-adjacent region")
+	runner.assert_true(not region_six_button.button_pressed and setup._regions_step.chosen_regions.size() == 1, "MATCH_SETUP blocks non-adjacent region")
+	runner.assert_true(setup._regions_step.warning_label.text != "", "MATCH_SETUP shows warning for non-adjacent region")
 
 	region_two_button.button_pressed = true
 	region_four_button.button_pressed = true
 	await _wait_frames(runner, 1)
-	runner.assert_true(setup._chosen_regions.size() == 3, "MATCH_SETUP enables adjacent regions up to required count")
-	runner.assert_true(setup._region_picker_status.text.find("3 / 3") >= 0, "MATCH_SETUP updates status to 3 / 3")
-	runner.assert_true(not setup._launch_match_button.disabled, "MATCH_SETUP enables launch button when enough regions selected")
+	runner.assert_true(setup._regions_step.chosen_regions.size() == 3, "MATCH_SETUP enables adjacent regions up to required count")
+	runner.assert_true(setup._regions_step.status_label.text.find("3 / 3") >= 0, "MATCH_SETUP updates status to 3 / 3")
+	runner.assert_true(not setup._next_button.disabled, "MATCH_SETUP enables Next button when enough regions selected")
 
 	region_five_button.button_pressed = true
 	await _wait_frames(runner, 1)
-	runner.assert_true(not region_five_button.button_pressed and setup._chosen_regions.size() == 3, "MATCH_SETUP blocks selecting beyond required region count")
+	runner.assert_true(not region_five_button.button_pressed and setup._regions_step.chosen_regions.size() == 3, "MATCH_SETUP blocks selecting beyond required region count")
 
-	_press_ui_action(runner, "ui_cancel")
+	setup._on_next_pressed()
 	await _wait_frames(runner, 2)
-	runner.assert_true(not setup._region_picker_box.visible and setup._setup_box.visible, "MATCH_SETUP ui_cancel steps back from Region Picker to Setup")
+	runner.assert_true(setup._confirm_step.visible, "MATCH_SETUP advances from Region Picker to Confirm")
+
+	_press_single_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._confirm_step.visible and setup._regions_step.visible, "MATCH_SETUP ui_cancel steps back from Confirm to Regions")
+
+	_press_single_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._regions_step.visible and setup._deck_step.visible, "MATCH_SETUP ui_cancel steps back from Regions to Deck")
+
+	_press_single_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._deck_step.visible and setup._map_step.visible, "MATCH_SETUP ui_cancel steps back from Deck to Map")
+
+	_press_single_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._map_step.visible and setup._seats_step.visible, "MATCH_SETUP ui_cancel steps back from Map to Seats")
 
 	setup.queue_free()
 	await _wait_frames(runner, 2)

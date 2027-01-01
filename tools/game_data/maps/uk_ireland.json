@@ -1,6 +1,11 @@
 {
   "id": "uk_ireland",
   "display_name": "UK & Ireland",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Two islands (20 Elektro sea crossing for 2nd network); Ireland nuclear ban; empty starting uranium; early Step 3.",
   "enabled": false,
   "start_resources": [
     1,

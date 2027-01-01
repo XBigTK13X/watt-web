@@ -2,6 +2,19 @@ extends RefCounted
 
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 
+class EndGameStandingsOverlay extends ColorRect:
+	var cancel_callback = Callable()
+
+	func _input(event):
+		if not visible or not is_visible_in_tree():
+			return
+		if event.is_action_pressed("ui_cancel") and not event.is_echo():
+			var viewport = get_viewport()
+			if viewport != null:
+				viewport.set_input_as_handled()
+			if cancel_callback.is_valid():
+				cancel_callback.call()
+
 static func _make_module_badge(title_text, body_text, accent_color):
 	var badge_panel = VW.Chrome.panel_container(Vector2(148, 48), Color(0.11, 0.14, 0.19, 0.94), accent_color)
 	var badge_box = VBoxContainer.new()
@@ -133,7 +146,7 @@ static func _format_robot_token(token_value):
 static func show_end_game_modal(parent_node, game_state, on_hide_callback = Callable()):
 	var viewport = parent_node.get_viewport()
 	var previous_focus = viewport.gui_get_focus_owner() if viewport != null else null
-	var overlay = ColorRect.new()
+	var overlay = EndGameStandingsOverlay.new()
 	overlay.name = "EndGameStandingsModal"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.color = Color(0.02, 0.03, 0.05, 0.80)
@@ -175,15 +188,17 @@ static func show_end_game_modal(parent_node, game_state, on_hide_callback = Call
 	buttons_row.add_theme_constant_override("separation", 12)
 	layout.add_child(buttons_row)
 
-	var hide_button = VW.Chrome.styled_button("Inspect Board")
-	hide_button.name = "HideStandingsButton"
-	hide_button.pressed.connect(func():
+	var dismiss_modal = func():
 		if on_hide_callback.is_valid():
 			on_hide_callback.call()
 		else:
 			overlay.visible = false
 			VW.Chrome.pop_focus_scope(overlay)
-	)
+	overlay.cancel_callback = dismiss_modal
+
+	var hide_button = VW.Chrome.styled_button("Inspect Board")
+	hide_button.name = "HideStandingsButton"
+	hide_button.pressed.connect(dismiss_modal)
 	buttons_row.add_child(hide_button)
 
 	var menu_button = VW.Chrome.styled_button("Return to Main Menu")

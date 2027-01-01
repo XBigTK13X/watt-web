@@ -1,6 +1,11 @@
 {
   "id": "india",
   "display_name": "India",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Step-gated resource market, round-robin buying, garbage plants need +1 fuel, grid overload penalty, and mandatory full powering.",
   "enabled": false,
   "start_resources": [
     1,

@@ -1,6 +1,11 @@
 {
   "id": "australia",
   "display_name": "Australia",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "5 regions (non-adjacent allowed), nuclear cards are uranium export mines, 20 Elektro max connection cap, and Step 3 CO2 tax.",
   "enabled": false,
   "start_resources": [
     1,

@@ -21,6 +21,7 @@ var _embedded = false
 var _previous_focus = null
 var _close_button = null
 var _menu_button = null
+var _scroll_container = null
 var _main_menu_callback = Callable()
 var _include_action_log = true
 
@@ -105,15 +106,15 @@ func _build(game_state):
 		title_label.add_theme_font_size_override("font_size", 22)
 		layout.add_child(title_label)
 
-	var scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	VW.Chrome.configure_scroll_container(scroll, false, true)
-	layout.add_child(scroll)
+	_scroll_container = ScrollContainer.new()
+	_scroll_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	VW.Chrome.configure_scroll_container(_scroll_container, false, true)
+	layout.add_child(_scroll_container)
 
 	var content = VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 10)
-	scroll.add_child(content)
+	_scroll_container.add_child(content)
 
 	_rules_label = Label.new()
 	_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -173,6 +174,18 @@ func focus_default_control():
 		active_btn.call_deferred("grab_focus")
 		return true
 	return false
+
+func try_gamepad_scroll_before_nav(_focus_owner, direction):
+	if direction.y >= 0.0:
+		return false
+	if _scroll_container == null or not is_instance_valid(_scroll_container) or _scroll_container.scroll_vertical <= 0:
+		return false
+	return VW.Chrome.scroll_container_by(_scroll_container, direction)
+
+func try_gamepad_scroll_fallback(_focus_owner, direction):
+	if direction.y == 0.0:
+		return false
+	return VW.Chrome.scroll_container_by(_scroll_container, direction)
 
 func close_modal():
 	VW.Chrome.pop_focus_scope(self)

@@ -1,6 +1,11 @@
 {
   "id": "china",
   "display_name": "China",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Planned economy with plants appearing in strict numerical order without shuffling and Step-gated regional expansion.",
   "enabled": false,
   "start_resources": [
     1,

@@ -1,6 +1,11 @@
 {
   "id": "korea",
   "display_name": "Korea",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Split North and South resource markets with separate prices, supplies, and replenishment.",
   "enabled": false,
   "start_resources": [
     1,

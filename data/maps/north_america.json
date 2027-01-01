@@ -1,6 +1,10 @@
 {
   "id": "north_america",
   "display_name": "North America",
+  "editions": [
+    "recharged"
+  ],
+  "rules_summary": "Expanded continental grid with custom resource replenishment and regional rules.",
   "enabled": false,
   "start_resources": [
     1,

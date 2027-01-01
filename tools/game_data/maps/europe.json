@@ -1,6 +1,10 @@
 {
   "id": "europe",
   "display_name": "Europe",
+  "editions": [
+    "recharged"
+  ],
+  "rules_summary": "Pan-European map with custom resource replenishment and regional expansion rules.",
   "enabled": false,
   "start_resources": [
     1,

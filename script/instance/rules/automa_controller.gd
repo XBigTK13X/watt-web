@@ -249,14 +249,16 @@ static func _act_frida(state, seat_index):
 					var chosen_fuel = ""
 					var tie_note = ""
 					if plant.is_hybrid:
-						var coal_price = ResourceMarket.next_unit_price(state.resource_market, "coal")
-						var oil_price = ResourceMarket.next_unit_price(state.resource_market, "oil")
-						if coal_price >= 0 and (oil_price < 0 or coal_price <= oil_price):
-							chosen_fuel = "coal"
-							tie_note = " (hybrid: coal " + str(coal_price) + " elektro <= oil " + (str(oil_price) + " elektro" if oil_price >= 0 else "empty") + ")"
-						elif oil_price >= 0:
-							chosen_fuel = "oil"
-							tie_note = " (hybrid: oil " + str(oil_price) + " elektro < coal " + (str(coal_price) + " elektro" if coal_price >= 0 else "empty") + ")"
+						var primary_fuel = "garbage" if plant.accepted_fuels.has("garbage") else "coal"
+						var secondary_fuel = "oil"
+						var primary_price = ResourceMarket.next_unit_price(state.resource_market, primary_fuel)
+						var secondary_price = ResourceMarket.next_unit_price(state.resource_market, secondary_fuel)
+						if primary_price >= 0 and (secondary_price < 0 or primary_price <= secondary_price):
+							chosen_fuel = primary_fuel
+							tie_note = " (hybrid: " + primary_fuel + " " + str(primary_price) + " elektro <= " + secondary_fuel + " " + (str(secondary_price) + " elektro" if secondary_price >= 0 else "empty") + ")"
+						elif secondary_price >= 0:
+							chosen_fuel = secondary_fuel
+							tie_note = " (hybrid: " + secondary_fuel + " " + str(secondary_price) + " elektro < " + primary_fuel + " " + (str(primary_price) + " elektro" if primary_price >= 0 else "empty") + ")"
 					else:
 						chosen_fuel = str(plant.fuel_type)
 					var taken = 0

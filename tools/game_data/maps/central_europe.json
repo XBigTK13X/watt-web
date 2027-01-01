@@ -1,6 +1,11 @@
 {
   "id": "central_europe",
   "display_name": "Central Europe",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Nuclear ban until building in Hungary, Czechia, or Slovakia; Wien gives 1 Elektro garbage discount; uranium starts at 8.",
   "enabled": false,
   "start_resources": [
     1,

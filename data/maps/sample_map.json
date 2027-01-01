@@ -1,6 +1,8 @@
 {
   "id": "sample_map",
   "display_name": "Sample Grid",
+  "editions": [],
+  "rules_summary": "Development test map.",
   "is_dev": true,
   "start_resources": [
     1,

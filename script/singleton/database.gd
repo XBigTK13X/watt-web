@@ -77,9 +77,11 @@ func _load_decks_directory():
 		var display_name = str(payload.get("display_name", "")).strip_edges()
 		if display_name == "":
 			display_name = deck_id.replace("_", " ").capitalize()
+		var rules_summary = str(payload.get("rules_summary", "")).strip_edges()
 		_decks[deck_id] = {
 			id = deck_id,
 			display_name = display_name,
+			rules_summary = rules_summary,
 			cards = cards,
 			by_number = by_number
 		}

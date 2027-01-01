@@ -21,13 +21,20 @@ def sync_decks(root_dir):
         plants_data = json.load(handle)
 
     decks = plants_data.get("decks", {})
+    deck_metadata = plants_data.get("deck_metadata", {})
     decks_out_dir = os.path.join(root_dir, "data", "decks")
     os.makedirs(decks_out_dir, exist_ok=True)
 
     deck_ids = sorted(decks.keys())
     for idx, deck_id in enumerate(deck_ids, start=1):
         out_path = os.path.join(decks_out_dir, deck_id + ".json")
-        payload = {"id": deck_id, "cards": decks[deck_id]}
+        metadata = deck_metadata.get(deck_id, {})
+        payload = {"id": deck_id}
+        if metadata.get("display_name"):
+            payload["display_name"] = metadata["display_name"]
+        if metadata.get("rules_summary"):
+            payload["rules_summary"] = metadata["rules_summary"]
+        payload["cards"] = decks[deck_id]
         with open(out_path, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2)
         print(f"Synced deck {idx}/{len(deck_ids)}: {deck_id} ({len(decks[deck_id])} cards)")

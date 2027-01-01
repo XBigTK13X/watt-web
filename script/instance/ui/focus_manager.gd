@@ -286,15 +286,16 @@ func _apply_overlay_rect(overlay_node, target_rect):
 func _update_focus_overlay():
 	if _focus_overlay == null or not is_instance_valid(_focus_overlay):
 		return
+	var subwindow = _find_focused_subwindow()
+	if subwindow != null:
+		_ensure_subwindow_overlay(subwindow)
 	if not _gamepad_active:
 		_focus_overlay.visible = false
 		if _subwindow_overlay != null and is_instance_valid(_subwindow_overlay):
 			_subwindow_overlay.visible = false
 		return
-	var subwindow = _find_focused_subwindow()
 	if subwindow != null:
 		_focus_overlay.visible = false
-		_ensure_subwindow_overlay(subwindow)
 		if _subwindow_overlay != null and is_instance_valid(_subwindow_overlay):
 			var subwindow_focus_owner = subwindow.gui_get_focus_owner()
 			_apply_overlay_rect(_subwindow_overlay, effective_global_rect(subwindow_focus_owner))
@@ -503,6 +504,9 @@ func _handle_directional_input(direction):
 		ensure_valid_focus(scope_root, _last_valid_focus_owner)
 		viewport.set_input_as_handled()
 		return
+	if _try_handle_scroll_before_navigation(focus_owner, scope_root, direction):
+		viewport.set_input_as_handled()
+		return
 	var neighbor_path = focus_owner.get_focus_neighbor(FOCUS_SIDES[direction])
 	var target = focus_owner.get_node_or_null(neighbor_path) if not neighbor_path.is_empty() else null
 	if not is_control_focusable(target) or (target != scope_root and not scope_root.is_ancestor_of(target)):
@@ -510,7 +514,57 @@ func _handle_directional_input(direction):
 		target = _find_spatial_target(focus_owner, direction, candidates)
 	if target != null and is_instance_valid(target):
 		target.grab_focus()
+	else:
+		_try_handle_scroll_fallback(focus_owner, scope_root, direction)
 	viewport.set_input_as_handled()
+
+func scroll_container_by(scroll_container, direction, step_pixels = 100):
+	if scroll_container == null or not is_instance_valid(scroll_container) or not (scroll_container is ScrollContainer):
+		return false
+	if direction.y != 0.0 and scroll_container.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		var vertical_bar = scroll_container.get_v_scroll_bar()
+		if vertical_bar != null and vertical_bar.max_value > vertical_bar.page:
+			var max_vertical = max(0, int(ceil(vertical_bar.max_value - vertical_bar.page)))
+			var previous_vertical = scroll_container.scroll_vertical
+			var next_vertical = clampi(previous_vertical + int(sign(direction.y)) * int(step_pixels), 0, max_vertical)
+			if next_vertical != previous_vertical:
+				scroll_container.scroll_vertical = next_vertical
+				return true
+	if direction.x != 0.0 and scroll_container.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		var horizontal_bar = scroll_container.get_h_scroll_bar()
+		if horizontal_bar != null and horizontal_bar.max_value > horizontal_bar.page:
+			var max_horizontal = max(0, int(ceil(horizontal_bar.max_value - horizontal_bar.page)))
+			var previous_horizontal = scroll_container.scroll_horizontal
+			var next_horizontal = clampi(previous_horizontal + int(sign(direction.x)) * int(step_pixels), 0, max_horizontal)
+			if next_horizontal != previous_horizontal:
+				scroll_container.scroll_horizontal = next_horizontal
+				return true
+	return false
+
+func _try_handle_scroll_before_navigation(focus_owner, scope_root, direction):
+	var cursor = focus_owner
+	while cursor != null and is_instance_valid(cursor):
+		if cursor.has_method("try_gamepad_scroll_before_nav"):
+			if bool(cursor.try_gamepad_scroll_before_nav(focus_owner, direction)):
+				return true
+		if cursor == scope_root:
+			break
+		cursor = cursor.get_parent()
+	return false
+
+func _try_handle_scroll_fallback(focus_owner, scope_root, direction):
+	var cursor = focus_owner
+	while cursor != null and is_instance_valid(cursor):
+		if cursor.has_method("try_gamepad_scroll_fallback"):
+			if bool(cursor.try_gamepad_scroll_fallback(focus_owner, direction)):
+				return true
+		if cursor is ScrollContainer:
+			if scroll_container_by(cursor, direction):
+				return true
+		if cursor == scope_root:
+			break
+		cursor = cursor.get_parent()
+	return false
 
 func _collect_focusable_candidates(scope_root, source_control):
 	var candidates = []
@@ -567,6 +621,7 @@ func _find_spatial_target(source_control, direction, candidates):
 		var primary_gap = 0.0
 		var secondary_gap = 0.0
 		var secondary_center_delta = 0.0
+		var secondary_nearest_delta = 0.0
 
 		if direction.x != 0.0:
 			var axis_sign = sign(direction.x)
@@ -580,6 +635,7 @@ func _find_spatial_target(source_control, direction, candidates):
 			primary_gap = max(0.0, target_rect.position.x - source_rect.end.x) if axis_sign > 0.0 else max(0.0, source_rect.position.x - target_rect.end.x)
 			secondary_gap = max(0.0, max(source_rect.position.y - target_rect.end.y, target_rect.position.y - source_rect.end.y))
 			secondary_center_delta = abs(target_center.y - source_center.y)
+			secondary_nearest_delta = abs(clamp(source_center.y, target_rect.position.y, target_rect.end.y) - source_center.y)
 		else:
 			var axis_sign = sign(direction.y)
 			primary_delta = (target_center.y - source_center.y) * axis_sign
@@ -592,14 +648,15 @@ func _find_spatial_target(source_control, direction, candidates):
 			primary_gap = max(0.0, target_rect.position.y - source_rect.end.y) if axis_sign > 0.0 else max(0.0, source_rect.position.y - target_rect.end.y)
 			secondary_gap = max(0.0, max(source_rect.position.x - target_rect.end.x, target_rect.position.x - source_rect.end.x))
 			secondary_center_delta = abs(target_center.x - source_center.x)
+			secondary_nearest_delta = abs(clamp(source_center.x, target_rect.position.x, target_rect.end.x) - source_center.x)
 
-		var skip_cone = source_control is TabBar and direction.y > 0.0
+		var skip_cone = source_control is TabBar and direction.y != 0.0
 		if not skip_cone and secondary_gap > 0.0 and secondary_center_delta > primary_delta * 0.85:
 			continue
 
 		var score = 0.0
 		if secondary_gap <= 0.0:
-			score = primary_gap + secondary_center_delta * 0.25
+			score = primary_gap + secondary_nearest_delta * 0.25 + secondary_center_delta * 0.01
 		else:
 			score = 10000.0 + primary_gap + secondary_gap * 3.0 + secondary_center_delta * 0.25
 
@@ -653,6 +710,16 @@ func get_active_scope():
 			continue
 		return scope
 	return get_viewport()
+
+func is_control_in_active_scope(control):
+	if control == null or not is_instance_valid(control):
+		return false
+	if has_open_native_popup():
+		return false
+	var active_scope = get_active_scope()
+	if active_scope == null or not is_instance_valid(active_scope):
+		return true
+	return active_scope == control or active_scope.is_ancestor_of(control)
 
 func is_control_focusable(control):
 	if control == null or not is_instance_valid(control):

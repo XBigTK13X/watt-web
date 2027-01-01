@@ -273,15 +273,15 @@ func _test_pointer_and_touch_sync_across_scenes(runner):
 	await _wait_frames(runner, 3)
 
 	VW.Chrome.set_gamepad_active(true)
-	var name_input = setup._seat_rows[0].name_input
+	var name_input = setup._seats_step.seat_rows[0].name_input
 	_push_mouse_click(runner, focus_manager.effective_global_rect(name_input).get_center())
 	await _wait_frames(runner, 2)
 	runner.assert_true(viewport.gui_get_focus_owner() == name_input, "Rule 1: Mouse click on LineEdit while gamepad_active focuses LineEdit")
 	runner.assert_true(name_input.is_editing(), "Rule 1: Mouse click on LineEdit enters editing mode cleanly")
 
-	_push_touch_press(runner, focus_manager.effective_global_rect(setup._launch_match_button).get_center())
+	_push_touch_press(runner, focus_manager.effective_global_rect(setup._next_button).get_center())
 	await _wait_frames(runner, 1)
-	runner.assert_true(viewport.gui_get_focus_owner() == setup._launch_match_button, "Rule 1: Touch press on MATCH_SETUP button sets focus owner")
+	runner.assert_true(viewport.gui_get_focus_owner() == setup._next_button, "Rule 1: Touch press on MATCH_SETUP button sets focus owner")
 	setup.queue_free()
 	await _wait_frames(runner, 2)
 

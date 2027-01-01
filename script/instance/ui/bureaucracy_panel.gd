@@ -309,7 +309,7 @@ func focus_default_control():
 func _unhandled_input(event):
 	if not is_visible_in_tree() or event.is_echo():
 		return
-	if VW.Chrome.is_text_input_focused():
+	if VW.Chrome.is_text_input_focused() or not VW.Chrome.is_control_in_active_scope(self):
 		return
 	if event.is_action_pressed("quick_bid") and _power_button != null and not _power_button.disabled:
 		_on_power_pressed()
@@ -669,6 +669,22 @@ func _update_cart_bar(preview, interactive):
 	_pass_button.disabled = not interactive
 	_pass_button.focus_mode = Control.FOCUS_NONE if _pass_button.disabled else Control.FOCUS_ALL
 
+func _focus_plant_card_button(plant_number):
+	var rebuilt_button = _plant_buttons.get(int(plant_number), null)
+	if rebuilt_button != null and is_instance_valid(rebuilt_button) and not rebuilt_button.disabled and rebuilt_button.focus_mode != Control.FOCUS_NONE and rebuilt_button.is_visible_in_tree():
+		rebuilt_button.grab_focus()
+		return
+	VW.Chrome.ensure_valid_focus(self, _pass_button)
+
+func _focus_plant_pip_button(plant_number, slot_index):
+	var target_card = _plant_cards.get(int(plant_number), null)
+	if target_card != null and is_instance_valid(target_card):
+		var pip_control = target_card.get_pip_control(int(slot_index))
+		if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
+			pip_control.grab_focus()
+			return
+	_focus_plant_card_button(plant_number)
+
 func _emit_resource_move(target_plant_number):
 	if _pending_move_source == null:
 		return
@@ -680,6 +696,7 @@ func _emit_resource_move(target_plant_number):
 	}
 	_pending_move_source = null
 	_rebuild_view()
+	_focus_plant_card_button(target_plant_number)
 	move_resource_requested.emit(payload)
 
 func _on_plant_toggled(plant_number):
@@ -688,6 +705,7 @@ func _on_plant_toggled(plant_number):
 		if numeric_plant == int(_pending_move_source.get("plant_number", 0)):
 			_pending_move_source = null
 			_rebuild_view()
+			_focus_plant_card_button(numeric_plant)
 			return
 		var active_seat = GameEngine.active_seat(_current_game_state) if _current_game_state != null else -1
 		var players = _current_game_state.get("players", []) if _current_game_state != null else []
@@ -703,11 +721,7 @@ func _on_plant_toggled(plant_number):
 	else:
 		_selected_plants.append(numeric_plant)
 	_rebuild_view()
-	var rebuilt_button = _plant_buttons.get(numeric_plant, null)
-	if rebuilt_button != null and is_instance_valid(rebuilt_button) and not rebuilt_button.disabled and rebuilt_button.focus_mode != Control.FOCUS_NONE:
-		rebuilt_button.grab_focus()
-	else:
-		VW.Chrome.ensure_valid_focus(self, _pass_button)
+	_focus_plant_card_button(numeric_plant)
 
 func _on_pip_activated(plant_number, slot_index, slot_data):
 	if _current_game_state == null:
@@ -730,6 +744,7 @@ func _on_pip_activated(plant_number, slot_index, slot_data):
 		if numeric_plant == source_plant and numeric_slot == source_slot:
 			_pending_move_source = null
 			_rebuild_view()
+			_focus_plant_pip_button(numeric_plant, numeric_slot)
 			return
 		if numeric_plant != source_plant and resource_name == "" and ResourceMarket.can_store_resource_on_plant(active_player, deck_id, numeric_plant, move_resource, 1):
 			_emit_resource_move(numeric_plant)
@@ -741,9 +756,11 @@ func _on_pip_activated(plant_number, slot_index, slot_data):
 				resource = resource_name
 			}
 			_rebuild_view()
+			_focus_plant_pip_button(numeric_plant, numeric_slot)
 			return
 		_pending_move_source = null
 		_rebuild_view()
+		_focus_plant_pip_button(numeric_plant, numeric_slot)
 		return
 
 	var plant_definition = VW.Database.get_plant(deck_id, numeric_plant)
@@ -758,11 +775,7 @@ func _on_pip_activated(plant_number, slot_index, slot_data):
 			resource = resource_name
 		}
 		_rebuild_view()
-		var target_card = _plant_cards.get(numeric_plant, null)
-		if target_card != null and is_instance_valid(target_card):
-			var pip_control = target_card.get_pip_control(numeric_slot)
-			if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
-				pip_control.grab_focus()
+		_focus_plant_pip_button(numeric_plant, numeric_slot)
 
 func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 	if _current_game_state == null:
@@ -781,11 +794,7 @@ func _on_hybrid_pip_activated(plant_number, slot_index, _slot_data):
 	indices.append(slot_index)
 	_selected_pip_indices[numeric_plant] = indices
 	_rebuild_view()
-	var card = _plant_cards.get(numeric_plant, null)
-	if card != null and is_instance_valid(card):
-		var pip_control = card.get_pip_control(slot_index)
-		if pip_control != null and is_instance_valid(pip_control) and pip_control.focus_mode != Control.FOCUS_NONE and pip_control.is_visible_in_tree():
-			pip_control.grab_focus()
+	_focus_plant_pip_button(numeric_plant, slot_index)
 
 func clear_staged_selection():
 	_selected_plants.clear()

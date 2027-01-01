@@ -1,7 +1,12 @@
 {
   "id": "italy",
   "display_name": "Italy",
-  "enabled": true,
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Higher starting coal (3) and oil (4), cheaper garbage (5), and steeper mountain connections.",
+  "enabled": false,
   "start_resources": [
     1,
     3,

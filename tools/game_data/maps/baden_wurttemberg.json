@@ -1,6 +1,10 @@
 {
   "id": "baden_wurttemberg",
   "display_name": "Baden-Wurttemberg",
+  "editions": [
+    "original"
+  ],
+  "rules_summary": "Regional German map with custom starting resources, market adjustments, and local connections.",
   "enabled": false,
   "start_resources": [
     1,

@@ -9,6 +9,8 @@ uv run --project tools python tools/extract_map.py airef/physical/map/stitch/ita
 
 Review the normalized output against `tools/game_data/maps/italy.json`. That file supplies the existing game settings and is the source for `tools/sync_godot_data.py`, which converts city positions to pixels in `data/maps/` and updates the render sizes.
 
+Each source map's `editions` array lists the published Power Grid editions that include the map. Use `"original"`, `"recharged"` or both in that order. The development sample uses `[]`. Compatibility alone does not count as a release. For example, [Quebec and Baden-Württemberg](https://2f-games.com/2f-spiele/power-grid-game-family/power-grid-quebec-baden-wuerttemberg-limited-expansion/) work with Recharged but were published as a classic expansion. The standalone Deluxe game is outside this field's scope.
+
 ## Australia and comparison previews
 
 Run the extraction against the 7862 × 5353 stitched scan. After reviewing the output, copy it to `tools/game_data/maps/australia.json` to update the source map.
@@ -18,7 +20,7 @@ mkdir -p work
 uv run --project tools python tools/extract_map.py airef/physical/map/stitch/australia.jpg tools/map_extraction/australia.json --output work/australia.json
 ```
 
-Render the source map explicitly while Australia is disabled. The preview uses the rendered layers in `tools/dist/` and the photos in `airef/` via relative paths. Open `work/australia-comparison.html` locally. Drag or scroll either panel to move both views, or select a city to inspect its neighbors and costs.
+Render the source map explicitly while Australia is disabled. The preview uses the rendered layers in `tools/dist/` and the photos in `airef/` via relative paths. Open `work/mapcompare/australia-comparison.html` locally. Drag or scroll either panel to move both views, or select a city to inspect its neighbors and costs.
 
 ```bash
 uv run --project tools python tools/render_map.py --maps australia

@@ -1,6 +1,10 @@
 {
   "id": "middle_east",
   "display_name": "Middle East",
+  "editions": [
+    "recharged"
+  ],
+  "rules_summary": "Abundant oil supply, scarce coal, and custom resource market replenishment.",
   "enabled": false,
   "start_resources": [
     1,

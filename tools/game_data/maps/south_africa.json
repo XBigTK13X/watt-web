@@ -1,6 +1,10 @@
 {
   "id": "south_africa",
   "display_name": "South Africa",
+  "editions": [
+    "recharged"
+  ],
+  "rules_summary": "Abundant coal, scarce oil, and custom resource market replenishment.",
   "enabled": false,
   "start_resources": [
     1,

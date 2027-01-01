@@ -1,6 +1,11 @@
 {
   "id": "united_states",
   "display_name": "USA",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Standard base game rules.",
   "enabled": true,
   "start_resources": [
     1,
