@@ -26,9 +26,11 @@ def build_preview(map_id, output):
             raise FileNotFoundError(path)
         return quote(os.path.relpath(path, destination))
 
-    photo = os.path.join("airef", "physical", "map", "stitch", recipe.get("scan_filename", map_id + ".jpg"))
+    folder = recipe.get("scan_folder", "stitch")
+    photo = os.path.join("airef", "physical", "map", folder, recipe.get("scan_filename", map_id + ".jpg"))
+    scale = recipe.get("scan_scale", 1)
     with Image.open(os.path.join(ROOT, photo)) as scan:
-        width, height = scan.size
+        width, height = scan.width * scale, scan.height * scale
     padding = recipe.get("top_padding", 0)
     payload = {
         "title": board["display_name"],

@@ -145,14 +145,1649 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.86388,
+          0.33008
+        ],
+        [
+          0.90174,
+          0.33133
+        ],
+        [
+          0.9069,
+          0.28757
+        ],
+        [
+          0.93443,
+          0.26382
+        ],
+        [
+          0.97918,
+          0.26882
+        ],
+        [
+          0.99122,
+          0.29882
+        ],
+        [
+          0.96885,
+          0.32133
+        ],
+        [
+          0.92583,
+          0.33508
+        ],
+        [
+          0.91034,
+          0.36134
+        ],
+        [
+          0.93271,
+          0.38885
+        ],
+        [
+          0.92583,
+          0.43261
+        ],
+        [
+          0.95681,
+          0.46512
+        ],
+        [
+          0.90174,
+          0.47887
+        ],
+        [
+          0.85011,
+          0.48012
+        ],
+        [
+          0.78988,
+          0.50388
+        ],
+        [
+          0.73653,
+          0.53138
+        ],
+        [
+          0.69007,
+          0.55889
+        ],
+        [
+          0.63156,
+          0.5889
+        ],
+        [
+          0.57305,
+          0.61515
+        ],
+        [
+          0.53519,
+          0.63141
+        ],
+        [
+          0.49286,
+          0.64616
+        ],
+        [
+          0.49217,
+          0.64641
+        ],
+        [
+          0.49148,
+          0.64629
+        ],
+        [
+          0.46464,
+          0.64141
+        ],
+        [
+          0.42729,
+          0.62041
+        ],
+        [
+          0.42678,
+          0.62016
+        ],
+        [
+          0.42695,
+          0.61965
+        ],
+        [
+          0.44571,
+          0.57639
+        ],
+        [
+          0.44226,
+          0.53638
+        ],
+        [
+          0.43194,
+          0.49512
+        ],
+        [
+          0.42506,
+          0.45761
+        ],
+        [
+          0.44399,
+          0.42011
+        ],
+        [
+          0.46274,
+          0.36934
+        ],
+        [
+          0.46292,
+          0.36884
+        ],
+        [
+          0.4636,
+          0.36884
+        ],
+        [
+          0.53863,
+          0.36509
+        ],
+        [
+          0.5937,
+          0.36384
+        ],
+        [
+          0.65049,
+          0.36509
+        ],
+        [
+          0.71072,
+          0.36884
+        ],
+        [
+          0.76751,
+          0.37134
+        ],
+        [
+          0.82086,
+          0.35259
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.90174,
+          0.47887
+        ],
+        [
+          0.89313,
+          0.51388
+        ],
+        [
+          0.84667,
+          0.54764
+        ],
+        [
+          0.88625,
+          0.55514
+        ],
+        [
+          0.93443,
+          0.54389
+        ],
+        [
+          0.97746,
+          0.54639
+        ],
+        [
+          0.98606,
+          0.56889
+        ],
+        [
+          0.97057,
+          0.5889
+        ],
+        [
+          0.92755,
+          0.5914
+        ],
+        [
+          0.88969,
+          0.57264
+        ],
+        [
+          0.83118,
+          0.57264
+        ],
+        [
+          0.82946,
+          0.6089
+        ],
+        [
+          0.84839,
+          0.64766
+        ],
+        [
+          0.85872,
+          0.67517
+        ],
+        [
+          0.83979,
+          0.70268
+        ],
+        [
+          0.85872,
+          0.73768
+        ],
+        [
+          0.85183,
+          0.76144
+        ],
+        [
+          0.87592,
+          0.78895
+        ],
+        [
+          0.82774,
+          0.79895
+        ],
+        [
+          0.77439,
+          0.79395
+        ],
+        [
+          0.74686,
+          0.81145
+        ],
+        [
+          0.72277,
+          0.84771
+        ],
+        [
+          0.68835,
+          0.85771
+        ],
+        [
+          0.65565,
+          0.83896
+        ],
+        [
+          0.61779,
+          0.82146
+        ],
+        [
+          0.58338,
+          0.84146
+        ],
+        [
+          0.53175,
+          0.83146
+        ],
+        [
+          0.51626,
+          0.8002
+        ],
+        [
+          0.49733,
+          0.78145
+        ],
+        [
+          0.52659,
+          0.74894
+        ],
+        [
+          0.51454,
+          0.71643
+        ],
+        [
+          0.49905,
+          0.68017
+        ],
+        [
+          0.49234,
+          0.64691
+        ],
+        [
+          0.49217,
+          0.64641
+        ],
+        [
+          0.49286,
+          0.64616
+        ],
+        [
+          0.53519,
+          0.63141
+        ],
+        [
+          0.57305,
+          0.61515
+        ],
+        [
+          0.63156,
+          0.5889
+        ],
+        [
+          0.69007,
+          0.55889
+        ],
+        [
+          0.73653,
+          0.53138
+        ],
+        [
+          0.78988,
+          0.50388
+        ],
+        [
+          0.85011,
+          0.48012
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.30976,
+          0.32133
+        ],
+        [
+          0.33041,
+          0.28507
+        ],
+        [
+          0.34417,
+          0.25631
+        ],
+        [
+          0.31492,
+          0.24506
+        ],
+        [
+          0.26157,
+          0.24506
+        ],
+        [
+          0.25641,
+          0.2163
+        ],
+        [
+          0.28739,
+          0.19755
+        ],
+        [
+          0.3218,
+          0.2013
+        ],
+        [
+          0.34417,
+          0.17629
+        ],
+        [
+          0.40268,
+          0.18505
+        ],
+        [
+          0.41989,
+          0.19755
+        ],
+        [
+          0.45947,
+          0.2113
+        ],
+        [
+          0.48701,
+          0.23256
+        ],
+        [
+          0.5111,
+          0.2013
+        ],
+        [
+          0.54035,
+          0.1863
+        ],
+        [
+          0.57305,
+          0.15879
+        ],
+        [
+          0.57821,
+          0.13503
+        ],
+        [
+          0.61951,
+          0.12378
+        ],
+        [
+          0.66082,
+          0.13253
+        ],
+        [
+          0.69695,
+          0.14004
+        ],
+        [
+          0.73826,
+          0.15129
+        ],
+        [
+          0.72965,
+          0.17754
+        ],
+        [
+          0.77439,
+          0.2038
+        ],
+        [
+          0.81053,
+          0.19255
+        ],
+        [
+          0.82946,
+          0.23756
+        ],
+        [
+          0.81914,
+          0.26632
+        ],
+        [
+          0.84323,
+          0.29007
+        ],
+        [
+          0.82946,
+          0.30383
+        ],
+        [
+          0.86388,
+          0.33008
+        ],
+        [
+          0.82086,
+          0.35259
+        ],
+        [
+          0.76751,
+          0.37134
+        ],
+        [
+          0.71072,
+          0.36884
+        ],
+        [
+          0.65049,
+          0.36509
+        ],
+        [
+          0.5937,
+          0.36384
+        ],
+        [
+          0.53863,
+          0.36509
+        ],
+        [
+          0.4636,
+          0.36884
+        ],
+        [
+          0.46292,
+          0.36884
+        ],
+        [
+          0.4624,
+          0.36859
+        ],
+        [
+          0.41645,
+          0.34884
+        ],
+        [
+          0.36655,
+          0.33258
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.09809,
+          0.62016
+        ],
+        [
+          0.07916,
+          0.66017
+        ],
+        [
+          0.07228,
+          0.69392
+        ],
+        [
+          0.07744,
+          0.71643
+        ],
+        [
+          0.06367,
+          0.74644
+        ],
+        [
+          0.04818,
+          0.76644
+        ],
+        [
+          0.06711,
+          0.7952
+        ],
+        [
+          0.05679,
+          0.82146
+        ],
+        [
+          0.02237,
+          0.83146
+        ],
+        [
+          0.01549,
+          0.86272
+        ],
+        [
+          0.05163,
+          0.87522
+        ],
+        [
+          0.09121,
+          0.86022
+        ],
+        [
+          0.10325,
+          0.83146
+        ],
+        [
+          0.16176,
+          0.83021
+        ],
+        [
+          0.20306,
+          0.82271
+        ],
+        [
+          0.24953,
+          0.83771
+        ],
+        [
+          0.30804,
+          0.83021
+        ],
+        [
+          0.32697,
+          0.8102
+        ],
+        [
+          0.3631,
+          0.82396
+        ],
+        [
+          0.3872,
+          0.8102
+        ],
+        [
+          0.33557,
+          0.7927
+        ],
+        [
+          0.35622,
+          0.76769
+        ],
+        [
+          0.39752,
+          0.76269
+        ],
+        [
+          0.40785,
+          0.7952
+        ],
+        [
+          0.44915,
+          0.8052
+        ],
+        [
+          0.48873,
+          0.79645
+        ],
+        [
+          0.49733,
+          0.78145
+        ],
+        [
+          0.52659,
+          0.74894
+        ],
+        [
+          0.51454,
+          0.71643
+        ],
+        [
+          0.49905,
+          0.68017
+        ],
+        [
+          0.49234,
+          0.64691
+        ],
+        [
+          0.49217,
+          0.64641
+        ],
+        [
+          0.49148,
+          0.64629
+        ],
+        [
+          0.46464,
+          0.64141
+        ],
+        [
+          0.42729,
+          0.62041
+        ],
+        [
+          0.42678,
+          0.62016
+        ],
+        [
+          0.42609,
+          0.62016
+        ],
+        [
+          0.36655,
+          0.62016
+        ],
+        [
+          0.31664,
+          0.62141
+        ],
+        [
+          0.26501,
+          0.62141
+        ],
+        [
+          0.20306,
+          0.62266
+        ],
+        [
+          0.15144,
+          0.62266
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.30976,
+          0.32133
+        ],
+        [
+          0.30459,
+          0.34259
+        ],
+        [
+          0.2805,
+          0.37259
+        ],
+        [
+          0.25469,
+          0.3901
+        ],
+        [
+          0.22543,
+          0.4076
+        ],
+        [
+          0.22027,
+          0.43136
+        ],
+        [
+          0.1893,
+          0.44636
+        ],
+        [
+          0.16348,
+          0.47512
+        ],
+        [
+          0.12562,
+          0.47512
+        ],
+        [
+          0.07572,
+          0.47887
+        ],
+        [
+          0.06367,
+          0.50513
+        ],
+        [
+          0.09465,
+          0.52138
+        ],
+        [
+          0.13423,
+          0.51888
+        ],
+        [
+          0.13079,
+          0.54264
+        ],
+        [
+          0.12046,
+          0.56764
+        ],
+        [
+          0.11014,
+          0.6039
+        ],
+        [
+          0.09809,
+          0.62016
+        ],
+        [
+          0.15144,
+          0.62266
+        ],
+        [
+          0.20306,
+          0.62266
+        ],
+        [
+          0.26501,
+          0.62141
+        ],
+        [
+          0.31664,
+          0.62141
+        ],
+        [
+          0.36655,
+          0.62016
+        ],
+        [
+          0.42609,
+          0.62016
+        ],
+        [
+          0.42678,
+          0.62016
+        ],
+        [
+          0.42695,
+          0.61965
+        ],
+        [
+          0.44571,
+          0.57639
+        ],
+        [
+          0.44226,
+          0.53638
+        ],
+        [
+          0.43194,
+          0.49512
+        ],
+        [
+          0.42506,
+          0.45761
+        ],
+        [
+          0.44399,
+          0.42011
+        ],
+        [
+          0.46274,
+          0.36934
+        ],
+        [
+          0.46292,
+          0.36884
+        ],
+        [
+          0.4624,
+          0.36859
+        ],
+        [
+          0.41645,
+          0.34884
+        ],
+        [
+          0.36655,
+          0.33258
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_1",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "tauberbischofsheim",
+      "name": "Tauberbischofsheim",
+      "region_id": "region_3",
+      "position": [
+        0.69902,
+        0.17029
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "mannheim",
+      "name": "Mannheim",
+      "region_id": "region_3",
+      "position": [
+        0.36448,
+        0.2033
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "ludwigshafen",
+      "name": "Ludwigshafen",
+      "region_id": "region_3",
+      "position": [
+        0.29771,
+        0.22081
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "heidelberg",
+      "name": "Heidelberg",
+      "region_id": "region_3",
+      "position": [
+        0.42161,
+        0.25031
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "n\u00fcrnberg",
+      "name": "N\u00fcrnberg",
+      "region_id": "region_1",
+      "position": [
+        0.94682,
+        0.29082
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "sinsheim",
+      "name": "Sinsheim",
+      "region_id": "region_3",
+      "position": [
+        0.47393,
+        0.29582
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "heilbronn",
+      "name": "Heilbronn",
+      "region_id": "region_3",
+      "position": [
+        0.57374,
+        0.32883
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "schw\u00e4bisch hall",
+      "name": "Schw\u00e4bisch Hall",
+      "region_id": "region_3",
+      "position": [
+        0.72724,
+        0.34084
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "karlsruhe",
+      "name": "Karlsruhe",
+      "region_id": "region_5",
+      "position": [
+        0.328,
+        0.36484
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "ellwangen",
+      "name": "Ellwangen",
+      "region_id": "region_1",
+      "position": [
+        0.84633,
+        0.38685
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ludwigsburg",
+      "name": "Ludwigsburg",
+      "region_id": "region_1",
+      "position": [
+        0.56686,
+        0.39335
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "pforzheim",
+      "name": "Pforzheim",
+      "region_id": "region_5",
+      "position": [
+        0.41129,
+        0.41185
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "rastatt",
+      "name": "Rastatt",
+      "region_id": "region_5",
+      "position": [
+        0.26054,
+        0.41685
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "stuttgart",
+      "name": "Stuttgart",
+      "region_id": "region_1",
+      "position": [
+        0.57167,
+        0.45536
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "g\u00f6ppingen",
+      "name": "G\u00f6ppingen",
+      "region_id": "region_1",
+      "position": [
+        0.71554,
+        0.46337
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "baden-baden",
+      "name": "Baden-Baden",
+      "region_id": "region_5",
+      "position": [
+        0.28463,
+        0.47437
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "b\u00f6blingen",
+      "name": "B\u00f6blingen",
+      "region_id": "region_1",
+      "position": [
+        0.49251,
+        0.47987
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "strasbourg",
+      "name": "Strasbourg",
+      "region_id": "region_5",
+      "position": [
+        0.10635,
+        0.49887
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "offenburg",
+      "name": "Offenburg",
+      "region_id": "region_5",
+      "position": [
+        0.20341,
+        0.53488
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "reutlingen",
+      "name": "Reutlingen",
+      "region_id": "region_1",
+      "position": [
+        0.57167,
+        0.54289
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "ulm",
+      "name": "Ulm",
+      "region_id": "region_2",
+      "position": [
+        0.79539,
+        0.56189
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "augsburg",
+      "name": "Augsburg",
+      "region_id": "region_2",
+      "position": [
+        0.94751,
+        0.56539
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "lahr",
+      "name": "Lahr",
+      "region_id": "region_5",
+      "position": [
+        0.15316,
+        0.5949
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "biberach",
+      "name": "Biberach",
+      "region_id": "region_2",
+      "position": [
+        0.74927,
+        0.66642
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "sigmaringen",
+      "name": "Sigmaringen",
+      "region_id": "region_2",
+      "position": [
+        0.57167,
+        0.67842
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "freiburg",
+      "name": "Freiburg",
+      "region_id": "region_4",
+      "position": [
+        0.1504,
+        0.68592
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "tuttlingen",
+      "name": "Tuttlingen",
+      "region_id": "region_4",
+      "position": [
+        0.44777,
+        0.69492
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "donaueschingen",
+      "name": "Donaueschingen",
+      "region_id": "region_4",
+      "position": [
+        0.34383,
+        0.72093
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "ravensburg",
+      "name": "Ravensburg",
+      "region_id": "region_2",
+      "position": [
+        0.70246,
+        0.76044
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "singen",
+      "name": "Singen",
+      "region_id": "region_4",
+      "position": [
+        0.44984,
+        0.78245
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "l\u00f6rrach",
+      "name": "L\u00f6rrach",
+      "region_id": "region_4",
+      "position": [
+        0.10842,
+        0.80545
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "waldshut-tiengen",
+      "name": "Waldshut-Tiengen",
+      "region_id": "region_4",
+      "position": [
+        0.25916,
+        0.81245
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "konstanz",
+      "name": "Konstanz",
+      "region_id": "region_2",
+      "position": [
+        0.56066,
+        0.81295
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "friedrichshafen",
+      "name": "Friedrichshafen",
+      "region_id": "region_2",
+      "position": [
+        0.66254,
+        0.81795
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "basel",
+      "name": "Basel",
+      "region_id": "region_4",
+      "position": [
+        0.05335,
+        0.85146
+      ],
+      "max_connections": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "tauberbischofsheim",
+      "direction": "sw",
+      "to": "sinsheim",
+      "cost": 15
+    },
+    {
+      "from": "tauberbischofsheim",
+      "direction": "sw",
+      "to": "heilbronn",
+      "cost": 13
+    },
+    {
+      "from": "tauberbischofsheim",
+      "direction": "s",
+      "to": "schw\u00e4bisch hall",
+      "cost": 13
+    },
+    {
+      "from": "mannheim",
+      "direction": "w",
+      "to": "ludwigshafen",
+      "cost": 0
+    },
+    {
+      "from": "mannheim",
+      "direction": "se",
+      "to": "heidelberg",
+      "cost": 4
+    },
+    {
+      "from": "mannheim",
+      "direction": "s",
+      "to": "karlsruhe",
+      "cost": 10
+    },
+    {
+      "from": "heidelberg",
+      "direction": "se",
+      "to": "sinsheim",
+      "cost": 5
+    },
+    {
+      "from": "heidelberg",
+      "direction": "sw",
+      "to": "karlsruhe",
+      "cost": 9
+    },
+    {
+      "from": "n\u00fcrnberg",
+      "direction": "sw",
+      "to": "ellwangen",
+      "cost": 18
+    },
+    {
+      "from": "sinsheim",
+      "direction": "se",
+      "to": "heilbronn",
+      "cost": 6
+    },
+    {
+      "from": "sinsheim",
+      "direction": "sw",
+      "to": "karlsruhe",
+      "cost": 9
+    },
+    {
+      "from": "sinsheim",
+      "direction": "se",
+      "to": "ludwigsburg",
+      "cost": 10
+    },
+    {
+      "from": "sinsheim",
+      "direction": "s",
+      "to": "pforzheim",
+      "cost": 10
+    },
+    {
+      "from": "heilbronn",
+      "direction": "e",
+      "to": "schw\u00e4bisch hall",
+      "cost": 9
+    },
+    {
+      "from": "heilbronn",
+      "direction": "s",
+      "to": "ludwigsburg",
+      "cost": 5
+    },
+    {
+      "from": "schw\u00e4bisch hall",
+      "direction": "se",
+      "to": "ellwangen",
+      "cost": 8
+    },
+    {
+      "from": "schw\u00e4bisch hall",
+      "direction": "sw",
+      "to": "ludwigsburg",
+      "cost": 10
+    },
+    {
+      "from": "schw\u00e4bisch hall",
+      "direction": "s",
+      "to": "g\u00f6ppingen",
+      "cost": 11
+    },
+    {
+      "from": "karlsruhe",
+      "direction": "se",
+      "to": "pforzheim",
+      "cost": 6
+    },
+    {
+      "from": "karlsruhe",
+      "direction": "sw",
+      "to": "rastatt",
+      "cost": 4
+    },
+    {
+      "from": "ellwangen",
+      "direction": "sw",
+      "to": "g\u00f6ppingen",
+      "cost": 10
+    },
+    {
+      "from": "ellwangen",
+      "direction": "s",
+      "to": "ulm",
+      "cost": 19
+    },
+    {
+      "from": "ludwigsburg",
+      "direction": "w",
+      "to": "pforzheim",
+      "cost": 8
+    },
+    {
+      "from": "ludwigsburg",
+      "direction": "s",
+      "to": "stuttgart",
+      "cost": 2
+    },
+    {
+      "from": "ludwigsburg",
+      "direction": "se",
+      "to": "g\u00f6ppingen",
+      "cost": 9
+    },
+    {
+      "from": "pforzheim",
+      "direction": "e",
+      "to": "stuttgart",
+      "cost": 8
+    },
+    {
+      "from": "pforzheim",
+      "direction": "sw",
+      "to": "baden-baden",
+      "cost": 9
+    },
+    {
+      "from": "pforzheim",
+      "direction": "se",
+      "to": "b\u00f6blingen",
+      "cost": 7
+    },
+    {
+      "from": "rastatt",
+      "direction": "s",
+      "to": "baden-baden",
+      "cost": 2
+    },
+    {
+      "from": "stuttgart",
+      "direction": "e",
+      "to": "g\u00f6ppingen",
+      "cost": 8
+    },
+    {
+      "from": "stuttgart",
+      "direction": "sw",
+      "to": "b\u00f6blingen",
+      "cost": 4
+    },
+    {
+      "from": "stuttgart",
+      "direction": "s",
+      "to": "reutlingen",
+      "cost": 9
+    },
+    {
+      "from": "g\u00f6ppingen",
+      "direction": "sw",
+      "to": "reutlingen",
+      "cost": 10
+    },
+    {
+      "from": "g\u00f6ppingen",
+      "direction": "se",
+      "to": "ulm",
+      "cost": 10
+    },
+    {
+      "from": "baden-baden",
+      "direction": "e",
+      "to": "b\u00f6blingen",
+      "cost": 15
+    },
+    {
+      "from": "baden-baden",
+      "direction": "sw",
+      "to": "offenburg",
+      "cost": 8
+    },
+    {
+      "from": "baden-baden",
+      "direction": "e",
+      "to": "reutlingen",
+      "cost": 22
+    },
+    {
+      "from": "b\u00f6blingen",
+      "direction": "se",
+      "to": "reutlingen",
+      "cost": 8
+    },
+    {
+      "from": "strasbourg",
+      "direction": "se",
+      "to": "offenburg",
+      "cost": 5
+    },
+    {
+      "from": "offenburg",
+      "direction": "e",
+      "to": "reutlingen",
+      "cost": 30
+    },
+    {
+      "from": "offenburg",
+      "direction": "sw",
+      "to": "lahr",
+      "cost": 3
+    },
+    {
+      "from": "offenburg",
+      "direction": "se",
+      "to": "tuttlingen",
+      "cost": 27
+    },
+    {
+      "from": "reutlingen",
+      "direction": "e",
+      "to": "ulm",
+      "cost": 16
+    },
+    {
+      "from": "reutlingen",
+      "direction": "s",
+      "to": "sigmaringen",
+      "cost": 11
+    },
+    {
+      "from": "reutlingen",
+      "direction": "sw",
+      "to": "tuttlingen",
+      "cost": 17
+    },
+    {
+      "from": "ulm",
+      "direction": "e",
+      "to": "augsburg",
+      "cost": 16
+    },
+    {
+      "from": "ulm",
+      "direction": "s",
+      "to": "biberach",
+      "cost": 8
+    },
+    {
+      "from": "ulm",
+      "direction": "sw",
+      "to": "sigmaringen",
+      "cost": 14
+    },
+    {
+      "from": "lahr",
+      "direction": "s",
+      "to": "freiburg",
+      "cost": 8
+    },
+    {
+      "from": "lahr",
+      "direction": "se",
+      "to": "donaueschingen",
+      "cost": 19
+    },
+    {
+      "from": "biberach",
+      "direction": "w",
+      "to": "sigmaringen",
+      "cost": 11
+    },
+    {
+      "from": "biberach",
+      "direction": "s",
+      "to": "ravensburg",
+      "cost": 9
+    },
+    {
+      "from": "sigmaringen",
+      "direction": "w",
+      "to": "tuttlingen",
+      "cost": 7
+    },
+    {
+      "from": "sigmaringen",
+      "direction": "se",
+      "to": "ravensburg",
+      "cost": 10
+    },
+    {
+      "from": "sigmaringen",
+      "direction": "s",
+      "to": "konstanz",
+      "cost": 14
+    },
+    {
+      "from": "sigmaringen",
+      "direction": "se",
+      "to": "friedrichshafen",
+      "cost": 11
+    },
+    {
+      "from": "freiburg",
+      "direction": "e",
+      "to": "donaueschingen",
+      "cost": 13
+    },
+    {
+      "from": "freiburg",
+      "direction": "s",
+      "to": "l\u00f6rrach",
+      "cost": 10
+    },
+    {
+      "from": "freiburg",
+      "direction": "se",
+      "to": "waldshut-tiengen",
+      "cost": 15
+    },
+    {
+      "from": "tuttlingen",
+      "direction": "w",
+      "to": "donaueschingen",
+      "cost": 6
+    },
+    {
+      "from": "tuttlingen",
+      "direction": "s",
+      "to": "singen",
+      "cost": 7
+    },
+    {
+      "from": "tuttlingen",
+      "direction": "se",
+      "to": "konstanz",
+      "cost": 11
+    },
+    {
+      "from": "donaueschingen",
+      "direction": "se",
+      "to": "singen",
+      "cost": 7
+    },
+    {
+      "from": "donaueschingen",
+      "direction": "sw",
+      "to": "waldshut-tiengen",
+      "cost": 11
+    },
+    {
+      "from": "ravensburg",
+      "direction": "sw",
+      "to": "friedrichshafen",
+      "cost": 3
+    },
+    {
+      "from": "singen",
+      "direction": "e",
+      "to": "konstanz",
+      "cost": 6
+    },
+    {
+      "from": "l\u00f6rrach",
+      "direction": "e",
+      "to": "waldshut-tiengen",
+      "cost": 9
+    },
+    {
+      "from": "l\u00f6rrach",
+      "direction": "sw",
+      "to": "basel",
+      "cost": 2
+    },
+    {
+      "from": "konstanz",
+      "direction": "e",
+      "to": "friedrichshafen",
+      "cost": 9
+    }
+  ],
+  "automa_start_cities": {
+    "e": "basel",
+    "se": "ludwigshafen",
+    "s": "tauberbischofsheim",
+    "sw": "n\u00fcrnberg",
+    "w": "augsburg",
+    "nw": "friedrichshafen",
+    "n": "basel",
+    "ne": "basel"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2616,
+    3600
   ]
 }

@@ -1,4 +1,4 @@
-# Extracting a stitched board
+# Extracting a board from a photo
 
 Run from the project root with the dependencies in `tools/pyproject.toml`. The Italy recipe uses pixel coordinates from the original 5546 × 7621 scan.
 
@@ -27,10 +27,38 @@ uv run --project tools python tools/preview_map.py australia
 
 The scan cuts through Launceston. The lower part of its plaque gives its center. Hobart and the 5-cost link to Launceston come from `airef/physical/map/web/australia.jpg`, rotated 180 degrees to match the stitch. The preview shows this reference above the scan. Sydney A and Melbourne A are the upper spaces in the scan. Their B spaces are immediately below. The graph records the three separate printed networks. The general 20-cost building rule belongs to gameplay.
 
+## Baden-Wurttemberg
+
+The recipe uses the 1937 × 2666 web photo. It scales the photo by three before detection so the cost rings and city plaques are comparable in size to those in the stitched scans. The five border cities use a different plaque design, so the recipe records their centers separately. Mannheim and Ludwigshafen share an unnumbered connection.
+
+```bash
+mkdir -p work
+uv run --project tools python tools/extract_map.py airef/physical/map/web/baden-wurtenberg.jpg tools/map_extraction/baden_wurttemberg.json --output work/baden_wurttemberg.json
+```
+
+## China
+
+The recipe scales the 2580 × 1856 web photo by three. The unnumbered links between Shenyang and Fushun and between Tangshan and Tianjin each cost zero. Haikou is on Hainan, recorded as an island in the yellow region.
+
+```bash
+mkdir -p work
+uv run --project tools python tools/extract_map.py airef/physical/map/web/china.jpg tools/map_extraction/china.json --output work/china.json
+```
+
+## Korea
+
+The recipe scales the 1965 × 2367 web photo by three. The northern end of the board is farther from the camera, so the same price can appear in different ring sizes. The recipe sets `match_costs_across_radii` to compare each normalized numeral with all price examples. It records three faint price labels in `additional_routes` and five unnumbered links in `free_routes`.
+
+```bash
+mkdir -p work
+uv run --project tools python tools/extract_map.py airef/physical/map/web/korea.jpg tools/map_extraction/korea.json --output work/korea.json
+```
+
 ## Preparing a recipe
 
 - Start with `city_template` as the center x, center y, width and height of one city plaque. Include the repeated house slots. Set `city_threshold` for normalized correlation.
-- Set `scan_filename` when the stitched image name differs from the map ID plus `.jpg`, as with `central-europe.jpg`.
+- Set `scan_filename` when the photo name differs from the map ID plus `.jpg`, as with `central-europe.jpg`. The preview looks in `airef/physical/map/stitch` unless `scan_folder` names another folder under `airef/physical/map`.
+- Set `scan_scale` to an integer enlargement factor for smaller photos. Use scaled pixel coordinates for all measurements, including padding and supplement bounds.
 - Measure `ring_radii` at the bright bands between the dark outlines around costs. For dark bands on a light background, set `dark_rings` to `true`. Set `ring_threshold` for the brightness difference between a band and its outlines.
 - Run with `--detect-only` to get city centers, cost circles and candidate routes. Each route contains two zero-based city indices and corresponds to the ring at the same index. Check these against the scan, especially where several lines run close together.
 - List false detections in `ignored_rings` as pixel centers `[x, y]`. France has six circular details near cities that resemble cost labels. The extractor excludes them before matching routes and checking `expected_rings`.

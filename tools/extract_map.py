@@ -63,7 +63,7 @@ def closest_ring(rings, column, row):
     return index
 
 
-def read_costs(image, rings, examples, corrections=()):
+def read_costs(image, rings, examples, corrections=(), match_across_radii=False):
     patches = []
     for column, row, radius in rings:
         span = int(radius * 0.78)
@@ -74,7 +74,8 @@ def read_costs(image, rings, examples, corrections=()):
     for cost, center in examples.items():
         index = closest_ring(rings, *center)
         reference = patches[index][5:-5, 5:-5]
-        samples.setdefault(rings[index][2], {})[int(cost)] = (reference - reference.mean()) / reference.std()
+        sample_group = None if match_across_radii else rings[index][2]
+        samples.setdefault(sample_group, {})[int(cost)] = (reference - reference.mean()) / reference.std()
 
     reviewed = {closest_ring(rings, column, row): cost for column, row, cost in corrections}
     costs = []
@@ -86,7 +87,7 @@ def read_costs(image, rings, examples, corrections=()):
         deviation = np.maximum(windows.std(axis=(-1, -2)), 1)
         matches = [
             (np.max((windows * sample).mean(axis=(-1, -2)) / deviation), cost)
-            for cost, sample in samples.get(radius, {}).items()
+            for cost, sample in samples.get(None if match_across_radii else radius, {}).items()
         ]
         matches.sort(reverse=True)
         if not matches or matches[0][0] < 0.65 or (len(matches) > 1 and matches[0][0] - matches[1][0] < 0.05):
@@ -166,7 +167,10 @@ def build_map(image, recipe, centers, rings, routes):
         raise ValueError("Missing or duplicate city labels")
     for column, row, source, target in recipe["route_corrections"]:
         routes[closest_ring(rings, column, row)] = [indices[source], indices[target]]
-    costs = read_costs(image, rings, recipe["cost_examples"], recipe.get("cost_corrections", []))
+    costs = read_costs(
+        image, rings, recipe["cost_examples"], recipe.get("cost_corrections", []),
+        match_across_radii=recipe.get("match_costs_across_radii", False),
+    )
     for source, target, cost in recipe.get("additional_routes", []):
         routes.append([indices[source], indices[target]])
         costs.append(cost)
@@ -223,7 +227,7 @@ def build_map(image, recipe, centers, rings, routes):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Extract a normalized board from a stitched map and reviewed labels.")
+    parser = argparse.ArgumentParser(description="Extract a normalized board from a map photo and reviewed labels.")
     parser.add_argument("photo")
     parser.add_argument("recipe", help="Scan settings and annotations, e.g. tools/map_extraction/italy.json")
     parser.add_argument("--detect-only", action="store_true", help="List pixel centers, radii and proposed city index pairs")
@@ -233,6 +237,9 @@ def main():
         recipe = json.load(handle)
     with Image.open(args.photo) as photo:
         image = photo.convert("L")
+    scale = recipe.get("scan_scale", 1)
+    if scale != 1:
+        image = image.resize((image.width * scale, image.height * scale))
     gray = np.asarray(image.resize((image.width // SCALE, image.height // SCALE)), dtype=np.float32)
     centers = detect_cities(gray, recipe["city_template"], recipe["city_threshold"])
     ring_image = -gray if recipe.get("dark_rings") else gray

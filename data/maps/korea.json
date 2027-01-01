@@ -145,14 +145,1765 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.33927,
+          0.46472
+        ],
+        [
+          0.27651,
+          0.46895
+        ],
+        [
+          0.24767,
+          0.4436
+        ],
+        [
+          0.26293,
+          0.40135
+        ],
+        [
+          0.21883,
+          0.37741
+        ],
+        [
+          0.23919,
+          0.35065
+        ],
+        [
+          0.27651,
+          0.33516
+        ],
+        [
+          0.29008,
+          0.31263
+        ],
+        [
+          0.26124,
+          0.28306
+        ],
+        [
+          0.21374,
+          0.26898
+        ],
+        [
+          0.16794,
+          0.25912
+        ],
+        [
+          0.15776,
+          0.22673
+        ],
+        [
+          0.20356,
+          0.21687
+        ],
+        [
+          0.24597,
+          0.20138
+        ],
+        [
+          0.27651,
+          0.20279
+        ],
+        [
+          0.29517,
+          0.18589
+        ],
+        [
+          0.34606,
+          0.16899
+        ],
+        [
+          0.37489,
+          0.14787
+        ],
+        [
+          0.41052,
+          0.12252
+        ],
+        [
+          0.42578,
+          0.09717
+        ],
+        [
+          0.4631,
+          0.10562
+        ],
+        [
+          0.48516,
+          0.1197
+        ],
+        [
+          0.52417,
+          0.11266
+        ],
+        [
+          0.48685,
+          0.14787
+        ],
+        [
+          0.44953,
+          0.18026
+        ],
+        [
+          0.45802,
+          0.21546
+        ],
+        [
+          0.46989,
+          0.24222
+        ],
+        [
+          0.43427,
+          0.2732
+        ],
+        [
+          0.42409,
+          0.29573
+        ],
+        [
+          0.44614,
+          0.31967
+        ],
+        [
+          0.46293,
+          0.35713
+        ],
+        [
+          0.4631,
+          0.3577
+        ],
+        [
+          0.46293,
+          0.35826
+        ],
+        [
+          0.45293,
+          0.37882
+        ],
+        [
+          0.438,
+          0.3967
+        ],
+        [
+          0.43766,
+          0.39713
+        ],
+        [
+          0.43698,
+          0.39727
+        ],
+        [
+          0.40712,
+          0.40135
+        ],
+        [
+          0.36472,
+          0.40698
+        ],
+        [
+          0.35454,
+          0.43515
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.33927,
+          0.46472
+        ],
+        [
+          0.35454,
+          0.43515
+        ],
+        [
+          0.36472,
+          0.40698
+        ],
+        [
+          0.40712,
+          0.40135
+        ],
+        [
+          0.43698,
+          0.39727
+        ],
+        [
+          0.43766,
+          0.39713
+        ],
+        [
+          0.438,
+          0.39755
+        ],
+        [
+          0.45462,
+          0.41684
+        ],
+        [
+          0.47837,
+          0.43797
+        ],
+        [
+          0.50382,
+          0.45909
+        ],
+        [
+          0.53096,
+          0.48303
+        ],
+        [
+          0.53096,
+          0.51063
+        ],
+        [
+          0.53096,
+          0.5112
+        ],
+        [
+          0.53045,
+          0.51162
+        ],
+        [
+          0.49194,
+          0.53795
+        ],
+        [
+          0.45632,
+          0.54922
+        ],
+        [
+          0.40373,
+          0.5464
+        ],
+        [
+          0.36132,
+          0.53373
+        ],
+        [
+          0.35793,
+          0.50838
+        ],
+        [
+          0.32909,
+          0.50134
+        ],
+        [
+          0.31891,
+          0.47881
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.53944,
+          0.35065
+        ],
+        [
+          0.58524,
+          0.36192
+        ],
+        [
+          0.62256,
+          0.38586
+        ],
+        [
+          0.66327,
+          0.41262
+        ],
+        [
+          0.67176,
+          0.44078
+        ],
+        [
+          0.69381,
+          0.47176
+        ],
+        [
+          0.73622,
+          0.49711
+        ],
+        [
+          0.73282,
+          0.52669
+        ],
+        [
+          0.70059,
+          0.53795
+        ],
+        [
+          0.69381,
+          0.55767
+        ],
+        [
+          0.65649,
+          0.56048
+        ],
+        [
+          0.61306,
+          0.55218
+        ],
+        [
+          0.61238,
+          0.55203
+        ],
+        [
+          0.61221,
+          0.55147
+        ],
+        [
+          0.6039,
+          0.52105
+        ],
+        [
+          0.56489,
+          0.50979
+        ],
+        [
+          0.53164,
+          0.5112
+        ],
+        [
+          0.53096,
+          0.5112
+        ],
+        [
+          0.53096,
+          0.51063
+        ],
+        [
+          0.53096,
+          0.48303
+        ],
+        [
+          0.50382,
+          0.45909
+        ],
+        [
+          0.47837,
+          0.43797
+        ],
+        [
+          0.45462,
+          0.41684
+        ],
+        [
+          0.438,
+          0.39755
+        ],
+        [
+          0.43766,
+          0.39713
+        ],
+        [
+          0.438,
+          0.3967
+        ],
+        [
+          0.45293,
+          0.37882
+        ],
+        [
+          0.46293,
+          0.35826
+        ],
+        [
+          0.4631,
+          0.3577
+        ],
+        [
+          0.46378,
+          0.3577
+        ],
+        [
+          0.50382,
+          0.3591
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.52417,
+          0.11266
+        ],
+        [
+          0.56658,
+          0.11548
+        ],
+        [
+          0.59033,
+          0.08731
+        ],
+        [
+          0.58524,
+          0.06337
+        ],
+        [
+          0.62765,
+          0.07182
+        ],
+        [
+          0.66497,
+          0.04929
+        ],
+        [
+          0.70229,
+          0.03309
+        ],
+        [
+          0.7447,
+          0.03802
+        ],
+        [
+          0.78541,
+          0.03943
+        ],
+        [
+          0.78372,
+          0.07041
+        ],
+        [
+          0.7464,
+          0.08168
+        ],
+        [
+          0.73452,
+          0.10421
+        ],
+        [
+          0.71077,
+          0.11125
+        ],
+        [
+          0.71247,
+          0.14364
+        ],
+        [
+          0.67515,
+          0.15772
+        ],
+        [
+          0.67345,
+          0.2042
+        ],
+        [
+          0.63783,
+          0.21969
+        ],
+        [
+          0.59033,
+          0.23095
+        ],
+        [
+          0.54792,
+          0.23799
+        ],
+        [
+          0.52587,
+          0.27038
+        ],
+        [
+          0.50042,
+          0.28447
+        ],
+        [
+          0.51739,
+          0.31967
+        ],
+        [
+          0.53944,
+          0.35065
+        ],
+        [
+          0.50382,
+          0.3591
+        ],
+        [
+          0.46378,
+          0.3577
+        ],
+        [
+          0.4631,
+          0.3577
+        ],
+        [
+          0.46293,
+          0.35713
+        ],
+        [
+          0.44614,
+          0.31967
+        ],
+        [
+          0.42409,
+          0.29573
+        ],
+        [
+          0.43427,
+          0.2732
+        ],
+        [
+          0.46989,
+          0.24222
+        ],
+        [
+          0.45802,
+          0.21546
+        ],
+        [
+          0.44953,
+          0.18026
+        ],
+        [
+          0.48685,
+          0.14787
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.52078,
+          0.77595
+        ],
+        [
+          0.48685,
+          0.79285
+        ],
+        [
+          0.46989,
+          0.83087
+        ],
+        [
+          0.43087,
+          0.81679
+        ],
+        [
+          0.37998,
+          0.84354
+        ],
+        [
+          0.35963,
+          0.81538
+        ],
+        [
+          0.34775,
+          0.78017
+        ],
+        [
+          0.38338,
+          0.76046
+        ],
+        [
+          0.37998,
+          0.72103
+        ],
+        [
+          0.42239,
+          0.69427
+        ],
+        [
+          0.43087,
+          0.65061
+        ],
+        [
+          0.40034,
+          0.61681
+        ],
+        [
+          0.3698,
+          0.57457
+        ],
+        [
+          0.38507,
+          0.55626
+        ],
+        [
+          0.40373,
+          0.5464
+        ],
+        [
+          0.45632,
+          0.54922
+        ],
+        [
+          0.49194,
+          0.53795
+        ],
+        [
+          0.53045,
+          0.51162
+        ],
+        [
+          0.53096,
+          0.5112
+        ],
+        [
+          0.53164,
+          0.5112
+        ],
+        [
+          0.56489,
+          0.50979
+        ],
+        [
+          0.6039,
+          0.52105
+        ],
+        [
+          0.61221,
+          0.55147
+        ],
+        [
+          0.61238,
+          0.55203
+        ],
+        [
+          0.61187,
+          0.55246
+        ],
+        [
+          0.57676,
+          0.57738
+        ],
+        [
+          0.54283,
+          0.60273
+        ],
+        [
+          0.54453,
+          0.62808
+        ],
+        [
+          0.54453,
+          0.66329
+        ],
+        [
+          0.53096,
+          0.70272
+        ],
+        [
+          0.52587,
+          0.73652
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.3715,
+            0.91818
+          ],
+          [
+            0.40543,
+            0.89987
+          ],
+          [
+            0.44953,
+            0.89565
+          ],
+          [
+            0.47837,
+            0.90691
+          ],
+          [
+            0.45462,
+            0.93226
+          ],
+          [
+            0.41391,
+            0.94353
+          ],
+          [
+            0.3698,
+            0.9393
+          ]
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.69381,
+          0.55767
+        ],
+        [
+          0.72265,
+          0.54922
+        ],
+        [
+          0.71586,
+          0.58865
+        ],
+        [
+          0.72434,
+          0.62104
+        ],
+        [
+          0.743,
+          0.64075
+        ],
+        [
+          0.73452,
+          0.67174
+        ],
+        [
+          0.75657,
+          0.69286
+        ],
+        [
+          0.75148,
+          0.72525
+        ],
+        [
+          0.72265,
+          0.73792
+        ],
+        [
+          0.70908,
+          0.77595
+        ],
+        [
+          0.66836,
+          0.79003
+        ],
+        [
+          0.63444,
+          0.76891
+        ],
+        [
+          0.59542,
+          0.77595
+        ],
+        [
+          0.55471,
+          0.79707
+        ],
+        [
+          0.52078,
+          0.77595
+        ],
+        [
+          0.52587,
+          0.73652
+        ],
+        [
+          0.53096,
+          0.70272
+        ],
+        [
+          0.54453,
+          0.66329
+        ],
+        [
+          0.54453,
+          0.62808
+        ],
+        [
+          0.54283,
+          0.60273
+        ],
+        [
+          0.57676,
+          0.57738
+        ],
+        [
+          0.61187,
+          0.55246
+        ],
+        [
+          0.61238,
+          0.55203
+        ],
+        [
+          0.61306,
+          0.55218
+        ],
+        [
+          0.65649,
+          0.56048
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_3",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "rasun",
+      "name": "Rasun",
+      "region_id": "region_4",
+      "position": [
+        2257.6,
+        209.9
+      ],
+      "max_connections": 1
+    },
+    {
+      "id": "cheongjin",
+      "name": "Cheongjin",
+      "region_id": "region_4",
+      "position": [
+        2113.7,
+        315.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "gyeongseong",
+      "name": "Gyeongseong",
+      "region_id": "region_4",
+      "position": [
+        2034.6,
+        463.4
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "hyesan",
+      "name": "Hyesan",
+      "region_id": "region_4",
+      "position": [
+        1675.7,
+        473.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ganggye",
+      "name": "Ganggye",
+      "region_id": "region_1",
+      "position": [
+        1207.4,
+        609.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "seongjin",
+      "name": "Seongjin",
+      "region_id": "region_4",
+      "position": [
+        1923.1,
+        694.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "sinuiju",
+      "name": "Sinuiju",
+      "region_id": "region_1",
+      "position": [
+        593.0,
+        856.8
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "hamheung",
+      "name": "Hamheung",
+      "region_id": "region_4",
+      "position": [
+        1460.8,
+        925.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "anju",
+      "name": "Anju",
+      "region_id": "region_1",
+      "position": [
+        885.0,
+        1041.3
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "wonsan",
+      "name": "Wonsan",
+      "region_id": "region_4",
+      "position": [
+        1448.6,
+        1167.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "pyeongyang",
+      "name": "Pyeongyang",
+      "region_id": "region_1",
+      "position": [
+        982.3,
+        1227.9
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "nampo",
+      "name": "Nampo",
+      "region_id": "region_1",
+      "position": [
+        769.4,
+        1327.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "sokcho",
+      "name": "Sokcho",
+      "region_id": "region_3",
+      "position": [
+        1758.8,
+        1406.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "hwangju",
+      "name": "Hwangju",
+      "region_id": "region_1",
+      "position": [
+        951.9,
+        1418.5
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "chuncheon",
+      "name": "Chuncheon",
+      "region_id": "region_3",
+      "position": [
+        1550.0,
+        1526.0
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "gaesung",
+      "name": "Gaesung",
+      "region_id": "region_2",
+      "position": [
+        1183.0,
+        1530.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "gangneung",
+      "name": "Gangneung",
+      "region_id": "region_3",
+      "position": [
+        1884.5,
+        1552.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "haeju",
+      "name": "Haeju",
+      "region_id": "region_1",
+      "position": [
+        913.4,
+        1607.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "seoul",
+      "name": "Seoul",
+      "region_id": "region_2",
+      "position": [
+        1385.8,
+        1663.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "goyang",
+      "name": "Goyang",
+      "region_id": "region_2",
+      "position": [
+        1229.7,
+        1718.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "donghae",
+      "name": "Donghae",
+      "region_id": "region_3",
+      "position": [
+        1975.8,
+        1722.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "wonju",
+      "name": "Wonju",
+      "region_id": "region_3",
+      "position": [
+        1687.9,
+        1724.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "incheon",
+      "name": "Incheon",
+      "region_id": "region_2",
+      "position": [
+        1059.4,
+        1749.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "yongin",
+      "name": "Yongin",
+      "region_id": "region_2",
+      "position": [
+        1507.4,
+        1795.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "samcheok",
+      "name": "Samcheok",
+      "region_id": "region_3",
+      "position": [
+        2105.5,
+        1838.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "anyang",
+      "name": "Anyang",
+      "region_id": "region_2",
+      "position": [
+        1172.9,
+        1868.7
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "suwon",
+      "name": "Suwon",
+      "region_id": "region_2",
+      "position": [
+        1363.5,
+        1895.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "taebaek",
+      "name": "Taebaek",
+      "region_id": "region_3",
+      "position": [
+        1947.4,
+        1917.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "chungju",
+      "name": "Chungju",
+      "region_id": "region_5",
+      "position": [
+        1710.2,
+        1947.8
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "cheongju",
+      "name": "Cheongju",
+      "region_id": "region_5",
+      "position": [
+        1529.7,
+        2028.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "andong",
+      "name": "Andong",
+      "region_id": "region_6",
+      "position": [
+        1947.4,
+        2099.9
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "sangju",
+      "name": "Sangju",
+      "region_id": "region_6",
+      "position": [
+        1722.3,
+        2189.1
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "daejeon",
+      "name": "Daejeon",
+      "region_id": "region_5",
+      "position": [
+        1462.8,
+        2211.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "gyeongju",
+      "name": "Gyeongju",
+      "region_id": "region_6",
+      "position": [
+        2119.7,
+        2322.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "daegu",
+      "name": "Daegu",
+      "region_id": "region_6",
+      "position": [
+        1858.2,
+        2400.0
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "jeonju",
+      "name": "Jeonju",
+      "region_id": "region_5",
+      "position": [
+        1367.5,
+        2446.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "ulsan",
+      "name": "Ulsan",
+      "region_id": "region_6",
+      "position": [
+        2164.3,
+        2550.1
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "gwangju",
+      "name": "Gwangju",
+      "region_id": "region_5",
+      "position": [
+        1322.9,
+        2683.9
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "jinju",
+      "name": "Jinju",
+      "region_id": "region_6",
+      "position": [
+        1679.8,
+        2740.7
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "busan",
+      "name": "Busan",
+      "region_id": "region_6",
+      "position": [
+        2036.6,
+        2752.8
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "naju",
+      "name": "Naju",
+      "region_id": "region_5",
+      "position": [
+        1154.7,
+        2854.3
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "jeju",
+      "name": "Jeju",
+      "region_id": "region_5",
+      "position": [
+        1260.1,
+        3310.5
+      ],
+      "max_connections": 1
+    }
+  ],
+  "connections": [
+    {
+      "from": "rasun",
+      "direction": "sw",
+      "to": "cheongjin",
+      "cost": 8
+    },
+    {
+      "from": "cheongjin",
+      "direction": "sw",
+      "to": "gyeongseong",
+      "cost": 4
+    },
+    {
+      "from": "gyeongseong",
+      "direction": "w",
+      "to": "hyesan",
+      "cost": 18
+    },
+    {
+      "from": "gyeongseong",
+      "direction": "sw",
+      "to": "seongjin",
+      "cost": 16
+    },
+    {
+      "from": "hyesan",
+      "direction": "w",
+      "to": "ganggye",
+      "cost": 20
+    },
+    {
+      "from": "hyesan",
+      "direction": "se",
+      "to": "seongjin",
+      "cost": 14
+    },
+    {
+      "from": "hyesan",
+      "direction": "sw",
+      "to": "hamheung",
+      "cost": 23
+    },
+    {
+      "from": "ganggye",
+      "direction": "w",
+      "to": "sinuiju",
+      "cost": 25
+    },
+    {
+      "from": "ganggye",
+      "direction": "se",
+      "to": "hamheung",
+      "cost": 19
+    },
+    {
+      "from": "ganggye",
+      "direction": "sw",
+      "to": "anju",
+      "cost": 22
+    },
+    {
+      "from": "seongjin",
+      "direction": "sw",
+      "to": "hamheung",
+      "cost": 17
+    },
+    {
+      "from": "sinuiju",
+      "direction": "se",
+      "to": "anju",
+      "cost": 13
+    },
+    {
+      "from": "hamheung",
+      "direction": "w",
+      "to": "anju",
+      "cost": 20
+    },
+    {
+      "from": "hamheung",
+      "direction": "s",
+      "to": "wonsan",
+      "cost": 11
+    },
+    {
+      "from": "hamheung",
+      "direction": "sw",
+      "to": "pyeongyang",
+      "cost": 23
+    },
+    {
+      "from": "anju",
+      "direction": "se",
+      "to": "pyeongyang",
+      "cost": 7
+    },
+    {
+      "from": "anju",
+      "direction": "s",
+      "to": "nampo",
+      "cost": 10
+    },
+    {
+      "from": "wonsan",
+      "direction": "w",
+      "to": "pyeongyang",
+      "cost": 18
+    },
+    {
+      "from": "wonsan",
+      "direction": "se",
+      "to": "sokcho",
+      "cost": 18
+    },
+    {
+      "from": "wonsan",
+      "direction": "s",
+      "to": "chuncheon",
+      "cost": 19
+    },
+    {
+      "from": "wonsan",
+      "direction": "sw",
+      "to": "gaesung",
+      "cost": 18
+    },
+    {
+      "from": "pyeongyang",
+      "direction": "sw",
+      "to": "nampo",
+      "cost": 5
+    },
+    {
+      "from": "pyeongyang",
+      "direction": "s",
+      "to": "hwangju",
+      "cost": 4
+    },
+    {
+      "from": "pyeongyang",
+      "direction": "se",
+      "to": "gaesung",
+      "cost": 14
+    },
+    {
+      "from": "nampo",
+      "direction": "se",
+      "to": "hwangju",
+      "cost": 4
+    },
+    {
+      "from": "sokcho",
+      "direction": "sw",
+      "to": "chuncheon",
+      "cost": 10
+    },
+    {
+      "from": "sokcho",
+      "direction": "se",
+      "to": "gangneung",
+      "cost": 6
+    },
+    {
+      "from": "hwangju",
+      "direction": "s",
+      "to": "haeju",
+      "cost": 8
+    },
+    {
+      "from": "chuncheon",
+      "direction": "w",
+      "to": "gaesung",
+      "cost": 13
+    },
+    {
+      "from": "chuncheon",
+      "direction": "e",
+      "to": "gangneung",
+      "cost": 15
+    },
+    {
+      "from": "chuncheon",
+      "direction": "sw",
+      "to": "seoul",
+      "cost": 8
+    },
+    {
+      "from": "chuncheon",
+      "direction": "se",
+      "to": "wonju",
+      "cost": 7
+    },
+    {
+      "from": "chuncheon",
+      "direction": "s",
+      "to": "yongin",
+      "cost": 9
+    },
+    {
+      "from": "gaesung",
+      "direction": "w",
+      "to": "haeju",
+      "cost": 8
+    },
+    {
+      "from": "gaesung",
+      "direction": "s",
+      "to": "goyang",
+      "cost": 7
+    },
+    {
+      "from": "gangneung",
+      "direction": "se",
+      "to": "donghae",
+      "cost": 4
+    },
+    {
+      "from": "gangneung",
+      "direction": "sw",
+      "to": "wonju",
+      "cost": 12
+    },
+    {
+      "from": "seoul",
+      "direction": "w",
+      "to": "goyang",
+      "cost": 0
+    },
+    {
+      "from": "seoul",
+      "direction": "se",
+      "to": "yongin",
+      "cost": 2
+    },
+    {
+      "from": "goyang",
+      "direction": "w",
+      "to": "incheon",
+      "cost": 0
+    },
+    {
+      "from": "goyang",
+      "direction": "s",
+      "to": "anyang",
+      "cost": 0
+    },
+    {
+      "from": "donghae",
+      "direction": "w",
+      "to": "wonju",
+      "cost": 14
+    },
+    {
+      "from": "donghae",
+      "direction": "se",
+      "to": "samcheok",
+      "cost": 0
+    },
+    {
+      "from": "wonju",
+      "direction": "w",
+      "to": "yongin",
+      "cost": 8
+    },
+    {
+      "from": "wonju",
+      "direction": "se",
+      "to": "taebaek",
+      "cost": 13
+    },
+    {
+      "from": "wonju",
+      "direction": "s",
+      "to": "chungju",
+      "cost": 5
+    },
+    {
+      "from": "incheon",
+      "direction": "se",
+      "to": "anyang",
+      "cost": 0
+    },
+    {
+      "from": "yongin",
+      "direction": "sw",
+      "to": "suwon",
+      "cost": 2
+    },
+    {
+      "from": "yongin",
+      "direction": "se",
+      "to": "chungju",
+      "cost": 10
+    },
+    {
+      "from": "yongin",
+      "direction": "s",
+      "to": "cheongju",
+      "cost": 10
+    },
+    {
+      "from": "samcheok",
+      "direction": "sw",
+      "to": "taebaek",
+      "cost": 5
+    },
+    {
+      "from": "anyang",
+      "direction": "e",
+      "to": "suwon",
+      "cost": 3
+    },
+    {
+      "from": "suwon",
+      "direction": "se",
+      "to": "cheongju",
+      "cost": 10
+    },
+    {
+      "from": "taebaek",
+      "direction": "w",
+      "to": "chungju",
+      "cost": 13
+    },
+    {
+      "from": "taebaek",
+      "direction": "s",
+      "to": "andong",
+      "cost": 8
+    },
+    {
+      "from": "chungju",
+      "direction": "sw",
+      "to": "cheongju",
+      "cost": 7
+    },
+    {
+      "from": "chungju",
+      "direction": "se",
+      "to": "andong",
+      "cost": 11
+    },
+    {
+      "from": "chungju",
+      "direction": "s",
+      "to": "sangju",
+      "cost": 9
+    },
+    {
+      "from": "cheongju",
+      "direction": "se",
+      "to": "sangju",
+      "cost": 8
+    },
+    {
+      "from": "cheongju",
+      "direction": "s",
+      "to": "daejeon",
+      "cost": 4
+    },
+    {
+      "from": "andong",
+      "direction": "w",
+      "to": "sangju",
+      "cost": 6
+    },
+    {
+      "from": "andong",
+      "direction": "se",
+      "to": "gyeongju",
+      "cost": 11
+    },
+    {
+      "from": "andong",
+      "direction": "s",
+      "to": "daegu",
+      "cost": 10
+    },
+    {
+      "from": "sangju",
+      "direction": "w",
+      "to": "daejeon",
+      "cost": 8
+    },
+    {
+      "from": "sangju",
+      "direction": "se",
+      "to": "daegu",
+      "cost": 9
+    },
+    {
+      "from": "daejeon",
+      "direction": "se",
+      "to": "daegu",
+      "cost": 15
+    },
+    {
+      "from": "daejeon",
+      "direction": "s",
+      "to": "jeonju",
+      "cost": 9
+    },
+    {
+      "from": "gyeongju",
+      "direction": "w",
+      "to": "daegu",
+      "cost": 7
+    },
+    {
+      "from": "gyeongju",
+      "direction": "s",
+      "to": "ulsan",
+      "cost": 3
+    },
+    {
+      "from": "daegu",
+      "direction": "w",
+      "to": "jeonju",
+      "cost": 16
+    },
+    {
+      "from": "daegu",
+      "direction": "se",
+      "to": "ulsan",
+      "cost": 10
+    },
+    {
+      "from": "daegu",
+      "direction": "sw",
+      "to": "jinju",
+      "cost": 11
+    },
+    {
+      "from": "daegu",
+      "direction": "se",
+      "to": "busan",
+      "cost": 12
+    },
+    {
+      "from": "jeonju",
+      "direction": "s",
+      "to": "gwangju",
+      "cost": 11
+    },
+    {
+      "from": "jeonju",
+      "direction": "se",
+      "to": "jinju",
+      "cost": 15
+    },
+    {
+      "from": "ulsan",
+      "direction": "sw",
+      "to": "busan",
+      "cost": 7
+    },
+    {
+      "from": "gwangju",
+      "direction": "e",
+      "to": "jinju",
+      "cost": 14
+    },
+    {
+      "from": "gwangju",
+      "direction": "sw",
+      "to": "naju",
+      "cost": 2
+    },
+    {
+      "from": "jinju",
+      "direction": "e",
+      "to": "busan",
+      "cost": 11
+    },
+    {
+      "from": "jinju",
+      "direction": "w",
+      "to": "naju",
+      "cost": 15
+    },
+    {
+      "from": "naju",
+      "direction": "s",
+      "to": "jeju",
+      "cost": 19
+    }
+  ],
+  "automa_start_cities": {
+    "e": "sinuiju",
+    "se": "sinuiju",
+    "s": "rasun",
+    "sw": "rasun",
+    "w": "rasun",
+    "nw": "busan",
+    "n": "jeju",
+    "ne": "jeju"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2988,
+    3600
   ]
 }
