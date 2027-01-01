@@ -73,8 +73,8 @@ const MAP_RENDER_SIZES = {
 	"russia": Vector2i(1200, 820),
 	"sample_map": Vector2i(1200, 820),
 	"south_africa": Vector2i(1200, 820),
-	"spain_portugal": Vector2i(1200, 820),
-	"uk_ireland": Vector2i(1200, 820),
+	"spain_portugal": Vector2i(3600, 2597),
+	"uk_ireland": Vector2i(2636, 3600),
 	"united_states": Vector2i(2200, 1450)
 }
 

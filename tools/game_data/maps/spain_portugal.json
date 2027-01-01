@@ -145,14 +145,2129 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.73382,
+          0.13551
+        ],
+        [
+          0.75857,
+          0.1458
+        ],
+        [
+          0.78827,
+          0.14065
+        ],
+        [
+          0.81426,
+          0.13208
+        ],
+        [
+          0.85014,
+          0.1458
+        ],
+        [
+          0.86747,
+          0.17496
+        ],
+        [
+          0.8885,
+          0.18525
+        ],
+        [
+          0.91449,
+          0.18696
+        ],
+        [
+          0.93305,
+          0.19897
+        ],
+        [
+          0.96646,
+          0.17839
+        ],
+        [
+          0.97265,
+          0.20926
+        ],
+        [
+          0.96523,
+          0.25214
+        ],
+        [
+          0.9479,
+          0.27616
+        ],
+        [
+          0.92687,
+          0.29331
+        ],
+        [
+          0.90954,
+          0.33105
+        ],
+        [
+          0.87365,
+          0.33962
+        ],
+        [
+          0.85509,
+          0.36535
+        ],
+        [
+          0.81426,
+          0.38422
+        ],
+        [
+          0.79817,
+          0.41509
+        ],
+        [
+          0.77837,
+          0.44597
+        ],
+        [
+          0.78208,
+          0.48199
+        ],
+        [
+          0.76599,
+          0.50772
+        ],
+        [
+          0.74496,
+          0.54202
+        ],
+        [
+          0.75733,
+          0.59177
+        ],
+        [
+          0.75362,
+          0.61063
+        ],
+        [
+          0.76971,
+          0.63636
+        ],
+        [
+          0.74867,
+          0.67067
+        ],
+        [
+          0.75981,
+          0.70154
+        ],
+        [
+          0.73506,
+          0.72556
+        ],
+        [
+          0.70214,
+          0.72899
+        ],
+        [
+          0.70165,
+          0.72899
+        ],
+        [
+          0.7014,
+          0.72847
+        ],
+        [
+          0.68432,
+          0.68611
+        ],
+        [
+          0.67566,
+          0.64666
+        ],
+        [
+          0.68061,
+          0.60892
+        ],
+        [
+          0.6868,
+          0.55918
+        ],
+        [
+          0.69422,
+          0.50086
+        ],
+        [
+          0.70028,
+          0.44322
+        ],
+        [
+          0.70041,
+          0.44254
+        ],
+        [
+          0.70053,
+          0.44185
+        ],
+        [
+          0.70536,
+          0.39108
+        ],
+        [
+          0.70907,
+          0.3482
+        ],
+        [
+          0.71526,
+          0.29674
+        ],
+        [
+          0.72021,
+          0.25386
+        ],
+        [
+          0.7264,
+          0.19211
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.41035,
+          0.4717
+        ],
+        [
+          0.41084,
+          0.4717
+        ],
+        [
+          0.41134,
+          0.4717
+        ],
+        [
+          0.47271,
+          0.4717
+        ],
+        [
+          0.52098,
+          0.47341
+        ],
+        [
+          0.56429,
+          0.44254
+        ],
+        [
+          0.60389,
+          0.41681
+        ],
+        [
+          0.65833,
+          0.43053
+        ],
+        [
+          0.69991,
+          0.44237
+        ],
+        [
+          0.70041,
+          0.44254
+        ],
+        [
+          0.70028,
+          0.44322
+        ],
+        [
+          0.69422,
+          0.50086
+        ],
+        [
+          0.6868,
+          0.55918
+        ],
+        [
+          0.68061,
+          0.60892
+        ],
+        [
+          0.67566,
+          0.64666
+        ],
+        [
+          0.68432,
+          0.68611
+        ],
+        [
+          0.7014,
+          0.72847
+        ],
+        [
+          0.70165,
+          0.72899
+        ],
+        [
+          0.70177,
+          0.72967
+        ],
+        [
+          0.70536,
+          0.75986
+        ],
+        [
+          0.69175,
+          0.77702
+        ],
+        [
+          0.66081,
+          0.78731
+        ],
+        [
+          0.64101,
+          0.81647
+        ],
+        [
+          0.62369,
+          0.82161
+        ],
+        [
+          0.59151,
+          0.79074
+        ],
+        [
+          0.55439,
+          0.76329
+        ],
+        [
+          0.52221,
+          0.73585
+        ],
+        [
+          0.47643,
+          0.6964
+        ],
+        [
+          0.42445,
+          0.69983
+        ],
+        [
+          0.37867,
+          0.70326
+        ],
+        [
+          0.33659,
+          0.7084
+        ],
+        [
+          0.30071,
+          0.71355
+        ],
+        [
+          0.27274,
+          0.71852
+        ],
+        [
+          0.27224,
+          0.7187
+        ],
+        [
+          0.27187,
+          0.71835
+        ],
+        [
+          0.24873,
+          0.69297
+        ],
+        [
+          0.25368,
+          0.65009
+        ],
+        [
+          0.26606,
+          0.62264
+        ],
+        [
+          0.25368,
+          0.58319
+        ],
+        [
+          0.24254,
+          0.55232
+        ],
+        [
+          0.26977,
+          0.5283
+        ],
+        [
+          0.27472,
+          0.47238
+        ],
+        [
+          0.27472,
+          0.4717
+        ],
+        [
+          0.27521,
+          0.4717
+        ],
+        [
+          0.3304,
+          0.47341
+        ],
+        [
+          0.36877,
+          0.47341
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.43559,
+          0.04803
+        ],
+        [
+          0.46281,
+          0.04117
+        ],
+        [
+          0.4789,
+          0.03002
+        ],
+        [
+          0.50489,
+          0.04288
+        ],
+        [
+          0.52593,
+          0.04889
+        ],
+        [
+          0.54449,
+          0.02487
+        ],
+        [
+          0.568,
+          0.03431
+        ],
+        [
+          0.58532,
+          0.05746
+        ],
+        [
+          0.61874,
+          0.04631
+        ],
+        [
+          0.64843,
+          0.07033
+        ],
+        [
+          0.66576,
+          0.09863
+        ],
+        [
+          0.69175,
+          0.11235
+        ],
+        [
+          0.73382,
+          0.13551
+        ],
+        [
+          0.7264,
+          0.19211
+        ],
+        [
+          0.72021,
+          0.25386
+        ],
+        [
+          0.71526,
+          0.29674
+        ],
+        [
+          0.70907,
+          0.3482
+        ],
+        [
+          0.70536,
+          0.39108
+        ],
+        [
+          0.70053,
+          0.44185
+        ],
+        [
+          0.70041,
+          0.44254
+        ],
+        [
+          0.69991,
+          0.44237
+        ],
+        [
+          0.65833,
+          0.43053
+        ],
+        [
+          0.60389,
+          0.41681
+        ],
+        [
+          0.56429,
+          0.44254
+        ],
+        [
+          0.52098,
+          0.47341
+        ],
+        [
+          0.47271,
+          0.4717
+        ],
+        [
+          0.41134,
+          0.4717
+        ],
+        [
+          0.41084,
+          0.4717
+        ],
+        [
+          0.41109,
+          0.47118
+        ],
+        [
+          0.44301,
+          0.40995
+        ],
+        [
+          0.46653,
+          0.36535
+        ],
+        [
+          0.49004,
+          0.31561
+        ],
+        [
+          0.47766,
+          0.26244
+        ],
+        [
+          0.46776,
+          0.21441
+        ],
+        [
+          0.45663,
+          0.1578
+        ],
+        [
+          0.44549,
+          0.1012
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.62369,
+          0.82161
+        ],
+        [
+          0.62864,
+          0.85077
+        ],
+        [
+          0.61626,
+          0.87993
+        ],
+        [
+          0.61874,
+          0.91081
+        ],
+        [
+          0.58532,
+          0.90395
+        ],
+        [
+          0.55934,
+          0.88508
+        ],
+        [
+          0.53087,
+          0.89022
+        ],
+        [
+          0.49623,
+          0.88508
+        ],
+        [
+          0.46653,
+          0.8988
+        ],
+        [
+          0.44178,
+          0.92796
+        ],
+        [
+          0.40589,
+          0.92281
+        ],
+        [
+          0.38733,
+          0.9434
+        ],
+        [
+          0.37743,
+          0.97256
+        ],
+        [
+          0.35144,
+          0.96398
+        ],
+        [
+          0.32917,
+          0.93654
+        ],
+        [
+          0.29823,
+          0.94511
+        ],
+        [
+          0.28214,
+          0.91595
+        ],
+        [
+          0.30318,
+          0.8765
+        ],
+        [
+          0.27719,
+          0.83705
+        ],
+        [
+          0.24749,
+          0.83019
+        ],
+        [
+          0.22522,
+          0.83019
+        ],
+        [
+          0.22646,
+          0.7976
+        ],
+        [
+          0.23636,
+          0.77015
+        ],
+        [
+          0.24997,
+          0.74271
+        ],
+        [
+          0.27187,
+          0.71904
+        ],
+        [
+          0.27224,
+          0.7187
+        ],
+        [
+          0.27274,
+          0.71852
+        ],
+        [
+          0.30071,
+          0.71355
+        ],
+        [
+          0.33659,
+          0.7084
+        ],
+        [
+          0.37867,
+          0.70326
+        ],
+        [
+          0.42445,
+          0.69983
+        ],
+        [
+          0.47643,
+          0.6964
+        ],
+        [
+          0.52221,
+          0.73585
+        ],
+        [
+          0.55439,
+          0.76329
+        ],
+        [
+          0.59151,
+          0.79074
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.14478,
+          0.24185
+        ],
+        [
+          0.15097,
+          0.19897
+        ],
+        [
+          0.13241,
+          0.17667
+        ],
+        [
+          0.11422,
+          0.13979
+        ],
+        [
+          0.1188,
+          0.10292
+        ],
+        [
+          0.14231,
+          0.0789
+        ],
+        [
+          0.16335,
+          0.08405
+        ],
+        [
+          0.17077,
+          0.04117
+        ],
+        [
+          0.20047,
+          0.01544
+        ],
+        [
+          0.22769,
+          0.02573
+        ],
+        [
+          0.25368,
+          0.01801
+        ],
+        [
+          0.27472,
+          0.03345
+        ],
+        [
+          0.31184,
+          0.03774
+        ],
+        [
+          0.34773,
+          0.03173
+        ],
+        [
+          0.36877,
+          0.0163
+        ],
+        [
+          0.39104,
+          0.01458
+        ],
+        [
+          0.41827,
+          0.03774
+        ],
+        [
+          0.43559,
+          0.04803
+        ],
+        [
+          0.44549,
+          0.1012
+        ],
+        [
+          0.45663,
+          0.1578
+        ],
+        [
+          0.46776,
+          0.21441
+        ],
+        [
+          0.47766,
+          0.26244
+        ],
+        [
+          0.49004,
+          0.31561
+        ],
+        [
+          0.46653,
+          0.36535
+        ],
+        [
+          0.44301,
+          0.40995
+        ],
+        [
+          0.41109,
+          0.47118
+        ],
+        [
+          0.41084,
+          0.4717
+        ],
+        [
+          0.41035,
+          0.4717
+        ],
+        [
+          0.36877,
+          0.47341
+        ],
+        [
+          0.3304,
+          0.47341
+        ],
+        [
+          0.27521,
+          0.4717
+        ],
+        [
+          0.27472,
+          0.4717
+        ],
+        [
+          0.27497,
+          0.47118
+        ],
+        [
+          0.28833,
+          0.44254
+        ],
+        [
+          0.28338,
+          0.39794
+        ],
+        [
+          0.27967,
+          0.36535
+        ],
+        [
+          0.30194,
+          0.33619
+        ],
+        [
+          0.32669,
+          0.30017
+        ],
+        [
+          0.30194,
+          0.27101
+        ],
+        [
+          0.30566,
+          0.25043
+        ],
+        [
+          0.26853,
+          0.25214
+        ],
+        [
+          0.23636,
+          0.24871
+        ],
+        [
+          0.20913,
+          0.25729
+        ],
+        [
+          0.18067,
+          0.23499
+        ],
+        [
+          0.16087,
+          0.23671
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.22522,
+          0.83019
+        ],
+        [
+          0.21161,
+          0.86106
+        ],
+        [
+          0.18438,
+          0.87479
+        ],
+        [
+          0.15592,
+          0.84734
+        ],
+        [
+          0.1188,
+          0.84048
+        ],
+        [
+          0.10395,
+          0.80617
+        ],
+        [
+          0.11818,
+          0.77187
+        ],
+        [
+          0.14726,
+          0.74786
+        ],
+        [
+          0.14973,
+          0.71698
+        ],
+        [
+          0.10519,
+          0.70497
+        ],
+        [
+          0.09652,
+          0.6741
+        ],
+        [
+          0.11632,
+          0.63808
+        ],
+        [
+          0.09281,
+          0.60034
+        ],
+        [
+          0.0891,
+          0.56947
+        ],
+        [
+          0.12003,
+          0.53859
+        ],
+        [
+          0.13365,
+          0.506
+        ],
+        [
+          0.13983,
+          0.45626
+        ],
+        [
+          0.14602,
+          0.42367
+        ],
+        [
+          0.12251,
+          0.40995
+        ],
+        [
+          0.12127,
+          0.36707
+        ],
+        [
+          0.14973,
+          0.34134
+        ],
+        [
+          0.14726,
+          0.28816
+        ],
+        [
+          0.14478,
+          0.24185
+        ],
+        [
+          0.16087,
+          0.23671
+        ],
+        [
+          0.18067,
+          0.23499
+        ],
+        [
+          0.20913,
+          0.25729
+        ],
+        [
+          0.23636,
+          0.24871
+        ],
+        [
+          0.26853,
+          0.25214
+        ],
+        [
+          0.30566,
+          0.25043
+        ],
+        [
+          0.30194,
+          0.27101
+        ],
+        [
+          0.32669,
+          0.30017
+        ],
+        [
+          0.30194,
+          0.33619
+        ],
+        [
+          0.27967,
+          0.36535
+        ],
+        [
+          0.28338,
+          0.39794
+        ],
+        [
+          0.28833,
+          0.44254
+        ],
+        [
+          0.27497,
+          0.47118
+        ],
+        [
+          0.27472,
+          0.4717
+        ],
+        [
+          0.27472,
+          0.47238
+        ],
+        [
+          0.26977,
+          0.5283
+        ],
+        [
+          0.24254,
+          0.55232
+        ],
+        [
+          0.25368,
+          0.58319
+        ],
+        [
+          0.26606,
+          0.62264
+        ],
+        [
+          0.25368,
+          0.65009
+        ],
+        [
+          0.24873,
+          0.69297
+        ],
+        [
+          0.27187,
+          0.71835
+        ],
+        [
+          0.27224,
+          0.7187
+        ],
+        [
+          0.27187,
+          0.71904
+        ],
+        [
+          0.24997,
+          0.74271
+        ],
+        [
+          0.23636,
+          0.77015
+        ],
+        [
+          0.22646,
+          0.7976
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_5"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ],
+    [
+      "region_5",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "gij\u00f3n",
+      "name": "Gij\u00f3n",
+      "region_id": "region_5",
+      "position": [
+        0.38535,
+        0.04288
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "la coru\u00f1a",
+      "name": "La Coru\u00f1a",
+      "region_id": "region_5",
+      "position": [
+        0.19527,
+        0.047
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "bilbao",
+      "name": "Bilbao",
+      "region_id": "region_3",
+      "position": [
+        0.55166,
+        0.05935
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "santander",
+      "name": "Santander",
+      "region_id": "region_3",
+      "position": [
+        0.48336,
+        0.06827
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "san sebasti\u00e1n",
+      "name": "San Sebasti\u00e1n",
+      "region_id": "region_3",
+      "position": [
+        0.61849,
+        0.07787
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "santiago de compostela",
+      "name": "Santiago de Compostela",
+      "region_id": "region_5",
+      "position": [
+        0.14379,
+        0.13139
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "pamplona",
+      "name": "Pamplona",
+      "region_id": "region_3",
+      "position": [
+        0.65809,
+        0.16089
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "le\u00f3n",
+      "name": "Le\u00f3n",
+      "region_id": "region_5",
+      "position": [
+        0.36951,
+        0.17736
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "orense",
+      "name": "Orense",
+      "region_id": "region_5",
+      "position": [
+        0.22596,
+        0.18491
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "logro\u00f1o",
+      "name": "Logro\u00f1o",
+      "region_id": "region_3",
+      "position": [
+        0.56503,
+        0.21509
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "gerona",
+      "name": "Gerona",
+      "region_id": "region_1",
+      "position": [
+        0.94221,
+        0.23911
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "l\u00e9rida",
+      "name": "L\u00e9rida",
+      "region_id": "region_1",
+      "position": [
+        0.7947,
+        0.2693
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "valladolid",
+      "name": "Valladolid",
+      "region_id": "region_5",
+      "position": [
+        0.43782,
+        0.27684
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "zaragoza",
+      "name": "Zaragoza",
+      "region_id": "region_3",
+      "position": [
+        0.6868,
+        0.28919
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "braga",
+      "name": "Braga",
+      "region_id": "region_6",
+      "position": [
+        0.20765,
+        0.30017
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona",
+      "region_id": "region_1",
+      "position": [
+        0.89073,
+        0.31046
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "tarragona",
+      "name": "Tarragona",
+      "region_id": "region_1",
+      "position": [
+        0.83133,
+        0.35369
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "salamanca",
+      "name": "Salamanca",
+      "region_id": "region_5",
+      "position": [
+        0.36109,
+        0.37427
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "porto",
+      "name": "Porto",
+      "region_id": "region_6",
+      "position": [
+        0.14577,
+        0.38388
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "region_id": "region_3",
+      "position": [
+        0.50316,
+        0.4271
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "castell\u00f3n de la plana",
+      "name": "Castell\u00f3n de la Plana",
+      "region_id": "region_1",
+      "position": [
+        0.74966,
+        0.47033
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "cuenca",
+      "name": "Cuenca",
+      "region_id": "region_2",
+      "position": [
+        0.60512,
+        0.47307
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "toledo",
+      "name": "Toledo",
+      "region_id": "region_2",
+      "position": [
+        0.45861,
+        0.51218
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "c\u00e1ceres",
+      "name": "C\u00e1ceres",
+      "region_id": "region_2",
+      "position": [
+        0.31011,
+        0.5259
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "valencia",
+      "name": "Valencia",
+      "region_id": "region_1",
+      "position": [
+        0.72937,
+        0.57599
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "lisboa",
+      "name": "Lisboa",
+      "region_id": "region_6",
+      "position": [
+        0.1136,
+        0.57804
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "albacete",
+      "name": "Albacete",
+      "region_id": "region_2",
+      "position": [
+        0.62245,
+        0.61372
+      ],
+      "max_connections": 8
+    },
+    {
+      "id": "ciudad real",
+      "name": "Ciudad Real",
+      "region_id": "region_2",
+      "position": [
+        0.47791,
+        0.62676
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "m\u00e9rida",
+      "name": "M\u00e9rida",
+      "region_id": "region_2",
+      "position": [
+        0.30417,
+        0.64528
+      ],
+      "max_connections": 7
+    },
+    {
+      "id": "\u00e9vora",
+      "name": "\u00c9vora",
+      "region_id": "region_6",
+      "position": [
+        0.19775,
+        0.65009
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "set\u00fabal",
+      "name": "Set\u00fabal",
+      "region_id": "region_6",
+      "position": [
+        0.12152,
+        0.67959
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "alicante",
+      "name": "Alicante",
+      "region_id": "region_1",
+      "position": [
+        0.72838,
+        0.69949
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "murcia",
+      "name": "Murcia",
+      "region_id": "region_2",
+      "position": [
+        0.66155,
+        0.7482
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "c\u00f3rdoba",
+      "name": "C\u00f3rdoba",
+      "region_id": "region_4",
+      "position": [
+        0.41307,
+        0.75575
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "sevilla",
+      "name": "Sevilla",
+      "region_id": "region_4",
+      "position": [
+        0.32842,
+        0.78662
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "huelva",
+      "name": "Huelva",
+      "region_id": "region_4",
+      "position": [
+        0.2522,
+        0.79348
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "portim\u00e3o",
+      "name": "Portim\u00e3o",
+      "region_id": "region_6",
+      "position": [
+        0.13241,
+        0.79897
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "granada",
+      "name": "Granada",
+      "region_id": "region_4",
+      "position": [
+        0.49771,
+        0.82779
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "faro",
+      "name": "Faro",
+      "region_id": "region_6",
+      "position": [
+        0.19082,
+        0.84425
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "almer\u00eda",
+      "name": "Almer\u00eda",
+      "region_id": "region_4",
+      "position": [
+        0.59027,
+        0.88062
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "m\u00e1laga",
+      "name": "M\u00e1laga",
+      "region_id": "region_4",
+      "position": [
+        0.43089,
+        0.89846
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "c\u00e1diz",
+      "name": "C\u00e1diz",
+      "region_id": "region_4",
+      "position": [
+        0.30813,
+        0.9163
+      ],
+      "max_connections": 3
+    }
+  ],
+  "connections": [
+    {
+      "from": "gij\u00f3n",
+      "direction": "w",
+      "to": "la coru\u00f1a",
+      "cost": 9
+    },
+    {
+      "from": "gij\u00f3n",
+      "direction": "e",
+      "to": "santander",
+      "cost": 11
+    },
+    {
+      "from": "gij\u00f3n",
+      "direction": "s",
+      "to": "le\u00f3n",
+      "cost": 9
+    },
+    {
+      "from": "gij\u00f3n",
+      "direction": "sw",
+      "to": "orense",
+      "cost": 10
+    },
+    {
+      "from": "la coru\u00f1a",
+      "direction": "sw",
+      "to": "santiago de compostela",
+      "cost": 4
+    },
+    {
+      "from": "la coru\u00f1a",
+      "direction": "s",
+      "to": "orense",
+      "cost": 6
+    },
+    {
+      "from": "bilbao",
+      "direction": "w",
+      "to": "santander",
+      "cost": 6
+    },
+    {
+      "from": "bilbao",
+      "direction": "e",
+      "to": "san sebasti\u00e1n",
+      "cost": 5
+    },
+    {
+      "from": "bilbao",
+      "direction": "s",
+      "to": "logro\u00f1o",
+      "cost": 9
+    },
+    {
+      "from": "santander",
+      "direction": "sw",
+      "to": "le\u00f3n",
+      "cost": 13
+    },
+    {
+      "from": "santander",
+      "direction": "se",
+      "to": "logro\u00f1o",
+      "cost": 13
+    },
+    {
+      "from": "santander",
+      "direction": "s",
+      "to": "valladolid",
+      "cost": 16
+    },
+    {
+      "from": "san sebasti\u00e1n",
+      "direction": "se",
+      "to": "pamplona",
+      "cost": 6
+    },
+    {
+      "from": "san sebasti\u00e1n",
+      "direction": "sw",
+      "to": "logro\u00f1o",
+      "cost": 9
+    },
+    {
+      "from": "santiago de compostela",
+      "direction": "se",
+      "to": "orense",
+      "cost": 7
+    },
+    {
+      "from": "santiago de compostela",
+      "direction": "se",
+      "to": "braga",
+      "cost": 11
+    },
+    {
+      "from": "pamplona",
+      "direction": "sw",
+      "to": "logro\u00f1o",
+      "cost": 7
+    },
+    {
+      "from": "pamplona",
+      "direction": "se",
+      "to": "l\u00e9rida",
+      "cost": 17
+    },
+    {
+      "from": "pamplona",
+      "direction": "s",
+      "to": "zaragoza",
+      "cost": 11
+    },
+    {
+      "from": "le\u00f3n",
+      "direction": "w",
+      "to": "orense",
+      "cost": 14
+    },
+    {
+      "from": "le\u00f3n",
+      "direction": "se",
+      "to": "valladolid",
+      "cost": 9
+    },
+    {
+      "from": "orense",
+      "direction": "e",
+      "to": "valladolid",
+      "cost": 22
+    },
+    {
+      "from": "orense",
+      "direction": "s",
+      "to": "braga",
+      "cost": 9
+    },
+    {
+      "from": "logro\u00f1o",
+      "direction": "w",
+      "to": "valladolid",
+      "cost": 15
+    },
+    {
+      "from": "logro\u00f1o",
+      "direction": "se",
+      "to": "zaragoza",
+      "cost": 11
+    },
+    {
+      "from": "logro\u00f1o",
+      "direction": "s",
+      "to": "madrid",
+      "cost": 18
+    },
+    {
+      "from": "gerona",
+      "direction": "w",
+      "to": "l\u00e9rida",
+      "cost": 13
+    },
+    {
+      "from": "gerona",
+      "direction": "sw",
+      "to": "barcelona",
+      "cost": 6
+    },
+    {
+      "from": "l\u00e9rida",
+      "direction": "w",
+      "to": "zaragoza",
+      "cost": 8
+    },
+    {
+      "from": "l\u00e9rida",
+      "direction": "e",
+      "to": "barcelona",
+      "cost": 10
+    },
+    {
+      "from": "l\u00e9rida",
+      "direction": "se",
+      "to": "tarragona",
+      "cost": 6
+    },
+    {
+      "from": "l\u00e9rida",
+      "direction": "s",
+      "to": "castell\u00f3n de la plana",
+      "cost": 13
+    },
+    {
+      "from": "valladolid",
+      "direction": "w",
+      "to": "braga",
+      "cost": 24
+    },
+    {
+      "from": "valladolid",
+      "direction": "sw",
+      "to": "salamanca",
+      "cost": 7
+    },
+    {
+      "from": "valladolid",
+      "direction": "se",
+      "to": "madrid",
+      "cost": 13
+    },
+    {
+      "from": "zaragoza",
+      "direction": "sw",
+      "to": "madrid",
+      "cost": 19
+    },
+    {
+      "from": "zaragoza",
+      "direction": "se",
+      "to": "castell\u00f3n de la plana",
+      "cost": 15
+    },
+    {
+      "from": "zaragoza",
+      "direction": "sw",
+      "to": "cuenca",
+      "cost": 16
+    },
+    {
+      "from": "braga",
+      "direction": "e",
+      "to": "salamanca",
+      "cost": 19
+    },
+    {
+      "from": "braga",
+      "direction": "sw",
+      "to": "porto",
+      "cost": 3
+    },
+    {
+      "from": "barcelona",
+      "direction": "sw",
+      "to": "tarragona",
+      "cost": 6
+    },
+    {
+      "from": "tarragona",
+      "direction": "sw",
+      "to": "castell\u00f3n de la plana",
+      "cost": 12
+    },
+    {
+      "from": "salamanca",
+      "direction": "w",
+      "to": "porto",
+      "cost": 19
+    },
+    {
+      "from": "salamanca",
+      "direction": "e",
+      "to": "madrid",
+      "cost": 14
+    },
+    {
+      "from": "salamanca",
+      "direction": "se",
+      "to": "toledo",
+      "cost": 14
+    },
+    {
+      "from": "salamanca",
+      "direction": "sw",
+      "to": "c\u00e1ceres",
+      "cost": 13
+    },
+    {
+      "from": "porto",
+      "direction": "se",
+      "to": "c\u00e1ceres",
+      "cost": 21
+    },
+    {
+      "from": "porto",
+      "direction": "s",
+      "to": "lisboa",
+      "cost": 18
+    },
+    {
+      "from": "madrid",
+      "direction": "e",
+      "to": "cuenca",
+      "cost": 11
+    },
+    {
+      "from": "madrid",
+      "direction": "sw",
+      "to": "toledo",
+      "cost": 6
+    },
+    {
+      "from": "castell\u00f3n de la plana",
+      "direction": "w",
+      "to": "cuenca",
+      "cost": 14
+    },
+    {
+      "from": "castell\u00f3n de la plana",
+      "direction": "s",
+      "to": "valencia",
+      "cost": 4
+    },
+    {
+      "from": "cuenca",
+      "direction": "w",
+      "to": "toledo",
+      "cost": 13
+    },
+    {
+      "from": "cuenca",
+      "direction": "se",
+      "to": "valencia",
+      "cost": 13
+    },
+    {
+      "from": "cuenca",
+      "direction": "s",
+      "to": "albacete",
+      "cost": 8
+    },
+    {
+      "from": "toledo",
+      "direction": "w",
+      "to": "c\u00e1ceres",
+      "cost": 16
+    },
+    {
+      "from": "toledo",
+      "direction": "se",
+      "to": "albacete",
+      "cost": 14
+    },
+    {
+      "from": "toledo",
+      "direction": "s",
+      "to": "ciudad real",
+      "cost": 7
+    },
+    {
+      "from": "c\u00e1ceres",
+      "direction": "w",
+      "to": "lisboa",
+      "cost": 19
+    },
+    {
+      "from": "c\u00e1ceres",
+      "direction": "se",
+      "to": "ciudad real",
+      "cost": 16
+    },
+    {
+      "from": "c\u00e1ceres",
+      "direction": "s",
+      "to": "m\u00e9rida",
+      "cost": 4
+    },
+    {
+      "from": "valencia",
+      "direction": "w",
+      "to": "albacete",
+      "cost": 11
+    },
+    {
+      "from": "valencia",
+      "direction": "s",
+      "to": "alicante",
+      "cost": 9
+    },
+    {
+      "from": "lisboa",
+      "direction": "e",
+      "to": "m\u00e9rida",
+      "cost": 16
+    },
+    {
+      "from": "lisboa",
+      "direction": "se",
+      "to": "\u00e9vora",
+      "cost": 9
+    },
+    {
+      "from": "lisboa",
+      "direction": "s",
+      "to": "set\u00fabal",
+      "cost": 4
+    },
+    {
+      "from": "albacete",
+      "direction": "w",
+      "to": "ciudad real",
+      "cost": 13
+    },
+    {
+      "from": "albacete",
+      "direction": "se",
+      "to": "alicante",
+      "cost": 11
+    },
+    {
+      "from": "albacete",
+      "direction": "s",
+      "to": "murcia",
+      "cost": 10
+    },
+    {
+      "from": "albacete",
+      "direction": "sw",
+      "to": "granada",
+      "cost": 19
+    },
+    {
+      "from": "albacete",
+      "direction": "s",
+      "to": "almer\u00eda",
+      "cost": 19
+    },
+    {
+      "from": "ciudad real",
+      "direction": "w",
+      "to": "m\u00e9rida",
+      "cost": 16
+    },
+    {
+      "from": "ciudad real",
+      "direction": "sw",
+      "to": "c\u00f3rdoba",
+      "cost": 10
+    },
+    {
+      "from": "ciudad real",
+      "direction": "s",
+      "to": "granada",
+      "cost": 16
+    },
+    {
+      "from": "m\u00e9rida",
+      "direction": "w",
+      "to": "\u00e9vora",
+      "cost": 9
+    },
+    {
+      "from": "m\u00e9rida",
+      "direction": "se",
+      "to": "c\u00f3rdoba",
+      "cost": 14
+    },
+    {
+      "from": "m\u00e9rida",
+      "direction": "s",
+      "to": "sevilla",
+      "cost": 14
+    },
+    {
+      "from": "m\u00e9rida",
+      "direction": "sw",
+      "to": "huelva",
+      "cost": 15
+    },
+    {
+      "from": "\u00e9vora",
+      "direction": "w",
+      "to": "set\u00fabal",
+      "cost": 6
+    },
+    {
+      "from": "\u00e9vora",
+      "direction": "se",
+      "to": "huelva",
+      "cost": 12
+    },
+    {
+      "from": "\u00e9vora",
+      "direction": "s",
+      "to": "faro",
+      "cost": 13
+    },
+    {
+      "from": "set\u00fabal",
+      "direction": "s",
+      "to": "portim\u00e3o",
+      "cost": 12
+    },
+    {
+      "from": "set\u00fabal",
+      "direction": "se",
+      "to": "faro",
+      "cost": 14
+    },
+    {
+      "from": "alicante",
+      "direction": "sw",
+      "to": "murcia",
+      "cost": 4
+    },
+    {
+      "from": "murcia",
+      "direction": "sw",
+      "to": "almer\u00eda",
+      "cost": 13
+    },
+    {
+      "from": "c\u00f3rdoba",
+      "direction": "w",
+      "to": "sevilla",
+      "cost": 8
+    },
+    {
+      "from": "c\u00f3rdoba",
+      "direction": "se",
+      "to": "granada",
+      "cost": 11
+    },
+    {
+      "from": "c\u00f3rdoba",
+      "direction": "s",
+      "to": "m\u00e1laga",
+      "cost": 11
+    },
+    {
+      "from": "sevilla",
+      "direction": "w",
+      "to": "huelva",
+      "cost": 6
+    },
+    {
+      "from": "sevilla",
+      "direction": "se",
+      "to": "m\u00e1laga",
+      "cost": 12
+    },
+    {
+      "from": "sevilla",
+      "direction": "s",
+      "to": "c\u00e1diz",
+      "cost": 8
+    },
+    {
+      "from": "huelva",
+      "direction": "sw",
+      "to": "faro",
+      "cost": 6
+    },
+    {
+      "from": "huelva",
+      "direction": "se",
+      "to": "c\u00e1diz",
+      "cost": 9
+    },
+    {
+      "from": "portim\u00e3o",
+      "direction": "se",
+      "to": "faro",
+      "cost": 4
+    },
+    {
+      "from": "granada",
+      "direction": "e",
+      "to": "almer\u00eda",
+      "cost": 9
+    },
+    {
+      "from": "granada",
+      "direction": "sw",
+      "to": "m\u00e1laga",
+      "cost": 7
+    },
+    {
+      "from": "m\u00e1laga",
+      "direction": "w",
+      "to": "c\u00e1diz",
+      "cost": 12
+    }
+  ],
+  "automa_start_cities": {
+    "e": "lisboa",
+    "se": "la coru\u00f1a",
+    "s": "gij\u00f3n",
+    "sw": "gerona",
+    "w": "gerona",
+    "nw": "alicante",
+    "n": "c\u00e1diz",
+    "ne": "portim\u00e3o"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    3600,
+    2597
   ]
 }

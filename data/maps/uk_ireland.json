@@ -145,14 +145,1931 @@
       ]
     }
   },
-  "regions": {},
-  "region_connections": [],
-  "cities": [],
-  "connections": [],
-  "automa_start_cities": {},
+  "regions": {
+    "region_1": {
+      "name": "Region 1",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.66562,
+          0.47199
+        ],
+        [
+          0.63417,
+          0.4592
+        ],
+        [
+          0.59399,
+          0.46559
+        ],
+        [
+          0.58176,
+          0.45024
+        ],
+        [
+          0.55381,
+          0.4592
+        ],
+        [
+          0.52586,
+          0.43489
+        ],
+        [
+          0.56604,
+          0.40036
+        ],
+        [
+          0.587,
+          0.37222
+        ],
+        [
+          0.56429,
+          0.35303
+        ],
+        [
+          0.54682,
+          0.35687
+        ],
+        [
+          0.53809,
+          0.37861
+        ],
+        [
+          0.52061,
+          0.36838
+        ],
+        [
+          0.53284,
+          0.34664
+        ],
+        [
+          0.53459,
+          0.31594
+        ],
+        [
+          0.56254,
+          0.2878
+        ],
+        [
+          0.5608,
+          0.26094
+        ],
+        [
+          0.58351,
+          0.23408
+        ],
+        [
+          0.55556,
+          0.21361
+        ],
+        [
+          0.587,
+          0.19059
+        ],
+        [
+          0.58001,
+          0.165
+        ],
+        [
+          0.60098,
+          0.13814
+        ],
+        [
+          0.64116,
+          0.13303
+        ],
+        [
+          0.64291,
+          0.10872
+        ],
+        [
+          0.67435,
+          0.0793
+        ],
+        [
+          0.73375,
+          0.09529
+        ],
+        [
+          0.78092,
+          0.09721
+        ],
+        [
+          0.83159,
+          0.08698
+        ],
+        [
+          0.80363,
+          0.12215
+        ],
+        [
+          0.73375,
+          0.14838
+        ],
+        [
+          0.72502,
+          0.16884
+        ],
+        [
+          0.70056,
+          0.18803
+        ],
+        [
+          0.7355,
+          0.19698
+        ],
+        [
+          0.77568,
+          0.18675
+        ],
+        [
+          0.83159,
+          0.20338
+        ],
+        [
+          0.884,
+          0.22256
+        ],
+        [
+          0.89273,
+          0.25326
+        ],
+        [
+          0.85604,
+          0.26861
+        ],
+        [
+          0.82984,
+          0.29675
+        ],
+        [
+          0.81586,
+          0.3185
+        ],
+        [
+          0.76869,
+          0.32489
+        ],
+        [
+          0.76345,
+          0.3428
+        ],
+        [
+          0.73899,
+          0.35175
+        ],
+        [
+          0.75472,
+          0.36966
+        ],
+        [
+          0.77918,
+          0.39013
+        ],
+        [
+          0.75821,
+          0.40036
+        ],
+        [
+          0.7355,
+          0.42594
+        ],
+        [
+          0.71803,
+          0.44513
+        ],
+        [
+          0.68833,
+          0.46303
+        ]
+      ],
+      "islands": [
+        [
+          [
+            0.50839,
+            0.07803
+          ],
+          [
+            0.54333,
+            0.06907
+          ],
+          [
+            0.57128,
+            0.08634
+          ],
+          [
+            0.52411,
+            0.1132
+          ],
+          [
+            0.48218,
+            0.14198
+          ],
+          [
+            0.46646,
+            0.16884
+          ],
+          [
+            0.45073,
+            0.15861
+          ],
+          [
+            0.4682,
+            0.12433
+          ],
+          [
+            0.50839,
+            0.10591
+          ]
+        ],
+        [
+          [
+            0.52061,
+            0.16117
+          ],
+          [
+            0.55905,
+            0.14838
+          ],
+          [
+            0.55381,
+            0.17524
+          ],
+          [
+            0.57128,
+            0.19826
+          ],
+          [
+            0.5311,
+            0.18931
+          ]
+        ],
+        [
+          [
+            0.50314,
+            0.25326
+          ],
+          [
+            0.54507,
+            0.23535
+          ],
+          [
+            0.55556,
+            0.2571
+          ],
+          [
+            0.52935,
+            0.28908
+          ],
+          [
+            0.50664,
+            0.27501
+          ]
+        ],
+        [
+          [
+            0.46296,
+            0.32873
+          ],
+          [
+            0.48567,
+            0.31977
+          ],
+          [
+            0.51537,
+            0.30059
+          ],
+          [
+            0.51537,
+            0.32489
+          ],
+          [
+            0.48218,
+            0.35303
+          ]
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "Region 2",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.66562,
+          0.47199
+        ],
+        [
+          0.63941,
+          0.49629
+        ],
+        [
+          0.63242,
+          0.51548
+        ],
+        [
+          0.6464,
+          0.53722
+        ],
+        [
+          0.67785,
+          0.55513
+        ],
+        [
+          0.66038,
+          0.57559
+        ],
+        [
+          0.64291,
+          0.59222
+        ],
+        [
+          0.60447,
+          0.59606
+        ],
+        [
+          0.58875,
+          0.61653
+        ],
+        [
+          0.59923,
+          0.64595
+        ],
+        [
+          0.60273,
+          0.67409
+        ],
+        [
+          0.60797,
+          0.7035
+        ],
+        [
+          0.61321,
+          0.7163
+        ],
+        [
+          0.64116,
+          0.7406
+        ],
+        [
+          0.67365,
+          0.75058
+        ],
+        [
+          0.67435,
+          0.75083
+        ],
+        [
+          0.67488,
+          0.75045
+        ],
+        [
+          0.7058,
+          0.73037
+        ],
+        [
+          0.73026,
+          0.7099
+        ],
+        [
+          0.75472,
+          0.70095
+        ],
+        [
+          0.80713,
+          0.69839
+        ],
+        [
+          0.87701,
+          0.70095
+        ],
+        [
+          0.88225,
+          0.67409
+        ],
+        [
+          0.85954,
+          0.65362
+        ],
+        [
+          0.87352,
+          0.62804
+        ],
+        [
+          0.86653,
+          0.58199
+        ],
+        [
+          0.84556,
+          0.54873
+        ],
+        [
+          0.81237,
+          0.52571
+        ],
+        [
+          0.80538,
+          0.49501
+        ],
+        [
+          0.81237,
+          0.46687
+        ],
+        [
+          0.83508,
+          0.44513
+        ],
+        [
+          0.82635,
+          0.41954
+        ],
+        [
+          0.79315,
+          0.40931
+        ],
+        [
+          0.77918,
+          0.39013
+        ],
+        [
+          0.75821,
+          0.40036
+        ],
+        [
+          0.7355,
+          0.42594
+        ],
+        [
+          0.71803,
+          0.44513
+        ],
+        [
+          0.68833,
+          0.46303
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Region 3",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.33194,
+          0.35559
+        ],
+        [
+          0.37561,
+          0.34919
+        ],
+        [
+          0.40531,
+          0.36454
+        ],
+        [
+          0.43152,
+          0.36454
+        ],
+        [
+          0.47519,
+          0.36071
+        ],
+        [
+          0.5014,
+          0.37861
+        ],
+        [
+          0.48218,
+          0.40675
+        ],
+        [
+          0.51537,
+          0.42594
+        ],
+        [
+          0.52061,
+          0.45024
+        ],
+        [
+          0.48043,
+          0.46303
+        ],
+        [
+          0.4682,
+          0.49117
+        ],
+        [
+          0.44025,
+          0.49885
+        ],
+        [
+          0.39133,
+          0.50141
+        ],
+        [
+          0.38085,
+          0.48094
+        ],
+        [
+          0.34941,
+          0.46303
+        ],
+        [
+          0.31621,
+          0.46048
+        ],
+        [
+          0.28477,
+          0.43745
+        ],
+        [
+          0.32145,
+          0.42082
+        ],
+        [
+          0.33892,
+          0.39908
+        ],
+        [
+          0.31796,
+          0.37989
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Region 4",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.674,
+          0.75134
+        ],
+        [
+          0.67435,
+          0.75083
+        ],
+        [
+          0.67488,
+          0.75045
+        ],
+        [
+          0.7058,
+          0.73037
+        ],
+        [
+          0.73026,
+          0.7099
+        ],
+        [
+          0.75472,
+          0.70095
+        ],
+        [
+          0.80713,
+          0.69839
+        ],
+        [
+          0.87701,
+          0.70095
+        ],
+        [
+          0.84382,
+          0.71885
+        ],
+        [
+          0.86827,
+          0.73292
+        ],
+        [
+          0.9102,
+          0.72909
+        ],
+        [
+          0.95737,
+          0.74444
+        ],
+        [
+          0.97484,
+          0.76746
+        ],
+        [
+          0.94514,
+          0.79816
+        ],
+        [
+          0.92942,
+          0.81607
+        ],
+        [
+          0.89797,
+          0.82886
+        ],
+        [
+          0.8543,
+          0.84548
+        ],
+        [
+          0.83159,
+          0.85188
+        ],
+        [
+          0.85604,
+          0.86595
+        ],
+        [
+          0.89448,
+          0.8813
+        ],
+        [
+          0.87701,
+          0.89537
+        ],
+        [
+          0.82809,
+          0.90304
+        ],
+        [
+          0.77219,
+          0.92095
+        ],
+        [
+          0.73201,
+          0.90944
+        ],
+        [
+          0.69881,
+          0.8877
+        ],
+        [
+          0.6464,
+          0.89153
+        ],
+        [
+          0.61146,
+          0.87107
+        ],
+        [
+          0.57652,
+          0.87618
+        ],
+        [
+          0.53809,
+          0.857
+        ],
+        [
+          0.48567,
+          0.86467
+        ],
+        [
+          0.45772,
+          0.89153
+        ],
+        [
+          0.41579,
+          0.89537
+        ],
+        [
+          0.38784,
+          0.8749
+        ],
+        [
+          0.34242,
+          0.88514
+        ],
+        [
+          0.31796,
+          0.87235
+        ],
+        [
+          0.36338,
+          0.84548
+        ],
+        [
+          0.42103,
+          0.82118
+        ],
+        [
+          0.46296,
+          0.80839
+        ],
+        [
+          0.49965,
+          0.81862
+        ],
+        [
+          0.54507,
+          0.80839
+        ],
+        [
+          0.587,
+          0.80327
+        ],
+        [
+          0.59399,
+          0.7892
+        ],
+        [
+          0.63592,
+          0.79176
+        ],
+        [
+          0.65863,
+          0.77769
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Region 5",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.33194,
+          0.35559
+        ],
+        [
+          0.30049,
+          0.36199
+        ],
+        [
+          0.27952,
+          0.38245
+        ],
+        [
+          0.24808,
+          0.40036
+        ],
+        [
+          0.28651,
+          0.40675
+        ],
+        [
+          0.26555,
+          0.41571
+        ],
+        [
+          0.22013,
+          0.40675
+        ],
+        [
+          0.19741,
+          0.42338
+        ],
+        [
+          0.1485,
+          0.40803
+        ],
+        [
+          0.12753,
+          0.43873
+        ],
+        [
+          0.14151,
+          0.45408
+        ],
+        [
+          0.09783,
+          0.47838
+        ],
+        [
+          0.09259,
+          0.50652
+        ],
+        [
+          0.1188,
+          0.52443
+        ],
+        [
+          0.15199,
+          0.52955
+        ],
+        [
+          0.13103,
+          0.55257
+        ],
+        [
+          0.0891,
+          0.56792
+        ],
+        [
+          0.06988,
+          0.58966
+        ],
+        [
+          0.03057,
+          0.60118
+        ],
+        [
+          0.0594,
+          0.61141
+        ],
+        [
+          0.01922,
+          0.62804
+        ],
+        [
+          0.0559,
+          0.63699
+        ],
+        [
+          0.03843,
+          0.65618
+        ],
+        [
+          0.08211,
+          0.67281
+        ],
+        [
+          0.14151,
+          0.68304
+        ],
+        [
+          0.20091,
+          0.66385
+        ],
+        [
+          0.24633,
+          0.66897
+        ],
+        [
+          0.31097,
+          0.66513
+        ],
+        [
+          0.33892,
+          0.65234
+        ],
+        [
+          0.37911,
+          0.61653
+        ],
+        [
+          0.40531,
+          0.58071
+        ],
+        [
+          0.41754,
+          0.55641
+        ],
+        [
+          0.40007,
+          0.52699
+        ],
+        [
+          0.44025,
+          0.49885
+        ],
+        [
+          0.39133,
+          0.50141
+        ],
+        [
+          0.38085,
+          0.48094
+        ],
+        [
+          0.34941,
+          0.46303
+        ],
+        [
+          0.31621,
+          0.46048
+        ],
+        [
+          0.28477,
+          0.43745
+        ],
+        [
+          0.32145,
+          0.42082
+        ],
+        [
+          0.33892,
+          0.39908
+        ],
+        [
+          0.31796,
+          0.37989
+        ]
+      ]
+    },
+    "region_6": {
+      "name": "Region 6",
+      "color": "#c7a328",
+      "polygon": [
+        [
+          0.58875,
+          0.61653
+        ],
+        [
+          0.54158,
+          0.60629
+        ],
+        [
+          0.51188,
+          0.59094
+        ],
+        [
+          0.46296,
+          0.58583
+        ],
+        [
+          0.45248,
+          0.61653
+        ],
+        [
+          0.4979,
+          0.63315
+        ],
+        [
+          0.53284,
+          0.65362
+        ],
+        [
+          0.5014,
+          0.67153
+        ],
+        [
+          0.44549,
+          0.69583
+        ],
+        [
+          0.39483,
+          0.69839
+        ],
+        [
+          0.37911,
+          0.72269
+        ],
+        [
+          0.40531,
+          0.74444
+        ],
+        [
+          0.4385,
+          0.7342
+        ],
+        [
+          0.46646,
+          0.74955
+        ],
+        [
+          0.44724,
+          0.77258
+        ],
+        [
+          0.48218,
+          0.78409
+        ],
+        [
+          0.47345,
+          0.80583
+        ],
+        [
+          0.51188,
+          0.80967
+        ],
+        [
+          0.54158,
+          0.79688
+        ],
+        [
+          0.56254,
+          0.79304
+        ],
+        [
+          0.59399,
+          0.7892
+        ],
+        [
+          0.63592,
+          0.79176
+        ],
+        [
+          0.65863,
+          0.77769
+        ],
+        [
+          0.674,
+          0.75134
+        ],
+        [
+          0.67435,
+          0.75083
+        ],
+        [
+          0.67365,
+          0.75058
+        ],
+        [
+          0.64116,
+          0.7406
+        ],
+        [
+          0.61321,
+          0.7163
+        ],
+        [
+          0.60797,
+          0.7035
+        ],
+        [
+          0.60273,
+          0.67409
+        ],
+        [
+          0.59923,
+          0.64595
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_2",
+      "region_6"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_6"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "inverness",
+      "name": "Inverness",
+      "region_id": "region_1",
+      "position": [
+        1809.8,
+        750.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "aberdeen",
+      "name": "Aberdeen",
+      "region_id": "region_1",
+      "position": [
+        2233.5,
+        903.5
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "dundee",
+      "name": "Dundee",
+      "region_id": "region_1",
+      "position": [
+        2093.5,
+        1060.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "perth",
+      "name": "Perth",
+      "region_id": "region_1",
+      "position": [
+        1854.0,
+        1139.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "glasgow",
+      "name": "Glasgow",
+      "region_id": "region_1",
+      "position": [
+        1587.0,
+        1247.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "edinburgh",
+      "name": "Edinburgh",
+      "region_id": "region_1",
+      "position": [
+        1874.3,
+        1314.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "derry",
+      "name": "Derry",
+      "region_id": "region_3",
+      "position": [
+        942.2,
+        1349.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "coleraine",
+      "name": "Coleraine",
+      "region_id": "region_3",
+      "position": [
+        1233.3,
+        1373.1
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "omagh",
+      "name": "Omagh",
+      "region_id": "region_3",
+      "position": [
+        958.8,
+        1515.0
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "sligo",
+      "name": "Sligo",
+      "region_id": "region_5",
+      "position": [
+        642.0,
+        1538.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "newcastle upon tyne",
+      "name": "Newcastle upon Tyne",
+      "region_id": "region_2",
+      "position": [
+        2091.7,
+        1575.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "belfast",
+      "name": "Belfast",
+      "region_id": "region_3",
+      "position": [
+        1277.5,
+        1583.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "dumfries",
+      "name": "Dumfries",
+      "region_id": "region_1",
+      "position": [
+        1666.2,
+        1583.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "newry",
+      "name": "Newry",
+      "region_id": "region_3",
+      "position": [
+        1093.3,
+        1745.2
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "galway",
+      "name": "Galway",
+      "region_id": "region_5",
+      "position": [
+        363.8,
+        1817.0
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "athlone",
+      "name": "Athlone",
+      "region_id": "region_5",
+      "position": [
+        721.2,
+        1857.6
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "dublin",
+      "name": "Dublin",
+      "region_id": "region_5",
+      "position": [
+        1006.7,
+        2017.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "limerick",
+      "name": "Limerick",
+      "region_id": "region_5",
+      "position": [
+        408.0,
+        2067.6
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "manchester",
+      "name": "Manchester",
+      "region_id": "region_2",
+      "position": [
+        1822.7,
+        2102.5
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "leeds",
+      "name": "Leeds",
+      "region_id": "region_2",
+      "position": [
+        2141.4,
+        2106.2
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "bangor",
+      "name": "Bangor",
+      "region_id": "region_6",
+      "position": [
+        1299.6,
+        2196.5
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "liverpool",
+      "name": "Liverpool",
+      "region_id": "region_2",
+      "position": [
+        1638.5,
+        2216.7
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "sheffield",
+      "name": "Sheffield",
+      "region_id": "region_2",
+      "position": [
+        2027.2,
+        2288.6
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "waterford",
+      "name": "Waterford",
+      "region_id": "region_5",
+      "position": [
+        752.5,
+        2334.6
+      ],
+      "max_connections": 3
+    },
+    {
+      "id": "cork",
+      "name": "Cork",
+      "region_id": "region_5",
+      "position": [
+        371.2,
+        2373.3
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "nottingham",
+      "name": "Nottingham",
+      "region_id": "region_2",
+      "position": [
+        2027.2,
+        2452.5
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "aberystwyth",
+      "name": "Aberystwyth",
+      "region_id": "region_6",
+      "position": [
+        1338.3,
+        2465.4
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "birmingham",
+      "name": "Birmingham",
+      "region_id": "region_2",
+      "position": [
+        1760.1,
+        2568.5
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "haverfordwest",
+      "name": "Haverfordwest",
+      "region_id": "region_6",
+      "position": [
+        1119.1,
+        2587.0
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "leicester",
+      "name": "Leicester",
+      "region_id": "region_4",
+      "position": [
+        2058.5,
+        2644.1
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "swansea",
+      "name": "Swansea",
+      "region_id": "region_6",
+      "position": [
+        1288.5,
+        2726.9
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "norwich",
+      "name": "Norwich",
+      "region_id": "region_4",
+      "position": [
+        2463.8,
+        2741.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "newport",
+      "name": "Newport",
+      "region_id": "region_6",
+      "position": [
+        1610.9,
+        2796.9
+      ],
+      "max_connections": 6
+    },
+    {
+      "id": "cardiff",
+      "name": "Cardiff",
+      "region_id": "region_6",
+      "position": [
+        1334.6,
+        2863.2
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "bristol",
+      "name": "Bristol",
+      "region_id": "region_4",
+      "position": [
+        1603.5,
+        2942.4
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "london a",
+      "name": "London A",
+      "region_id": "region_4",
+      "position": [
+        2111.9,
+        2942.4
+      ],
+      "max_connections": 5
+    },
+    {
+      "id": "london b",
+      "name": "London B",
+      "region_id": "region_4",
+      "position": [
+        2093.5,
+        3030.8
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "southampton",
+      "name": "Southampton",
+      "region_id": "region_4",
+      "position": [
+        1708.5,
+        3119.3
+      ],
+      "max_connections": 4
+    },
+    {
+      "id": "plymouth",
+      "name": "Plymouth",
+      "region_id": "region_4",
+      "position": [
+        1150.4,
+        3137.7
+      ],
+      "max_connections": 2
+    },
+    {
+      "id": "brighton",
+      "name": "Brighton",
+      "region_id": "region_4",
+      "position": [
+        2036.4,
+        3251.9
+      ],
+      "max_connections": 2
+    }
+  ],
+  "connections": [
+    {
+      "from": "inverness",
+      "direction": "e",
+      "to": "aberdeen",
+      "cost": 15
+    },
+    {
+      "from": "inverness",
+      "direction": "se",
+      "to": "dundee",
+      "cost": 14
+    },
+    {
+      "from": "inverness",
+      "direction": "s",
+      "to": "perth",
+      "cost": 14
+    },
+    {
+      "from": "inverness",
+      "direction": "sw",
+      "to": "glasgow",
+      "cost": 20
+    },
+    {
+      "from": "aberdeen",
+      "direction": "sw",
+      "to": "dundee",
+      "cost": 10
+    },
+    {
+      "from": "dundee",
+      "direction": "w",
+      "to": "perth",
+      "cost": 3
+    },
+    {
+      "from": "perth",
+      "direction": "w",
+      "to": "glasgow",
+      "cost": 10
+    },
+    {
+      "from": "glasgow",
+      "direction": "e",
+      "to": "edinburgh",
+      "cost": 7
+    },
+    {
+      "from": "glasgow",
+      "direction": "s",
+      "to": "dumfries",
+      "cost": 11
+    },
+    {
+      "from": "edinburgh",
+      "direction": "se",
+      "to": "newcastle upon tyne",
+      "cost": 13
+    },
+    {
+      "from": "edinburgh",
+      "direction": "sw",
+      "to": "dumfries",
+      "cost": 12
+    },
+    {
+      "from": "derry",
+      "direction": "e",
+      "to": "coleraine",
+      "cost": 6
+    },
+    {
+      "from": "derry",
+      "direction": "s",
+      "to": "omagh",
+      "cost": 5
+    },
+    {
+      "from": "derry",
+      "direction": "sw",
+      "to": "sligo",
+      "cost": 10
+    },
+    {
+      "from": "derry",
+      "direction": "se",
+      "to": "belfast",
+      "cost": 10
+    },
+    {
+      "from": "coleraine",
+      "direction": "s",
+      "to": "belfast",
+      "cost": 8
+    },
+    {
+      "from": "omagh",
+      "direction": "w",
+      "to": "sligo",
+      "cost": 10
+    },
+    {
+      "from": "omagh",
+      "direction": "e",
+      "to": "belfast",
+      "cost": 10
+    },
+    {
+      "from": "omagh",
+      "direction": "se",
+      "to": "newry",
+      "cost": 8
+    },
+    {
+      "from": "omagh",
+      "direction": "sw",
+      "to": "athlone",
+      "cost": 14
+    },
+    {
+      "from": "sligo",
+      "direction": "sw",
+      "to": "galway",
+      "cost": 10
+    },
+    {
+      "from": "sligo",
+      "direction": "s",
+      "to": "athlone",
+      "cost": 9
+    },
+    {
+      "from": "newcastle upon tyne",
+      "direction": "w",
+      "to": "dumfries",
+      "cost": 12
+    },
+    {
+      "from": "newcastle upon tyne",
+      "direction": "sw",
+      "to": "manchester",
+      "cost": 15
+    },
+    {
+      "from": "newcastle upon tyne",
+      "direction": "s",
+      "to": "leeds",
+      "cost": 13
+    },
+    {
+      "from": "belfast",
+      "direction": "sw",
+      "to": "newry",
+      "cost": 6
+    },
+    {
+      "from": "dumfries",
+      "direction": "s",
+      "to": "manchester",
+      "cost": 18
+    },
+    {
+      "from": "newry",
+      "direction": "w",
+      "to": "athlone",
+      "cost": 12
+    },
+    {
+      "from": "newry",
+      "direction": "s",
+      "to": "dublin",
+      "cost": 10
+    },
+    {
+      "from": "galway",
+      "direction": "e",
+      "to": "athlone",
+      "cost": 8
+    },
+    {
+      "from": "galway",
+      "direction": "s",
+      "to": "limerick",
+      "cost": 10
+    },
+    {
+      "from": "athlone",
+      "direction": "se",
+      "to": "dublin",
+      "cost": 9
+    },
+    {
+      "from": "athlone",
+      "direction": "sw",
+      "to": "limerick",
+      "cost": 9
+    },
+    {
+      "from": "dublin",
+      "direction": "w",
+      "to": "limerick",
+      "cost": 16
+    },
+    {
+      "from": "dublin",
+      "direction": "sw",
+      "to": "waterford",
+      "cost": 13
+    },
+    {
+      "from": "limerick",
+      "direction": "se",
+      "to": "waterford",
+      "cost": 11
+    },
+    {
+      "from": "limerick",
+      "direction": "s",
+      "to": "cork",
+      "cost": 12
+    },
+    {
+      "from": "manchester",
+      "direction": "e",
+      "to": "leeds",
+      "cost": 8
+    },
+    {
+      "from": "manchester",
+      "direction": "sw",
+      "to": "liverpool",
+      "cost": 4
+    },
+    {
+      "from": "manchester",
+      "direction": "se",
+      "to": "sheffield",
+      "cost": 8
+    },
+    {
+      "from": "leeds",
+      "direction": "sw",
+      "to": "sheffield",
+      "cost": 5
+    },
+    {
+      "from": "bangor",
+      "direction": "e",
+      "to": "liverpool",
+      "cost": 9
+    },
+    {
+      "from": "bangor",
+      "direction": "s",
+      "to": "aberystwyth",
+      "cost": 11
+    },
+    {
+      "from": "liverpool",
+      "direction": "e",
+      "to": "sheffield",
+      "cost": 12
+    },
+    {
+      "from": "liverpool",
+      "direction": "se",
+      "to": "nottingham",
+      "cost": 15
+    },
+    {
+      "from": "liverpool",
+      "direction": "sw",
+      "to": "aberystwyth",
+      "cost": 16
+    },
+    {
+      "from": "liverpool",
+      "direction": "s",
+      "to": "birmingham",
+      "cost": 12
+    },
+    {
+      "from": "sheffield",
+      "direction": "s",
+      "to": "nottingham",
+      "cost": 6
+    },
+    {
+      "from": "waterford",
+      "direction": "w",
+      "to": "cork",
+      "cost": 8
+    },
+    {
+      "from": "nottingham",
+      "direction": "sw",
+      "to": "birmingham",
+      "cost": 7
+    },
+    {
+      "from": "nottingham",
+      "direction": "s",
+      "to": "leicester",
+      "cost": 4
+    },
+    {
+      "from": "aberystwyth",
+      "direction": "e",
+      "to": "birmingham",
+      "cost": 16
+    },
+    {
+      "from": "aberystwyth",
+      "direction": "sw",
+      "to": "haverfordwest",
+      "cost": 9
+    },
+    {
+      "from": "aberystwyth",
+      "direction": "s",
+      "to": "swansea",
+      "cost": 11
+    },
+    {
+      "from": "aberystwyth",
+      "direction": "se",
+      "to": "newport",
+      "cost": 14
+    },
+    {
+      "from": "birmingham",
+      "direction": "e",
+      "to": "leicester",
+      "cost": 6
+    },
+    {
+      "from": "birmingham",
+      "direction": "sw",
+      "to": "newport",
+      "cost": 9
+    },
+    {
+      "from": "birmingham",
+      "direction": "se",
+      "to": "london a",
+      "cost": 13
+    },
+    {
+      "from": "haverfordwest",
+      "direction": "se",
+      "to": "swansea",
+      "cost": 8
+    },
+    {
+      "from": "leicester",
+      "direction": "e",
+      "to": "norwich",
+      "cost": 12
+    },
+    {
+      "from": "leicester",
+      "direction": "s",
+      "to": "london a",
+      "cost": 10
+    },
+    {
+      "from": "swansea",
+      "direction": "e",
+      "to": "newport",
+      "cost": 8
+    },
+    {
+      "from": "swansea",
+      "direction": "s",
+      "to": "cardiff",
+      "cost": 7
+    },
+    {
+      "from": "norwich",
+      "direction": "sw",
+      "to": "london a",
+      "cost": 11
+    },
+    {
+      "from": "newport",
+      "direction": "w",
+      "to": "cardiff",
+      "cost": 3
+    },
+    {
+      "from": "newport",
+      "direction": "s",
+      "to": "bristol",
+      "cost": 7
+    },
+    {
+      "from": "newport",
+      "direction": "e",
+      "to": "london a",
+      "cost": 16
+    },
+    {
+      "from": "bristol",
+      "direction": "e",
+      "to": "london b",
+      "cost": 14
+    },
+    {
+      "from": "bristol",
+      "direction": "se",
+      "to": "southampton",
+      "cost": 11
+    },
+    {
+      "from": "bristol",
+      "direction": "sw",
+      "to": "plymouth",
+      "cost": 14
+    },
+    {
+      "from": "london a",
+      "direction": "s",
+      "to": "london b",
+      "cost": 0
+    },
+    {
+      "from": "london b",
+      "direction": "w",
+      "to": "southampton",
+      "cost": 9
+    },
+    {
+      "from": "london b",
+      "direction": "s",
+      "to": "brighton",
+      "cost": 6
+    },
+    {
+      "from": "southampton",
+      "direction": "w",
+      "to": "plymouth",
+      "cost": 19
+    },
+    {
+      "from": "southampton",
+      "direction": "e",
+      "to": "brighton",
+      "cost": 7
+    }
+  ],
+  "automa_start_cities": {
+    "e": "galway",
+    "se": "galway",
+    "s": "inverness",
+    "sw": "aberdeen",
+    "w": "norwich",
+    "nw": "brighton",
+    "n": "brighton",
+    "ne": "cork"
+  },
   "rule_overrides": {},
   "render_size": [
-    1200,
-    820
+    2636,
+    3600
   ]
 }
