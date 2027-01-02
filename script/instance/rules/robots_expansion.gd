@@ -1,6 +1,7 @@
 extends RefCounted
 
 const RobotPhaseHelpers = preload("res://script/instance/rules/robot_phase_helpers.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 
 const FIRST_CITY_LAST_CHOICE = "FIRST_CITY_LAST_CHOICE"
 const FIRST_CITY_RANDOM_CHOICE = "FIRST_CITY_RANDOM_CHOICE"
@@ -179,9 +180,9 @@ static func effective_bid_cost(player, bid_amount):
 static func total_power_capacity(state, player):
 	var total = 0
 	for plant_number in player.get("plants", []):
-		var plant = VW.Database.get_plant(state.deck_id, int(plant_number))
+		var plant = VW.Database.get_plant_for_state(state, int(plant_number))
 		if plant != null:
-			total += int(plant.cities_powered)
+			total += AustraliaRules.effective_cities_powered(state, plant)
 	return total
 
 
@@ -197,8 +198,11 @@ static func select_auction_target(state, player):
 static func execute_phase_three(state, player):
 	RobotPhaseHelpers.execute_phase_three(state, player)
 
-static func execute_phase_three_with_report(state, player):
-	return RobotPhaseHelpers.execute_phase_three_with_report(state, player)
+static func execute_phase_three_with_report(state, player, market_id_override = "", max_tokens = -1):
+	return RobotPhaseHelpers.execute_phase_three_with_report(state, player, market_id_override, max_tokens)
+
+static func select_phase_three_market(state, player):
+	return RobotPhaseHelpers.select_phase_three_market(state, player)
 
 static func pick_next_city(state, player):
 	return RobotPhaseHelpers.pick_next_city(state, player)
@@ -209,5 +213,5 @@ static func pick_next_city_with_reason(state, player):
 static func select_plants_to_power(state, player):
 	return RobotPhaseHelpers.select_plants_to_power(state, player)
 
-static func _city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through_available = false):
-	return RobotPhaseHelpers._city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through_available)
+static func _city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through_available = false, apply_global_cap = true):
+	return RobotPhaseHelpers._city_cost_for_robot(map_definition, state, player, city_id, forbid_pass_through_available, apply_global_cap)

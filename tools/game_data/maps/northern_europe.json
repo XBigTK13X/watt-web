@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Region-specific replacement plants; Denmark/Norway nuclear ban; Step 2 triggers if all cities are occupied.",
-  "enabled": false,
+  "rules_summary": "Northern Europe swaps in region-specific replacement plants (including Nuclear Plant #10 for Sweden South), bans Nuclear plants for Denmark/Norway-only players, triggers Step 2 when all active-region cities are occupied, and uses a dynamic active-region city count for the 2-player end-game threshold.",
+  "enabled": true,
   "start_resources": [
-    1,
     3,
-    7,
-    14
+    3,
+    5,
+    7
   ],
   "player_count_info": {
     "2": {
@@ -25,17 +25,17 @@
           3,
           2,
           1,
-          1
+          2
         ],
         [
           4,
-          2,
-          2,
-          1
-        ],
-        [
           3,
-          4,
+          2,
+          2
+        ],
+        [
+          2,
+          1,
           3,
           1
         ]
@@ -55,16 +55,16 @@
           1
         ],
         [
-          5,
           3,
           2,
-          1
+          2,
+          2
         ],
         [
-          3,
           4,
           3,
-          1
+          3,
+          2
         ]
       ]
     },
@@ -76,20 +76,20 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
-          3,
-          2,
-          1
-        ],
-        [
-          6,
           4,
           3,
+          2,
           2
         ],
         [
-          4,
           5,
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          4,
           4,
           2
         ]
@@ -103,22 +103,22 @@
       "end_game_cities": 15,
       "refill": [
         [
+          4,
+          3,
+          3,
+          2
+        ],
+        [
           5,
           4,
           3,
-          2
+          4
         ],
         [
-          7,
-          5,
-          3,
-          3
-        ],
-        [
-          5,
           6,
           5,
-          2
+          5,
+          3
         ]
       ]
     },
@@ -130,22 +130,22 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
-          5,
+          6,
+          4,
           3,
           2
         ],
         [
-          9,
+          8,
           6,
           5,
-          3
+          4
         ],
         [
+          5,
+          5,
           6,
-          7,
-          6,
-          3
+          4
         ]
       ]
     }
@@ -235,7 +235,8 @@
           0.63165,
           0.88345
         ]
-      ]
+      ],
+      "display_name": "Baltic States"
     },
     "region_2": {
       "name": "Region 2",
@@ -357,7 +358,8 @@
             0.78902
           ]
         ]
-      ]
+      ],
+      "display_name": "Sweden (South)"
     },
     "region_3": {
       "name": "Region 3",
@@ -497,7 +499,8 @@
             0.86978
           ]
         ]
-      ]
+      ],
+      "display_name": "Denmark"
     },
     "region_4": {
       "name": "Region 4",
@@ -795,7 +798,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Norway"
     },
     "region_5": {
       "name": "Region 5",
@@ -977,7 +981,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Finland"
     },
     "region_6": {
       "name": "Region 6",
@@ -1175,7 +1180,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Sweden (North)"
     }
   },
   "region_connections": [
@@ -1218,8 +1224,8 @@
   ],
   "cities": [
     {
-      "id": "troms\u00f8",
-      "name": "Troms\u00f8",
+      "id": "tromsø",
+      "name": "Tromsø",
       "region_id": "region_4",
       "position": [
         0.52969,
@@ -1228,8 +1234,8 @@
       "max_connections": 3
     },
     {
-      "id": "bod\u00f8",
-      "name": "Bod\u00f8",
+      "id": "bodø",
+      "name": "Bodø",
       "region_id": "region_4",
       "position": [
         0.38002,
@@ -1238,8 +1244,8 @@
       "max_connections": 4
     },
     {
-      "id": "lule\u00e5",
-      "name": "Lule\u00e5",
+      "id": "luleå",
+      "name": "Luleå",
       "region_id": "region_6",
       "position": [
         0.61414,
@@ -1268,8 +1274,8 @@
       "max_connections": 4
     },
     {
-      "id": "\u00f6stersund",
-      "name": "\u00d6stersund",
+      "id": "östersund",
+      "name": "Östersund",
       "region_id": "region_6",
       "position": [
         0.37178,
@@ -1368,8 +1374,8 @@
       "max_connections": 7
     },
     {
-      "id": "v\u00e4ster\u00e5s",
-      "name": "V\u00e4ster\u00e5s",
+      "id": "västerås",
+      "name": "Västerås",
       "region_id": "region_6",
       "position": [
         0.43632,
@@ -1398,8 +1404,8 @@
       "max_connections": 6
     },
     {
-      "id": "\u00f6rebro",
-      "name": "\u00d6rebro",
+      "id": "örebro",
+      "name": "Örebro",
       "region_id": "region_6",
       "position": [
         0.43083,
@@ -1448,8 +1454,8 @@
       "max_connections": 5
     },
     {
-      "id": "link\u00f6ping",
-      "name": "Link\u00f6ping",
+      "id": "linköping",
+      "name": "Linköping",
       "region_id": "region_2",
       "position": [
         0.43907,
@@ -1468,8 +1474,8 @@
       "max_connections": 3
     },
     {
-      "id": "g\u00f6teborg",
-      "name": "G\u00f6teborg",
+      "id": "göteborg",
+      "name": "Göteborg",
       "region_id": "region_2",
       "position": [
         0.31617,
@@ -1478,8 +1484,8 @@
       "max_connections": 6
     },
     {
-      "id": "j\u00f6nk\u00f6ping",
-      "name": "J\u00f6nk\u00f6ping",
+      "id": "jönköping",
+      "name": "Jönköping",
       "region_id": "region_2",
       "position": [
         0.40336,
@@ -1508,8 +1514,8 @@
       "max_connections": 4
     },
     {
-      "id": "r\u012bga",
-      "name": "R\u012bga",
+      "id": "rīga",
+      "name": "Rīga",
       "region_id": "region_1",
       "position": [
         0.69516,
@@ -1518,8 +1524,8 @@
       "max_connections": 6
     },
     {
-      "id": "ringk\u00f8bing",
-      "name": "Ringk\u00f8bing",
+      "id": "ringkøbing",
+      "name": "Ringkøbing",
       "region_id": "region_3",
       "position": [
         0.15963,
@@ -1568,8 +1574,8 @@
       "max_connections": 4
     },
     {
-      "id": "malm\u00f6",
-      "name": "Malm\u00f6",
+      "id": "malmö",
+      "name": "Malmö",
       "region_id": "region_2",
       "position": [
         0.37521,
@@ -1578,8 +1584,8 @@
       "max_connections": 3
     },
     {
-      "id": "klaip\u0117da",
-      "name": "Klaip\u0117da",
+      "id": "klaipėda",
+      "name": "Klaipėda",
       "region_id": "region_1",
       "position": [
         0.59904,
@@ -1588,8 +1594,8 @@
       "max_connections": 3
     },
     {
-      "id": "k\u00f8benhavn",
-      "name": "K\u00f8benhavn",
+      "id": "københavn",
+      "name": "København",
       "region_id": "region_3",
       "position": [
         0.29214,
@@ -1618,8 +1624,8 @@
       "max_connections": 4
     },
     {
-      "id": "nyk\u00f8bing falster",
-      "name": "Nyk\u00f8bing Falster",
+      "id": "nykøbing falster",
+      "name": "Nykøbing Falster",
       "region_id": "region_3",
       "position": [
         0.30862,
@@ -1640,61 +1646,61 @@
   ],
   "connections": [
     {
-      "from": "troms\u00f8",
+      "from": "tromsø",
       "direction": "sw",
-      "to": "bod\u00f8",
+      "to": "bodø",
       "cost": 17
     },
     {
-      "from": "troms\u00f8",
+      "from": "tromsø",
       "direction": "s",
-      "to": "lule\u00e5",
+      "to": "luleå",
       "cost": 19
     },
     {
-      "from": "troms\u00f8",
+      "from": "tromsø",
       "direction": "se",
       "to": "oulu",
       "cost": 25
     },
     {
-      "from": "bod\u00f8",
+      "from": "bodø",
       "direction": "se",
-      "to": "lule\u00e5",
+      "to": "luleå",
       "cost": 16
     },
     {
-      "from": "bod\u00f8",
+      "from": "bodø",
       "direction": "sw",
       "to": "trondheim",
       "cost": 21
     },
     {
-      "from": "bod\u00f8",
+      "from": "bodø",
       "direction": "s",
-      "to": "\u00f6stersund",
+      "to": "östersund",
       "cost": 18
     },
     {
-      "from": "lule\u00e5",
+      "from": "luleå",
       "direction": "e",
       "to": "oulu",
       "cost": 13
     },
     {
-      "from": "lule\u00e5",
+      "from": "luleå",
       "direction": "sw",
-      "to": "\u00f6stersund",
+      "to": "östersund",
       "cost": 17
     },
     {
-      "from": "lule\u00e5",
+      "from": "luleå",
       "direction": "sw",
       "to": "sundsvall",
       "cost": 16
     },
     {
-      "from": "lule\u00e5",
+      "from": "luleå",
       "direction": "s",
       "to": "pori",
       "cost": 22
@@ -1720,7 +1726,7 @@
     {
       "from": "trondheim",
       "direction": "e",
-      "to": "\u00f6stersund",
+      "to": "östersund",
       "cost": 9
     },
     {
@@ -1736,19 +1742,19 @@
       "cost": 17
     },
     {
-      "from": "\u00f6stersund",
+      "from": "östersund",
       "direction": "se",
       "to": "sundsvall",
       "cost": 7
     },
     {
-      "from": "\u00f6stersund",
+      "from": "östersund",
       "direction": "sw",
       "to": "oslo",
       "cost": 18
     },
     {
-      "from": "\u00f6stersund",
+      "from": "östersund",
       "direction": "s",
       "to": "karlstad",
       "cost": 16
@@ -1768,7 +1774,7 @@
     {
       "from": "sundsvall",
       "direction": "s",
-      "to": "v\u00e4ster\u00e5s",
+      "to": "västerås",
       "cost": 10
     },
     {
@@ -1876,23 +1882,23 @@
     {
       "from": "oslo",
       "direction": "se",
-      "to": "g\u00f6teborg",
+      "to": "göteborg",
       "cost": 11
     },
     {
-      "from": "v\u00e4ster\u00e5s",
+      "from": "västerås",
       "direction": "e",
       "to": "uppsala",
       "cost": 2
     },
     {
-      "from": "v\u00e4ster\u00e5s",
+      "from": "västerås",
       "direction": "s",
-      "to": "\u00f6rebro",
+      "to": "örebro",
       "cost": 5
     },
     {
-      "from": "v\u00e4ster\u00e5s",
+      "from": "västerås",
       "direction": "se",
       "to": "stockholm",
       "cost": 4
@@ -1906,37 +1912,37 @@
     {
       "from": "karlstad",
       "direction": "e",
-      "to": "\u00f6rebro",
+      "to": "örebro",
       "cost": 4
     },
     {
       "from": "karlstad",
       "direction": "se",
-      "to": "link\u00f6ping",
+      "to": "linköping",
       "cost": 7
     },
     {
       "from": "karlstad",
       "direction": "s",
-      "to": "g\u00f6teborg",
+      "to": "göteborg",
       "cost": 9
     },
     {
       "from": "karlstad",
       "direction": "se",
-      "to": "j\u00f6nk\u00f6ping",
+      "to": "jönköping",
       "cost": 9
     },
     {
-      "from": "\u00f6rebro",
+      "from": "örebro",
       "direction": "e",
       "to": "stockholm",
       "cost": 7
     },
     {
-      "from": "\u00f6rebro",
+      "from": "örebro",
       "direction": "s",
-      "to": "link\u00f6ping",
+      "to": "linköping",
       "cost": 3
     },
     {
@@ -1948,13 +1954,13 @@
     {
       "from": "tallinn",
       "direction": "s",
-      "to": "r\u012bga",
+      "to": "rīga",
       "cost": 11
     },
     {
       "from": "stockholm",
       "direction": "sw",
-      "to": "link\u00f6ping",
+      "to": "linköping",
       "cost": 7
     },
     {
@@ -1972,7 +1978,7 @@
     {
       "from": "arendal",
       "direction": "se",
-      "to": "g\u00f6teborg",
+      "to": "göteborg",
       "cost": 19
     },
     {
@@ -1984,23 +1990,23 @@
     {
       "from": "arendal",
       "direction": "s",
-      "to": "ringk\u00f8bing",
+      "to": "ringkøbing",
       "cost": 19
     },
     {
-      "from": "link\u00f6ping",
+      "from": "linköping",
       "direction": "sw",
-      "to": "j\u00f6nk\u00f6ping",
+      "to": "jönköping",
       "cost": 5
     },
     {
-      "from": "link\u00f6ping",
+      "from": "linköping",
       "direction": "se",
       "to": "visby",
       "cost": 9
     },
     {
-      "from": "link\u00f6ping",
+      "from": "linköping",
       "direction": "s",
       "to": "kristianstad",
       "cost": 9
@@ -2008,7 +2014,7 @@
     {
       "from": "tartu",
       "direction": "sw",
-      "to": "r\u012bga",
+      "to": "rīga",
       "cost": 7
     },
     {
@@ -2018,45 +2024,45 @@
       "cost": 9
     },
     {
-      "from": "g\u00f6teborg",
+      "from": "göteborg",
       "direction": "e",
-      "to": "j\u00f6nk\u00f6ping",
+      "to": "jönköping",
       "cost": 4
     },
     {
-      "from": "g\u00f6teborg",
+      "from": "göteborg",
       "direction": "sw",
       "to": "aalborg",
       "cost": 11
     },
     {
-      "from": "g\u00f6teborg",
+      "from": "göteborg",
       "direction": "s",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 18
     },
     {
-      "from": "j\u00f6nk\u00f6ping",
+      "from": "jönköping",
       "direction": "se",
       "to": "kristianstad",
       "cost": 8
     },
     {
-      "from": "j\u00f6nk\u00f6ping",
+      "from": "jönköping",
       "direction": "s",
-      "to": "malm\u00f6",
+      "to": "malmö",
       "cost": 10
     },
     {
-      "from": "j\u00f6nk\u00f6ping",
+      "from": "jönköping",
       "direction": "sw",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 12
     },
     {
       "from": "visby",
       "direction": "e",
-      "to": "r\u012bga",
+      "to": "rīga",
       "cost": 20
     },
     {
@@ -2068,13 +2074,13 @@
     {
       "from": "visby",
       "direction": "se",
-      "to": "klaip\u0117da",
+      "to": "klaipėda",
       "cost": 19
     },
     {
       "from": "aalborg",
       "direction": "w",
-      "to": "ringk\u00f8bing",
+      "to": "ringkøbing",
       "cost": 5
     },
     {
@@ -2084,25 +2090,25 @@
       "cost": 3
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "se",
       "to": "daugavpils",
       "cost": 7
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "sw",
-      "to": "klaip\u0117da",
+      "to": "klaipėda",
       "cost": 8
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "s",
       "to": "kaunas",
       "cost": 8
     },
     {
-      "from": "ringk\u00f8bing",
+      "from": "ringkøbing",
       "direction": "s",
       "to": "esbjerg",
       "cost": 4
@@ -2110,7 +2116,7 @@
     {
       "from": "kristianstad",
       "direction": "sw",
-      "to": "malm\u00f6",
+      "to": "malmö",
       "cost": 3
     },
     {
@@ -2122,7 +2128,7 @@
     {
       "from": "aarhus",
       "direction": "se",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 10
     },
     {
@@ -2150,33 +2156,33 @@
       "cost": 5
     },
     {
-      "from": "malm\u00f6",
+      "from": "malmö",
       "direction": "w",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 3
     },
     {
-      "from": "klaip\u0117da",
+      "from": "klaipėda",
       "direction": "se",
       "to": "kaunas",
       "cost": 7
     },
     {
-      "from": "k\u00f8benhavn",
+      "from": "københavn",
       "direction": "w",
       "to": "odense",
       "cost": 7
     },
     {
-      "from": "k\u00f8benhavn",
+      "from": "københavn",
       "direction": "s",
-      "to": "nyk\u00f8bing falster",
+      "to": "nykøbing falster",
       "cost": 6
     },
     {
       "from": "odense",
       "direction": "e",
-      "to": "nyk\u00f8bing falster",
+      "to": "nykøbing falster",
       "cost": 8
     },
     {
@@ -2188,17 +2194,177 @@
   ],
   "automa_start_cities": {
     "e": "bergen",
-    "se": "troms\u00f8",
-    "s": "troms\u00f8",
-    "sw": "troms\u00f8",
+    "se": "tromsø",
+    "s": "tromsø",
+    "sw": "tromsø",
     "w": "kuopio",
     "nw": "vilnius",
     "n": "vilnius",
     "ne": "esbjerg"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "nuclear_allowed_regions": [
+      "region_1",
+      "region_2",
+      "region_5",
+      "region_6"
+    ],
+    "nuclear_ban_reason": "Nuclear plants require at least 1 city in Sweden, Finland, or the Baltic States",
+    "region_plant_substitutions": {
+      "region_1": [
+        {
+          "number": 18,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 22,
+          "fuel_type": "garbage",
+          "accepted_fuels": [
+            "garbage"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 4,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_2": [
+        {
+          "number": 10,
+          "fuel_type": "uranium",
+          "accepted_fuels": [
+            "uranium"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 25,
+          "fuel_type": "coal",
+          "accepted_fuels": [
+            "coal"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 5,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_3": [
+        {
+          "number": 19,
+          "fuel_type": "garbage",
+          "accepted_fuels": [
+            "garbage"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 26,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 5,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_4": [
+        {
+          "number": 7,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 39,
+          "fuel_type": "uranium",
+          "accepted_fuels": [
+            "uranium"
+          ],
+          "fuel_cost": 1,
+          "cities_powered": 6,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_5": [
+        {
+          "number": 32,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 6,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 46,
+          "fuel_type": "hybrid_oil_coal",
+          "accepted_fuels": [
+            "oil",
+            "coal"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 7,
+          "is_ecological": false,
+          "is_hybrid": true
+        }
+      ],
+      "region_6": [
+        {
+          "number": 21,
+          "fuel_type": "hybrid_oil_coal",
+          "accepted_fuels": [
+            "oil",
+            "coal"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 4,
+          "is_ecological": false,
+          "is_hybrid": true
+        },
+        {
+          "number": 44,
+          "fuel_type": "ecological",
+          "accepted_fuels": [],
+          "fuel_cost": 0,
+          "cities_powered": 6,
+          "is_ecological": true,
+          "is_hybrid": false
+        }
+      ]
+    },
+    "step_two_when_all_cities_occupied": true,
+    "two_player_end_game_all_cities": true
+  },
   "render_size": [
     2606,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Northern Europe assigns 2 replacement power plants to each active region (including Nuclear Plant #10 when Sweden South is in play). Players need at least 1 city in Sweden, Finland, or the Baltic States to buy Nuclear plants; Denmark and Norway only players cannot buy Nuclear plants. Step 2 triggers at the normal city count or when all cities are occupied. In 2-player games the end-game threshold is the active-region city count (18..22).",
+    "recharged": "Recharged: Northern Europe assigns 2 replacement power plants to each active region (including Nuclear Plant #10 when Sweden South is in play). Players need at least 1 city in Sweden, Finland, or the Baltic States to buy Nuclear plants. Step 2 triggers when all cities are occupied. In 2-player games the end-game threshold is the active-region city count (18..22)."
+  }
 }

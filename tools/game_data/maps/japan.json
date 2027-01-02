@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Optional two-region network start with tight island geography and high sea connection costs.",
-  "enabled": false,
+  "rules_summary": "Each player may run up to two separate networks. Every network must begin in one of the 6 designated starting cities (Fukuoka, Kobe, Osaka, Sapporo, Tokyo, and Yokohama), each with two 10 Elektro Step 1 slots and a third 20 Elektro slot available in Step 3. In Round 1 players may build 0, 1, or 2 houses only in designated starting cities, and a second house must start a second network in a different starting city. From Round 2 players may expand along connections or start an available network directly in a starting city for 0 connection cost. Some cities have only two slots: early small cities cost 10 and 15 Elektro, and Step 2 small cities are locked in Step 1 and cost 15 and 20 Elektro. Starting resources are Coal 2 (spaces 2..8, 21 tokens), Oil 4 (spaces 4..8, 15 tokens), Garbage 6 (spaces 6..8, 9 tokens), and Uranium 12 (spaces 12, 14, 16; 3 tokens).",
+  "enabled": true,
   "start_resources": [
-    1,
-    3,
-    7,
-    14
+    2,
+    4,
+    6,
+    12
   ],
   "player_count_info": {
     "2": {
@@ -1133,7 +1133,18 @@
         0.77111,
         0.2954
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "asahikawa",
@@ -1143,7 +1154,18 @@
         0.83197,
         0.31227
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "hakodate",
@@ -1153,7 +1175,18 @@
         0.70483,
         0.3372
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "fukuoka",
@@ -1163,7 +1196,18 @@
         0.14114,
         0.20733
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "nagasaki",
@@ -1173,7 +1217,18 @@
         0.08714,
         0.228
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "shimonoseki",
@@ -1183,7 +1238,18 @@
         0.17314,
         0.25733
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "matsue",
@@ -1193,7 +1259,16 @@
         0.27371,
         0.27067
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "kumamoto",
@@ -1203,7 +1278,18 @@
         0.10714,
         0.28733
       ],
-      "max_connections": 5
+      "max_connections": 5,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "hiroshima",
@@ -1213,7 +1299,18 @@
         0.21238,
         0.29867
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "oita",
@@ -1223,7 +1320,16 @@
         0.14886,
         0.32867
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15
+      ],
+      "slot_min_steps": [
+        1,
+        2
+      ]
     },
     {
       "id": "kagoshima",
@@ -1233,7 +1339,18 @@
         0.056,
         0.35933
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "matsuyama",
@@ -1243,7 +1360,18 @@
         0.19867,
         0.36622
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "okayama",
@@ -1253,7 +1381,18 @@
         0.2581,
         0.37511
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "miyazaki",
@@ -1263,7 +1402,16 @@
         0.10571,
         0.386
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "aomori",
@@ -1273,7 +1421,18 @@
         0.67448,
         0.40889
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "kanazawa",
@@ -1283,7 +1442,18 @@
         0.40019,
         0.41511
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "kobe",
@@ -1293,7 +1463,18 @@
         0.2859,
         0.43733
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "kochi",
@@ -1303,7 +1484,16 @@
         0.18543,
         0.44667
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15
+      ],
+      "slot_min_steps": [
+        1,
+        2
+      ]
     },
     {
       "id": "takamatsu",
@@ -1313,7 +1503,18 @@
         0.236,
         0.456
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "akita",
@@ -1323,7 +1524,18 @@
         0.6181,
         0.45689
       ],
-      "max_connections": 5
+      "max_connections": 5,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "kyoto",
@@ -1333,7 +1545,18 @@
         0.3221,
         0.49422
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "toyama",
@@ -1343,7 +1566,16 @@
         0.40829,
         0.49667
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "osaka",
@@ -1353,7 +1585,18 @@
         0.27752,
         0.50489
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "niigata",
@@ -1363,7 +1606,18 @@
         0.51752,
         0.51022
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "morioka",
@@ -1373,7 +1627,16 @@
         0.648,
         0.52
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "nagano",
@@ -1383,7 +1646,18 @@
         0.44933,
         0.54489
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "nagoya",
@@ -1393,7 +1667,18 @@
         0.35295,
         0.55556
       ],
-      "max_connections": 6
+      "max_connections": 6,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "sendai",
@@ -1403,7 +1688,18 @@
         0.61086,
         0.60978
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "kofu",
@@ -1413,7 +1709,18 @@
         0.39486,
         0.61422
       ],
-      "max_connections": 3
+      "max_connections": 3,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     },
     {
       "id": "koriyama",
@@ -1423,7 +1730,16 @@
         0.55571,
         0.62933
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15
+      ],
+      "slot_min_steps": [
+        1,
+        2
+      ]
     },
     {
       "id": "saitama",
@@ -1433,7 +1749,16 @@
         0.44286,
         0.64933
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": false,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "hamamatsu",
@@ -1443,7 +1768,16 @@
         0.35314,
         0.66133
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15
+      ],
+      "slot_min_steps": [
+        1,
+        2
+      ]
     },
     {
       "id": "tokyo",
@@ -1453,7 +1787,18 @@
         0.45629,
         0.70733
       ],
-      "max_connections": 4
+      "max_connections": 4,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "yokohama",
@@ -1463,7 +1808,18 @@
         0.416,
         0.75267
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "is_starting_city": true,
+      "slot_costs": [
+        10,
+        10,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        1,
+        3
+      ]
     },
     {
       "id": "chiba",
@@ -1473,7 +1829,18 @@
         0.47943,
         0.78333
       ],
-      "max_connections": 2
+      "max_connections": 2,
+      "is_starting_city": false,
+      "slot_costs": [
+        10,
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
     }
   ],
   "connections": [
@@ -1806,9 +2173,16 @@
     "n": "chiba",
     "ne": "kagoshima"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "restricted_starting_cities": true,
+    "max_separate_networks": 2
+  },
   "render_size": [
     4480,
     1920
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Starting resources are Coal 2 (spaces 2..8, 21 tokens), Oil 4 (spaces 4..8, 15 tokens), Garbage 6 (spaces 6..8, 9 tokens), and Uranium 12 (spaces 12, 14, 16; 3 tokens). Each player may run up to 2 separate networks; each network must start in Fukuoka, Kobe, Osaka, Sapporo, Tokyo, or Yokohama (two 10 Elektro slots available from Step 1, third 20 Elektro slot only in Step 3). Round 1 allows 0, 1, or 2 houses only in designated starting cities, with 2 houses requiring two different starting cities and no edge expansion. From Round 2 players may expand from built cities or start a 1st or 2nd network in an open starting city for 0 connection cost. Early small cities have 2 slots (10 and 15 Elektro, available from Steps 1 and 2), and Step 2 small cities have 2 slots (15 and 20 Elektro, locked in Step 1 and available from Steps 2 and 3). The Default Starting Cities variant cannot be used. Phase 5 uses the Japan replenishment table.",
+    "recharged": "Recharged: Starting resources are Coal 2 (spaces 2..8, 21 tokens), Oil 4 (spaces 4..8, 15 tokens), Garbage 6 (spaces 6..8, 9 tokens), and Uranium 12 (spaces 12, 14, 16; 3 tokens). Each player may run up to 2 separate networks; each network must start in Fukuoka, Kobe, Osaka, Sapporo, Tokyo, or Yokohama (two 10 Elektro slots available from Step 1, third 20 Elektro slot only in Step 3). Round 1 allows 0, 1, or 2 houses only in designated starting cities, with 2 houses requiring two different starting cities and no edge expansion. From Round 2 players may expand from built cities or start a 1st or 2nd network in an open starting city for 0 connection cost. Early small cities have 2 slots (10 and 15 Elektro, available from Steps 1 and 2), and Step 2 small cities have 2 slots (15 and 20 Elektro, locked in Step 1 and available from Steps 2 and 3). The Default Starting Cities variant cannot be used. In 2-player games the Trust's 6 setup houses may span 2 separate networks with at most 2 houses in starting cities, and when a human player places their first house in a starting city no Trust house is placed there. Phase 5 uses the Japan replenishment table."
+  }
 }

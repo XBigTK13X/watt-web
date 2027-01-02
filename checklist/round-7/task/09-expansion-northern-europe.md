@@ -28,7 +28,7 @@ Enable and fully support the **Northern Europe** expansion map in both `original
 - `testing/suites/expansion_maps_tests.gd`
 
 ## Implementation Checklist
-- [ ] Inspect `airef/game-rules/pdf/Power Grid - Expansion - Northern Europe & United Kingdom + Ireland.pdf` and `data/maps/northern_europe.json` to verify:
+- [x] Inspect `airef/game-rules/pdf/Power Grid - Expansion - Northern Europe & United Kingdom + Ireland.pdf` and `data/maps/northern_europe.json` to verify:
   - Exact `region_id` mapping for all 6 regions (`Denmark`, `Norway`, `Sweden (South)`, `Sweden (North)`, `Finland`, `Baltic States`).
   - Exact card stats (`number`, `fuel_type`, `accepted_fuels`, `fuel_cost`, `cities_powered`, `is_ecological`, `is_hybrid`) for all 12 Northern Europe replacement plants:
     - Denmark: `#19`, `#26`
@@ -37,16 +37,16 @@ Enable and fully support the **Northern Europe** expansion map in both `original
     - Sweden (North): `#21`, `#44`
     - Finland: `#32`, `#46`
     - Baltic States: `#18`, `#22`
-- [ ] Implement match-scoped **Region Power Plant Substitutions**:
+- [x] Implement match-scoped **Region Power Plant Substitutions**:
   - Store the 12 replacement plant definitions in `data/maps/northern_europe.json` (`rule_overrides.region_plant_substitutions`).
   - In `MatchSetupRules.create_match()`, collect the replacement definitions for every region present in `active_regions` and persist them in `state.plant_overrides` (keyed by string plant number, synced to remote clients via public state).
   - Add a unified lookup helper `GameEngine.get_plant(state, plant_number)` (or `Database.get_plant_for_state(state, plant_number)`) that checks `state.plant_overrides` first and falls back to `Database.get_plant(state.deck_id, plant_number)`. Route auction nuclear-ban checks, resource storage, bureaucracy powering, market sorting (ecological check), Automa evaluation, and UI plant cards through this state-aware lookup so substituted plants (especially Nuclear `#10` when Sweden South is active) behave accurately everywhere.
   - Record a setup action-log entry listing which regional replacement plants were swapped in for the chosen regions (`[Northern Europe] Substituted regional power plants for active regions: ...`).
-- [ ] Implement **All-Cities-Occupied Step 2 Trigger** (`rule_overrides.step_two_when_all_cities_occupied: true`):
+- [x] Implement **All-Cities-Occupied Step 2 Trigger** (`rule_overrides.step_two_when_all_cities_occupied: true`):
   - In `BureaucracyRules._finalize_phase_four()`, trigger Step 2 if `max_cities >= step_two_cities` **OR** every city in `state.active_regions` has at least `1` occupant, logging the expansion reason when triggered by full occupancy.
-- [ ] Implement **Dynamic 2-Player End-Game Threshold** (`rule_overrides.two_player_end_game_all_cities: true`):
+- [x] Implement **Dynamic 2-Player End-Game Threshold** (`rule_overrides.two_player_end_game_all_cities: true`):
   - Add helper `GameEngine.end_game_city_threshold(state, map_definition)` returning total city count in `state.active_regions` (`18..22`) for 2-player Northern Europe matches instead of a fixed `21`, and display that resolved threshold in `SetupConfirmStep` and `RulesReferenceModal`.
-- [ ] Update `data/maps/northern_europe.json`:
+- [x] Update `data/maps/northern_europe.json`:
   - Set `enabled: true` and `editions: ["original", "recharged"]`.
   - Set `start_resources: [3, 3, 5, 7]` (Coal `3..8`, Oil `3..8`, Garbage `5..8`, Uranium `7..16` = 6 tokens).
   - Populate Northern Europe's exact replenishment table from `airef/game-rules/md/map-northern-europe-united-kingdom.md`:
@@ -63,15 +63,15 @@ Enable and fully support the **Northern Europe** expansion map in both `original
 - Follow all Watt Web coding standards (no comments, no single-character variable names, no abbreviations).
 
 ## Verification & Tests
-- [ ] Add Northern Europe unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
+- [x] Add Northern Europe unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
   - Starting resources match `[3, 3, 5, 7]` (Coal 18, Oil 18, Garbage 12, Uranium 6).
   - Selecting `Sweden (South)` activates replacement Nuclear Plant `#10` in `state.plant_overrides`, resolves its Nuclear fuel type via state-aware lookup, and enforces the Scandinavian Nuclear ban against Denmark/Norway-only players.
   - Deselecting `Sweden (South)` leaves base Plant `#10` unchanged.
   - Filling every city across active regions with 1 house triggers Step 2 even when `max_cities < step_two_cities`, and logs the Northern Europe full-map Step 2 reason.
   - In a 2-player match, end-game triggers when a player reaches the exact active-region city count (`18..22`) rather than fixed `21`.
-- [ ] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
-- [ ] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
-- [ ] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
+- [x] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
+- [x] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
+- [x] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
 
 ## Acceptance Criteria
 - Northern Europe is selectable and playable in Original and Recharged modes with accurate regional plant substitutions, Nuclear ban, full-map Step 2, dynamic 2P end-game threshold, rules notes, and explanatory action logs.

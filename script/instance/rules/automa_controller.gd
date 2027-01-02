@@ -1,12 +1,17 @@
 extends RefCounted
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const AuctionRules = preload("res://script/instance/rules/auction_rules.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const MapGraph = preload("res://script/instance/rules/map_graph.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
+const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
+const ChinaRules = preload("res://script/instance/rules/china_rules.gd")
+const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
+const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 
 const DIRECTION_VECTORS = {
 	"n": Vector2(0.0, -1.0),
@@ -143,6 +148,7 @@ static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_
 		discarded_plant = int(player.plants.pop_back())
 		stack_note += "; discarded bottom Plant #" + str(discarded_plant) + " (3-plant limit)"
 	state.actual_market.erase(plant_number)
+	RechargedRules.on_plant_acquired(state, plant_number, load("res://script/instance/rules/game_engine.gd"))
 	state.auction.bought_this_round.append(seat_index)
 	var round_purchases = state.auction.get("round_purchases", [])
 	round_purchases.append({
@@ -160,7 +166,8 @@ static func _frida_claim_plant_directly(state, seat_index, plant_number, reason_
 	GameEngine.record_history(state, seat_index, "Claimed Plant #" + str(plant_number), detail_text, "frida_claim", {
 		plant_number = plant_number
 	})
-	PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state), load("res://script/instance/rules/game_engine.gd"))
+	if not ChinaRules.skip_mid_phase_two_refill(state):
+		PlantMarket.draw_replacement(state, GameEngine._max_connected_cities(state), load("res://script/instance/rules/game_engine.gd"))
 	GameEngine._advance_phase_two_turn(state)
 	PlantMarket.sync_market_minimum_costs(state)
 
@@ -190,6 +197,7 @@ static func _act_frida(state, seat_index):
 				"Card " + card_id + " (" + side_label + "): market size " + str(market_size) + " <= 3, so Frida passes",
 				"frida_pass"
 			)
+			AuctionRules.maybe_apply_first_pass_removal(state, GameEngine)
 			GameEngine._advance_phase_two_turn(state)
 			PlantMarket.sync_market_minimum_costs(state)
 			return true
@@ -199,6 +207,21 @@ static func _act_frida(state, seat_index):
 			var idx = clamp(market_choice - 1, 0, state.actual_market.size() - 1)
 			var candidate = int(state.actual_market[idx])
 			var card_prefix = "Card " + card_id + " (" + side_label + "): market" + str(side + 1) + "=" + str(market_choice) + ", ante" + str(side + 1) + "=" + str(ante)
+			var candidate_eligibility = AuctionRules.can_player_buy_plant(state, seat_index, candidate)
+			if not bool(candidate_eligibility.get("allowed", true)):
+				if not state.auction.round_passed_seats.has(seat_index):
+					state.auction.round_passed_seats.append(seat_index)
+				GameEngine.record_history(
+					state,
+					seat_index,
+					"Passed Phase 2",
+					card_prefix + ": Plant #" + str(candidate) + " restricted by regional Nuclear ban (" + str(candidate_eligibility.get("reason", "")) + ")",
+					"frida_pass"
+				)
+				AuctionRules.maybe_apply_first_pass_removal(state, GameEngine)
+				GameEngine._advance_phase_two_turn(state)
+				PlantMarket.sync_market_minimum_costs(state)
+				return true
 			if int(state.round_number) == 1 or not _has_eligible_humans_in_phase_two(state):
 				var claim_reason = "Round 1 direct claim" if int(state.round_number) == 1 else "direct claim (no eligible humans)"
 				_frida_claim_plant_directly(state, seat_index, candidate, card_prefix + "; " + claim_reason)
@@ -220,6 +243,7 @@ static func _act_frida(state, seat_index):
 			"Card " + card_id + " (" + side_label + "): market" + str(side + 1) + "=" + str(market_choice) + ", ante" + str(side + 1) + "=" + str(ante) + " -> no purchase",
 			"frida_pass"
 		)
+		AuctionRules.maybe_apply_first_pass_removal(state, GameEngine)
 		GameEngine._advance_phase_two_turn(state)
 		PlantMarket.sync_market_minimum_costs(state)
 		return true
@@ -231,6 +255,12 @@ static func _act_frida(state, seat_index):
 		var resource_mode = 0
 		var removed_counts = {}
 		var price_bins = []
+		var step_max_price = IndiaRules.step_max_resource_price(state)
+		var round_robin_phase_three = IndiaRules.round_robin_single_token_buy(state)
+		var chosen_market_id = KoreaRules.pick_best_market(state, player, true, false)
+		var active_market = KoreaRules.market_for_id(state, chosen_market_id) if chosen_market_id != "" else state.resource_market
+		if chosen_market_id != "":
+			player["round_resource_market"] = chosen_market_id
 		if phase_cards.size() >= 2:
 			var resource_card = phase_cards[1]
 			card_id = str(resource_card.get("id", "?"))
@@ -238,21 +268,25 @@ static func _act_frida(state, seat_index):
 			if resource_mode > 0:
 				var price_counts = {}
 				for plant_idx in range(player.plants.size()):
-					var plant = VW.Database.get_plant(state.deck_id, int(player.plants[plant_idx]))
+					var plant = VW.Database.get_plant_for_state(state, int(player.plants[plant_idx]))
 					if plant == null:
 						continue
 					if plant.is_ecological:
 						plant_notes.append("#" + str(plant.number) + " (ecological)")
 						continue
 					var multiplier = 2 if (resource_mode == 2 and plant_idx == 0) else 1
-					var needed = int(plant.fuel_cost) * multiplier
+					var needed = IndiaRules.required_fuel_cost(plant, state) * multiplier
 					var chosen_fuel = ""
 					var tie_note = ""
 					if plant.is_hybrid:
 						var primary_fuel = "garbage" if plant.accepted_fuels.has("garbage") else "coal"
 						var secondary_fuel = "oil"
-						var primary_price = ResourceMarket.next_unit_price(state.resource_market, primary_fuel)
-						var secondary_price = ResourceMarket.next_unit_price(state.resource_market, secondary_fuel)
+						var primary_price = ResourceMarket.next_unit_price(active_market, primary_fuel, step_max_price)
+						if primary_price >= 0:
+							primary_price = ResourceMarket.effective_unit_price(state, player, primary_fuel, primary_price)
+						var secondary_price = ResourceMarket.next_unit_price(active_market, secondary_fuel, step_max_price)
+						if secondary_price >= 0:
+							secondary_price = ResourceMarket.effective_unit_price(state, player, secondary_fuel, secondary_price)
 						if primary_price >= 0 and (secondary_price < 0 or primary_price <= secondary_price):
 							chosen_fuel = primary_fuel
 							tie_note = " (hybrid: " + primary_fuel + " " + str(primary_price) + " elektro <= " + secondary_fuel + " " + (str(secondary_price) + " elektro" if secondary_price >= 0 else "empty") + ")"
@@ -264,7 +298,7 @@ static func _act_frida(state, seat_index):
 					var taken = 0
 					if chosen_fuel != "":
 						for _unit in range(needed):
-							var removed_price = ResourceMarket.buy_one(state.resource_market, chosen_fuel)
+							var removed_price = ResourceMarket.buy_one(active_market, chosen_fuel, step_max_price)
 							if removed_price < 0:
 								break
 							taken += 1
@@ -282,6 +316,8 @@ static func _act_frida(state, seat_index):
 		var plants_text = "; ".join(plant_notes) if not plant_notes.is_empty() else "no fuel needed"
 		var summary_text = "Removed " + removed_text + " from market" if not removed_summary.is_empty() else "Removed no resources from market"
 		var detail_text = "Card " + card_id + " (" + side_label + "): mode=" + str(resource_mode) + " (" + mode_desc + "); " + plants_text
+		if chosen_market_id != "":
+			detail_text += "; [Korea] Chose " + KoreaRules.market_label(chosen_market_id) + " market (locked for this round)"
 		var removed_delta = {}
 		for fuel_key in removed_counts.keys():
 			removed_delta[fuel_key] = -int(removed_counts[fuel_key])
@@ -289,7 +325,12 @@ static func _act_frida(state, seat_index):
 			resources_delta = removed_delta,
 			resource_prices = price_bins
 		})
-		GameEngine._advance_reverse_or_forward_turn(state)
+		if round_robin_phase_three:
+			IndiaRules.mark_seat_passed_phase_three(state, seat_index)
+			IndiaRules.advance_round_robin_after_action(state, GameEngine)
+			GameEngine.resolve_auto_passes(state)
+		else:
+			GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 4:
@@ -331,6 +372,9 @@ static func _act_frida(state, seat_index):
 		return true
 
 	if phase == 5:
+		if bool(state.get("uranium_sales_active", false)):
+			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELL_URANIUM, { sell = true })
+			return true
 		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [] })
 		return true
 	return false
@@ -461,17 +505,28 @@ static func _act_robots(state, seat_index):
 			})
 			return true
 		if int(state.round_number) == 1 and not state.actual_market.is_empty():
-			var fallback = int(state.actual_market[0])
-			if RobotsExpansion.effective_bid_cost(player, fallback) <= int(player.elektro):
+			var fallback = -1
+			for market_plant in state.actual_market:
+				var candidate_plant = int(market_plant)
+				if candidate_plant <= 0:
+					continue
+				var candidate_eligibility = AuctionRules.can_player_buy_plant(state, seat_index, candidate_plant)
+				if not bool(candidate_eligibility.get("allowed", true)):
+					continue
+				if RobotsExpansion.effective_bid_cost(player, candidate_plant) <= int(player.elektro):
+					fallback = candidate_plant
+					break
+			if fallback > 0:
 				GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
 					plant_number = fallback,
-					_log_detail = "Slot 2 [" + auction_label + "]: Round 1 mandatory fallback to lowest Plant #" + str(fallback) + half_bid_note
+					_log_detail = "Slot 2 [" + auction_label + "]: Round 1 mandatory fallback to lowest legal Plant #" + str(fallback) + half_bid_note
 				})
 				return true
 		if not state.auction.round_passed_seats.has(seat_index):
 			state.auction.round_passed_seats.append(seat_index)
 		var skip_reason = "power capacity " + str(power_cap) + " >= cities+2 (" + str(city_threshold) + ")" if power_cap >= city_threshold else "no affordable/upgrade candidates in " + str(state.actual_market)
 		GameEngine.record_history(state, seat_index, "Passed Phase 2", "Slot 2 [" + auction_label + "]: " + skip_reason, "robot_pass")
+		AuctionRules.maybe_apply_first_pass_removal(state, GameEngine)
 		GameEngine._advance_phase_two_turn(state)
 		PlantMarket.sync_market_minimum_costs(state)
 		return true
@@ -479,9 +534,12 @@ static func _act_robots(state, seat_index):
 	if phase == 3:
 		var resource_tile = str(profile.get("resource", RobotsExpansion.RESOURCE_NORMAL))
 		var resource_label = RobotsExpansion.tile_label(resource_tile)
-		var before_bins = _snapshot_market_bins(state.resource_market)
-		var report = RobotsExpansion.execute_phase_three_with_report(state, player)
-		var price_bins = _diff_market_bins(before_bins, state.resource_market, "buy")
+		var round_robin_phase_three = IndiaRules.round_robin_single_token_buy(state)
+		var chosen_market_id = RobotsExpansion.select_phase_three_market(state, player)
+		var active_market = KoreaRules.market_for_id(state, chosen_market_id) if chosen_market_id != "" else state.resource_market
+		var before_bins = _snapshot_market_bins(active_market)
+		var report = RobotsExpansion.execute_phase_three_with_report(state, player, chosen_market_id, 1 if round_robin_phase_three else -1)
+		var price_bins = _diff_market_bins(before_bins, active_market, "buy")
 		var bought_delta = {}
 		for fuel_key in report.normal_bought.keys():
 			bought_delta[fuel_key] = int(bought_delta.get(fuel_key, 0)) + int(report.normal_bought[fuel_key])
@@ -498,12 +556,22 @@ static func _act_robots(state, seat_index):
 		if bonus_text != "none" or str(report.bonus_note) != "":
 			detail_parts.append("bonus (" + (str(report.bonus_note) if str(report.bonus_note) != "" else "extra") + "): " + bonus_text)
 		detail_parts.append("Elektro: " + str(report.before_elektro) + " elektro -> " + str(report.after_elektro) + " elektro")
+		if str(report.get("market_id", "")) != "":
+			detail_parts.append("[Korea] Bought from " + KoreaRules.market_label(str(report.market_id)) + " market (locked for this round)")
+		if round_robin_phase_three:
+			detail_parts.append("[India] Round-robin: buys at most 1 token per turn")
 		GameEngine.record_history(state, seat_index, summary_text, "; ".join(detail_parts), "robot_resources", {
 			resources_delta = bought_delta,
 			resource_prices = price_bins,
 			elektro_delta = -total_spent
 		})
-		GameEngine._advance_reverse_or_forward_turn(state)
+		if round_robin_phase_three:
+			if int(report.get("bought_count", 0)) <= 0:
+				IndiaRules.mark_seat_passed_phase_three(state, seat_index)
+			IndiaRules.advance_round_robin_after_action(state, GameEngine)
+			GameEngine.resolve_auto_passes(state)
+		else:
+			GameEngine._advance_reverse_or_forward_turn(state)
 		return true
 
 	if phase == 4:
@@ -535,6 +603,9 @@ static func _act_robots(state, seat_index):
 		return true
 
 	if phase == 5:
+		if bool(state.get("uranium_sales_active", false)):
+			GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_SELL_URANIUM, { sell = true })
+			return true
 		var chosen_plants = RobotsExpansion.select_plants_to_power(state, player)
 		GameEngine.apply_action(state, seat_index, NetworkProtocol.ACTION_POWER_PLANTS, { plants = chosen_plants })
 		return true

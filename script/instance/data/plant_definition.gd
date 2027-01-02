@@ -8,6 +8,7 @@ var cities_powered = 0
 var is_step_three = false
 var is_ecological = false
 var is_hybrid = false
+var is_override = false
 
 static func from_dictionary(payload):
 	var definition = new()

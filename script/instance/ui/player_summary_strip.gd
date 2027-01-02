@@ -2,6 +2,7 @@ extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const PlayerAutomaWidgets = preload("res://script/instance/ui/player_automa_widgets.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
@@ -310,6 +311,31 @@ func set_state(game_state):
 			resource_count.add_theme_font_size_override("font_size", 15)
 			resource_item.add_child(resource_count)
 
+		var owned_mines = AustraliaRules.owned_uranium_mines(player, game_state)
+		var map_definition_for_mines = VW.Database.get_map(str(game_state.get("map_id", ""))) if VW.Database != null else null
+		if AustraliaRules.export_market_enabled_for_map(map_definition_for_mines) or not owned_mines.is_empty():
+			var uranium_mines_row = HBoxContainer.new()
+			uranium_mines_row.add_theme_constant_override("separation", 8)
+			header_box.add_child(uranium_mines_row)
+			var uranium_mines_icon = TextureRect.new()
+			uranium_mines_icon.texture = VW.Assets.get_resource_texture("uranium")
+			uranium_mines_icon.custom_minimum_size = Vector2(22, 22)
+			uranium_mines_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			uranium_mines_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			uranium_mines_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			uranium_mines_row.add_child(uranium_mines_icon)
+			var uranium_mines_label = Label.new()
+			uranium_mines_label.name = "uranium_mines_label"
+			var mine_labels = []
+			for mine_number in owned_mines:
+				mine_labels.append("#" + str(mine_number))
+			var mine_list_text = ", ".join(mine_labels) if not mine_labels.is_empty() else "none"
+			uranium_mines_label.text = "Uranium Mines (" + str(owned_mines.size()) + "): " + mine_list_text + " | Produces " + str(AustraliaRules.uranium_units(player, game_state)) + " units | Export Price " + str(AustraliaRules.highest_available_export_space(game_state)) + "E"
+			uranium_mines_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			uranium_mines_label.add_theme_font_size_override("font_size", 14)
+			uranium_mines_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.44))
+			uranium_mines_row.add_child(uranium_mines_label)
+
 		var plants_panel = VW.Chrome.panel_container(Vector2(0, 196), Color(0.10, 0.12, 0.17, 0.95), Color(0.45, 0.56, 0.72, 0.9))
 		plants_panel.set_meta("is_robot", is_robot_tab)
 		plants_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -339,16 +365,21 @@ func set_state(game_state):
 			no_plants.add_theme_font_size_override("font_size", 15)
 			plants_row.add_child(no_plants)
 		else:
-			ResourceMarket.ensure_plant_resources(player, deck_id)
+			ResourceMarket.ensure_plant_resources(player, deck_id, game_state)
 			var plant_resources = player.get("plant_resources", {})
 			for plant_number in player.plants:
 				var numeric_plant = int(plant_number)
-				var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+				var plant_def = VW.Database.get_plant_for_state(game_state, numeric_plant)
 				if plant_def != null:
+					var plant_footer_text = ""
+					if AustraliaRules.is_uranium_mine(game_state, numeric_plant):
+						plant_footer_text = "Uranium Mine (0 cities, 0 fuel)"
 					var owned_card = OwnedPlantCard.new()
 					owned_card.setup(plant_def, deck_id, {
 						card_size = Vector2(124, 162),
-						stored_tokens = plant_resources.get(str(numeric_plant), [])
+						stored_tokens = plant_resources.get(str(numeric_plant), []),
+						footer_text = plant_footer_text,
+						game_state = game_state
 					})
 					if not _seat_plant_cards.has(seat_idx):
 						_seat_plant_cards[seat_idx] = {}

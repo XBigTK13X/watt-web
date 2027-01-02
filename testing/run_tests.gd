@@ -15,6 +15,10 @@ const FocusManagerTests = preload("res://testing/suites/focus_manager_tests.gd")
 const HostGamepadNavTests = preload("res://testing/suites/host_gamepad_nav_tests.gd")
 const UndoTests = preload("res://testing/suites/undo_tests.gd")
 const MatchSetupTests = preload("res://testing/suites/match_setup_tests.gd")
+const RechargedTests = preload("res://testing/suites/recharged_tests.gd")
+const ExpansionMapsTests = preload("res://testing/suites/expansion_maps_tests.gd")
+const IndiaAustraliaTests = preload("res://testing/suites/india_australia_tests.gd")
+const ManhattanTests = preload("res://testing/suites/manhattan_tests.gd")
 
 var _failures = 0
 
@@ -47,7 +51,11 @@ func _run_all():
 		FocusManagerTests.new(),
 		HostGamepadNavTests.new(),
 		UndoTests.new(),
-		MatchSetupTests.new()
+		MatchSetupTests.new(),
+		RechargedTests.new(),
+		ExpansionMapsTests.new(),
+		IndiaAustraliaTests.new(),
+		ManhattanTests.new()
 	]
 	for suite in suites:
 		await suite.run(self)

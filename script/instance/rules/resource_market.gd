@@ -1,35 +1,155 @@
 extends RefCounted
 
-const STANDARD_PRICES = [1, 2, 3, 4, 5, 6, 7, 8]
-const URANIUM_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 
-static func create_market(start_resources):
+const STANDARD_PRICES = [1, 2, 3, 4, 5, 6, 7, 8]
+const CO2_TAX_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+const URANIUM_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
+const DEFAULT_MAX_SUPPLY = {
+	coal = 24,
+	oil = 24,
+	garbage = 24,
+	uranium = 12
+}
+
+static func default_max_supply(resource_type):
+	return int(DEFAULT_MAX_SUPPLY.get(str(resource_type).strip_edges().to_lower(), 24))
+
+static func max_supply_for(rule_overrides, resource_type):
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	var fallback_supply = default_max_supply(normalized_resource)
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return fallback_supply
+	var configured_limits = rule_overrides.get("resource_pool_limits", {})
+	if typeof(configured_limits) != TYPE_DICTIONARY:
+		return fallback_supply
+	if configured_limits.has(normalized_resource):
+		return max(0, int(configured_limits.get(normalized_resource, fallback_supply)))
+	return fallback_supply
+
+static func create_market(start_resources, rule_overrides = {}):
 	var coal_start = int(start_resources[0]) if start_resources.size() > 0 else 1
 	var oil_start = int(start_resources[1]) if start_resources.size() > 1 else 3
 	var garbage_start = int(start_resources[2]) if start_resources.size() > 2 else 7
 	var uranium_start = int(start_resources[3]) if start_resources.size() > 3 else 14
+	if AustraliaRules.step_three_co2_tax_enabled_for_overrides(rule_overrides):
+		return {
+			coal = _build_co2_bins(CO2_TAX_PRICES, 3, coal_start, max_supply_for(rule_overrides, "coal")),
+			oil = _build_co2_bins(CO2_TAX_PRICES, 3, oil_start, max_supply_for(rule_overrides, "oil")),
+			garbage = _build_co2_bins(CO2_TAX_PRICES, 3, garbage_start, max_supply_for(rule_overrides, "garbage")),
+			uranium = _build_inactive_bins(URANIUM_PRICES, 1)
+		}
 	return {
-		coal = _build_bins(STANDARD_PRICES, 3, coal_start),
-		oil = _build_bins(STANDARD_PRICES, 3, oil_start),
-		garbage = _build_bins(STANDARD_PRICES, 3, garbage_start),
-		uranium = _build_bins(URANIUM_PRICES, 1, uranium_start)
+		coal = _build_bins(STANDARD_PRICES, 3, coal_start, max_supply_for(rule_overrides, "coal")),
+		oil = _build_bins(STANDARD_PRICES, 3, oil_start, max_supply_for(rule_overrides, "oil")),
+		garbage = _build_bins(STANDARD_PRICES, 3, garbage_start, max_supply_for(rule_overrides, "garbage")),
+		uranium = _build_bins(URANIUM_PRICES, 1, uranium_start, max_supply_for(rule_overrides, "uranium"))
 	}
 
-static func _build_bins(prices, capacity, minimum_fill_price):
+static func create_dual_markets(start_resources, rule_overrides = {}):
+	var coal_start = int(start_resources[0]) if start_resources.size() > 0 else 1
+	var oil_start = int(start_resources[1]) if start_resources.size() > 1 else 3
+	var garbage_start = int(start_resources[2]) if start_resources.size() > 2 else 7
+	var uranium_start = int(start_resources[3]) if start_resources.size() > 3 else 14
+	var coal_supply = max_supply_for(rule_overrides, "coal")
+	var oil_supply = max_supply_for(rule_overrides, "oil")
+	var garbage_supply = max_supply_for(rule_overrides, "garbage")
+	var uranium_supply = max_supply_for(rule_overrides, "uranium")
+	return {
+		north = {
+			coal = _build_dual_bins(STANDARD_PRICES, 1, coal_start, coal_supply),
+			oil = _build_dual_bins(STANDARD_PRICES, 1, oil_start, oil_supply),
+			garbage = _build_dual_bins(STANDARD_PRICES, 1, garbage_start, garbage_supply),
+			uranium = []
+		},
+		south = {
+			coal = _build_dual_bins(STANDARD_PRICES, 1, coal_start, coal_supply),
+			oil = _build_dual_bins(STANDARD_PRICES, 1, oil_start, oil_supply),
+			garbage = _build_dual_bins(STANDARD_PRICES, 1, garbage_start, garbage_supply),
+			uranium = _build_dual_bins(URANIUM_PRICES, 1, uranium_start, uranium_supply)
+		}
+	}
+
+static func _build_bins(prices, capacity, minimum_fill_price, max_supply = -1):
+	var bins = []
+	var remaining_supply = int(max_supply)
+	for price in prices:
+		var eligible_bin = int(minimum_fill_price) > 0 and price >= int(minimum_fill_price)
+		var initial_amount = capacity if eligible_bin else 0
+		if remaining_supply >= 0:
+			if not eligible_bin or remaining_supply <= 0:
+				initial_amount = 0
+			else:
+				initial_amount = min(int(capacity), remaining_supply)
+				remaining_supply -= initial_amount
+		bins.append({
+			price = price,
+			capacity = capacity,
+			amount = initial_amount
+		})
+	return bins
+
+static func _build_co2_bins(prices, capacity, minimum_fill_price, max_supply = -1):
+	var bins = []
+	var remaining_supply = int(max_supply)
+	for price in prices:
+		var active_bin = int(price) <= 8
+		var eligible_bin = active_bin and int(minimum_fill_price) > 0 and int(price) >= int(minimum_fill_price)
+		var initial_amount = 0
+		if eligible_bin:
+			if remaining_supply < 0:
+				initial_amount = int(capacity)
+			elif remaining_supply > 0:
+				initial_amount = min(int(capacity), remaining_supply)
+				remaining_supply -= initial_amount
+		bins.append({
+			price = price,
+			capacity = capacity,
+			amount = initial_amount,
+			active = active_bin
+		})
+	return bins
+
+static func _build_inactive_bins(prices, capacity):
 	var bins = []
 	for price in prices:
 		bins.append({
 			price = price,
 			capacity = capacity,
-			amount = capacity if price >= minimum_fill_price else 0
+			amount = 0,
+			active = false
 		})
 	return bins
 
-static func next_unit_price(market, resource_type):
+static func _build_dual_bins(prices, capacity, minimum_fill_price, max_supply = -1):
+	var bins = []
+	var remaining_supply = int(max_supply)
+	for price in prices:
+		var eligible_bin = int(minimum_fill_price) > 0 and price >= int(minimum_fill_price)
+		var initial_amount = 0
+		if eligible_bin:
+			if remaining_supply < 0:
+				initial_amount = int(capacity)
+			elif remaining_supply > 0:
+				initial_amount = min(int(capacity), remaining_supply)
+				remaining_supply -= initial_amount
+		bins.append({
+			price = price,
+			capacity = capacity,
+			amount = initial_amount
+		})
+	return bins
+
+static func next_unit_price(market, resource_type, max_price = -1):
 	var bins = market.get(resource_type, [])
 	for bin_entry in bins:
+		if bin_entry.has("active") and not bool(bin_entry.get("active", true)):
+			continue
 		if int(bin_entry.amount) > 0:
-			return int(bin_entry.price)
+			var price = int(bin_entry.price)
+			if int(max_price) >= 0 and price > int(max_price):
+				return -1
+			return price
 	return -1
 
 static func total_stock(market, resource_type):
@@ -38,32 +158,117 @@ static func total_stock(market, resource_type):
 		total += int(bin_entry.amount)
 	return total
 
-static func buy_one(market, resource_type):
+static func buy_one(market, resource_type, max_price = -1):
 	var bins = market.get(resource_type, [])
 	for bin_entry in bins:
+		if bin_entry.has("active") and not bool(bin_entry.get("active", true)):
+			continue
 		if int(bin_entry.amount) > 0:
+			var price = int(bin_entry.price)
+			if int(max_price) >= 0 and price > int(max_price):
+				return -1
 			bin_entry.amount = int(bin_entry.amount) - 1
-			return int(bin_entry.price)
+			return price
 	return -1
 
-static func restock(market, resource_type, refill_amount, held_by_players):
-	var max_supply = 12 if resource_type == "uranium" else 24
+static func matching_city_discounts(state, player, resource_type):
+	var discounts = []
+	if typeof(state) != TYPE_DICTIONARY or typeof(player) != TYPE_DICTIONARY:
+		return discounts
+	if VW == null or VW.Database == null:
+		return discounts
+	var map_definition = VW.Database.get_map(str(state.get("map_id", "")))
+	if map_definition == null:
+		return discounts
+	var overrides = map_definition.rule_overrides
+	if typeof(overrides) != TYPE_DICTIONARY:
+		return discounts
+	var configured_discounts = overrides.get("city_resource_discounts", {})
+	if typeof(configured_discounts) != TYPE_DICTIONARY:
+		return discounts
+	var built_cities = player.get("built_cities", [])
+	if typeof(built_cities) != TYPE_ARRAY:
+		return discounts
+	var built_lookup = {}
+	for raw_city_id in built_cities:
+		built_lookup[str(raw_city_id).strip_edges().to_lower()] = true
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	for raw_city_key in configured_discounts.keys():
+		var city_key = str(raw_city_key).strip_edges().to_lower()
+		if city_key == "" or not built_lookup.has(city_key):
+			continue
+		var discount_entry = configured_discounts[raw_city_key]
+		if typeof(discount_entry) != TYPE_DICTIONARY:
+			continue
+		var entry_resource = str(discount_entry.get("resource", "")).strip_edges().to_lower()
+		if entry_resource != "" and entry_resource != normalized_resource:
+			continue
+		var discount_amount = int(discount_entry.get("discount", 0))
+		if discount_amount <= 0:
+			continue
+		var minimum_price = int(discount_entry.get("min_price", 1))
+		var discount_label = str(discount_entry.get("label", "")).strip_edges()
+		if discount_label == "":
+			discount_label = city_key.capitalize() + " discount"
+		discounts.append({
+			city_id = city_key,
+			resource = normalized_resource,
+			discount = discount_amount,
+			min_price = minimum_price,
+			label = discount_label
+		})
+	return discounts
+
+static func apply_city_discounts(state, player, resource_type, base_price):
+	var original_price = int(base_price)
+	var applications = []
+	if original_price < 0:
+		return { price = original_price, applications = applications }
+	var discounted_price = original_price
+	for discount_entry in matching_city_discounts(state, player, resource_type):
+		var next_price = max(int(discount_entry.min_price), discounted_price - int(discount_entry.discount))
+		applications.append({
+			city_id = str(discount_entry.city_id),
+			resource = str(discount_entry.resource),
+			discount = int(discount_entry.discount),
+			min_price = int(discount_entry.min_price),
+			label = str(discount_entry.label),
+			saved = discounted_price - next_price
+		})
+		discounted_price = next_price
+	return { price = discounted_price, applications = applications }
+
+static func effective_unit_price(state, player, resource_type, base_price):
+	return int(apply_city_discounts(state, player, resource_type, base_price).price)
+
+static func restock(market, resource_type, refill_amount, held_by_players, max_supply = -1, other_markets_stock = 0):
+	var resolved_max_supply = -1
+	if typeof(max_supply) == TYPE_DICTIONARY:
+		resolved_max_supply = max_supply_for(max_supply, resource_type)
+	else:
+		resolved_max_supply = int(max_supply)
+	if resolved_max_supply < 0:
+		resolved_max_supply = default_max_supply(resource_type)
 	var current_market_stock = total_stock(market, resource_type)
-	var available_supply = max(0, max_supply - current_market_stock - int(held_by_players))
+	var available_supply = max(0, resolved_max_supply - current_market_stock - int(held_by_players) - int(other_markets_stock))
 	var to_add = min(int(refill_amount), available_supply)
 	var bins = market.get(resource_type, [])
 	var index = bins.size() - 1
 	while index >= 0 and to_add > 0:
 		var bin_entry = bins[index]
+		index -= 1
+		if bin_entry.has("active") and not bool(bin_entry.get("active", true)):
+			continue
 		var space = int(bin_entry.capacity) - int(bin_entry.amount)
 		if space > 0:
 			var added = min(space, to_add)
 			bin_entry.amount = int(bin_entry.amount) + added
 			to_add -= added
-		index -= 1
 
-static func plant_storage_capacity(plant_definition):
+static func plant_storage_capacity(plant_definition, state = null):
 	if plant_definition == null or bool(plant_definition.is_ecological):
+		return 0
+	if state != null and AustraliaRules.is_uranium_mine(state, int(plant_definition.number)):
 		return 0
 	return int(plant_definition.fuel_cost) * 2
 
@@ -92,7 +297,12 @@ static func sync_stored_resources_from_plants(player):
 	player["stored_resources"] = totals
 	return totals
 
-static func ensure_plant_resources(player, deck_id):
+static func _resolve_plant_definition(deck_id, plant_number, state = null):
+	if state != null:
+		return VW.Database.get_plant_for_state(state, plant_number)
+	return VW.Database.get_plant(deck_id, plant_number)
+
+static func ensure_plant_resources(player, deck_id, state = null):
 	var plant_resources = player.get("plant_resources", null)
 	if typeof(plant_resources) != TYPE_DICTIONARY:
 		plant_resources = {}
@@ -121,16 +331,18 @@ static func ensure_plant_resources(player, deck_id):
 					has_legacy_tokens = true
 					break
 			if has_legacy_tokens:
-				_migrate_legacy_stored_resources(player, deck_id, stored)
+				_migrate_legacy_stored_resources(player, deck_id, stored, state)
 	return plant_resources
 
-static func _migrate_legacy_stored_resources(player, deck_id, stored):
+static func _migrate_legacy_stored_resources(player, deck_id, stored, state = null):
 	var plant_resources = player.get("plant_resources", {})
 	var pure_candidates = []
 	var hybrid_candidates = []
 	for plant_number in player.get("plants", []):
-		var plant = VW.Database.get_plant(deck_id, int(plant_number))
+		var plant = _resolve_plant_definition(deck_id, int(plant_number), state)
 		if plant == null or bool(plant.is_ecological):
+			continue
+		if state != null and AustraliaRules.is_uranium_mine(state, int(plant_number)):
 			continue
 		if bool(plant.is_hybrid):
 			hybrid_candidates.append(plant)
@@ -145,7 +357,7 @@ static func _migrate_legacy_stored_resources(player, deck_id, stored):
 				continue
 			var plant_key = str(int(candidate.number))
 			var tokens = plant_resources[plant_key]
-			var capacity = plant_storage_capacity(candidate)
+			var capacity = plant_storage_capacity(candidate, state)
 			while remaining > 0 and tokens.size() < capacity:
 				tokens.append(resource_name)
 				remaining -= 1
@@ -156,13 +368,13 @@ static func _migrate_legacy_stored_resources(player, deck_id, stored):
 				continue
 			var plant_key = str(int(candidate.number))
 			var tokens = plant_resources[plant_key]
-			var capacity = plant_storage_capacity(candidate)
+			var capacity = plant_storage_capacity(candidate, state)
 			while remaining > 0 and tokens.size() < capacity:
 				tokens.append(resource_name)
 				remaining -= 1
 	sync_stored_resources_from_plants(player)
 
-static func can_store_resource_on_plant(player, deck_id, plant_number, resource_type, add_amount = 1):
+static func can_store_resource_on_plant(player, deck_id, plant_number, resource_type, add_amount = 1, state = null):
 	var target_number = int(plant_number)
 	var owns_plant = false
 	for owned_number in player.get("plants", []):
@@ -171,12 +383,14 @@ static func can_store_resource_on_plant(player, deck_id, plant_number, resource_
 			break
 	if not owns_plant:
 		return false
-	var plant = VW.Database.get_plant(deck_id, target_number)
+	if state != null and AustraliaRules.is_uranium_mine(state, target_number):
+		return false
+	var plant = _resolve_plant_definition(deck_id, target_number, state)
 	if not plant_accepts_resource(plant, resource_type):
 		return false
-	var plant_resources = ensure_plant_resources(player, deck_id)
+	var plant_resources = ensure_plant_resources(player, deck_id, state)
 	var tokens = plant_resources.get(str(target_number), [])
-	return tokens.size() + int(add_amount) <= plant_storage_capacity(plant)
+	return tokens.size() + int(add_amount) <= plant_storage_capacity(plant, state)
 
 static func _compare_plant_efficiency(first_plant, second_plant):
 	var first_cities = int(first_plant.cities_powered)
@@ -194,10 +408,10 @@ static func _compare_plant_efficiency(first_plant, second_plant):
 		return first_cities > second_cities
 	return int(first_plant.number) > int(second_plant.number)
 
-static func sort_plants_by_efficiency(plant_numbers, deck_id):
+static func sort_plants_by_efficiency(plant_numbers, deck_id, state = null):
 	var definitions = []
 	for plant_number in plant_numbers:
-		var plant_definition = VW.Database.get_plant(deck_id, int(plant_number))
+		var plant_definition = _resolve_plant_definition(deck_id, int(plant_number), state)
 		if plant_definition != null:
 			definitions.append(plant_definition)
 	definitions.sort_custom(_compare_plant_efficiency)
@@ -206,49 +420,54 @@ static func sort_plants_by_efficiency(plant_numbers, deck_id):
 		sorted_numbers.append(int(plant_definition.number))
 	return sorted_numbers
 
-static func find_valid_plants_for_resource(player, deck_id, resource_type):
-	ensure_plant_resources(player, deck_id)
+static func find_valid_plants_for_resource(player, deck_id, resource_type, state = null):
+	ensure_plant_resources(player, deck_id, state)
 	var valid_plants = []
 	for owned_number in player.get("plants", []):
 		var plant_number = int(owned_number)
-		if can_store_resource_on_plant(player, deck_id, plant_number, resource_type, 1):
+		if can_store_resource_on_plant(player, deck_id, plant_number, resource_type, 1, state):
 			valid_plants.append(plant_number)
-	return sort_plants_by_efficiency(valid_plants, deck_id)
+	return sort_plants_by_efficiency(valid_plants, deck_id, state)
 
-static func add_resource_to_plant(player, deck_id, plant_number, resource_type):
-	var plant_resources = ensure_plant_resources(player, deck_id)
+static func add_resource_to_plant(player, deck_id, plant_number, resource_type, state = null):
+	var plant_resources = ensure_plant_resources(player, deck_id, state)
 	var target_number = int(plant_number)
 	if target_number <= 0:
-		var valid_plants = find_valid_plants_for_resource(player, deck_id, resource_type)
+		var valid_plants = find_valid_plants_for_resource(player, deck_id, resource_type, state)
 		if valid_plants.is_empty():
 			return false
 		target_number = int(valid_plants[0])
-	if not can_store_resource_on_plant(player, deck_id, target_number, resource_type, 1):
+	if not can_store_resource_on_plant(player, deck_id, target_number, resource_type, 1, state):
 		return false
 	var plant_key = str(target_number)
 	plant_resources[plant_key].append(str(resource_type))
 	sync_stored_resources_from_plants(player)
 	return true
 
-static func can_store_resource(player, deck_id, resource_type, add_amount = 1):
-	var plant_resources = ensure_plant_resources(player, deck_id)
+static func can_store_resource(player, deck_id, resource_type, add_amount = 1, state = null):
+	var plant_resources = ensure_plant_resources(player, deck_id, state)
 	var free_capacity = 0
 	for owned_number in player.get("plants", []):
 		var plant_number = int(owned_number)
-		var plant = VW.Database.get_plant(deck_id, plant_number)
+		if state != null and AustraliaRules.is_uranium_mine(state, plant_number):
+			continue
+		var plant = _resolve_plant_definition(deck_id, plant_number, state)
 		if not plant_accepts_resource(plant, resource_type):
 			continue
 		var tokens = plant_resources.get(str(plant_number), [])
-		free_capacity += max(0, plant_storage_capacity(plant) - tokens.size())
+		free_capacity += max(0, plant_storage_capacity(plant, state) - tokens.size())
 	return free_capacity >= int(add_amount)
 
-static func clamp_stored_resources(player, deck_id):
-	var plant_resources = ensure_plant_resources(player, deck_id)
+static func clamp_stored_resources(player, deck_id, state = null):
+	var plant_resources = ensure_plant_resources(player, deck_id, state)
 	for owned_number in player.get("plants", []):
 		var plant_number = int(owned_number)
 		var plant_key = str(plant_number)
-		var plant = VW.Database.get_plant(deck_id, plant_number)
-		var capacity = plant_storage_capacity(plant)
+		if state != null and AustraliaRules.is_uranium_mine(state, plant_number):
+			plant_resources[plant_key] = []
+			continue
+		var plant = _resolve_plant_definition(deck_id, plant_number, state)
+		var capacity = plant_storage_capacity(plant, state)
 		var filtered = []
 		for token in plant_resources.get(plant_key, []):
 			var resource_name = str(token)
@@ -257,15 +476,15 @@ static func clamp_stored_resources(player, deck_id):
 		plant_resources[plant_key] = filtered
 	sync_stored_resources_from_plants(player)
 
-static func shift_resources_from_discarded_plant(player, deck_id, discarded_resources):
-	ensure_plant_resources(player, deck_id)
+static func shift_resources_from_discarded_plant(player, deck_id, discarded_resources, state = null):
+	ensure_plant_resources(player, deck_id, state)
 	var shifted = {}
 	var discarded = {}
 	for token in discarded_resources:
 		var resource_name = str(token)
 		if resource_name == "":
 			continue
-		if add_resource_to_plant(player, deck_id, 0, resource_name):
+		if add_resource_to_plant(player, deck_id, 0, resource_name, state):
 			shifted[resource_name] = int(shifted.get(resource_name, 0)) + 1
 		else:
 			discarded[resource_name] = int(discarded.get(resource_name, 0)) + 1

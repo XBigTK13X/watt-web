@@ -17,6 +17,7 @@ var _last_cart_seat = -1
 var _last_cart_phase = -1
 var _cursor_world_pos = Vector2.ZERO
 var _hovered_city_id = ""
+var _hover_connection_path = []
 var _map_reticle_active = false
 
 func _on_canvas_ready():
@@ -81,6 +82,7 @@ func _exit_tree():
 func set_state(map_definition, game_state):
 	_map_definition = map_definition
 	_state_data = game_state
+	_hover_connection_path = []
 	var current_phase = int(_state_data.get("phase", 1)) if _state_data != null else 1
 	var active_seat = GameEngine.active_seat(_state_data) if _state_data != null else -1
 	if current_phase != 4 or current_phase != _last_cart_phase or active_seat != _last_cart_seat:
@@ -348,7 +350,59 @@ func _on_city_focused(city_id):
 		return
 	var occupancy = _state_data.get("city_occupancy", {}).get(city_id, [])
 	var step = int(_state_data.get("step", 1))
+	var full_slot_costs = MapGraph.get_city_slot_costs(_map_definition, city_id)
+	var slot_min_steps = MapGraph.get_city_slot_min_steps(_map_definition, city_id)
+	var total_slots = full_slot_costs.size()
+	var next_open_cost = MapGraph.get_next_open_slot_cost(_map_definition, city_id, occupancy.size(), step)
 	var slot_cost_text = "Full"
-	if occupancy.size() < step:
-		slot_cost_text = str(10 + occupancy.size() * 5) + " Elektro"
-	_tooltip_label.text = city.name + " (" + str(city.region_id).capitalize() + ") | Next slot: " + slot_cost_text
+	if occupancy.size() < total_slots:
+		if next_open_cost >= 0:
+			slot_cost_text = str(next_open_cost) + " Elektro"
+		else:
+			var next_slot_index = occupancy.size()
+			var next_min_step = int(slot_min_steps[next_slot_index]) if next_slot_index < slot_min_steps.size() else next_slot_index + 1
+			slot_cost_text = "Locked until Step " + str(next_min_step)
+	var tooltip_text = city.name + " (" + str(city.region_id).capitalize() + ") | Next slot: " + slot_cost_text
+	var district_cost_value = MapGraph.get_city_district_cost(_map_definition, city_id)
+	if district_cost_value > 0:
+		tooltip_text += " | District cost: " + str(district_cost_value) + " Elektro"
+	if MapGraph.is_small_district(_map_definition, city_id):
+		tooltip_text += " | Small District"
+	if MapGraph.is_starting_city(_map_definition, city_id):
+		tooltip_text += " | Starting City"
+	var blocked_cities = _state_data.get("blocked_cities", {}) if _state_data != null else {}
+	var blocked_entry = blocked_cities.get(str(city_id), null)
+	if typeof(blocked_entry) == TYPE_DICTIONARY and not blocked_entry.is_empty():
+		tooltip_text += " | Blocked (" + str(blocked_entry.get("block_group", "neutral")) + " house)"
+	_hover_connection_path = []
+	if MapGraph.uses_transit_cost(_map_definition) and occupancy.is_empty():
+		var active_seat_index = GameEngine.active_seat(_state_data)
+		var players = _state_data.get("players", [])
+		var active_player = players[active_seat_index] if active_seat_index >= 0 and active_seat_index < players.size() else null
+		var printed_building_cost = MapGraph.get_next_open_slot_cost(_map_definition, city_id, occupancy.size(), step)
+		if active_player != null and printed_building_cost >= 0:
+			var existing_cities = active_player.get("built_cities", [])
+			if existing_cities.is_empty():
+				tooltip_text += " | First house: building cost " + str(printed_building_cost) + "E"
+			else:
+				var path_result = MapGraph.shortest_connection_path(_map_definition, existing_cities, city_id, _state_data.get("active_regions", []))
+				if int(path_result.cost) < MapGraph.INFINITY_COST:
+					var resolved_path = path_result.path
+					var transit_spaces = int(path_result.get("transit_spaces", max(0, resolved_path.size() - 2)))
+					var transit_total = transit_spaces * MapGraph.transit_space_cost() + printed_building_cost
+					tooltip_text += " | Transit " + str(transit_spaces) + " space(s) (" + str(transit_spaces * MapGraph.transit_space_cost()) + "E) + building " + str(printed_building_cost) + "E = " + str(transit_total) + "E"
+					_hover_connection_path = resolved_path.duplicate()
+				else:
+					tooltip_text += " | No transit path"
+	_tooltip_label.text = tooltip_text
+	queue_redraw()
+
+func _draw():
+	super._draw()
+	if _map_definition == null or _hover_connection_path.size() < 2:
+		return
+	for path_index in range(_hover_connection_path.size() - 1):
+		var from_city = _map_definition.cities.get(str(_hover_connection_path[path_index]), null)
+		var to_city = _map_definition.cities.get(str(_hover_connection_path[path_index + 1]), null)
+		if from_city != null and to_city != null:
+			draw_line(world_to_screen(from_city.position), world_to_screen(to_city.position), Color(0.98, 0.80, 0.32, 0.88), 4.0, true)

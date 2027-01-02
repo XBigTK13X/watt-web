@@ -1,6 +1,7 @@
 extends Control
 
 const SetupSeatsStep = preload("res://script/instance/ui/setup_seats_step.gd")
+const SetupRulesetStep = preload("res://script/instance/ui/setup_ruleset_step.gd")
 const SetupMapStep = preload("res://script/instance/ui/setup_map_step.gd")
 const SetupDeckStep = preload("res://script/instance/ui/setup_deck_step.gd")
 const SetupRegionsStep = preload("res://script/instance/ui/setup_regions_step.gd")
@@ -15,16 +16,18 @@ const ROBOT_NAME = SetupSeatsStep.ROBOT_NAME
 const RADIO_OPTIONS = SetupSeatsStep.RADIO_OPTIONS
 
 const STEP_SEATS = 0
-const STEP_MAP = 1
-const STEP_DECK = 2
-const STEP_REGIONS = 3
-const STEP_CONFIRM = 4
+const STEP_RULESET = 1
+const STEP_MAP = 2
+const STEP_DECK = 3
+const STEP_REGIONS = 4
+const STEP_CONFIRM = 5
 const STEP_TITLES = [
 	"1. Seats",
-	"2. Map",
-	"3. Deck",
-	"4. Regions",
-	"5. Confirm"
+	"2. Ruleset",
+	"3. Map",
+	"4. Deck",
+	"5. Regions",
+	"6. Confirm"
 ]
 
 var _panel = null
@@ -33,6 +36,7 @@ var _step_indicator_bar = null
 var _step_indicator_items = []
 var _step_container = null
 var _seats_step = null
+var _ruleset_step = null
 var _map_step = null
 var _deck_step = null
 var _regions_step = null
@@ -128,6 +132,15 @@ func _build_gui():
 	_seats_step.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_step_container.add_child(_seats_step)
 
+	_ruleset_step = SetupRulesetStep.new()
+	_ruleset_step.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ruleset_step.visible = false
+	_ruleset_step.ruleset_activated.connect(func(_ruleset_id):
+		if _current_step == STEP_RULESET:
+			_on_next_pressed()
+	)
+	_step_container.add_child(_ruleset_step)
+
 	_map_step = SetupMapStep.new()
 	_map_step.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_map_step.visible = false
@@ -169,7 +182,7 @@ func _build_gui():
 	_back_button.pressed.connect(_on_back_pressed)
 	buttons_row.add_child(_back_button)
 
-	_next_button = VW.Chrome.styled_button("Next: Choose Map")
+	_next_button = VW.Chrome.styled_button("Next: Choose Ruleset")
 	_next_button.pressed.connect(_on_next_pressed)
 	buttons_row.add_child(_next_button)
 
@@ -186,6 +199,8 @@ func _update_responsive_layout():
 			step_item.label.add_theme_font_size_override("font_size", 11 if is_portrait else 14)
 	if _seats_step != null and is_instance_valid(_seats_step):
 		_seats_step.update_responsive_layout()
+	if _ruleset_step != null and is_instance_valid(_ruleset_step):
+		_ruleset_step.update_responsive_layout()
 	if _map_step != null and is_instance_valid(_map_step):
 		_map_step.update_responsive_layout()
 	if _deck_step != null and is_instance_valid(_deck_step):
@@ -198,15 +213,18 @@ func _update_responsive_layout():
 func go_to_step(step_index):
 	_current_step = clampi(int(step_index), STEP_SEATS, STEP_CONFIRM)
 	_seats_step.visible = (_current_step == STEP_SEATS)
+	_ruleset_step.visible = (_current_step == STEP_RULESET)
 	_map_step.visible = (_current_step == STEP_MAP)
 	_deck_step.visible = (_current_step == STEP_DECK)
 	_regions_step.visible = (_current_step == STEP_REGIONS)
 	_confirm_step.visible = (_current_step == STEP_CONFIRM)
 
-	if _current_step == STEP_REGIONS:
+	if _current_step == STEP_MAP:
+		_map_step.configure_for_ruleset(_ruleset_step.get_selected_ruleset())
+	elif _current_step == STEP_REGIONS:
 		var selected_map_id = _map_step.get_selected_map_id()
 		var map_definition = VW.Database.get_map(selected_map_id)
-		_regions_step.configure(map_definition, _seats_step.get_seat_count(), true)
+		_regions_step.configure(map_definition, _seats_step.get_seat_count(), true, _ruleset_step.get_selected_ruleset())
 	elif _current_step == STEP_CONFIRM:
 		_pending_match_config = build_pending_match_config()
 		var confirm_map_definition = VW.Database.get_map(str(_pending_match_config.get("map_id", "")))
@@ -234,6 +252,10 @@ func _refresh_navigation_buttons():
 		return
 	if _current_step == STEP_SEATS:
 		_back_button.text = "Cancel"
+		_next_button.text = "Next: Choose Ruleset"
+		_next_button.disabled = false
+	elif _current_step == STEP_RULESET:
+		_back_button.text = "Back"
 		_next_button.text = "Next: Choose Map"
 		_next_button.disabled = false
 	elif _current_step == STEP_MAP:
@@ -256,6 +278,8 @@ func _refresh_navigation_buttons():
 func _focus_active_step():
 	if _current_step == STEP_SEATS:
 		_seats_step.focus_default_control()
+	elif _current_step == STEP_RULESET:
+		_ruleset_step.focus_default_control()
 	elif _current_step == STEP_MAP:
 		_map_step.focus_default_control()
 	elif _current_step == STEP_DECK:
@@ -276,6 +300,9 @@ func _on_next_pressed():
 	if _current_step == STEP_SEATS:
 		_seats_step.remember_human_names()
 		_seats_step.sync_seat_rows()
+		go_to_step(STEP_RULESET)
+		return
+	if _current_step == STEP_RULESET:
 		go_to_step(STEP_MAP)
 		return
 	if _current_step == STEP_MAP:
@@ -296,15 +323,20 @@ func _on_next_pressed():
 	_start_match()
 
 func build_pending_match_config():
-	return {
+	var pending_config = {
 		map_id = _map_step.get_selected_map_id(),
+		ruleset = _ruleset_step.get_selected_ruleset(),
 		deck_id = _deck_step.get_selected_deck_id(),
 		seats = _seats_step.build_seat_configs(),
 		active_regions = _regions_step.get_chosen_regions()
 	}
+	if _regions_step.preblock_mode:
+		pending_config["blocked_spaces"] = _regions_step.get_blocked_spaces()
+	return pending_config
 
 func _start_match():
 	_seats_step.save_settings()
+	_ruleset_step.save_settings()
 	_map_step.save_settings()
 	_deck_step.save_settings()
 	_pending_match_config = build_pending_match_config()

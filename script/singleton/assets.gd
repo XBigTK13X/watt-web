@@ -1,6 +1,7 @@
 extends Node
 
 const GameConstants = preload("res://script/generated/game_constants.gd")
+const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 
 const PLAYER_COLORS = GameConstants.PLAYER_COLORS
 const RESOURCE_COLORS = GameConstants.RESOURCE_COLORS
@@ -270,7 +271,7 @@ func update_map_base_rect(rect, map_definition, active_regions, show_inactive, c
 		material.set_shader_parameter("active_bitmask", bitmask)
 
 func get_plant_card_texture(deck_id, plant_definition):
-	if plant_definition == null:
+	if plant_definition == null or bool(plant_definition.is_override):
 		return null
 	var card_name = "step3" if plant_definition.is_step_three else ("plant_" + str(plant_definition.number).pad_zeros(2))
 	return _load_cached_texture("res://asset/generated/graphics/card/" + str(deck_id) + "/" + card_name + ".png")
@@ -298,6 +299,14 @@ func get_house_texture(color_key):
 		_house_textures[key] = loaded
 		return loaded
 	var fill_color = get_player_color(key)
+	if key == "neutral_1":
+		fill_color = Color(0.62, 0.64, 0.68, 1.0)
+	elif key == "neutral_2":
+		fill_color = Color(0.38, 0.40, 0.45, 1.0)
+	elif key == "neutral":
+		fill_color = Color(0.50, 0.52, 0.56, 1.0)
+	elif key == "trust":
+		fill_color = Color(0.46, 0.42, 0.72, 1.0)
 	var border_color = fill_color.darkened(0.45)
 	var image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
@@ -472,8 +481,11 @@ func get_theme():
 	_theme = theme
 	return _theme
 
-func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vector2(160, 210)):
+func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vector2(160, 210), resource_labels = {}):
 	var card_texture = get_plant_card_texture(deck_id, plant_definition)
+	var fuel_type = str(plant_definition.fuel_type)
+	var has_fuel_alias = ResourceLabels.fuel_has_alias(fuel_type, resource_labels)
+	var displayed_fuel_type = ResourceLabels.fuel_display_name(fuel_type, resource_labels) if has_fuel_alias else fuel_type
 	if card_texture != null:
 		var card_rect = TextureRect.new()
 		card_rect.texture = card_texture
@@ -481,6 +493,8 @@ func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vecto
 		card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		card_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if has_fuel_alias and not bool(plant_definition.is_step_three) and not bool(plant_definition.is_ecological):
+			card_rect.tooltip_text = str(int(plant_definition.fuel_cost)) + "x " + displayed_fuel_type
 		return card_rect
 
 	var panel = PanelContainer.new()
@@ -498,23 +512,33 @@ func build_plant_card(plant_definition, deck_id = "base_game", card_size = Vecto
 	layout.add_child(header)
 
 	var fuel_row = HBoxContainer.new()
+	fuel_row.name = "fuel_row"
 	fuel_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	fuel_row.add_theme_constant_override("separation", 6)
 	layout.add_child(fuel_row)
 
+	if bool(plant_definition.is_ecological) and not bool(plant_definition.is_step_three):
+		var eco_icon = TextureRect.new()
+		eco_icon.name = "fuel_icon"
+		eco_icon.texture = get_resource_texture("ecological")
+		eco_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		fuel_row.add_child(eco_icon)
+
 	for fuel_name in plant_definition.accepted_fuels:
 		var icon = TextureRect.new()
+		icon.name = "fuel_icon"
 		icon.texture = get_resource_texture(fuel_name)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		fuel_row.add_child(icon)
 
 	var fuel_label = Label.new()
+	fuel_label.name = "fuel_cost_label"
 	if plant_definition.is_step_three:
 		fuel_label.text = "Trigger Step 3"
 	elif plant_definition.is_ecological:
 		fuel_label.text = "Ecological (0 fuel)"
 	else:
-		fuel_label.text = str(plant_definition.fuel_cost) + "x " + plant_definition.fuel_type
+		fuel_label.text = str(plant_definition.fuel_cost) + "x " + displayed_fuel_type
 	fuel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layout.add_child(fuel_label)
 

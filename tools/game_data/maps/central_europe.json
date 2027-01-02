@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Nuclear ban until building in Hungary, Czechia, or Slovakia; Wien gives 1 Elektro garbage discount; uranium starts at 8.",
-  "enabled": false,
+  "rules_summary": "Central Europe bans Nuclear plants outside Hungary, Czech Republic, and Slovakia, and lets players owning Wien buy Garbage at a 1 Elektro discount (minimum 1 Elektro). Uranium starts at 8 Elektro.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
     7,
-    14
+    8
   ],
   "player_count_info": {
     "2": {
@@ -22,20 +22,20 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
-          2,
+          4,
+          1,
           1,
           1
         ],
         [
-          4,
+          5,
           2,
-          2,
+          3,
           1
         ],
         [
           3,
-          4,
+          3,
           3,
           1
         ]
@@ -49,20 +49,20 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
+          5,
           2,
           1,
           1
         ],
         [
-          5,
-          3,
+          6,
           2,
+          3,
           1
         ],
         [
           3,
-          4,
+          3,
           3,
           1
         ]
@@ -76,22 +76,22 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
-          3,
+          6,
+          2,
           2,
           1
         ],
         [
-          6,
-          4,
+          7,
           3,
+          4,
           2
         ],
         [
-          4,
           5,
           4,
-          2
+          4,
+          1
         ]
       ]
     },
@@ -103,20 +103,20 @@
       "end_game_cities": 15,
       "refill": [
         [
-          5,
-          4,
+          7,
+          3,
           3,
           2
         ],
         [
-          7,
-          5,
-          3,
-          3
+          8,
+          4,
+          4,
+          2
         ],
         [
           5,
-          6,
+          5,
           5,
           2
         ]
@@ -130,22 +130,22 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
-          5,
+          8,
+          4,
           3,
           2
         ],
         [
           9,
-          6,
+          5,
           5,
           3
         ],
         [
           6,
-          7,
+          5,
           6,
-          3
+          2
         ]
       ]
     }
@@ -840,8 +840,8 @@
   ],
   "cities": [
     {
-      "id": "bia\u0142ystok",
-      "name": "Bia\u0142ystok",
+      "id": "białystok",
+      "name": "Białystok",
       "region_id": "region_1",
       "position": [
         0.71659,
@@ -860,8 +860,8 @@
       "max_connections": 2
     },
     {
-      "id": "gda\u0144sk",
-      "name": "Gda\u0144sk",
+      "id": "gdańsk",
+      "name": "Gdańsk",
       "region_id": "region_4",
       "position": [
         0.35269,
@@ -910,8 +910,8 @@
       "max_connections": 4
     },
     {
-      "id": "\u0142\u00f3d\u017a",
-      "name": "\u0141\u00f3d\u017a",
+      "id": "łódź",
+      "name": "Łódź",
       "region_id": "region_4",
       "position": [
         0.5444,
@@ -920,8 +920,8 @@
       "max_connections": 6
     },
     {
-      "id": "pozna\u0144",
-      "name": "Pozna\u0144",
+      "id": "poznań",
+      "name": "Poznań",
       "region_id": "region_4",
       "position": [
         0.32592,
@@ -930,8 +930,8 @@
       "max_connections": 4
     },
     {
-      "id": "cz\u0119stochowa",
-      "name": "Cz\u0119stochowa",
+      "id": "częstochowa",
+      "name": "Częstochowa",
       "region_id": "region_1",
       "position": [
         0.54947,
@@ -940,8 +940,8 @@
       "max_connections": 5
     },
     {
-      "id": "wroc\u0142aw",
-      "name": "Wroc\u0142aw",
+      "id": "wrocław",
+      "name": "Wrocław",
       "region_id": "region_4",
       "position": [
         0.41635,
@@ -960,8 +960,8 @@
       "max_connections": 3
     },
     {
-      "id": "krak\u00f3w",
-      "name": "Krak\u00f3w",
+      "id": "kraków",
+      "name": "Kraków",
       "region_id": "region_1",
       "position": [
         0.70935,
@@ -980,8 +980,8 @@
       "max_connections": 2
     },
     {
-      "id": "pre\u0161ov",
-      "name": "Pre\u0161ov",
+      "id": "prešov",
+      "name": "Prešov",
       "region_id": "region_3",
       "position": [
         0.82727,
@@ -1010,8 +1010,8 @@
       "max_connections": 6
     },
     {
-      "id": "\u00fast\u00ed nad labem",
-      "name": "\u00dast\u00ed nad Labem",
+      "id": "ústí nad labem",
+      "name": "Ústí nad Labem",
       "region_id": "region_5",
       "position": [
         0.1957,
@@ -1020,8 +1020,8 @@
       "max_connections": 4
     },
     {
-      "id": "ko\u0161ice",
-      "name": "Ko\u0161ice",
+      "id": "košice",
+      "name": "Košice",
       "region_id": "region_3",
       "position": [
         0.86562,
@@ -1030,8 +1030,8 @@
       "max_connections": 4
     },
     {
-      "id": "hradec kr\u00e1lov\u00e9",
-      "name": "Hradec Kr\u00e1lov\u00e9",
+      "id": "hradec králové",
+      "name": "Hradec Králové",
       "region_id": "region_5",
       "position": [
         0.37511,
@@ -1040,8 +1040,8 @@
       "max_connections": 5
     },
     {
-      "id": "\u017eilina",
-      "name": "\u017dilina",
+      "id": "žilina",
+      "name": "Žilina",
       "region_id": "region_3",
       "position": [
         0.63049,
@@ -1050,8 +1050,8 @@
       "max_connections": 6
     },
     {
-      "id": "ny\u00edregyh\u00e1za",
-      "name": "Ny\u00edregyh\u00e1za",
+      "id": "nyíregyháza",
+      "name": "Nyíregyháza",
       "region_id": "region_2",
       "position": [
         0.93869,
@@ -1090,8 +1090,8 @@
       "max_connections": 6
     },
     {
-      "id": "bansk\u00e1 bystrica",
-      "name": "Bansk\u00e1 Bystrica",
+      "id": "banská bystrica",
+      "name": "Banská Bystrica",
       "region_id": "region_3",
       "position": [
         0.69922,
@@ -1110,8 +1110,8 @@
       "max_connections": 6
     },
     {
-      "id": "plze\u0148",
-      "name": "Plze\u0148",
+      "id": "plzeň",
+      "name": "Plzeň",
       "region_id": "region_5",
       "position": [
         0.18557,
@@ -1120,8 +1120,8 @@
       "max_connections": 3
     },
     {
-      "id": "\u010desk\u00e9 bud\u011bjovice",
-      "name": "\u010cesk\u00e9 Bud\u011bjovice",
+      "id": "české budějovice",
+      "name": "České Budějovice",
       "region_id": "region_5",
       "position": [
         0.30928,
@@ -1160,8 +1160,8 @@
       "max_connections": 6
     },
     {
-      "id": "kecskem\u00e9t",
-      "name": "Kecskem\u00e9t",
+      "id": "kecskemét",
+      "name": "Kecskemét",
       "region_id": "region_2",
       "position": [
         0.84391,
@@ -1170,8 +1170,8 @@
       "max_connections": 4
     },
     {
-      "id": "gy\u0151r",
-      "name": "Gy\u0151r",
+      "id": "győr",
+      "name": "Győr",
       "region_id": "region_2",
       "position": [
         0.65364,
@@ -1220,8 +1220,8 @@
       "max_connections": 6
     },
     {
-      "id": "p\u00e9cs",
-      "name": "P\u00e9cs",
+      "id": "pécs",
+      "name": "Pécs",
       "region_id": "region_2",
       "position": [
         0.76072,
@@ -1262,19 +1262,19 @@
   ],
   "connections": [
     {
-      "from": "bia\u0142ystok",
+      "from": "białystok",
       "direction": "w",
-      "to": "gda\u0144sk",
+      "to": "gdańsk",
       "cost": 20
     },
     {
-      "from": "bia\u0142ystok",
+      "from": "białystok",
       "direction": "sw",
       "to": "warszawa",
       "cost": 14
     },
     {
-      "from": "bia\u0142ystok",
+      "from": "białystok",
       "direction": "s",
       "to": "lublin",
       "cost": 15
@@ -1282,7 +1282,7 @@
     {
       "from": "gdynia",
       "direction": "se",
-      "to": "gda\u0144sk",
+      "to": "gdańsk",
       "cost": 0
     },
     {
@@ -1292,7 +1292,7 @@
       "cost": 17
     },
     {
-      "from": "gda\u0144sk",
+      "from": "gdańsk",
       "direction": "s",
       "to": "bydgoszcz",
       "cost": 8
@@ -1312,7 +1312,7 @@
     {
       "from": "warszawa",
       "direction": "sw",
-      "to": "\u0142\u00f3d\u017a",
+      "to": "łódź",
       "cost": 7
     },
     {
@@ -1324,115 +1324,115 @@
     {
       "from": "bydgoszcz",
       "direction": "se",
-      "to": "\u0142\u00f3d\u017a",
+      "to": "łódź",
       "cost": 12
     },
     {
       "from": "bydgoszcz",
       "direction": "s",
-      "to": "pozna\u0144",
+      "to": "poznań",
       "cost": 7
     },
     {
       "from": "lublin",
       "direction": "w",
-      "to": "\u0142\u00f3d\u017a",
+      "to": "łódź",
       "cost": 16
     },
     {
       "from": "lublin",
       "direction": "sw",
-      "to": "cz\u0119stochowa",
+      "to": "częstochowa",
       "cost": 17
     },
     {
       "from": "lublin",
       "direction": "s",
-      "to": "krak\u00f3w",
+      "to": "kraków",
       "cost": 16
     },
     {
       "from": "lublin",
       "direction": "s",
-      "to": "pre\u0161ov",
+      "to": "prešov",
       "cost": 20
     },
     {
       "from": "szczecin",
       "direction": "e",
-      "to": "pozna\u0144",
+      "to": "poznań",
       "cost": 14
     },
     {
       "from": "szczecin",
       "direction": "se",
-      "to": "wroc\u0142aw",
+      "to": "wrocław",
       "cost": 22
     },
     {
-      "from": "\u0142\u00f3d\u017a",
+      "from": "łódź",
       "direction": "w",
-      "to": "pozna\u0144",
+      "to": "poznań",
       "cost": 13
     },
     {
-      "from": "\u0142\u00f3d\u017a",
+      "from": "łódź",
       "direction": "s",
-      "to": "cz\u0119stochowa",
+      "to": "częstochowa",
       "cost": 7
     },
     {
-      "from": "\u0142\u00f3d\u017a",
+      "from": "łódź",
       "direction": "sw",
-      "to": "wroc\u0142aw",
+      "to": "wrocław",
       "cost": 12
     },
     {
-      "from": "pozna\u0144",
+      "from": "poznań",
       "direction": "se",
-      "to": "wroc\u0142aw",
+      "to": "wrocław",
       "cost": 9
     },
     {
-      "from": "cz\u0119stochowa",
+      "from": "częstochowa",
       "direction": "sw",
-      "to": "wroc\u0142aw",
+      "to": "wrocław",
       "cost": 9
     },
     {
-      "from": "cz\u0119stochowa",
+      "from": "częstochowa",
       "direction": "se",
       "to": "sosnowiec",
       "cost": 4
     },
     {
-      "from": "cz\u0119stochowa",
+      "from": "częstochowa",
       "direction": "e",
-      "to": "krak\u00f3w",
+      "to": "kraków",
       "cost": 6
     },
     {
-      "from": "wroc\u0142aw",
+      "from": "wrocław",
       "direction": "se",
       "to": "ostrava",
       "cost": 11
     },
     {
-      "from": "wroc\u0142aw",
+      "from": "wrocław",
       "direction": "sw",
-      "to": "\u00fast\u00ed nad labem",
+      "to": "ústí nad labem",
       "cost": 17
     },
     {
-      "from": "wroc\u0142aw",
+      "from": "wrocław",
       "direction": "s",
-      "to": "hradec kr\u00e1lov\u00e9",
+      "to": "hradec králové",
       "cost": 10
     },
     {
       "from": "sosnowiec",
       "direction": "e",
-      "to": "krak\u00f3w",
+      "to": "kraków",
       "cost": 4
     },
     {
@@ -1442,27 +1442,27 @@
       "cost": 0
     },
     {
-      "from": "krak\u00f3w",
+      "from": "kraków",
       "direction": "se",
-      "to": "pre\u0161ov",
+      "to": "prešov",
       "cost": 13
     },
     {
-      "from": "krak\u00f3w",
+      "from": "kraków",
       "direction": "s",
       "to": "poprad",
       "cost": 11
     },
     {
-      "from": "krak\u00f3w",
+      "from": "kraków",
       "direction": "sw",
       "to": "ostrava",
       "cost": 7
     },
     {
-      "from": "krak\u00f3w",
+      "from": "kraków",
       "direction": "sw",
-      "to": "\u017eilina",
+      "to": "žilina",
       "cost": 12
     },
     {
@@ -1472,27 +1472,27 @@
       "cost": 4
     },
     {
-      "from": "pre\u0161ov",
+      "from": "prešov",
       "direction": "sw",
       "to": "poprad",
       "cost": 7
     },
     {
-      "from": "pre\u0161ov",
+      "from": "prešov",
       "direction": "se",
-      "to": "ko\u0161ice",
+      "to": "košice",
       "cost": 2
     },
     {
       "from": "poprad",
       "direction": "e",
-      "to": "ko\u0161ice",
+      "to": "košice",
       "cost": 6
     },
     {
       "from": "poprad",
       "direction": "w",
-      "to": "\u017eilina",
+      "to": "žilina",
       "cost": 11
     },
     {
@@ -1504,19 +1504,19 @@
     {
       "from": "poprad",
       "direction": "sw",
-      "to": "bansk\u00e1 bystrica",
+      "to": "banská bystrica",
       "cost": 11
     },
     {
       "from": "ostrava",
       "direction": "w",
-      "to": "hradec kr\u00e1lov\u00e9",
+      "to": "hradec králové",
       "cost": 16
     },
     {
       "from": "ostrava",
       "direction": "e",
-      "to": "\u017eilina",
+      "to": "žilina",
       "cost": 7
     },
     {
@@ -1526,73 +1526,73 @@
       "cost": 12
     },
     {
-      "from": "\u00fast\u00ed nad labem",
+      "from": "ústí nad labem",
       "direction": "e",
-      "to": "hradec kr\u00e1lov\u00e9",
+      "to": "hradec králové",
       "cost": 10
     },
     {
-      "from": "\u00fast\u00ed nad labem",
+      "from": "ústí nad labem",
       "direction": "se",
       "to": "praha",
       "cost": 6
     },
     {
-      "from": "\u00fast\u00ed nad labem",
+      "from": "ústí nad labem",
       "direction": "s",
-      "to": "plze\u0148",
+      "to": "plzeň",
       "cost": 9
     },
     {
-      "from": "ko\u0161ice",
+      "from": "košice",
       "direction": "se",
-      "to": "ny\u00edregyh\u00e1za",
+      "to": "nyíregyháza",
       "cost": 8
     },
     {
-      "from": "ko\u0161ice",
+      "from": "košice",
       "direction": "s",
       "to": "miskolc",
       "cost": 4
     },
     {
-      "from": "hradec kr\u00e1lov\u00e9",
+      "from": "hradec králové",
       "direction": "sw",
       "to": "praha",
       "cost": 8
     },
     {
-      "from": "hradec kr\u00e1lov\u00e9",
+      "from": "hradec králové",
       "direction": "se",
       "to": "brno",
       "cost": 9
     },
     {
-      "from": "\u017eilina",
+      "from": "žilina",
       "direction": "w",
       "to": "brno",
       "cost": 14
     },
     {
-      "from": "\u017eilina",
+      "from": "žilina",
       "direction": "se",
-      "to": "bansk\u00e1 bystrica",
+      "to": "banská bystrica",
       "cost": 6
     },
     {
-      "from": "\u017eilina",
+      "from": "žilina",
       "direction": "s",
       "to": "trnava",
       "cost": 10
     },
     {
-      "from": "ny\u00edregyh\u00e1za",
+      "from": "nyíregyháza",
       "direction": "w",
       "to": "miskolc",
       "cost": 7
     },
     {
-      "from": "ny\u00edregyh\u00e1za",
+      "from": "nyíregyháza",
       "direction": "s",
       "to": "szeged",
       "cost": 16
@@ -1606,13 +1606,13 @@
     {
       "from": "praha",
       "direction": "sw",
-      "to": "plze\u0148",
+      "to": "plzeň",
       "cost": 7
     },
     {
       "from": "praha",
       "direction": "s",
-      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "to": "české budějovice",
       "cost": 10
     },
     {
@@ -1624,7 +1624,7 @@
     {
       "from": "brno",
       "direction": "sw",
-      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "to": "české budějovice",
       "cost": 15
     },
     {
@@ -1642,7 +1642,7 @@
     {
       "from": "miskolc",
       "direction": "w",
-      "to": "bansk\u00e1 bystrica",
+      "to": "banská bystrica",
       "cost": 11
     },
     {
@@ -1654,17 +1654,17 @@
     {
       "from": "miskolc",
       "direction": "s",
-      "to": "kecskem\u00e9t",
+      "to": "kecskemét",
       "cost": 10
     },
     {
-      "from": "bansk\u00e1 bystrica",
+      "from": "banská bystrica",
       "direction": "w",
       "to": "trnava",
       "cost": 10
     },
     {
-      "from": "bansk\u00e1 bystrica",
+      "from": "banská bystrica",
       "direction": "s",
       "to": "budapest",
       "cost": 12
@@ -1684,23 +1684,23 @@
     {
       "from": "trnava",
       "direction": "se",
-      "to": "gy\u0151r",
+      "to": "győr",
       "cost": 5
     },
     {
-      "from": "plze\u0148",
+      "from": "plzeň",
       "direction": "e",
-      "to": "\u010desk\u00e9 bud\u011bjovice",
+      "to": "české budějovice",
       "cost": 11
     },
     {
-      "from": "\u010desk\u00e9 bud\u011bjovice",
+      "from": "české budějovice",
       "direction": "e",
       "to": "wien",
       "cost": 14
     },
     {
-      "from": "\u010desk\u00e9 bud\u011bjovice",
+      "from": "české budějovice",
       "direction": "s",
       "to": "linz",
       "cost": 8
@@ -1708,19 +1708,19 @@
     {
       "from": "budapest",
       "direction": "se",
-      "to": "kecskem\u00e9t",
+      "to": "kecskemét",
       "cost": 6
     },
     {
       "from": "budapest",
       "direction": "sw",
-      "to": "gy\u0151r",
+      "to": "győr",
       "cost": 5
     },
     {
       "from": "budapest",
       "direction": "s",
-      "to": "p\u00e9cs",
+      "to": "pécs",
       "cost": 12
     },
     {
@@ -1732,13 +1732,13 @@
     {
       "from": "bratislava",
       "direction": "se",
-      "to": "gy\u0151r",
+      "to": "győr",
       "cost": 6
     },
     {
       "from": "wien",
       "direction": "e",
-      "to": "gy\u0151r",
+      "to": "győr",
       "cost": 8
     },
     {
@@ -1754,27 +1754,27 @@
       "cost": 12
     },
     {
-      "from": "kecskem\u00e9t",
+      "from": "kecskemét",
       "direction": "se",
       "to": "szeged",
       "cost": 5
     },
     {
-      "from": "kecskem\u00e9t",
+      "from": "kecskemét",
       "direction": "sw",
-      "to": "p\u00e9cs",
+      "to": "pécs",
       "cost": 11
     },
     {
-      "from": "gy\u0151r",
+      "from": "győr",
       "direction": "sw",
       "to": "graz",
       "cost": 14
     },
     {
-      "from": "gy\u0151r",
+      "from": "győr",
       "direction": "se",
-      "to": "p\u00e9cs",
+      "to": "pécs",
       "cost": 15
     },
     {
@@ -1792,7 +1792,7 @@
     {
       "from": "szeged",
       "direction": "sw",
-      "to": "p\u00e9cs",
+      "to": "pécs",
       "cost": 12
     },
     {
@@ -1816,7 +1816,7 @@
     {
       "from": "graz",
       "direction": "e",
-      "to": "p\u00e9cs",
+      "to": "pécs",
       "cost": 19
     },
     {
@@ -1841,16 +1841,35 @@
   "automa_start_cities": {
     "e": "szczecin",
     "se": "gdynia",
-    "s": "bia\u0142ystok",
-    "sw": "bia\u0142ystok",
-    "w": "ny\u00edregyh\u00e1za",
+    "s": "białystok",
+    "sw": "białystok",
+    "w": "nyíregyháza",
     "nw": "szeged",
     "n": "innsbruck",
     "ne": "innsbruck"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "nuclear_allowed_regions": [
+      "region_2",
+      "region_3",
+      "region_5"
+    ],
+    "nuclear_ban_reason": "Nuclear plants require at least 1 city in Hungary, Czech Republic, or Slovakia",
+    "city_resource_discounts": {
+      "wien": {
+        "resource": "garbage",
+        "discount": 1,
+        "min_price": 1,
+        "label": "Wien Garbage discount"
+      }
+    }
+  },
   "render_size": [
     2592,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Nuclear plants are banned in Poland and Austria; players need at least 1 city in Hungary, Czech Republic, or Slovakia to buy Nuclear plants. Wien gives a garbage discount of 1 Elektro per token (minimum 1 Elektro). Uranium starts at 8 Elektro.",
+    "recharged": "Recharged: Nuclear plants are banned in Poland and Austria; players need at least 1 city in Hungary, Czech Republic, or Slovakia to buy Nuclear plants. Wien gives a garbage discount of 1 Elektro per token (minimum 1 Elektro). Uranium starts at 8 Elektro."
+  }
 }

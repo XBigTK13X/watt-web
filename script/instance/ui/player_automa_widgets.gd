@@ -213,7 +213,7 @@ static func show_end_game_modal(parent_node, game_state, on_hide_callback = Call
 	menu_button.call_deferred("grab_focus")
 	return overlay
 
-static func _allocate_resources_to_plants(player, deck_id):
+static func _allocate_resources_to_plants(player, deck_id, game_state = null):
 	var allocations = {}
 	var stored = player.get("stored_resources", {})
 	var remaining = {
@@ -227,7 +227,7 @@ static func _allocate_resources_to_plants(player, deck_id):
 	for plant_number in player.get("plants", []):
 		var number_key = int(plant_number)
 		allocations[number_key] = []
-		var plant_def = VW.Database.get_plant(deck_id, number_key)
+		var plant_def = VW.Database.get_plant_for_state(game_state, number_key)
 		if plant_def != null:
 			plant_defs[number_key] = plant_def
 

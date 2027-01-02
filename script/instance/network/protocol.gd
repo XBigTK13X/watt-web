@@ -8,6 +8,7 @@ const ACTION_BUY_RESOURCE = "buy_resource"
 const ACTION_BUILD_CITY = "build_city"
 const ACTION_POWER_PLANTS = "power_plants"
 const ACTION_MOVE_RESOURCE = "move_resource"
+const ACTION_SELL_URANIUM = "sell_uranium"
 const ACTION_PASS_PHASE = "pass_phase"
 const ACTION_UNDO = "undo"
 
@@ -20,6 +21,7 @@ const VALID_ACTIONS = [
 	ACTION_BUILD_CITY,
 	ACTION_POWER_PLANTS,
 	ACTION_MOVE_RESOURCE,
+	ACTION_SELL_URANIUM,
 	ACTION_PASS_PHASE,
 	ACTION_UNDO
 ]

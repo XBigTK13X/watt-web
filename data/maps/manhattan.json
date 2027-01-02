@@ -1,0 +1,1907 @@
+{
+  "id": "manhattan",
+  "display_name": "Manhattan",
+  "editions": [
+    "recharged"
+  ],
+  "rules_summary": "Manhattan is a single-region Recharged-only map where the entire game runs in permanent Step 1: Step 2 and Step 3 never begin. The board has 64 single-house building spaces with printed costs from 10 to 40 Elektro. The first house may be built on any empty unblocked space; building directly adjacent to your network costs only the printed building cost, while connecting to a non-adjacent space costs a flat 5 Elektro for each intermediate space transited (blocked, occupied, or empty) plus the printed building cost. The power plant deck is prepared with the Recharged plug/socket backs (Step 3 card removed, Plants #20, #22, and #37 removed for 2-3 players, 4 of 13 plug cards removed, 9 plug cards stacked atop the socket stack, top 8 dealt ascending). In 2-4 player games, 14 neutral houses per unchosen color block spaces with the exact cost quota 3x10E, 3x15E, 2x20E, 2x25E, 2x30E, and 2x35E (28 blocked spaces for 2-3 players, 14 for 4 players); 5-6 player games use all spaces. Buying the discounted power plant allows that player to buy one additional power plant in the same Phase 2. The market uses a three-stage discard-pile lifecycle replacing Step 3: Phase 5 first discards the 2 biggest Future plants, after the first deck depletion reshuffles the discard pile and tucks 1 biggest Future plant beneath the deck, and after the second depletion the entire market becomes buyable starting the next round while Phase 5 removes the smallest market plant out of play. Starting resources are Coal 3 (spaces 3..8), Oil 3 (spaces 3..8), Garbage 6 (spaces 6..8), and Uranium 10 (spaces 10..16), with constant replenishment rates all game. The game ends immediately after Phase 4 at 18 spaces (2 players), 17 spaces (3-4 players), 15 spaces (5 players), or 14 spaces (6 players).",
+  "enabled": true,
+  "start_resources": [
+    3,
+    3,
+    6,
+    10
+  ],
+  "player_count_info": {
+    "2": {
+      "regions": 1,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 99,
+      "end_game_cities": 18,
+      "refill": [
+        [
+          3,
+          2,
+          2,
+          1
+        ],
+        [
+          3,
+          2,
+          2,
+          1
+        ],
+        [
+          3,
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    "3": {
+      "regions": 1,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 99,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          4,
+          2,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          3,
+          1
+        ],
+        [
+          4,
+          2,
+          3,
+          1
+        ]
+      ]
+    },
+    "4": {
+      "regions": 1,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 99,
+      "end_game_cities": 17,
+      "refill": [
+        [
+          5,
+          3,
+          3,
+          2
+        ],
+        [
+          5,
+          3,
+          3,
+          2
+        ],
+        [
+          5,
+          3,
+          3,
+          2
+        ]
+      ]
+    },
+    "5": {
+      "regions": 1,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 99,
+      "end_game_cities": 15,
+      "refill": [
+        [
+          6,
+          3,
+          4,
+          2
+        ],
+        [
+          6,
+          3,
+          4,
+          2
+        ],
+        [
+          6,
+          3,
+          4,
+          2
+        ]
+      ]
+    },
+    "6": {
+      "regions": 1,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 99,
+      "end_game_cities": 14,
+      "refill": [
+        [
+          7,
+          4,
+          5,
+          3
+        ],
+        [
+          7,
+          4,
+          5,
+          3
+        ],
+        [
+          7,
+          4,
+          5,
+          3
+        ]
+      ]
+    }
+  },
+  "regions": {
+    "region_1": {
+      "name": "Manhattan",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.03,
+          0.06
+        ],
+        [
+          0.97,
+          0.06
+        ],
+        [
+          0.97,
+          0.94
+        ],
+        [
+          0.03,
+          0.94
+        ]
+      ],
+      "label_pos": [
+        0.5,
+        0.035
+      ]
+    }
+  },
+  "region_connections": [],
+  "cities": [
+    {
+      "id": "battery_park",
+      "name": "Battery Park",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        159.3
+      ],
+      "max_connections": 2,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "bowling_green",
+      "name": "Bowling Green",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "wall_street",
+      "name": "Wall Street",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "city_hall",
+      "name": "City Hall",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "tribeca",
+      "name": "Tribeca",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "chinatown",
+      "name": "Chinatown",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "lower_east_side",
+      "name": "Lower East Side",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        159.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "east_village",
+      "name": "East Village",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        159.3
+      ],
+      "max_connections": 2,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "soho",
+      "name": "SoHo",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        284.0
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "little_italy",
+      "name": "Little Italy",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "greenwich_village",
+      "name": "Greenwich Village",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "west_village",
+      "name": "West Village",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "chelsea",
+      "name": "Chelsea",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "flatiron",
+      "name": "Flatiron",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "gramercy",
+      "name": "Gramercy",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        284.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "stuy_town",
+      "name": "Stuy Town",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        284.0
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "meatpacking",
+      "name": "Meatpacking",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        408.8
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "hudson_yards",
+      "name": "Hudson Yards",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "midtown_south",
+      "name": "Midtown South",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "murray_hill",
+      "name": "Murray Hill",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "kips_bay",
+      "name": "Kips Bay",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "midtown_east",
+      "name": "Midtown East",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "times_square",
+      "name": "Times Square",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        408.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "theater_district",
+      "name": "Theater District",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        408.8
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "hells_kitchen",
+      "name": "Hell's Kitchen",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        533.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "columbus_circle",
+      "name": "Columbus Circle",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "midtown",
+      "name": "Midtown",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "turtle_bay",
+      "name": "Turtle Bay",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "sutton_place",
+      "name": "Sutton Place",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "upper_east_side",
+      "name": "Upper East Side",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "yorkville",
+      "name": "Yorkville",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        533.5
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "lenox_hill",
+      "name": "Lenox Hill",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        533.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "upper_west_side",
+      "name": "Upper West Side",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        658.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "lincoln_square",
+      "name": "Lincoln Square",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "central_park_south",
+      "name": "Central Park South",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "central_park",
+      "name": "Central Park",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "harlem",
+      "name": "Harlem",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "east_harlem",
+      "name": "East Harlem",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "morningside_heights",
+      "name": "Morningside Heights",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        658.3
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "hamilton_heights",
+      "name": "Hamilton Heights",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        658.3
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "washington_heights",
+      "name": "Washington Heights",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        783.0
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "hudson_heights",
+      "name": "Hudson Heights",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "inwood",
+      "name": "Inwood",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "marble_hill",
+      "name": "Marble Hill",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "mott_haven",
+      "name": "Mott Haven",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "fordham",
+      "name": "Fordham",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "belmont",
+      "name": "Belmont",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        783.0
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "morrisania",
+      "name": "Morrisania",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        783.0
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "long_island_city",
+      "name": "Long Island City",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        907.8
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "astoria",
+      "name": "Astoria",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "jackson_heights",
+      "name": "Jackson Heights",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "flushing",
+      "name": "Flushing",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        15
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "woodside",
+      "name": "Woodside",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "sunnyside",
+      "name": "Sunnyside",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "williamsburg",
+      "name": "Williamsburg",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        907.8
+      ],
+      "max_connections": 4,
+      "slot_costs": [
+        40
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "dumbo",
+      "name": "DUMBO",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        907.8
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "downtown_brooklyn",
+      "name": "Downtown Brooklyn",
+      "region_id": "region_1",
+      "position": [
+        136.0,
+        1032.5
+      ],
+      "max_connections": 2,
+      "slot_costs": [
+        10
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "park_slope",
+      "name": "Park Slope",
+      "region_id": "region_1",
+      "position": [
+        325.7,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "bedford_stuyvesant",
+      "name": "Bedford Stuyvesant",
+      "region_id": "region_1",
+      "position": [
+        515.4,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "crown_heights",
+      "name": "Crown Heights",
+      "region_id": "region_1",
+      "position": [
+        705.1,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        25
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "fort_greene",
+      "name": "Fort Greene",
+      "region_id": "region_1",
+      "position": [
+        894.9,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        35
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "red_hook",
+      "name": "Red Hook",
+      "region_id": "region_1",
+      "position": [
+        1084.6,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        20
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "gowanus",
+      "name": "Gowanus",
+      "region_id": "region_1",
+      "position": [
+        1274.3,
+        1032.5
+      ],
+      "max_connections": 3,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    },
+    {
+      "id": "prospect_heights",
+      "name": "Prospect Heights",
+      "region_id": "region_1",
+      "position": [
+        1464.0,
+        1032.5
+      ],
+      "max_connections": 2,
+      "slot_costs": [
+        30
+      ],
+      "slot_min_steps": [
+        1
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "battery_park",
+      "direction": "e",
+      "to": "bowling_green",
+      "cost": 0
+    },
+    {
+      "from": "battery_park",
+      "direction": "s",
+      "to": "soho",
+      "cost": 0
+    },
+    {
+      "from": "bowling_green",
+      "direction": "e",
+      "to": "wall_street",
+      "cost": 0
+    },
+    {
+      "from": "bowling_green",
+      "direction": "s",
+      "to": "little_italy",
+      "cost": 0
+    },
+    {
+      "from": "wall_street",
+      "direction": "e",
+      "to": "city_hall",
+      "cost": 0
+    },
+    {
+      "from": "wall_street",
+      "direction": "s",
+      "to": "greenwich_village",
+      "cost": 0
+    },
+    {
+      "from": "city_hall",
+      "direction": "e",
+      "to": "tribeca",
+      "cost": 0
+    },
+    {
+      "from": "city_hall",
+      "direction": "s",
+      "to": "west_village",
+      "cost": 0
+    },
+    {
+      "from": "tribeca",
+      "direction": "e",
+      "to": "chinatown",
+      "cost": 0
+    },
+    {
+      "from": "tribeca",
+      "direction": "s",
+      "to": "chelsea",
+      "cost": 0
+    },
+    {
+      "from": "chinatown",
+      "direction": "e",
+      "to": "lower_east_side",
+      "cost": 0
+    },
+    {
+      "from": "chinatown",
+      "direction": "s",
+      "to": "flatiron",
+      "cost": 0
+    },
+    {
+      "from": "lower_east_side",
+      "direction": "e",
+      "to": "east_village",
+      "cost": 0
+    },
+    {
+      "from": "lower_east_side",
+      "direction": "s",
+      "to": "gramercy",
+      "cost": 0
+    },
+    {
+      "from": "east_village",
+      "direction": "s",
+      "to": "stuy_town",
+      "cost": 0
+    },
+    {
+      "from": "soho",
+      "direction": "e",
+      "to": "little_italy",
+      "cost": 0
+    },
+    {
+      "from": "soho",
+      "direction": "s",
+      "to": "meatpacking",
+      "cost": 0
+    },
+    {
+      "from": "little_italy",
+      "direction": "e",
+      "to": "greenwich_village",
+      "cost": 0
+    },
+    {
+      "from": "little_italy",
+      "direction": "s",
+      "to": "hudson_yards",
+      "cost": 0
+    },
+    {
+      "from": "greenwich_village",
+      "direction": "e",
+      "to": "west_village",
+      "cost": 0
+    },
+    {
+      "from": "greenwich_village",
+      "direction": "s",
+      "to": "midtown_south",
+      "cost": 0
+    },
+    {
+      "from": "west_village",
+      "direction": "e",
+      "to": "chelsea",
+      "cost": 0
+    },
+    {
+      "from": "west_village",
+      "direction": "s",
+      "to": "murray_hill",
+      "cost": 0
+    },
+    {
+      "from": "chelsea",
+      "direction": "e",
+      "to": "flatiron",
+      "cost": 0
+    },
+    {
+      "from": "chelsea",
+      "direction": "s",
+      "to": "kips_bay",
+      "cost": 0
+    },
+    {
+      "from": "flatiron",
+      "direction": "e",
+      "to": "gramercy",
+      "cost": 0
+    },
+    {
+      "from": "flatiron",
+      "direction": "s",
+      "to": "midtown_east",
+      "cost": 0
+    },
+    {
+      "from": "gramercy",
+      "direction": "e",
+      "to": "stuy_town",
+      "cost": 0
+    },
+    {
+      "from": "gramercy",
+      "direction": "s",
+      "to": "times_square",
+      "cost": 0
+    },
+    {
+      "from": "stuy_town",
+      "direction": "s",
+      "to": "theater_district",
+      "cost": 0
+    },
+    {
+      "from": "meatpacking",
+      "direction": "e",
+      "to": "hudson_yards",
+      "cost": 0
+    },
+    {
+      "from": "meatpacking",
+      "direction": "s",
+      "to": "hells_kitchen",
+      "cost": 0
+    },
+    {
+      "from": "hudson_yards",
+      "direction": "e",
+      "to": "midtown_south",
+      "cost": 0
+    },
+    {
+      "from": "hudson_yards",
+      "direction": "s",
+      "to": "columbus_circle",
+      "cost": 0
+    },
+    {
+      "from": "midtown_south",
+      "direction": "e",
+      "to": "murray_hill",
+      "cost": 0
+    },
+    {
+      "from": "midtown_south",
+      "direction": "s",
+      "to": "midtown",
+      "cost": 0
+    },
+    {
+      "from": "murray_hill",
+      "direction": "e",
+      "to": "kips_bay",
+      "cost": 0
+    },
+    {
+      "from": "murray_hill",
+      "direction": "s",
+      "to": "turtle_bay",
+      "cost": 0
+    },
+    {
+      "from": "kips_bay",
+      "direction": "e",
+      "to": "midtown_east",
+      "cost": 0
+    },
+    {
+      "from": "kips_bay",
+      "direction": "s",
+      "to": "sutton_place",
+      "cost": 0
+    },
+    {
+      "from": "midtown_east",
+      "direction": "e",
+      "to": "times_square",
+      "cost": 0
+    },
+    {
+      "from": "midtown_east",
+      "direction": "s",
+      "to": "upper_east_side",
+      "cost": 0
+    },
+    {
+      "from": "times_square",
+      "direction": "e",
+      "to": "theater_district",
+      "cost": 0
+    },
+    {
+      "from": "times_square",
+      "direction": "s",
+      "to": "yorkville",
+      "cost": 0
+    },
+    {
+      "from": "theater_district",
+      "direction": "s",
+      "to": "lenox_hill",
+      "cost": 0
+    },
+    {
+      "from": "hells_kitchen",
+      "direction": "e",
+      "to": "columbus_circle",
+      "cost": 0
+    },
+    {
+      "from": "hells_kitchen",
+      "direction": "s",
+      "to": "upper_west_side",
+      "cost": 0
+    },
+    {
+      "from": "columbus_circle",
+      "direction": "e",
+      "to": "midtown",
+      "cost": 0
+    },
+    {
+      "from": "columbus_circle",
+      "direction": "s",
+      "to": "lincoln_square",
+      "cost": 0
+    },
+    {
+      "from": "midtown",
+      "direction": "e",
+      "to": "turtle_bay",
+      "cost": 0
+    },
+    {
+      "from": "midtown",
+      "direction": "s",
+      "to": "central_park_south",
+      "cost": 0
+    },
+    {
+      "from": "turtle_bay",
+      "direction": "e",
+      "to": "sutton_place",
+      "cost": 0
+    },
+    {
+      "from": "turtle_bay",
+      "direction": "s",
+      "to": "central_park",
+      "cost": 0
+    },
+    {
+      "from": "sutton_place",
+      "direction": "e",
+      "to": "upper_east_side",
+      "cost": 0
+    },
+    {
+      "from": "sutton_place",
+      "direction": "s",
+      "to": "harlem",
+      "cost": 0
+    },
+    {
+      "from": "upper_east_side",
+      "direction": "e",
+      "to": "yorkville",
+      "cost": 0
+    },
+    {
+      "from": "upper_east_side",
+      "direction": "s",
+      "to": "east_harlem",
+      "cost": 0
+    },
+    {
+      "from": "yorkville",
+      "direction": "e",
+      "to": "lenox_hill",
+      "cost": 0
+    },
+    {
+      "from": "yorkville",
+      "direction": "s",
+      "to": "morningside_heights",
+      "cost": 0
+    },
+    {
+      "from": "lenox_hill",
+      "direction": "s",
+      "to": "hamilton_heights",
+      "cost": 0
+    },
+    {
+      "from": "upper_west_side",
+      "direction": "e",
+      "to": "lincoln_square",
+      "cost": 0
+    },
+    {
+      "from": "upper_west_side",
+      "direction": "s",
+      "to": "washington_heights",
+      "cost": 0
+    },
+    {
+      "from": "lincoln_square",
+      "direction": "e",
+      "to": "central_park_south",
+      "cost": 0
+    },
+    {
+      "from": "lincoln_square",
+      "direction": "s",
+      "to": "hudson_heights",
+      "cost": 0
+    },
+    {
+      "from": "central_park_south",
+      "direction": "e",
+      "to": "central_park",
+      "cost": 0
+    },
+    {
+      "from": "central_park_south",
+      "direction": "s",
+      "to": "inwood",
+      "cost": 0
+    },
+    {
+      "from": "central_park",
+      "direction": "e",
+      "to": "harlem",
+      "cost": 0
+    },
+    {
+      "from": "central_park",
+      "direction": "s",
+      "to": "marble_hill",
+      "cost": 0
+    },
+    {
+      "from": "harlem",
+      "direction": "e",
+      "to": "east_harlem",
+      "cost": 0
+    },
+    {
+      "from": "harlem",
+      "direction": "s",
+      "to": "mott_haven",
+      "cost": 0
+    },
+    {
+      "from": "east_harlem",
+      "direction": "e",
+      "to": "morningside_heights",
+      "cost": 0
+    },
+    {
+      "from": "east_harlem",
+      "direction": "s",
+      "to": "fordham",
+      "cost": 0
+    },
+    {
+      "from": "morningside_heights",
+      "direction": "e",
+      "to": "hamilton_heights",
+      "cost": 0
+    },
+    {
+      "from": "morningside_heights",
+      "direction": "s",
+      "to": "belmont",
+      "cost": 0
+    },
+    {
+      "from": "hamilton_heights",
+      "direction": "s",
+      "to": "morrisania",
+      "cost": 0
+    },
+    {
+      "from": "washington_heights",
+      "direction": "e",
+      "to": "hudson_heights",
+      "cost": 0
+    },
+    {
+      "from": "washington_heights",
+      "direction": "s",
+      "to": "long_island_city",
+      "cost": 0
+    },
+    {
+      "from": "hudson_heights",
+      "direction": "e",
+      "to": "inwood",
+      "cost": 0
+    },
+    {
+      "from": "hudson_heights",
+      "direction": "s",
+      "to": "astoria",
+      "cost": 0
+    },
+    {
+      "from": "inwood",
+      "direction": "e",
+      "to": "marble_hill",
+      "cost": 0
+    },
+    {
+      "from": "inwood",
+      "direction": "s",
+      "to": "jackson_heights",
+      "cost": 0
+    },
+    {
+      "from": "marble_hill",
+      "direction": "e",
+      "to": "mott_haven",
+      "cost": 0
+    },
+    {
+      "from": "marble_hill",
+      "direction": "s",
+      "to": "flushing",
+      "cost": 0
+    },
+    {
+      "from": "mott_haven",
+      "direction": "e",
+      "to": "fordham",
+      "cost": 0
+    },
+    {
+      "from": "mott_haven",
+      "direction": "s",
+      "to": "woodside",
+      "cost": 0
+    },
+    {
+      "from": "fordham",
+      "direction": "e",
+      "to": "belmont",
+      "cost": 0
+    },
+    {
+      "from": "fordham",
+      "direction": "s",
+      "to": "sunnyside",
+      "cost": 0
+    },
+    {
+      "from": "belmont",
+      "direction": "e",
+      "to": "morrisania",
+      "cost": 0
+    },
+    {
+      "from": "belmont",
+      "direction": "s",
+      "to": "williamsburg",
+      "cost": 0
+    },
+    {
+      "from": "morrisania",
+      "direction": "s",
+      "to": "dumbo",
+      "cost": 0
+    },
+    {
+      "from": "long_island_city",
+      "direction": "e",
+      "to": "astoria",
+      "cost": 0
+    },
+    {
+      "from": "long_island_city",
+      "direction": "s",
+      "to": "downtown_brooklyn",
+      "cost": 0
+    },
+    {
+      "from": "astoria",
+      "direction": "e",
+      "to": "jackson_heights",
+      "cost": 0
+    },
+    {
+      "from": "astoria",
+      "direction": "s",
+      "to": "park_slope",
+      "cost": 0
+    },
+    {
+      "from": "jackson_heights",
+      "direction": "e",
+      "to": "flushing",
+      "cost": 0
+    },
+    {
+      "from": "jackson_heights",
+      "direction": "s",
+      "to": "bedford_stuyvesant",
+      "cost": 0
+    },
+    {
+      "from": "flushing",
+      "direction": "e",
+      "to": "woodside",
+      "cost": 0
+    },
+    {
+      "from": "flushing",
+      "direction": "s",
+      "to": "crown_heights",
+      "cost": 0
+    },
+    {
+      "from": "woodside",
+      "direction": "e",
+      "to": "sunnyside",
+      "cost": 0
+    },
+    {
+      "from": "woodside",
+      "direction": "s",
+      "to": "fort_greene",
+      "cost": 0
+    },
+    {
+      "from": "sunnyside",
+      "direction": "e",
+      "to": "williamsburg",
+      "cost": 0
+    },
+    {
+      "from": "sunnyside",
+      "direction": "s",
+      "to": "red_hook",
+      "cost": 0
+    },
+    {
+      "from": "williamsburg",
+      "direction": "e",
+      "to": "dumbo",
+      "cost": 0
+    },
+    {
+      "from": "williamsburg",
+      "direction": "s",
+      "to": "gowanus",
+      "cost": 0
+    },
+    {
+      "from": "dumbo",
+      "direction": "s",
+      "to": "prospect_heights",
+      "cost": 0
+    },
+    {
+      "from": "downtown_brooklyn",
+      "direction": "e",
+      "to": "park_slope",
+      "cost": 0
+    },
+    {
+      "from": "park_slope",
+      "direction": "e",
+      "to": "bedford_stuyvesant",
+      "cost": 0
+    },
+    {
+      "from": "bedford_stuyvesant",
+      "direction": "e",
+      "to": "crown_heights",
+      "cost": 0
+    },
+    {
+      "from": "crown_heights",
+      "direction": "e",
+      "to": "fort_greene",
+      "cost": 0
+    },
+    {
+      "from": "fort_greene",
+      "direction": "e",
+      "to": "red_hook",
+      "cost": 0
+    },
+    {
+      "from": "red_hook",
+      "direction": "e",
+      "to": "gowanus",
+      "cost": 0
+    },
+    {
+      "from": "gowanus",
+      "direction": "e",
+      "to": "prospect_heights",
+      "cost": 0
+    }
+  ],
+  "automa_start_cities": {
+    "e": "prospect_heights",
+    "se": "gowanus",
+    "s": "crown_heights",
+    "sw": "downtown_brooklyn",
+    "w": "hells_kitchen",
+    "nw": "battery_park",
+    "n": "city_hall",
+    "ne": "east_village"
+  },
+  "rule_overrides": {
+    "deck_mode": "manhattan_recharged",
+    "permanent_step_one": true,
+    "manhattan_preblock_spaces": true,
+    "discounted_plant_grants_bonus_buy": true,
+    "connection_cost_mode": "manhattan_transit",
+    "deck_lifecycle_mode": "manhattan_three_stage",
+    "custom_thresholds": true
+  },
+  "render_size": [
+    1600,
+    1180
+  ],
+  "rules_notes_by_edition": {
+    "recharged": "Recharged only: Manhattan depends on Recharged plug/socket deck partitioning, the discount token, and 2-player Against the Trust rules. Permanent Step 1 is in effect for the entire game. Build costs are printed on each single-house space (10-40 Elektro); adjacent expansion pays 0 connection cost and non-adjacent expansion pays 5 Elektro per intermediate transited space plus the destination's printed building cost. For 2-3 players block 28 spaces (14 houses each of 2 unchosen colors); for 4 players block 14 spaces (1 unchosen color), using the exact per-color quota 3 at 10E, 3 at 15E, 2 at 20E, 2 at 25E, 2 at 30E, and 2 at 35E. Buying the discounted plant grants one additional plant purchase in that Phase 2. The plant market cycles with a 3-stage discard pile: Stage 1 discards the 2 largest Future plants each Phase 5; after the 1st deck depletion shuffle the discard pile into a new stack and tuck the 1 largest Future plant under the stack each Phase 5; after the 2nd deck depletion the entire market is buyable from the next round and Phase 5 removes the smallest plant out of play each round. In 2-player games the Trust gets 16 houses (6 extra setup blocks on costs 10 / 15+20 / 25+30 / 35, leaving 10 supply) and responds to each human building space by blocking an empty space of the same or next higher cost. Constant resource refill keeps starting resources Coal 3..8, Oil 3..8, Garbage 6..8, and Uranium 10..16 throughout the game. End game triggers at 18/17/15/14 connected spaces for 2/3-4/5/6 players."
+  }
+}

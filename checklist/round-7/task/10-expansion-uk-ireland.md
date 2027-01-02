@@ -23,16 +23,16 @@ Enable and fully support the **United Kingdom & Ireland** expansion map in both 
 - `testing/suites/expansion_maps_tests.gd`
 
 ## Implementation Checklist
-- [ ] Update `ResourceMarket.create_market(start_resources)` to treat `<= 0` (e.g. `0` or `-1`) as an empty starting track (`0` tokens placed on the board; all tokens start in supply).
-- [ ] Extend `PlantMarket.setup_deck_and_market()` with `rule_overrides.step_three_cards_underneath` (integer, e.g. `2`): insert the `Step 3` card (`0`) `N` positions above the bottom of `draw_pile` so 2 power plants sit underneath it (and verify `draw_replacement()` shuffles those 2 cards together with cycled high plants when `Step 3` is drawn, logging `[UK & Ireland] Early Step 3 card placed with 2 plants underneath`).
-- [ ] Inspect `data/maps/uk_ireland.json` regions and tag each region with `island_id` (`"great_britain"` for Scotland, North England, South England, Wales; `"ireland"` for Northern Ireland, Republic of Ireland) and identify the exact Republic of Ireland `region_id` for `nuclear_allowed_regions`.
-- [ ] Implement **Two-Island Region Contiguity** (`rule_overrides.contiguous_per_island: true`):
+- [x] Update `ResourceMarket.create_market(start_resources)` to treat `<= 0` (e.g. `0` or `-1`) as an empty starting track (`0` tokens placed on the board; all tokens start in supply).
+- [x] Extend `PlantMarket.setup_deck_and_market()` with `rule_overrides.step_three_cards_underneath` (integer, e.g. `2`): insert the `Step 3` card (`0`) `N` positions above the bottom of `draw_pile` so 2 power plants sit underneath it (and verify `draw_replacement()` shuffles those 2 cards together with cycled high plants when `Step 3` is drawn, logging `[UK & Ireland] Early Step 3 card placed with 2 plants underneath`).
+- [x] Inspect `data/maps/uk_ireland.json` regions and tag each region with `island_id` (`"great_britain"` for Scotland, North England, South England, Wales; `"ireland"` for Northern Ireland, Republic of Ireland) and identify the exact Republic of Ireland `region_id` for `nuclear_allowed_regions`.
+- [x] Implement **Two-Island Region Contiguity** (`rule_overrides.contiguous_per_island: true`):
   - Update `MatchSetupRules.are_regions_connected()` and `is_region_adjacent_to_any()` plus `SetupRegionsStep` (`_select_active_regions` / `auto_select_regions` / region button validation) so players may pick regions on both islands provided all chosen regions on the same island form a single connected component (e.g., `Republic of Ireland + Wales + North England` is valid; `Republic of Ireland + Wales + Scotland` is invalid).
-- [ ] Implement **Dual-Island Networks (`20 Elektro` Sea Crossing)** (`rule_overrides.second_network_crossing_cost: 20`):
+- [x] Implement **Dual-Island Networks (`20 Elektro` Sea Crossing)** (`rule_overrides.second_network_crossing_cost: 20`):
   - In `MapGraph.shortest_connection_path()`, `city_build_cost()`, and `calculate_staged_cart()`, when a player owns >=1 city on one island (`island_id`) and `0` cities on the target city's island, compute `connection_cost = 20` (virtual sea crossing) with path `[target_city_id]` and flag `sea_crossing = true`. Once the player owns >=1 city on both islands, normal Dijkstra traces paths within each island independently.
   - Update `GameEngine._build_single_city_step()` to log `[UK & Ireland] Paid 20E sea crossing to start second island network` whenever a player establishes their first city on the opposite island.
   - Update `RobotsExpansion._city_cost_for_robot()` so Robots evaluate `20 + slot_cost` for starting a second network on the opposite island and choose it when it is the cheapest legal move.
-- [ ] Update `data/maps/uk_ireland.json`:
+- [x] Update `data/maps/uk_ireland.json`:
   - Set `enabled: true` and `editions: ["original", "recharged"]`.
   - Set `start_resources: [1, 3, 5, 0]` (Coal `1..8`, Oil `3..8`, Garbage `5..8`, Uranium empty `0`).
   - Populate UK & Ireland's exact replenishment table from `airef/game-rules/md/map-northern-europe-united-kingdom.md`:
@@ -49,7 +49,7 @@ Enable and fully support the **United Kingdom & Ireland** expansion map in both 
 - Follow all Watt Web coding standards (no comments, no single-character variable names, no abbreviations).
 
 ## Verification & Tests
-- [ ] Add UK & Ireland unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
+- [x] Add UK & Ireland unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
   - Starting Uranium stock is `0` (all 12 in supply), and Phase 5 restocks Uranium onto space `16` downward.
   - `draw_pile` places `Step 3` (`0`) at index `draw_pile.size() - 3` (2 cards underneath).
   - Region contiguity accepts `Ireland + Wales + North England` and rejects `Ireland + Wales + Scotland`.
@@ -57,9 +57,9 @@ Enable and fully support the **United Kingdom & Ireland** expansion map in both 
   - Building first city on opposite island charges `20 + slot_cost` and logs the sea crossing; building a second city on that island uses normal printed edge costs.
   - Multi-city staged cart across the sea crossing computes exact total cost.
   - Robots evaluate the `20 + slot_cost` sea crossing properly.
-- [ ] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
-- [ ] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
-- [ ] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
+- [x] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
+- [x] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
+- [x] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
 
 ## Acceptance Criteria
 - United Kingdom & Ireland is selectable and playable in Original and Recharged modes with empty starting Uranium, early Step 3, two-island region selection, dual-island `20E` sea crossings, Nuclear ban, rules notes, and explanatory action logs.

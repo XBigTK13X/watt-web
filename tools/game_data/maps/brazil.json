@@ -5,8 +5,8 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Garbage is Biogas; no Biogas plants removed in setup; Plant #14 placed under #13; custom resource refill.",
-  "enabled": false,
+  "rules_summary": "Brazil calls Garbage Biogas, protects all Biogas plants from random removal, starts Biogas at 7 Elektro in Original or 6 Elektro in Recharged, and places Plant #13/#14 on top of the draw pile (Original) or Plants #06/#14 in the opening market (Recharged).",
+  "enabled": true,
   "start_resources": [
     1,
     3,
@@ -22,21 +22,21 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
-          2,
           1,
-          1
-        ],
-        [
-          4,
-          2,
+          3,
           2,
           1
         ],
         [
-          3,
+          2,
           4,
           3,
+          1
+        ],
+        [
+          3,
+          5,
+          4,
           1
         ]
       ]
@@ -49,21 +49,21 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
-          2,
           1,
-          1
-        ],
-        [
-          5,
           3,
           2,
           1
         ],
         [
-          3,
+          2,
           4,
+          4,
+          1
+        ],
+        [
           3,
+          5,
+          2,
           1
         ]
       ]
@@ -76,21 +76,21 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
-          3,
           2,
+          4,
+          3,
           1
         ],
         [
-          6,
-          4,
           3,
+          5,
+          4,
           2
         ],
         [
           4,
+          6,
           5,
-          4,
           2
         ]
       ]
@@ -103,22 +103,22 @@
       "end_game_cities": 15,
       "refill": [
         [
+          3,
           5,
           4,
-          3,
           2
         ],
         [
+          3,
           7,
           5,
-          3,
-          3
+          2
         ],
         [
           5,
-          6,
           5,
-          2
+          6,
+          3
         ]
       ]
     },
@@ -130,21 +130,21 @@
       "end_game_cities": 14,
       "refill": [
         [
+          3,
           7,
           5,
-          3,
           2
         ],
         [
+          5,
           9,
           6,
-          5,
           3
         ],
         [
           6,
-          7,
           6,
+          7,
           3
         ]
       ]
@@ -738,8 +738,8 @@
       "max_connections": 3
     },
     {
-      "id": "macap\u00e1",
-      "name": "Macap\u00e1",
+      "id": "macapá",
+      "name": "Macapá",
       "region_id": "region_6",
       "position": [
         0.47225,
@@ -748,8 +748,8 @@
       "max_connections": 4
     },
     {
-      "id": "bel\u00e9m",
-      "name": "Bel\u00e9m",
+      "id": "belém",
+      "name": "Belém",
       "region_id": "region_4",
       "position": [
         0.54816,
@@ -758,8 +758,8 @@
       "max_connections": 4
     },
     {
-      "id": "s\u00e3o lu\u00eds",
-      "name": "S\u00e3o Lu\u00eds",
+      "id": "são luís",
+      "name": "São Luís",
       "region_id": "region_4",
       "position": [
         0.65628,
@@ -778,8 +778,8 @@
       "max_connections": 6
     },
     {
-      "id": "parna\u00edba",
-      "name": "Parna\u00edba",
+      "id": "parnaíba",
+      "name": "Parnaíba",
       "region_id": "region_4",
       "position": [
         0.73076,
@@ -798,8 +798,8 @@
       "max_connections": 4
     },
     {
-      "id": "marab\u00e1",
-      "name": "Marab\u00e1",
+      "id": "marabá",
+      "name": "Marabá",
       "region_id": "region_4",
       "position": [
         0.48801,
@@ -838,8 +838,8 @@
       "max_connections": 5
     },
     {
-      "id": "jo\u00e3o pessoa",
-      "name": "Jo\u00e3o Pessoa",
+      "id": "joão pessoa",
+      "name": "João Pessoa",
       "region_id": "region_1",
       "position": [
         0.94343,
@@ -908,8 +908,8 @@
       "max_connections": 5
     },
     {
-      "id": "macei\u00f3",
-      "name": "Macei\u00f3",
+      "id": "maceió",
+      "name": "Maceió",
       "region_id": "region_1",
       "position": [
         0.89832,
@@ -958,8 +958,8 @@
       "max_connections": 4
     },
     {
-      "id": "bras\u00edlia",
-      "name": "Bras\u00edlia",
+      "id": "brasília",
+      "name": "Brasília",
       "region_id": "region_2",
       "position": [
         0.56606,
@@ -968,8 +968,8 @@
       "max_connections": 7
     },
     {
-      "id": "cuiab\u00e1",
-      "name": "Cuiab\u00e1",
+      "id": "cuiabá",
+      "name": "Cuiabá",
       "region_id": "region_6",
       "position": [
         0.3541,
@@ -988,8 +988,8 @@
       "max_connections": 5
     },
     {
-      "id": "goi\u00e2nia",
-      "name": "Goi\u00e2nia",
+      "id": "goiânia",
+      "name": "Goiânia",
       "region_id": "region_2",
       "position": [
         0.50448,
@@ -1008,8 +1008,8 @@
       "max_connections": 6
     },
     {
-      "id": "uberl\u00e2ndia",
-      "name": "Uberl\u00e2ndia",
+      "id": "uberlândia",
+      "name": "Uberlândia",
       "region_id": "region_2",
       "position": [
         0.54458,
@@ -1018,8 +1018,8 @@
       "max_connections": 6
     },
     {
-      "id": "vit\u00f3ria",
-      "name": "Vit\u00f3ria",
+      "id": "vitória",
+      "name": "Vitória",
       "region_id": "region_5",
       "position": [
         0.77873,
@@ -1038,8 +1038,8 @@
       "max_connections": 4
     },
     {
-      "id": "s\u00e3o gon\u00e7alo",
-      "name": "S\u00e3o Gon\u00e7alo",
+      "id": "são gonçalo",
+      "name": "São Gonçalo",
       "region_id": "region_5",
       "position": [
         0.72001,
@@ -1088,8 +1088,8 @@
       "max_connections": 3
     },
     {
-      "id": "s\u00e3o paulo",
-      "name": "S\u00e3o Paulo",
+      "id": "são paulo",
+      "name": "São Paulo",
       "region_id": "region_5",
       "position": [
         0.61404,
@@ -1108,8 +1108,8 @@
       "max_connections": 4
     },
     {
-      "id": "florian\u00f3polis",
-      "name": "Florian\u00f3polis",
+      "id": "florianópolis",
+      "name": "Florianópolis",
       "region_id": "region_3",
       "position": [
         0.56319,
@@ -1152,7 +1152,7 @@
     {
       "from": "boa vista",
       "direction": "e",
-      "to": "macap\u00e1",
+      "to": "macapá",
       "cost": 22
     },
     {
@@ -1168,55 +1168,55 @@
       "cost": 30
     },
     {
-      "from": "macap\u00e1",
+      "from": "macapá",
       "direction": "se",
-      "to": "bel\u00e9m",
+      "to": "belém",
       "cost": 10
     },
     {
-      "from": "macap\u00e1",
+      "from": "macapá",
       "direction": "sw",
       "to": "manaus",
       "cost": 18
     },
     {
-      "from": "macap\u00e1",
+      "from": "macapá",
       "direction": "s",
-      "to": "marab\u00e1",
+      "to": "marabá",
       "cost": 16
     },
     {
-      "from": "bel\u00e9m",
+      "from": "belém",
       "direction": "e",
-      "to": "s\u00e3o lu\u00eds",
+      "to": "são luís",
       "cost": 10
     },
     {
-      "from": "bel\u00e9m",
+      "from": "belém",
       "direction": "sw",
-      "to": "marab\u00e1",
+      "to": "marabá",
       "cost": 9
     },
     {
-      "from": "bel\u00e9m",
+      "from": "belém",
       "direction": "s",
       "to": "imperatriz",
       "cost": 9
     },
     {
-      "from": "s\u00e3o lu\u00eds",
+      "from": "são luís",
       "direction": "se",
-      "to": "parna\u00edba",
+      "to": "parnaíba",
       "cost": 5
     },
     {
-      "from": "s\u00e3o lu\u00eds",
+      "from": "são luís",
       "direction": "sw",
       "to": "imperatriz",
       "cost": 9
     },
     {
-      "from": "s\u00e3o lu\u00eds",
+      "from": "são luís",
       "direction": "se",
       "to": "teresina",
       "cost": 8
@@ -1224,7 +1224,7 @@
     {
       "from": "manaus",
       "direction": "e",
-      "to": "marab\u00e1",
+      "to": "marabá",
       "cost": 22
     },
     {
@@ -1246,13 +1246,13 @@
       "cost": 21
     },
     {
-      "from": "parna\u00edba",
+      "from": "parnaíba",
       "direction": "e",
       "to": "fortaleza",
       "cost": 7
     },
     {
-      "from": "parna\u00edba",
+      "from": "parnaíba",
       "direction": "s",
       "to": "teresina",
       "cost": 5
@@ -1276,25 +1276,25 @@
       "cost": 14
     },
     {
-      "from": "marab\u00e1",
+      "from": "marabá",
       "direction": "e",
       "to": "imperatriz",
       "cost": 4
     },
     {
-      "from": "marab\u00e1",
+      "from": "marabá",
       "direction": "s",
       "to": "palmas",
       "cost": 10
     },
     {
-      "from": "marab\u00e1",
+      "from": "marabá",
       "direction": "sw",
       "to": "vilhena",
       "cost": 31
     },
     {
-      "from": "marab\u00e1",
+      "from": "marabá",
       "direction": "s",
       "to": "porangatu",
       "cost": 17
@@ -1302,7 +1302,7 @@
     {
       "from": "natal",
       "direction": "se",
-      "to": "jo\u00e3o pessoa",
+      "to": "joão pessoa",
       "cost": 3
     },
     {
@@ -1330,7 +1330,7 @@
       "cost": 12
     },
     {
-      "from": "jo\u00e3o pessoa",
+      "from": "joão pessoa",
       "direction": "s",
       "to": "recife",
       "cost": 2
@@ -1350,7 +1350,7 @@
     {
       "from": "campina grande",
       "direction": "se",
-      "to": "macei\u00f3",
+      "to": "maceió",
       "cost": 6
     },
     {
@@ -1368,7 +1368,7 @@
     {
       "from": "recife",
       "direction": "sw",
-      "to": "macei\u00f3",
+      "to": "maceió",
       "cost": 3
     },
     {
@@ -1392,7 +1392,7 @@
     {
       "from": "petrolina",
       "direction": "sw",
-      "to": "bras\u00edlia",
+      "to": "brasília",
       "cost": 22
     },
     {
@@ -1416,11 +1416,11 @@
     {
       "from": "palmas",
       "direction": "s",
-      "to": "bras\u00edlia",
+      "to": "brasília",
       "cost": 13
     },
     {
-      "from": "macei\u00f3",
+      "from": "maceió",
       "direction": "sw",
       "to": "aracaju",
       "cost": 3
@@ -1434,7 +1434,7 @@
     {
       "from": "vilhena",
       "direction": "se",
-      "to": "cuiab\u00e1",
+      "to": "cuiabá",
       "cost": 10
     },
     {
@@ -1446,19 +1446,19 @@
     {
       "from": "porangatu",
       "direction": "se",
-      "to": "bras\u00edlia",
+      "to": "brasília",
       "cost": 6
     },
     {
       "from": "porangatu",
       "direction": "sw",
-      "to": "cuiab\u00e1",
+      "to": "cuiabá",
       "cost": 16
     },
     {
       "from": "porangatu",
       "direction": "s",
-      "to": "goi\u00e2nia",
+      "to": "goiânia",
       "cost": 8
     },
     {
@@ -1470,41 +1470,41 @@
     {
       "from": "salvador",
       "direction": "s",
-      "to": "vit\u00f3ria",
+      "to": "vitória",
       "cost": 16
     },
     {
-      "from": "bras\u00edlia",
+      "from": "brasília",
       "direction": "e",
       "to": "montes claros",
       "cost": 9
     },
     {
-      "from": "bras\u00edlia",
+      "from": "brasília",
       "direction": "sw",
-      "to": "goi\u00e2nia",
+      "to": "goiânia",
       "cost": 4
     },
     {
-      "from": "bras\u00edlia",
+      "from": "brasília",
       "direction": "se",
       "to": "belo horizonte",
       "cost": 14
     },
     {
-      "from": "bras\u00edlia",
+      "from": "brasília",
       "direction": "s",
-      "to": "uberl\u00e2ndia",
+      "to": "uberlândia",
       "cost": 8
     },
     {
-      "from": "cuiab\u00e1",
+      "from": "cuiabá",
       "direction": "e",
-      "to": "goi\u00e2nia",
+      "to": "goiânia",
       "cost": 15
     },
     {
-      "from": "cuiab\u00e1",
+      "from": "cuiabá",
       "direction": "s",
       "to": "campo grande",
       "cost": 13
@@ -1518,17 +1518,17 @@
     {
       "from": "montes claros",
       "direction": "se",
-      "to": "vit\u00f3ria",
+      "to": "vitória",
       "cost": 14
     },
     {
-      "from": "goi\u00e2nia",
+      "from": "goiânia",
       "direction": "se",
-      "to": "uberl\u00e2ndia",
+      "to": "uberlândia",
       "cost": 7
     },
     {
-      "from": "goi\u00e2nia",
+      "from": "goiânia",
       "direction": "sw",
       "to": "campo grande",
       "cost": 16
@@ -1536,19 +1536,19 @@
     {
       "from": "belo horizonte",
       "direction": "w",
-      "to": "uberl\u00e2ndia",
+      "to": "uberlândia",
       "cost": 10
     },
     {
       "from": "belo horizonte",
       "direction": "e",
-      "to": "vit\u00f3ria",
+      "to": "vitória",
       "cost": 9
     },
     {
       "from": "belo horizonte",
       "direction": "se",
-      "to": "s\u00e3o gon\u00e7alo",
+      "to": "são gonçalo",
       "cost": 7
     },
     {
@@ -1558,27 +1558,27 @@
       "cost": 10
     },
     {
-      "from": "uberl\u00e2ndia",
+      "from": "uberlândia",
       "direction": "w",
       "to": "campo grande",
       "cost": 13
     },
     {
-      "from": "uberl\u00e2ndia",
+      "from": "uberlândia",
       "direction": "s",
       "to": "campinas",
       "cost": 9
     },
     {
-      "from": "uberl\u00e2ndia",
+      "from": "uberlândia",
       "direction": "sw",
       "to": "londrina",
       "cost": 12
     },
     {
-      "from": "vit\u00f3ria",
+      "from": "vitória",
       "direction": "sw",
-      "to": "s\u00e3o gon\u00e7alo",
+      "to": "são gonçalo",
       "cost": 6
     },
     {
@@ -1588,7 +1588,7 @@
       "cost": 10
     },
     {
-      "from": "s\u00e3o gon\u00e7alo",
+      "from": "são gonçalo",
       "direction": "sw",
       "to": "rio de janeiro",
       "cost": 0
@@ -1614,7 +1614,7 @@
     {
       "from": "rio de janeiro",
       "direction": "sw",
-      "to": "s\u00e3o paulo",
+      "to": "são paulo",
       "cost": 7
     },
     {
@@ -1638,19 +1638,19 @@
     {
       "from": "guarulhos",
       "direction": "se",
-      "to": "s\u00e3o paulo",
+      "to": "são paulo",
       "cost": 0
     },
     {
-      "from": "s\u00e3o paulo",
+      "from": "são paulo",
       "direction": "sw",
-      "to": "florian\u00f3polis",
+      "to": "florianópolis",
       "cost": 9
     },
     {
       "from": "curitiba",
       "direction": "se",
-      "to": "florian\u00f3polis",
+      "to": "florianópolis",
       "cost": 4
     },
     {
@@ -1660,7 +1660,7 @@
       "cost": 11
     },
     {
-      "from": "florian\u00f3polis",
+      "from": "florianópolis",
       "direction": "sw",
       "to": "porto alegre",
       "cost": 7
@@ -1689,14 +1689,47 @@
     "se": "boa vista",
     "s": "boa vista",
     "sw": "natal",
-    "w": "jo\u00e3o pessoa",
+    "w": "joão pessoa",
     "nw": "pelotas",
     "n": "pelotas",
     "ne": "uruguaiana"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "protect_fuel_types_from_removal": [
+      "garbage"
+    ],
+    "top_cards": [
+      13,
+      14
+    ],
+    "initial_market_plants": [
+      6,
+      14
+    ],
+    "resource_labels": {
+      "garbage": "Biogas"
+    }
+  },
   "render_size": [
     2660,
     3650
-  ]
+  ],
+  "start_resources_by_edition": {
+    "original": [
+      1,
+      3,
+      7,
+      14
+    ],
+    "recharged": [
+      1,
+      3,
+      6,
+      14
+    ]
+  },
+  "rules_notes_by_edition": {
+    "original": "Original: Biogas (Garbage) starts at 7 Elektro (7..8). Plant #13 and Plant #14 are placed on top of the draw pile, and all Biogas plants are protected from random removal.",
+    "recharged": "Recharged: starting Biogas at 6 Elektro (6..8). Plant #06 and Plant #14 are placed in the opening market, and all Biogas plants are protected from random removal."
+  }
 }

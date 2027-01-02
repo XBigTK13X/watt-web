@@ -256,6 +256,35 @@ func _process_unseen_build_feedback(game_state):
 				int(event_data.get("elektro_delta", 0))
 			)
 
+func _occupant_house_texture(occupant_value, players, city_id):
+	var numeric_occupant = int(occupant_value)
+	if numeric_occupant == -1:
+		var blocked_cities = _state_data.get("blocked_cities", {}) if _state_data != null and typeof(_state_data) == TYPE_DICTIONARY else {}
+		var blocked_entry = blocked_cities.get(str(city_id), {})
+		var block_color = "neutral_1"
+		if typeof(blocked_entry) == TYPE_DICTIONARY:
+			block_color = str(blocked_entry.get("block_color", "neutral_1"))
+		return VW.Assets.get_house_texture(block_color)
+	if numeric_occupant == -2:
+		return VW.Assets.get_house_texture("trust")
+	if numeric_occupant >= 0 and numeric_occupant < players.size():
+		return VW.Assets.get_house_texture(str(players[numeric_occupant].get("color", "")))
+	return null
+
+func _append_occupant_house(slots_row, occupant_value, players, city_id):
+	var house_texture = _occupant_house_texture(occupant_value, players, city_id)
+	if house_texture == null:
+		return
+	var house = TextureRect.new()
+	if int(occupant_value) < 0:
+		house.name = "BlockedHouse"
+	house.texture = house_texture
+	house.custom_minimum_size = Vector2(20, 20)
+	house.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	house.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	house.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slots_row.add_child(house)
+
 func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_size, border_color, name_color, step_slots = -1, border_width = 2):
 	var plaque = PanelContainer.new()
 	plaque.custom_minimum_size = plaque_size
@@ -274,11 +303,22 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	plaque_style.content_margin_bottom = 4
 	plaque.add_theme_stylebox_override("panel", plaque_style)
 	plaque.set_meta("border_color", border_color)
+	var blocked_cities = _state_data.get("blocked_cities", {}) if _state_data != null and typeof(_state_data) == TYPE_DICTIONARY else {}
+	var blocked_entry = blocked_cities.get(str(city_id), null)
+	if typeof(blocked_entry) == TYPE_DICTIONARY and not blocked_entry.is_empty():
+		plaque.set_meta("blocked", blocked_entry)
+		plaque.set_meta("blocked_color", str(blocked_entry.get("block_color", "")))
 
 	var plaque_layout = VBoxContainer.new()
 	plaque_layout.add_theme_constant_override("separation", 2)
 	plaque_layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque.add_child(plaque_layout)
+
+	var name_row = HBoxContainer.new()
+	name_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_row.add_theme_constant_override("separation", 4)
+	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque_layout.add_child(name_row)
 
 	var name_label = Label.new()
 	name_label.text = city.name
@@ -286,7 +326,63 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	name_label.add_theme_font_size_override("font_size", 12)
 	name_label.add_theme_color_override("font_color", name_color)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plaque_layout.add_child(name_label)
+	name_row.add_child(name_label)
+
+	var district_cost_value = MapGraph.get_city_district_cost(_map_definition, city_id)
+	if district_cost_value > 0:
+		var district_badge = PanelContainer.new()
+		district_badge.name = "DistrictCostBadge"
+		district_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		district_badge.tooltip_text = "District cost " + str(district_cost_value) + " Elektro"
+		var district_style = StyleBoxFlat.new()
+		district_style.bg_color = Color(0.10, 0.28, 0.46, 0.96)
+		district_style.border_color = Color(0.55, 0.86, 0.98, 0.95)
+		district_style.set_border_width_all(1)
+		district_style.set_corner_radius_all(8)
+		district_style.content_margin_left = 4
+		district_style.content_margin_right = 4
+		district_style.content_margin_top = 0
+		district_style.content_margin_bottom = 0
+		district_badge.add_theme_stylebox_override("panel", district_style)
+		var district_label = Label.new()
+		district_label.name = "DistrictCostLabel"
+		district_label.text = str(district_cost_value)
+		district_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		district_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		district_label.add_theme_font_size_override("font_size", 10)
+		district_label.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0))
+		district_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		district_badge.add_child(district_label)
+		name_row.add_child(district_badge)
+	plaque.set_meta("district_cost", district_cost_value)
+
+	var full_slot_costs = MapGraph.get_city_slot_costs(_map_definition, city_id)
+	var full_slot_min_steps = MapGraph.get_city_slot_min_steps(_map_definition, city_id)
+	var city_is_starting = MapGraph.is_starting_city(_map_definition, city_id)
+	var current_step = step_slots if step_slots >= 0 else 1
+	var has_custom_slots = full_slot_costs != [10, 15, 20] or full_slot_min_steps != [1, 2, 3] or city_is_starting
+	if city_is_starting:
+		var starting_badge = PanelContainer.new()
+		starting_badge.name = "StartingCityBadge"
+		starting_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var starting_style = StyleBoxFlat.new()
+		starting_style.bg_color = Color(0.96, 0.78, 0.24, 0.95)
+		starting_style.set_corner_radius_all(3)
+		starting_style.content_margin_left = 3
+		starting_style.content_margin_right = 3
+		starting_style.content_margin_top = 0
+		starting_style.content_margin_bottom = 0
+		starting_badge.add_theme_stylebox_override("panel", starting_style)
+		var starting_label = Label.new()
+		starting_label.name = "StartingCityLabel"
+		starting_label.text = "START"
+		starting_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		starting_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		starting_label.add_theme_font_size_override("font_size", 8)
+		starting_label.add_theme_color_override("font_color", Color(0.10, 0.07, 0.02, 1.0))
+		starting_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		starting_badge.add_child(starting_label)
+		name_row.add_child(starting_badge)
 
 	var slots_row = HBoxContainer.new()
 	slots_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -294,21 +390,51 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 	slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque_layout.add_child(slots_row)
 
-	var slot_count = step_slots if step_slots >= 0 else max(1, occupants.size())
+	var slot_count = full_slot_costs.size() if has_custom_slots else (step_slots if step_slots >= 0 else max(1, occupants.size()))
 	var displayed_slot_costs = []
+	var locked_slot_indices = []
 	for slot_index in range(slot_count):
-		if slot_index < occupants.size():
-			var seat_index = int(occupants[slot_index])
-			if seat_index >= 0 and seat_index < players.size():
-				var house = TextureRect.new()
-				house.texture = VW.Assets.get_house_texture(players[seat_index].color)
-				house.custom_minimum_size = Vector2(20, 20)
-				house.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				house.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				house.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				slots_row.add_child(house)
+		var configured_min_step = 1
+		if slot_index < full_slot_min_steps.size():
+			configured_min_step = int(full_slot_min_steps[slot_index])
+		elif slot_index < 3:
+			configured_min_step = slot_index + 1
+		var is_locked_slot = configured_min_step > current_step
+		if slot_index < occupants.size() and not is_locked_slot:
+			_append_occupant_house(slots_row, occupants[slot_index], players, city_id)
+		elif slot_index < occupants.size():
+			_append_occupant_house(slots_row, occupants[slot_index], players, city_id)
+		elif is_locked_slot:
+			locked_slot_indices.append(slot_index)
+			var locked_badge = PanelContainer.new()
+			locked_badge.name = "LockedSlotBadge_" + str(slot_index)
+			locked_badge.custom_minimum_size = Vector2(22, 18)
+			locked_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			locked_badge.tooltip_text = "Opens in Step " + str(configured_min_step)
+			locked_badge.set_meta("min_step", configured_min_step)
+			locked_badge.set_meta("slot_index", slot_index)
+			var locked_style = StyleBoxFlat.new()
+			locked_style.bg_color = Color(0.24, 0.13, 0.13, 0.92)
+			locked_style.border_color = Color(0.72, 0.34, 0.30, 0.85)
+			locked_style.set_border_width_all(1)
+			locked_style.set_corner_radius_all(4)
+			locked_style.content_margin_left = 3
+			locked_style.content_margin_right = 3
+			locked_style.content_margin_top = 0
+			locked_style.content_margin_bottom = 0
+			locked_badge.add_theme_stylebox_override("panel", locked_style)
+			var locked_label = Label.new()
+			locked_label.name = "LockedSlotLabel_" + str(slot_index)
+			locked_label.text = "X"
+			locked_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			locked_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			locked_label.add_theme_font_size_override("font_size", 11)
+			locked_label.add_theme_color_override("font_color", Color(0.96, 0.60, 0.54, 0.95))
+			locked_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			locked_badge.add_child(locked_label)
+			slots_row.add_child(locked_badge)
 		else:
-			var slot_cost = 10 + slot_index * 5
+			var slot_cost = int(full_slot_costs[slot_index]) if slot_index < full_slot_costs.size() else 10 + slot_index * 5
 			displayed_slot_costs.append(slot_cost)
 			var is_next_slot = slot_index == occupants.size()
 			var slot_badge = PanelContainer.new()
@@ -336,6 +462,11 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 			slots_row.add_child(slot_badge)
 	plaque.set_meta("slot_costs", displayed_slot_costs)
 	plaque.set_meta("next_slot_cost", displayed_slot_costs[0] if not displayed_slot_costs.is_empty() else -1)
+	plaque.set_meta("all_slot_costs", full_slot_costs)
+	plaque.set_meta("slot_min_steps", full_slot_min_steps)
+	plaque.set_meta("locked_slot_indices", locked_slot_indices)
+	plaque.set_meta("locked_slot_count", locked_slot_indices.size())
+	plaque.set_meta("is_starting_city", city_is_starting)
 
 	var hit_button = VW.Chrome.invisible_button()
 	hit_button.focus_mode = Control.FOCUS_NONE
@@ -350,6 +481,9 @@ func _create_city_plaque(city, city_id, is_active, occupants, players, plaque_si
 
 func get_connection_badge_radius():
 	return max(CONNECTION_BADGE_MIN_RADIUS, CONNECTION_BADGE_BASE_RADIUS * _camera_zoom)
+
+func uses_district_cost_badges():
+	return MapGraph.uses_district_cost(_map_definition)
 
 func get_connection_layout(source_city, target_city, from_id, to_id):
 	var curve_points = _connection_curve_points(source_city.position, target_city.position, from_id, to_id)
@@ -380,6 +514,7 @@ func _draw():
 	var show_inactive = VW.Settings != null and VW.Settings.show_inactive_regions()
 	var badge_radius = get_connection_badge_radius()
 	var cost_font_size = max(12, int(round(15.0 * _camera_zoom)))
+	var show_edge_cost_numbers = not MapGraph.uses_district_cost(_map_definition) and not MapGraph.uses_transit_cost(_map_definition)
 	for edge in _map_definition.connections:
 		var source_city = _map_definition.cities.get(edge.from, null)
 		var target_city = _map_definition.cities.get(edge.to, null)
@@ -404,6 +539,8 @@ func _draw():
 			if both_active:
 				draw_line(start_position, end_position, Color(0.10, 0.08, 0.06, 0.75), 6.0, true)
 			draw_line(start_position, end_position, line_color, 2.6, true)
+		if not show_edge_cost_numbers:
+			continue
 		var map_midpoint = connection_layout.badge_position
 		var midpoint = world_to_screen(map_midpoint)
 		var badge_diameter = round(badge_radius * 2.0)

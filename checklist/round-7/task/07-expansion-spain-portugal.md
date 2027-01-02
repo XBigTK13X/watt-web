@@ -24,17 +24,17 @@ Enable and fully support the **Spain & Portugal** expansion map in both `origina
 - `testing/suites/expansion_maps_tests.gd`
 
 ## Implementation Checklist
-- [ ] Inspect `data/maps/spain_portugal.json` region IDs to identify exactly which `region_id` corresponds to **Portugal** vs. **Spain** regions, and add clean `display_name` metadata on regions if helpful.
-- [ ] Implement reusable **Region-Based Nuclear Ban** via `rule_overrides.nuclear_allowed_regions` (array of region IDs where a player must own at least 1 city to nominate, bid on, or buy any Nuclear plant):
+- [x] Inspect `data/maps/spain_portugal.json` region IDs to identify exactly which `region_id` corresponds to **Portugal** vs. **Spain** regions, and add clean `display_name` metadata on regions if helpful.
+- [x] Implement reusable **Region-Based Nuclear Ban** via `rule_overrides.nuclear_allowed_regions` (array of region IDs where a player must own at least 1 city to nominate, bid on, or buy any Nuclear plant):
   - Add helper `AuctionRules.can_player_buy_plant(state, seat_index, plant_number)` returning `{ allowed, reason }`: if `plant.fuel_type == "uranium"` and `nuclear_allowed_regions` is non-empty, require the player to own at least 1 built city whose `region_id` is in `nuclear_allowed_regions`.
   - Enforce in `AuctionRules._handle_select_plant()` and `AuctionRules._handle_place_bid()` with a descriptive error message (e.g., `"Nuclear plants require at least 1 city in Spain"`).
   - Exclude disallowed Nuclear plants in `PurchaseRules._unaffordable_minimum()` so a player with only disallowed plants unaffordable/ineligible auto-passes cleanly instead of getting stuck.
   - Enforce in `AutomaController` and `RobotsExpansion` so Frida/Robots never nominate or bid on banned Nuclear plants (and auto-pass if a Nuclear auction starts that they cannot legally join).
   - In `PlantMarketPanel` and `ClientDashboardView`, visually mark/disable restricted Nuclear plants for the active player with a short tooltip/badge explaining the regional Nuclear ban.
-- [ ] Implement reusable **Step 2 Reserve Deck Injection** (`rule_overrides.step_two_reserve_plants: [18, 22, 27]`):
+- [x] Implement reusable **Step 2 Reserve Deck Injection** (`rule_overrides.step_two_reserve_plants: [18, 22, 27]`):
   - In `PlantMarket.setup_deck_and_market()`, remove listed reserve plants before shuffling/removals and return them so `MatchSetupRules.create_match()` stores `state.step_two_reserve_plants`.
   - In `BureaucracyRules._finalize_phase_four()`, immediately when Step 2 triggers and **before** removing the lowest plant and calling `draw_replacement()`, prepend `state.step_two_reserve_plants` onto `state.draw_pile` in ascending order (`[18, 22, 27]`), clear `state.step_two_reserve_plants`, and record an action-log entry: `[Spain & Portugal] Step 2 Wind Power Reserve injected Plants #18, #22, #27 on top of draw deck`.
-- [ ] Update `data/maps/spain_portugal.json`:
+- [x] Update `data/maps/spain_portugal.json`:
   - Set `enabled: true` and `editions: ["original", "recharged"]`.
   - Set `start_resources: [1, 3, 6, 5]` (Coal `1..8`, Oil `3..8`, Garbage `6..8`, Uranium `5..16` = 8 tokens).
   - Populate Spain & Portugal's exact replenishment table from `airef/game-rules/md/map-brazil-spain-portugal.md` (note `0` Uranium in Step 1 across all player counts):
@@ -51,15 +51,15 @@ Enable and fully support the **Spain & Portugal** expansion map in both `origina
 - Follow all Watt Web coding standards (no comments, no single-character variable names, no abbreviations).
 
 ## Verification & Tests
-- [ ] Add Spain & Portugal unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
+- [x] Add Spain & Portugal unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
   - Starting resources match `[1, 3, 6, 5]` (Coal 24, Oil 18, Garbage 9, Uranium 8).
   - Plants `#18, #22, #27` are absent from the initial market and `draw_pile` at setup, stored in `state.step_two_reserve_plants`.
   - Player with `0` cities or cities only in Portugal is rejected from nominating or bidding on a Nuclear plant (`#11`), while a player with >=1 city in Spain succeeds; ineligible opponents are cleanly skipped in Nuclear bidding with an action-log explanation.
   - Triggering Step 2 injects `#18, #22, #27` at the top of `draw_pile` BEFORE the Step 2 lowest-plant replacement draw, bringing `#18` directly into the market and logging the Spain & Portugal wind-power injection.
   - Step 1 Phase 5 refill adds `0` Uranium, and Step 2 refills Uranium per table.
-- [ ] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
-- [ ] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
-- [ ] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
+- [x] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
+- [x] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
+- [x] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
 
 ## Acceptance Criteria
 - Spain & Portugal is selectable and playable in Original and Recharged modes with reusable regional Nuclear bans, Step 2 wind-plant deck injection, accurate replenishment, rules notes, and explanatory action logs.

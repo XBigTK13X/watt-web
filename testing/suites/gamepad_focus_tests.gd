@@ -260,7 +260,11 @@ func _test_match_setup_line_edit_and_region_cancel(runner):
 
 	_press_single_ui_action(runner, "ui_cancel")
 	await _wait_frames(runner, 2)
-	runner.assert_true(not setup._map_step.visible and setup._seats_step.visible, "MATCH_SETUP ui_cancel steps back from Map to Seats")
+	runner.assert_true(not setup._map_step.visible and setup._ruleset_step.visible, "MATCH_SETUP ui_cancel steps back from Map to Ruleset")
+
+	_press_single_ui_action(runner, "ui_cancel")
+	await _wait_frames(runner, 2)
+	runner.assert_true(not setup._ruleset_step.visible and setup._seats_step.visible, "MATCH_SETUP ui_cancel steps back from Ruleset to Seats")
 
 	setup.queue_free()
 	await _wait_frames(runner, 2)

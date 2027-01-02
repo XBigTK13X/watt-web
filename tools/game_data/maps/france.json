@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Triple-node Paris (0 connection cost), uranium starts at 5, Plant #11 on top of deck, and #13 removed.",
-  "enabled": false,
+  "rules_summary": "France features the 3-node Paris metropolis with 0 Elektro internal connections, Uranium starts at 5 Elektro, Plant #13 is removed, and Plant #11 moves from the top of the draw pile to the opening market in Recharged.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
     7,
-    14
+    5
   ],
   "player_count_info": {
     "2": {
@@ -984,8 +984,8 @@
       "max_connections": 7
     },
     {
-      "id": "orl\u00e9ans",
-      "name": "Orl\u00e9ans",
+      "id": "orléans",
+      "name": "Orléans",
       "region_id": "region_1",
       "position": [
         0.53608,
@@ -1044,8 +1044,8 @@
       "max_connections": 4
     },
     {
-      "id": "besan\u00e7on",
-      "name": "Besan\u00e7on",
+      "id": "besançon",
+      "name": "Besançon",
       "region_id": "region_6",
       "position": [
         0.8598,
@@ -1104,8 +1104,8 @@
       "max_connections": 7
     },
     {
-      "id": "saint-\u00e9tienne",
-      "name": "Saint-\u00c9tienne",
+      "id": "saint-étienne",
+      "name": "Saint-Étienne",
       "region_id": "region_6",
       "position": [
         0.70582,
@@ -1134,8 +1134,8 @@
       "max_connections": 5
     },
     {
-      "id": "n\u00eemes",
-      "name": "N\u00eemes",
+      "id": "nîmes",
+      "name": "Nîmes",
       "region_id": "region_5",
       "position": [
         0.70439,
@@ -1416,7 +1416,7 @@
     {
       "from": "paris c",
       "direction": "s",
-      "to": "orl\u00e9ans",
+      "to": "orléans",
       "cost": 7
     },
     {
@@ -1434,7 +1434,7 @@
     {
       "from": "nancy",
       "direction": "s",
-      "to": "besan\u00e7on",
+      "to": "besançon",
       "cost": 14
     },
     {
@@ -1470,7 +1470,7 @@
     {
       "from": "le mans",
       "direction": "e",
-      "to": "orl\u00e9ans",
+      "to": "orléans",
       "cost": 8
     },
     {
@@ -1486,25 +1486,25 @@
       "cost": 5
     },
     {
-      "from": "orl\u00e9ans",
+      "from": "orléans",
       "direction": "e",
       "to": "dijon",
       "cost": 18
     },
     {
-      "from": "orl\u00e9ans",
+      "from": "orléans",
       "direction": "sw",
       "to": "tours",
       "cost": 7
     },
     {
-      "from": "orl\u00e9ans",
+      "from": "orléans",
       "direction": "s",
       "to": "limoges",
       "cost": 19
     },
     {
-      "from": "orl\u00e9ans",
+      "from": "orléans",
       "direction": "s",
       "to": "clermont-ferrand",
       "cost": 18
@@ -1512,7 +1512,7 @@
     {
       "from": "mulhouse",
       "direction": "sw",
-      "to": "besan\u00e7on",
+      "to": "besançon",
       "cost": 8
     },
     {
@@ -1536,7 +1536,7 @@
     {
       "from": "dijon",
       "direction": "e",
-      "to": "besan\u00e7on",
+      "to": "besançon",
       "cost": 6
     },
     {
@@ -1570,13 +1570,13 @@
       "cost": 9
     },
     {
-      "from": "besan\u00e7on",
+      "from": "besançon",
       "direction": "se",
       "to": "chamonix",
       "cost": 19
     },
     {
-      "from": "besan\u00e7on",
+      "from": "besançon",
       "direction": "sw",
       "to": "lyon",
       "cost": 16
@@ -1614,7 +1614,7 @@
     {
       "from": "lyon",
       "direction": "sw",
-      "to": "saint-\u00e9tienne",
+      "to": "saint-étienne",
       "cost": 6
     },
     {
@@ -1644,7 +1644,7 @@
     {
       "from": "clermont-ferrand",
       "direction": "se",
-      "to": "saint-\u00e9tienne",
+      "to": "saint-étienne",
       "cost": 10
     },
     {
@@ -1660,19 +1660,19 @@
       "cost": 22
     },
     {
-      "from": "saint-\u00e9tienne",
+      "from": "saint-étienne",
       "direction": "e",
       "to": "grenoble",
       "cost": 10
     },
     {
-      "from": "saint-\u00e9tienne",
+      "from": "saint-étienne",
       "direction": "s",
-      "to": "n\u00eemes",
+      "to": "nîmes",
       "cost": 16
     },
     {
-      "from": "saint-\u00e9tienne",
+      "from": "saint-étienne",
       "direction": "s",
       "to": "montpellier",
       "cost": 18
@@ -1680,7 +1680,7 @@
     {
       "from": "grenoble",
       "direction": "sw",
-      "to": "n\u00eemes",
+      "to": "nîmes",
       "cost": 18
     },
     {
@@ -1714,13 +1714,13 @@
       "cost": 14
     },
     {
-      "from": "n\u00eemes",
+      "from": "nîmes",
       "direction": "se",
       "to": "aix-en-provence",
       "cost": 8
     },
     {
-      "from": "n\u00eemes",
+      "from": "nîmes",
       "direction": "sw",
       "to": "montpellier",
       "cost": 3
@@ -1814,9 +1814,21 @@
     "n": "perpignan",
     "ne": "biarritz"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "remove_plants": [
+      13
+    ],
+    "top_card_number": 11,
+    "initial_market_plants": [
+      11
+    ]
+  },
   "render_size": [
     2680,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Paris has three nodes (paris a, paris b, paris c) connected by 0 Elektro edges. Uranium starts at 5 Elektro (spaces 5..16). Plant #13 is removed from the game, and Plant #11 is placed on top of the draw pile.",
+    "recharged": "Recharged: Paris has three nodes connected by 0 Elektro edges. Uranium starts at 5 Elektro (spaces 5..16). Plant #13 is removed from the game, and Plant #11 is placed in the opening market instead of on top of the draw pile."
+  }
 }

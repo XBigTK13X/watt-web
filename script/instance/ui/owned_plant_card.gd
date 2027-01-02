@@ -1,6 +1,9 @@
 extends HBoxContainer
 
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
+const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 
 signal pip_activated(plant_number, slot_index, slot_data)
 signal card_activated(plant_number)
@@ -35,6 +38,7 @@ func setup(plant_definition, deck_id = "base_game", options = {}):
 	_slot_column = null
 	_card_container = null
 	_card_button = null
+	var resource_labels = ResourceLabels.from_options(options)
 
 	add_theme_constant_override("separation", 6)
 	alignment = BoxContainer.ALIGNMENT_CENTER
@@ -44,8 +48,9 @@ func setup(plant_definition, deck_id = "base_game", options = {}):
 		return
 
 	_plant_number = int(plant_definition.number)
+	var options_game_state = options.get("game_state", null)
 	var card_size = options.get("card_size", Vector2(124, 162))
-	var capacity = ResourceMarket.plant_storage_capacity(plant_definition)
+	var capacity = ResourceMarket.plant_storage_capacity(plant_definition, options_game_state)
 	var normalized_slots = _normalize_slots(capacity, options)
 	_slot_data_list = normalized_slots
 
@@ -88,7 +93,7 @@ func setup(plant_definition, deck_id = "base_game", options = {}):
 		border_color = highlight_color
 		border_width = 3
 
-	var card_visual = VW.Assets.build_plant_card(plant_definition, deck_id, card_size)
+	var card_visual = VW.Assets.build_plant_card(plant_definition, deck_id, card_size, resource_labels)
 	card_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	if card_interactive:
@@ -128,6 +133,38 @@ func setup(plant_definition, deck_id = "base_game", options = {}):
 		right_column.add_child(frame)
 		_card_container = frame
 
+	var default_fuel_text = _fuel_label_text(plant_definition)
+	var alias_fuel_text = _fuel_label_text(plant_definition, resource_labels)
+	if alias_fuel_text != default_fuel_text:
+		var alias_label = Label.new()
+		alias_label.name = "ResourceAliasLabel"
+		alias_label.text = alias_fuel_text
+		alias_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		alias_label.add_theme_font_size_override("font_size", 12)
+		alias_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+		right_column.add_child(alias_label)
+		tooltip_text = alias_fuel_text
+		if card_visual is Control:
+			card_visual.tooltip_text = alias_fuel_text
+	if options_game_state != null:
+		if AustraliaRules.is_uranium_mine(options_game_state, _plant_number) and str(options.get("footer_text", "")) == "":
+			var mine_label = Label.new()
+			mine_label.name = "uranium_mine_label"
+			mine_label.text = "Uranium Mine (0 cities, 0 fuel)"
+			mine_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mine_label.add_theme_font_size_override("font_size", 12)
+			mine_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+			right_column.add_child(mine_label)
+		var garbage_extra_cost = IndiaRules.garbage_extra_firing_cost(options_game_state)
+		if garbage_extra_cost > 0 and not bool(plant_definition.is_hybrid) and str(plant_definition.fuel_type) == "garbage":
+			var efficiency_label = Label.new()
+			efficiency_label.name = "garbage_efficiency_label"
+			efficiency_label.text = str(int(plant_definition.fuel_cost) + garbage_extra_cost) + "x Garbage (+" + str(garbage_extra_cost) + " India efficiency rule)"
+			efficiency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			efficiency_label.add_theme_font_size_override("font_size", 12)
+			efficiency_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.34))
+			right_column.add_child(efficiency_label)
+
 	var footer_text = str(options.get("footer_text", ""))
 	if footer_text != "":
 		var footer_label = Label.new()
@@ -138,6 +175,18 @@ func setup(plant_definition, deck_id = "base_game", options = {}):
 		var footer_color = options.get("footer_color", Color(0.78, 0.84, 0.92, 1.0))
 		footer_label.add_theme_color_override("font_color", footer_color)
 		right_column.add_child(footer_label)
+
+static func _fuel_label_text(plant_definition, resource_labels = {}):
+	if plant_definition == null:
+		return ""
+	if bool(plant_definition.is_step_three):
+		return "Trigger Step 3"
+	if bool(plant_definition.is_ecological):
+		return "Ecological (0 fuel)"
+	var fuel_type = str(plant_definition.fuel_type)
+	if ResourceLabels.fuel_has_alias(fuel_type, resource_labels):
+		return str(int(plant_definition.fuel_cost)) + "x " + ResourceLabels.fuel_display_name(fuel_type, resource_labels)
+	return str(int(plant_definition.fuel_cost)) + "x " + fuel_type
 
 func _normalize_slots(capacity, options):
 	var normalized = []

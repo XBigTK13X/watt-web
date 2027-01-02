@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Two islands (20 Elektro sea crossing for 2nd network); Ireland nuclear ban; empty starting uranium; early Step 3.",
-  "enabled": false,
+  "rules_summary": "UK & Ireland uses two islands with a 20 Elektro sea crossing to start a second network, starts with Uranium 0 (empty) and early Step 3 (2 plants underneath), and bans Nuclear plants for Republic of Ireland-only players.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
-    7,
-    14
+    5,
+    0
   ],
   "player_count_info": {
     "2": {
@@ -29,14 +29,14 @@
         ],
         [
           4,
-          2,
+          3,
           2,
           1
         ],
         [
           3,
-          4,
           3,
+          2,
           1
         ]
       ]
@@ -49,21 +49,21 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
+          3,
           2,
           1,
           1
         ],
         [
           5,
-          3,
+          4,
           2,
-          1
+          2
         ],
         [
           3,
-          4,
-          3,
+          2,
+          2,
           1
         ]
       ]
@@ -76,22 +76,22 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
+          4,
           3,
           2,
           1
         ],
         [
           6,
-          4,
+          5,
           3,
-          2
+          3
         ],
         [
           4,
-          5,
-          4,
-          2
+          3,
+          3,
+          1
         ]
       ]
     },
@@ -110,13 +110,13 @@
         ],
         [
           7,
-          5,
+          6,
           3,
-          3
+          4
         ],
         [
           5,
-          6,
+          4,
           5,
           2
         ]
@@ -130,21 +130,21 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
+          6,
           5,
           3,
           2
         ],
         [
-          9,
-          6,
+          8,
+          7,
           5,
-          3
+          4
         ],
         [
           6,
-          7,
-          6,
+          5,
+          5,
           3
         ]
       ]
@@ -453,7 +453,9 @@
             0.35303
           ]
         ]
-      ]
+      ],
+      "display_name": "Scotland",
+      "island_id": "great_britain"
     },
     "region_2": {
       "name": "Region 2",
@@ -611,7 +613,9 @@
           0.68833,
           0.46303
         ]
-      ]
+      ],
+      "display_name": "North England",
+      "island_id": "great_britain"
     },
     "region_3": {
       "name": "Region 3",
@@ -697,7 +701,9 @@
           0.31796,
           0.37989
         ]
-      ]
+      ],
+      "display_name": "Northern Ireland",
+      "island_id": "ireland"
     },
     "region_4": {
       "name": "Region 4",
@@ -879,7 +885,9 @@
           0.65863,
           0.77769
         ]
-      ]
+      ],
+      "display_name": "South England",
+      "island_id": "great_britain"
     },
     "region_5": {
       "name": "Region 5",
@@ -1053,7 +1061,9 @@
           0.31796,
           0.37989
         ]
-      ]
+      ],
+      "display_name": "Republic of Ireland",
+      "island_id": "ireland"
     },
     "region_6": {
       "name": "Region 6",
@@ -1183,7 +1193,9 @@
           0.59923,
           0.64595
         ]
-      ]
+      ],
+      "display_name": "Wales",
+      "island_id": "great_britain"
     }
   },
   "region_connections": [
@@ -2072,9 +2084,25 @@
     "n": "brighton",
     "ne": "cork"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "nuclear_allowed_regions": [
+      "region_1",
+      "region_2",
+      "region_3",
+      "region_4",
+      "region_6"
+    ],
+    "nuclear_ban_reason": "Nuclear plants require at least 1 city in Scotland, Wales, England, or Northern Ireland",
+    "step_three_cards_underneath": 2,
+    "contiguous_per_island": true,
+    "second_network_crossing_cost": 20
+  },
   "render_size": [
     2636,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Uranium 0 starts in the market (spaces .. empty). The Step 3 card is placed 2 plants above the bottom of the deck. Regions may be chosen on both islands while each island's regions stay contiguous. Nuclear plants are banned for players with cities only in the Republic of Ireland. Starting a second network on the opposite island costs 20 Elektro plus slot cost.",
+    "recharged": "Recharged: Uranium 0 starts in the market. The Step 3 card is placed 2 plants underneath. In 2-player games the Trust follows the same Nuclear ban. Starting a second network on the opposite island costs 20 Elektro plus slot cost."
+  }
 }

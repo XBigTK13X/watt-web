@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Region-specific replacement plants; Denmark/Norway nuclear ban; Step 2 triggers if all cities are occupied.",
-  "enabled": false,
+  "rules_summary": "Northern Europe swaps in region-specific replacement plants (including Nuclear Plant #10 for Sweden South), bans Nuclear plants for Denmark/Norway-only players, triggers Step 2 when all active-region cities are occupied, and uses a dynamic active-region city count for the 2-player end-game threshold.",
+  "enabled": true,
   "start_resources": [
-    1,
     3,
-    7,
-    14
+    3,
+    5,
+    7
   ],
   "player_count_info": {
     "2": {
@@ -25,17 +25,17 @@
           3,
           2,
           1,
-          1
+          2
         ],
         [
           4,
-          2,
-          2,
-          1
-        ],
-        [
           3,
-          4,
+          2,
+          2
+        ],
+        [
+          2,
+          1,
           3,
           1
         ]
@@ -55,16 +55,16 @@
           1
         ],
         [
-          5,
           3,
           2,
-          1
+          2,
+          2
         ],
         [
-          3,
           4,
           3,
-          1
+          3,
+          2
         ]
       ]
     },
@@ -76,20 +76,20 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
-          3,
-          2,
-          1
-        ],
-        [
-          6,
           4,
           3,
+          2,
           2
         ],
         [
-          4,
           5,
+          3,
+          3,
+          3
+        ],
+        [
+          5,
+          4,
           4,
           2
         ]
@@ -103,22 +103,22 @@
       "end_game_cities": 15,
       "refill": [
         [
+          4,
+          3,
+          3,
+          2
+        ],
+        [
           5,
           4,
           3,
-          2
+          4
         ],
         [
-          7,
-          5,
-          3,
-          3
-        ],
-        [
-          5,
           6,
           5,
-          2
+          5,
+          3
         ]
       ]
     },
@@ -130,22 +130,22 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
-          5,
+          6,
+          4,
           3,
           2
         ],
         [
-          9,
+          8,
           6,
           5,
-          3
+          4
         ],
         [
+          5,
+          5,
           6,
-          7,
-          6,
-          3
+          4
         ]
       ]
     }
@@ -235,7 +235,8 @@
           0.63165,
           0.88345
         ]
-      ]
+      ],
+      "display_name": "Baltic States"
     },
     "region_2": {
       "name": "Region 2",
@@ -357,7 +358,8 @@
             0.78902
           ]
         ]
-      ]
+      ],
+      "display_name": "Sweden (South)"
     },
     "region_3": {
       "name": "Region 3",
@@ -497,7 +499,8 @@
             0.86978
           ]
         ]
-      ]
+      ],
+      "display_name": "Denmark"
     },
     "region_4": {
       "name": "Region 4",
@@ -795,7 +798,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Norway"
     },
     "region_5": {
       "name": "Region 5",
@@ -977,7 +981,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Finland"
     },
     "region_6": {
       "name": "Region 6",
@@ -1175,7 +1180,8 @@
           0.60247,
           0.13295
         ]
-      ]
+      ],
+      "display_name": "Sweden (North)"
     }
   },
   "region_connections": [
@@ -2196,9 +2202,169 @@
     "n": "vilnius",
     "ne": "esbjerg"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "nuclear_allowed_regions": [
+      "region_1",
+      "region_2",
+      "region_5",
+      "region_6"
+    ],
+    "nuclear_ban_reason": "Nuclear plants require at least 1 city in Sweden, Finland, or the Baltic States",
+    "region_plant_substitutions": {
+      "region_1": [
+        {
+          "number": 18,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 22,
+          "fuel_type": "garbage",
+          "accepted_fuels": [
+            "garbage"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 4,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_2": [
+        {
+          "number": 10,
+          "fuel_type": "uranium",
+          "accepted_fuels": [
+            "uranium"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 25,
+          "fuel_type": "coal",
+          "accepted_fuels": [
+            "coal"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 5,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_3": [
+        {
+          "number": 19,
+          "fuel_type": "garbage",
+          "accepted_fuels": [
+            "garbage"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 26,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 5,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_4": [
+        {
+          "number": 7,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 3,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 39,
+          "fuel_type": "uranium",
+          "accepted_fuels": [
+            "uranium"
+          ],
+          "fuel_cost": 1,
+          "cities_powered": 6,
+          "is_ecological": false,
+          "is_hybrid": false
+        }
+      ],
+      "region_5": [
+        {
+          "number": 32,
+          "fuel_type": "oil",
+          "accepted_fuels": [
+            "oil"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 6,
+          "is_ecological": false,
+          "is_hybrid": false
+        },
+        {
+          "number": 46,
+          "fuel_type": "hybrid_oil_coal",
+          "accepted_fuels": [
+            "oil",
+            "coal"
+          ],
+          "fuel_cost": 3,
+          "cities_powered": 7,
+          "is_ecological": false,
+          "is_hybrid": true
+        }
+      ],
+      "region_6": [
+        {
+          "number": 21,
+          "fuel_type": "hybrid_oil_coal",
+          "accepted_fuels": [
+            "oil",
+            "coal"
+          ],
+          "fuel_cost": 2,
+          "cities_powered": 4,
+          "is_ecological": false,
+          "is_hybrid": true
+        },
+        {
+          "number": 44,
+          "fuel_type": "ecological",
+          "accepted_fuels": [],
+          "fuel_cost": 0,
+          "cities_powered": 6,
+          "is_ecological": true,
+          "is_hybrid": false
+        }
+      ]
+    },
+    "step_two_when_all_cities_occupied": true,
+    "two_player_end_game_all_cities": true
+  },
   "render_size": [
     2606,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Northern Europe assigns 2 replacement power plants to each active region (including Nuclear Plant #10 when Sweden South is in play). Players need at least 1 city in Sweden, Finland, or the Baltic States to buy Nuclear plants; Denmark and Norway only players cannot buy Nuclear plants. Step 2 triggers at the normal city count or when all cities are occupied. In 2-player games the end-game threshold is the active-region city count (18..22).",
+    "recharged": "Recharged: Northern Europe assigns 2 replacement power plants to each active region (including Nuclear Plant #10 when Sweden South is in play). Players need at least 1 city in Sweden, Finland, or the Baltic States to buy Nuclear plants. Step 2 triggers when all cities are occupied. In 2-player games the end-game threshold is the active-region city count (18..22)."
+  }
 }

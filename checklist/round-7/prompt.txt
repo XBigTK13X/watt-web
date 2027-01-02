@@ -1,4 +1,4 @@
--> Read and execute checklist/round-7/prompt/01-ruleset-selection-and-map-filtering.md [Low] (add Original/Recharged ruleset step and map filtering)
+Read and execute checklist/round-7/prompt/01-ruleset-selection-and-map-filtering.md [Low] (add Original/Recharged ruleset step and map filtering)
 Read and execute checklist/round-7/prompt/02-recharged-base-engine-rules.md [High] (implement Recharged base rules, discount token, Trust)
 Read and execute checklist/round-7/prompt/03-expansion-italy.md [Low] (enable Italy map and Recharged Nuclear Phase-Out)
 Read and execute checklist/round-7/prompt/04-expansion-france.md [Low] (enable France map and deck setup overrides)
@@ -16,4 +16,4 @@ Read and execute checklist/round-7/prompt/15-expansion-korea.md [High] (enable K
 Read and execute checklist/round-7/prompt/16-expansion-india.md [High] (enable India round-robin Phase 3, outages and max powering)
 Read and execute checklist/round-7/prompt/17-expansion-australia.md [High] (enable Australia Uranium Mines, export track and CO2 tax)
 Read and execute checklist/round-7/prompt/18-expansion-manhattan.md [High] (extract and enable Manhattan Recharged transit and 3-stage deck)
-Read and execute checklist/round-7/prompt/19-expansion-ui-notes-action-log-and-e2e-verification.md [Low] (audit rules notes, action logs, sync and E2E tests)
+-> Read and execute checklist/round-7/prompt/19-expansion-ui-notes-action-log-and-e2e-verification.md [Low] (audit rules notes, action logs, sync and E2E tests)

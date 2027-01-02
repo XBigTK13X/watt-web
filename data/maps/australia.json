@@ -5,17 +5,17 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "5 regions (non-adjacent allowed), nuclear cards are uranium export mines, 20 Elektro max connection cap, and Step 3 CO2 tax.",
-  "enabled": false,
+  "rules_summary": "Australia: 5 regions with non-adjacent region selection (2/3/4/5/5 regions for 2-6 players); all Nuclear power plants except removed Plant #17 act as Uranium Mines (0 cities powered, 0 fuel storage, unlimited ownership outside max_plants, counted for turn-order tiebreakers, Robots never bid on or buy them); Coal/Oil/Garbage resource track uses 10 spaces with Step 3 CO2 Tax shift (spaces 9-10 locked in Steps 1-2, spaces 1-2 disabled in Step 3 while the 6 cheapest tokens shift to spaces 9-10); separate 12-space Uranium Export Market with Phase 5 reverse-order Uranium sales and foreign demand removals (including a final end-game sale adding to tiebreaker Elektro); global 20 Elektro connection cap to any active-region city.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
-    7,
-    14
+    4,
+    0
   ],
   "player_count_info": {
     "2": {
-      "regions": 3,
+      "regions": 2,
       "removed_plants": 8,
       "max_plants": 4,
       "step_two_cities": 10,
@@ -25,19 +25,19 @@
           3,
           2,
           1,
-          1
+          -1
         ],
         [
           4,
+          3,
           2,
-          2,
-          1
+          -2
         ],
         [
           3,
           4,
           3,
-          1
+          -3
         ]
       ]
     },
@@ -52,19 +52,19 @@
           4,
           2,
           1,
-          1
+          -1
         ],
         [
           5,
           3,
           2,
-          1
+          -2
         ],
         [
-          3,
+          4,
           4,
           3,
-          1
+          -3
         ]
       ]
     },
@@ -79,19 +79,19 @@
           5,
           3,
           2,
-          1
+          -2
         ],
         [
           6,
-          4,
+          5,
           3,
-          2
+          -2
         ],
         [
           4,
-          5,
+          6,
           4,
-          2
+          -4
         ]
       ]
     },
@@ -103,22 +103,22 @@
       "end_game_cities": 15,
       "refill": [
         [
-          5,
-          4,
-          3,
-          2
-        ],
-        [
           7,
-          5,
           3,
-          3
+          3,
+          -2
         ],
         [
+          9,
           5,
+          5,
+          -3
+        ],
+        [
           6,
-          5,
-          2
+          6,
+          6,
+          -5
         ]
       ]
     },
@@ -131,21 +131,21 @@
       "refill": [
         [
           7,
-          5,
           3,
-          2
+          3,
+          -3
         ],
         [
-          9,
-          6,
+          10,
           5,
-          3
+          5,
+          -3
         ],
         [
-          6,
           7,
           6,
-          3
+          6,
+          -6
         ]
       ]
     }
@@ -1298,9 +1298,21 @@
     "s": "darwin",
     "sw": "cairns"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "remove_plants": [
+      17
+    ],
+    "allow_non_adjacent_regions": true,
+    "nuclear_plants_are_uranium_mines": true,
+    "step_three_co2_tax": true,
+    "global_connection_cost_cap": 20
+  },
   "render_size": [
     3640,
     2734
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original Australia: choose non-adjacent regions, buy Nuclear cards as Uranium Mines outside the plant limit, build to any active-region city with the 20 Elektro global connection cap, sell Uranium at the highest available export space in reverse turn order in Phase 5 (and once at game end), and shift cheapest resource tokens to spaces 9-10 under the Step 3 CO2 Tax after removing Plant #17 from the base game deck.",
+    "recharged": "Recharged Australia: combines Australia's non-adjacent regions, Uranium Mines, separate 12-space Uranium Export Market, Phase 5 and end-game Uranium sales, Step 3 CO2 Tax 10-space resource track shift, 20 Elektro global connection cap, and removal of Plant #17 with Recharged plug/socket deck setup, discount token, and Against the Trust rules."
+  }
 }

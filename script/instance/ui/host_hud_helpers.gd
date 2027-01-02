@@ -54,7 +54,7 @@ static func _item_visual_for_event(board, event_data):
 		if powered is Array and not powered.is_empty():
 			plant_num = int(powered[0])
 	if plant_num > 0:
-		var plant_def = VW.Database.get_plant(deck_id, plant_num)
+		var plant_def = VW.Database.get_plant_for_state(board._game_state, plant_num)
 		var card_texture = VW.Assets.get_plant_card_texture(deck_id, plant_def)
 		if card_texture != null:
 			return { texture = card_texture, size = Vector2(46, 60) }

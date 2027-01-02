@@ -5,8 +5,8 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Split North and South resource markets with separate prices, supplies, and replenishment.",
-  "enabled": false,
+  "rules_summary": "Korea divides the resource market into two separate markets: a North market (Coal 1..8, Oil 3..8, Garbage 7..8, no Uranium) and a South market (Coal 1..8, Oil 3..8, Garbage 7..8, Uranium 14..16). In Phase 3 each player chooses either North or South and must buy all resources for the round from only one market; if the chosen market runs out, the other market cannot be used that round. Phase 5 restocks the North market first and then the South market from the shared global supply. Starting resources are Coal 1..8, Oil 3..8, Garbage 7..8, and South Uranium 14..16; refill rates follow the player-count-specific Korea summary cards. In 2-player Recharged games the Trust chooses the market with the cheapest resources for the most plants and prefers the South Korea market on ties. Recharged setups use plug/socket deck partitioning and the Recharged discount token.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
@@ -22,24 +22,66 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
           2,
+          1,
           1,
           1
         ],
         [
-          4,
           2,
-          2,
+          1,
+          1,
           1
         ],
         [
+          2,
           3,
-          4,
-          3,
+          2,
           1
         ]
-      ]
+      ],
+      "refill_by_market": {
+        "north": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "south": [
+          [
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            2,
+            3,
+            2,
+            1
+          ]
+        ]
+      }
     },
     "3": {
       "regions": 3,
@@ -49,24 +91,66 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
+          2,
+          1,
+          1,
+          1
+        ],
+        [
+          3,
           2,
           1,
           1
         ],
         [
-          5,
+          2,
           3,
           2,
           1
-        ],
-        [
-          3,
-          4,
-          3,
-          1
         ]
-      ]
+      ],
+      "refill_by_market": {
+        "north": [
+          [
+            2,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "south": [
+          [
+            2,
+            1,
+            1,
+            1
+          ],
+          [
+            3,
+            2,
+            1,
+            1
+          ],
+          [
+            2,
+            3,
+            2,
+            1
+          ]
+        ]
+      }
     },
     "4": {
       "regions": 4,
@@ -76,24 +160,66 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
           3,
           2,
+          1,
           1
         ],
         [
-          6,
-          4,
           3,
+          3,
+          2,
           2
         ],
         [
-          4,
-          5,
-          4,
+          2,
+          3,
+          2,
           2
         ]
-      ]
+      ],
+      "refill_by_market": {
+        "north": [
+          [
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            3,
+            1,
+            1,
+            0
+          ],
+          [
+            2,
+            2,
+            2,
+            0
+          ]
+        ],
+        "south": [
+          [
+            3,
+            2,
+            1,
+            1
+          ],
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            2,
+            3,
+            2,
+            2
+          ]
+        ]
+      }
     },
     "5": {
       "regions": 5,
@@ -103,24 +229,66 @@
       "end_game_cities": 15,
       "refill": [
         [
-          5,
-          4,
           3,
+          3,
+          2,
           2
         ],
         [
-          7,
-          5,
+          4,
           3,
+          2,
           3
         ],
         [
-          5,
-          6,
-          5,
+          3,
+          4,
+          3,
           2
         ]
-      ]
+      ],
+      "refill_by_market": {
+        "north": [
+          [
+            2,
+            1,
+            1,
+            0
+          ],
+          [
+            3,
+            2,
+            1,
+            0
+          ],
+          [
+            2,
+            2,
+            2,
+            0
+          ]
+        ],
+        "south": [
+          [
+            3,
+            3,
+            2,
+            2
+          ],
+          [
+            4,
+            3,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            3,
+            2
+          ]
+        ]
+      }
     },
     "6": {
       "regions": 5,
@@ -130,24 +298,66 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
-          5,
+          4,
           3,
+          2,
           2
         ],
         [
-          9,
-          6,
           5,
+          4,
+          3,
           3
         ],
         [
-          6,
-          7,
-          6,
+          3,
+          4,
+          3,
           3
         ]
-      ]
+      ],
+      "refill_by_market": {
+        "north": [
+          [
+            3,
+            2,
+            1,
+            0
+          ],
+          [
+            4,
+            2,
+            2,
+            0
+          ],
+          [
+            3,
+            3,
+            3,
+            0
+          ]
+        ],
+        "south": [
+          [
+            4,
+            3,
+            2,
+            2
+          ],
+          [
+            5,
+            4,
+            3,
+            3
+          ],
+          [
+            3,
+            4,
+            3,
+            3
+          ]
+        ]
+      }
     }
   },
   "regions": {
@@ -1906,9 +2116,15 @@
     "n": "jeju",
     "ne": "jeju"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "dual_resource_markets": true
+  },
   "render_size": [
     2988,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Korea uses two divided markets (North and South) with one-token price spaces; each player buys from only one market per round, and Phase 5 restocks North first then South. North has Coal 1..8, Oil 3..8, Garbage 7..8, no Uranium; South has Coal 1..8, Oil 3..8, Garbage 7..8, Uranium 14..16. Starting resources are Coal 1..8, Oil 3..8, Garbage 7..8, and South Uranium 14..16.",
+    "recharged": "Recharged: Korea uses the Recharged plug/socket deck setup and discount token. In 2-player Against the Trust games the Trust chooses the market with the cheapest resources to power the most plants and prefers the South Korea market on ties. Each human and the Trust may buy from only one market per round, and Phase 5 restocks North first then South from the shared global supply."
+  }
 }

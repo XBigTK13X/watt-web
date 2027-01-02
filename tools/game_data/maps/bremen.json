@@ -1,0 +1,1334 @@
+{
+  "id": "bremen",
+  "display_name": "Bremen",
+  "editions": [
+    "original",
+    "recharged"
+  ],
+  "rules_summary": "Bremen is a compact 5-region city-state map with flat district costs instead of classic edge costs. Each standard district has slots costing 8, 14, and 20 Elektro (Steps 1, 2, and 3), while small districts such as Findorff have only two slots costing 8 and 14 Elektro. Connecting to a new district pays the sum of printed district costs for every entered district plus the cheapest open slot cost; dotted borders across the Weser and Lesum rivers add no extra cost. All Nuclear power plants are removed (11, 17, 23, 28, 34, 36, 38, 39, 46), plus 31 and 50 in 2-4 player games, with no random removals. The global pool is reduced to 22 Coal, 22 Oil, 22 Garbage, and 0 Uranium. Starting resources are Coal 1 (spaces 1..8), Oil 3 (spaces 3..8), and Garbage 3 (spaces 3..8). Step 2 begins at 5 connected districts (4 with 6 players); the game ends at 13 districts (12 with 5 players, 11 with 6 players).",
+  "enabled": true,
+  "start_resources": [
+    1,
+    3,
+    3,
+    0
+  ],
+  "player_count_info": {
+    "2": {
+      "regions": 3,
+      "removed_plants": 0,
+      "max_plants": 4,
+      "step_two_cities": 5,
+      "end_game_cities": 13,
+      "refill": [
+        [
+          2,
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          3,
+          3,
+          0
+        ]
+      ]
+    },
+    "3": {
+      "regions": 3,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 5,
+      "end_game_cities": 13,
+      "refill": [
+        [
+          3,
+          2,
+          2,
+          0
+        ],
+        [
+          4,
+          3,
+          3,
+          0
+        ],
+        [
+          3,
+          4,
+          3,
+          0
+        ]
+      ]
+    },
+    "4": {
+      "regions": 4,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 5,
+      "end_game_cities": 13,
+      "refill": [
+        [
+          4,
+          3,
+          3,
+          0
+        ],
+        [
+          5,
+          4,
+          3,
+          0
+        ],
+        [
+          4,
+          5,
+          4,
+          0
+        ]
+      ]
+    },
+    "5": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 5,
+      "end_game_cities": 12,
+      "refill": [
+        [
+          5,
+          3,
+          3,
+          0
+        ],
+        [
+          6,
+          4,
+          4,
+          0
+        ],
+        [
+          5,
+          5,
+          5,
+          0
+        ]
+      ]
+    },
+    "6": {
+      "regions": 5,
+      "removed_plants": 0,
+      "max_plants": 3,
+      "step_two_cities": 4,
+      "end_game_cities": 11,
+      "refill": [
+        [
+          6,
+          4,
+          4,
+          0
+        ],
+        [
+          7,
+          5,
+          5,
+          0
+        ],
+        [
+          6,
+          6,
+          6,
+          0
+        ]
+      ]
+    }
+  },
+  "regions": {
+    "region_1": {
+      "name": "Nord",
+      "color": "#d97724",
+      "polygon": [
+        [
+          0.03,
+          0.1
+        ],
+        [
+          0.1,
+          0.03
+        ],
+        [
+          0.25,
+          0.1
+        ],
+        [
+          0.42,
+          0.24
+        ],
+        [
+          0.6,
+          0.31
+        ],
+        [
+          0.7,
+          0.36
+        ],
+        [
+          0.69,
+          0.47
+        ],
+        [
+          0.59,
+          0.5
+        ],
+        [
+          0.5,
+          0.46
+        ],
+        [
+          0.43,
+          0.4
+        ],
+        [
+          0.34,
+          0.36
+        ],
+        [
+          0.24,
+          0.29
+        ],
+        [
+          0.1,
+          0.26
+        ],
+        [
+          0.02,
+          0.17
+        ]
+      ]
+    },
+    "region_2": {
+      "name": "West",
+      "color": "#c94c4c",
+      "polygon": [
+        [
+          0.34,
+          0.4
+        ],
+        [
+          0.45,
+          0.41
+        ],
+        [
+          0.53,
+          0.44
+        ],
+        [
+          0.61,
+          0.52
+        ],
+        [
+          0.6,
+          0.6
+        ],
+        [
+          0.58,
+          0.66
+        ],
+        [
+          0.52,
+          0.68
+        ],
+        [
+          0.43,
+          0.68
+        ],
+        [
+          0.39,
+          0.61
+        ],
+        [
+          0.39,
+          0.53
+        ],
+        [
+          0.34,
+          0.47
+        ]
+      ]
+    },
+    "region_3": {
+      "name": "Mitte",
+      "color": "#8f5d9c",
+      "polygon": [
+        [
+          0.49,
+          0.5
+        ],
+        [
+          0.62,
+          0.44
+        ],
+        [
+          0.72,
+          0.49
+        ],
+        [
+          0.78,
+          0.58
+        ],
+        [
+          0.75,
+          0.66
+        ],
+        [
+          0.66,
+          0.7
+        ],
+        [
+          0.55,
+          0.69
+        ],
+        [
+          0.53,
+          0.58
+        ]
+      ]
+    },
+    "region_4": {
+      "name": "Süd",
+      "color": "#4a8f5c",
+      "polygon": [
+        [
+          0.44,
+          0.69
+        ],
+        [
+          0.55,
+          0.7
+        ],
+        [
+          0.66,
+          0.72
+        ],
+        [
+          0.77,
+          0.71
+        ],
+        [
+          0.82,
+          0.74
+        ],
+        [
+          0.95,
+          0.86
+        ],
+        [
+          0.9,
+          0.96
+        ],
+        [
+          0.72,
+          0.93
+        ],
+        [
+          0.6,
+          0.88
+        ],
+        [
+          0.45,
+          0.84
+        ],
+        [
+          0.44,
+          0.75
+        ]
+      ]
+    },
+    "region_5": {
+      "name": "Ost",
+      "color": "#3a7ca5",
+      "polygon": [
+        [
+          0.72,
+          0.44
+        ],
+        [
+          0.8,
+          0.39
+        ],
+        [
+          0.9,
+          0.42
+        ],
+        [
+          0.97,
+          0.55
+        ],
+        [
+          0.95,
+          0.69
+        ],
+        [
+          0.9,
+          0.73
+        ],
+        [
+          0.8,
+          0.73
+        ],
+        [
+          0.74,
+          0.69
+        ],
+        [
+          0.72,
+          0.58
+        ]
+      ]
+    }
+  },
+  "region_connections": [
+    [
+      "region_1",
+      "region_2"
+    ],
+    [
+      "region_1",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_3"
+    ],
+    [
+      "region_2",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_4"
+    ],
+    [
+      "region_3",
+      "region_5"
+    ],
+    [
+      "region_4",
+      "region_5"
+    ]
+  ],
+  "cities": [
+    {
+      "id": "blumenthal",
+      "name": "Blumenthal",
+      "region_id": "region_1",
+      "position": [
+        0.185,
+        0.18644
+      ],
+      "max_connections": 1,
+      "district_cost": 15,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "vegesack",
+      "name": "Vegesack",
+      "region_id": "region_1",
+      "position": [
+        0.315,
+        0.26215
+      ],
+      "max_connections": 2,
+      "district_cost": 10,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "burglesum",
+      "name": "Burglesum",
+      "region_id": "region_1",
+      "position": [
+        0.42083,
+        0.31864
+      ],
+      "max_connections": 3,
+      "district_cost": 13,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "blockland",
+      "name": "Blockland",
+      "region_id": "region_1",
+      "position": [
+        0.61417,
+        0.40113
+      ],
+      "max_connections": 4,
+      "district_cost": 11,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "gröpelingen",
+      "name": "Gröpelingen",
+      "region_id": "region_1",
+      "position": [
+        0.5625,
+        0.45763
+      ],
+      "max_connections": 4,
+      "district_cost": 8,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "hafen",
+      "name": "Hafen",
+      "region_id": "region_2",
+      "position": [
+        0.44667,
+        0.45763
+      ],
+      "max_connections": 5,
+      "district_cost": 9,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "seehausen",
+      "name": "Seehausen",
+      "region_id": "region_2",
+      "position": [
+        0.42083,
+        0.53672
+      ],
+      "max_connections": 5,
+      "district_cost": 14,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "neustadtshafen",
+      "name": "Neustadtshafen",
+      "region_id": "region_2",
+      "position": [
+        0.50833,
+        0.58757
+      ],
+      "max_connections": 7,
+      "district_cost": 8,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "strom",
+      "name": "Strom",
+      "region_id": "region_2",
+      "position": [
+        0.45,
+        0.64407
+      ],
+      "max_connections": 4,
+      "district_cost": 14,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "woltmershausen",
+      "name": "Woltmershausen",
+      "region_id": "region_2",
+      "position": [
+        0.56667,
+        0.62712
+      ],
+      "max_connections": 8,
+      "district_cost": 7,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "walle",
+      "name": "Walle",
+      "region_id": "region_3",
+      "position": [
+        0.56667,
+        0.56497
+      ],
+      "max_connections": 6,
+      "district_cost": 6,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "findorff",
+      "name": "Findorff",
+      "region_id": "region_3",
+      "position": [
+        0.63333,
+        0.54237
+      ],
+      "max_connections": 4,
+      "district_cost": 3,
+      "slot_costs": [
+        8,
+        14
+      ],
+      "slot_min_steps": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "schwachhausen",
+      "name": "Schwachhausen",
+      "region_id": "region_3",
+      "position": [
+        0.71667,
+        0.60452
+      ],
+      "max_connections": 4,
+      "district_cost": 5,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "mitte",
+      "name": "Mitte",
+      "region_id": "region_3",
+      "position": [
+        0.58083,
+        0.66102
+      ],
+      "max_connections": 7,
+      "district_cost": 1,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "sebaldsbrück",
+      "name": "Sebaldsbrück",
+      "region_id": "region_3",
+      "position": [
+        0.6625,
+        0.66667
+      ],
+      "max_connections": 4,
+      "district_cost": 2,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "huchting",
+      "name": "Huchting",
+      "region_id": "region_4",
+      "position": [
+        0.50417,
+        0.75706
+      ],
+      "max_connections": 5,
+      "district_cost": 12,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "neustadt",
+      "name": "Neustadt",
+      "region_id": "region_4",
+      "position": [
+        0.6125,
+        0.75706
+      ],
+      "max_connections": 7,
+      "district_cost": 3,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "obervieland",
+      "name": "Obervieland",
+      "region_id": "region_4",
+      "position": [
+        0.725,
+        0.80226
+      ],
+      "max_connections": 5,
+      "district_cost": 10,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "hemelingen",
+      "name": "Hemelingen",
+      "region_id": "region_4",
+      "position": [
+        0.78333,
+        0.75706
+      ],
+      "max_connections": 5,
+      "district_cost": 8,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "mahndorf",
+      "name": "Mahndorf",
+      "region_id": "region_4",
+      "position": [
+        0.875,
+        0.91525
+      ],
+      "max_connections": 2,
+      "district_cost": 10,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "horn-lehe",
+      "name": "Horn-Lehe",
+      "region_id": "region_5",
+      "position": [
+        0.75,
+        0.51977
+      ],
+      "max_connections": 4,
+      "district_cost": 9,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "borgfeld",
+      "name": "Borgfeld",
+      "region_id": "region_5",
+      "position": [
+        0.8625,
+        0.45198
+      ],
+      "max_connections": 2,
+      "district_cost": 15,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "oberneuland",
+      "name": "Oberneuland",
+      "region_id": "region_5",
+      "position": [
+        0.86667,
+        0.57627
+      ],
+      "max_connections": 3,
+      "district_cost": 14,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "vahr",
+      "name": "Vahr",
+      "region_id": "region_5",
+      "position": [
+        0.78,
+        0.66102
+      ],
+      "max_connections": 4,
+      "district_cost": 6,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "osterholz",
+      "name": "Osterholz",
+      "region_id": "region_5",
+      "position": [
+        0.8375,
+        0.72316
+      ],
+      "max_connections": 3,
+      "district_cost": 11,
+      "slot_costs": [
+        8,
+        14,
+        20
+      ],
+      "slot_min_steps": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "blumenthal",
+      "direction": "se",
+      "to": "vegesack",
+      "cost": 0
+    },
+    {
+      "from": "vegesack",
+      "direction": "e",
+      "to": "burglesum",
+      "cost": 0
+    },
+    {
+      "from": "burglesum",
+      "direction": "e",
+      "to": "blockland",
+      "cost": 0
+    },
+    {
+      "from": "burglesum",
+      "direction": "se",
+      "to": "gröpelingen",
+      "cost": 0
+    },
+    {
+      "from": "blockland",
+      "direction": "sw",
+      "to": "gröpelingen",
+      "cost": 0
+    },
+    {
+      "from": "blockland",
+      "direction": "s",
+      "to": "walle",
+      "cost": 0
+    },
+    {
+      "from": "blockland",
+      "direction": "s",
+      "to": "findorff",
+      "cost": 0
+    },
+    {
+      "from": "gröpelingen",
+      "direction": "w",
+      "to": "hafen",
+      "cost": 0
+    },
+    {
+      "from": "gröpelingen",
+      "direction": "s",
+      "to": "walle",
+      "cost": 0
+    },
+    {
+      "from": "hafen",
+      "direction": "sw",
+      "to": "seehausen",
+      "cost": 0
+    },
+    {
+      "from": "hafen",
+      "direction": "se",
+      "to": "neustadtshafen",
+      "cost": 0
+    },
+    {
+      "from": "hafen",
+      "direction": "se",
+      "to": "walle",
+      "cost": 0
+    },
+    {
+      "from": "hafen",
+      "direction": "se",
+      "to": "woltmershausen",
+      "cost": 0
+    },
+    {
+      "from": "seehausen",
+      "direction": "s",
+      "to": "strom",
+      "cost": 0
+    },
+    {
+      "from": "seehausen",
+      "direction": "se",
+      "to": "neustadtshafen",
+      "cost": 0
+    },
+    {
+      "from": "seehausen",
+      "direction": "se",
+      "to": "woltmershausen",
+      "cost": 0
+    },
+    {
+      "from": "seehausen",
+      "direction": "se",
+      "to": "huchting",
+      "cost": 0
+    },
+    {
+      "from": "strom",
+      "direction": "ne",
+      "to": "neustadtshafen",
+      "cost": 0
+    },
+    {
+      "from": "strom",
+      "direction": "e",
+      "to": "woltmershausen",
+      "cost": 0
+    },
+    {
+      "from": "strom",
+      "direction": "se",
+      "to": "huchting",
+      "cost": 0
+    },
+    {
+      "from": "neustadtshafen",
+      "direction": "e",
+      "to": "walle",
+      "cost": 0
+    },
+    {
+      "from": "neustadtshafen",
+      "direction": "se",
+      "to": "mitte",
+      "cost": 0
+    },
+    {
+      "from": "neustadtshafen",
+      "direction": "se",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "neustadtshafen",
+      "direction": "se",
+      "to": "woltmershausen",
+      "cost": 0
+    },
+    {
+      "from": "woltmershausen",
+      "direction": "se",
+      "to": "mitte",
+      "cost": 0
+    },
+    {
+      "from": "woltmershausen",
+      "direction": "se",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "woltmershausen",
+      "direction": "se",
+      "to": "obervieland",
+      "cost": 0
+    },
+    {
+      "from": "woltmershausen",
+      "direction": "sw",
+      "to": "huchting",
+      "cost": 0
+    },
+    {
+      "from": "walle",
+      "direction": "e",
+      "to": "findorff",
+      "cost": 0
+    },
+    {
+      "from": "walle",
+      "direction": "s",
+      "to": "mitte",
+      "cost": 0
+    },
+    {
+      "from": "findorff",
+      "direction": "se",
+      "to": "schwachhausen",
+      "cost": 0
+    },
+    {
+      "from": "findorff",
+      "direction": "sw",
+      "to": "mitte",
+      "cost": 0
+    },
+    {
+      "from": "schwachhausen",
+      "direction": "w",
+      "to": "mitte",
+      "cost": 0
+    },
+    {
+      "from": "schwachhausen",
+      "direction": "ne",
+      "to": "horn-lehe",
+      "cost": 0
+    },
+    {
+      "from": "schwachhausen",
+      "direction": "se",
+      "to": "vahr",
+      "cost": 0
+    },
+    {
+      "from": "mitte",
+      "direction": "e",
+      "to": "sebaldsbrück",
+      "cost": 0
+    },
+    {
+      "from": "mitte",
+      "direction": "se",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "sebaldsbrück",
+      "direction": "e",
+      "to": "vahr",
+      "cost": 0
+    },
+    {
+      "from": "sebaldsbrück",
+      "direction": "se",
+      "to": "hemelingen",
+      "cost": 0
+    },
+    {
+      "from": "sebaldsbrück",
+      "direction": "sw",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "vahr",
+      "direction": "n",
+      "to": "horn-lehe",
+      "cost": 0
+    },
+    {
+      "from": "vahr",
+      "direction": "se",
+      "to": "osterholz",
+      "cost": 0
+    },
+    {
+      "from": "horn-lehe",
+      "direction": "ne",
+      "to": "borgfeld",
+      "cost": 0
+    },
+    {
+      "from": "horn-lehe",
+      "direction": "e",
+      "to": "oberneuland",
+      "cost": 0
+    },
+    {
+      "from": "borgfeld",
+      "direction": "s",
+      "to": "oberneuland",
+      "cost": 0
+    },
+    {
+      "from": "oberneuland",
+      "direction": "s",
+      "to": "osterholz",
+      "cost": 0
+    },
+    {
+      "from": "osterholz",
+      "direction": "sw",
+      "to": "hemelingen",
+      "cost": 0
+    },
+    {
+      "from": "hemelingen",
+      "direction": "w",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "hemelingen",
+      "direction": "sw",
+      "to": "obervieland",
+      "cost": 0
+    },
+    {
+      "from": "hemelingen",
+      "direction": "se",
+      "to": "mahndorf",
+      "cost": 0
+    },
+    {
+      "from": "huchting",
+      "direction": "e",
+      "to": "obervieland",
+      "cost": 0
+    },
+    {
+      "from": "huchting",
+      "direction": "e",
+      "to": "neustadt",
+      "cost": 0
+    },
+    {
+      "from": "neustadt",
+      "direction": "e",
+      "to": "obervieland",
+      "cost": 0
+    },
+    {
+      "from": "obervieland",
+      "direction": "se",
+      "to": "mahndorf",
+      "cost": 0
+    }
+  ],
+  "automa_start_cities": {
+    "e": "borgfeld",
+    "se": "mahndorf",
+    "s": "obervieland",
+    "sw": "huchting",
+    "w": "seehausen",
+    "nw": "blumenthal",
+    "n": "blockland",
+    "ne": "oberneuland"
+  },
+  "rule_overrides": {
+    "remove_plants": [
+      11,
+      17,
+      23,
+      28,
+      34,
+      36,
+      38,
+      39,
+      46
+    ],
+    "remove_plants_by_player_count": {
+      "2": [
+        31,
+        50
+      ],
+      "3": [
+        31,
+        50
+      ],
+      "4": [
+        31,
+        50
+      ],
+      "5": [],
+      "6": []
+    },
+    "disable_random_plant_removals": true,
+    "resource_pool_limits": {
+      "coal": 22,
+      "oil": 22,
+      "garbage": 22,
+      "uranium": 0
+    },
+    "connection_cost_mode": "district_cost",
+    "custom_thresholds": true
+  },
+  "render_size": [
+    1600,
+    1180
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Bremen is a 2024 Recharged release adapted to Original base rules. It uses 5 regions (3 for 2-3 players, 4 for 4 players, all 5 for 5-6 players), flat district costs printed on each district, standard slots 8/14/20 Elektro and 2-slot small districts 8/14 Elektro (for example Findorff). When connecting a new district, pay the district costs of all entered intermediate districts plus the destination district (excluding districts already in your network) and the cheapest available slot; dotted Weser and Lesum river crossings have no additional cost. Small districts stay limited to 2 houses even in Step 3. Fixed removals: plants 11, 17, 23, 28, 34, 36, 38, 39, and 46 for all player counts, plus 31 and 50 for 2-4 players, with no random removals. Resource pools are capped at 22 Coal, 22 Oil, 22 Garbage, and 0 Uranium (remove 2 each of Coal, Oil, and Garbage and all Uranium; Coal spaces 1..8 hold 22 tokens total, with space 8 partially filled). Starting resources are Coal 1 (1..8), Oil 3 (3..8), Garbage 3 (3..8), and no Uranium. Step 2 begins at 5 connected districts (4 for 6 players), and the game ends at 13 districts (12 for 5 players, 11 for 6 players).",
+    "recharged": "Recharged: Bremen is a 2024 Recharged release and uses the Recharged plug/socket deck setup with its fixed removals and zero additional random removals. It has 5 regions (3 for 2-3 players, 4 for 4 players, all 5 for 5-6 players), flat district costs printed on each district, standard slots 8/14/20 Elektro and 2-slot small districts 8/14 Elektro (for example Findorff). When connecting a new district, pay the district costs of all entered intermediate districts plus the destination district (excluding districts already in your network) and the cheapest available slot; dotted Weser and Lesum river crossings have no additional cost. Small districts stay limited to 2 houses even in Step 3. Fixed removals: plants 11, 17, 23, 28, 34, 36, 38, 39, and 46 for all player counts, plus 31 and 50 for 2-4 players, with no random removals. Resource pools are capped at 22 Coal, 22 Oil, 22 Garbage, and 0 Uranium (remove 2 each of Coal, Oil, and Garbage and all Uranium; Coal spaces 1..8 hold 22 tokens total, with space 8 partially filled). Starting resources are Coal 1 (1..8), Oil 3 (3..8), Garbage 3 (3..8), and no Uranium. Step 2 begins at 5 connected districts (4 for 6 players), and the game ends at 13 districts (12 for 5 players, 11 for 6 players). In 2-player games the Trust starts with 12 houses plus 1 order house; 4 Trust houses are placed on the 8 Elektro spaces of 4 adjacent districts at setup, and whenever a human connects an empty small district while the Trust has supply houses, the Trust immediately fills the second slot to block the district."
+  }
+}

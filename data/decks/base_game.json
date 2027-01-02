@@ -1,7 +1,7 @@
 {
   "id": "base_game",
   "display_name": "Base Game",
-  "rules_summary": "Standard base game plant deck (#03-#50) with coal/oil hybrids and an ecological #50.",
+  "rules_summary": "Coal/oil hybrids and an ecological #50.",
   "cards": [
     {
       "number": 3,

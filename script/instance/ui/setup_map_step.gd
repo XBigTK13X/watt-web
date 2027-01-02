@@ -4,15 +4,18 @@ signal map_selected(map_id)
 signal map_activated(map_id)
 
 const DEFAULT_RULES_SUMMARY = "Standard base game rules."
+const DEFAULT_RULESET = "original"
 
 var map_grid = null
 var map_cards = {}
 var selected_map_id = ""
+var active_ruleset = DEFAULT_RULESET
 
 var _selected_card_style = null
 var _unselected_card_style = null
 var _hover_card_style = null
 var _hovered_map_id = ""
+var _instruction_label = null
 
 func _ready():
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -20,6 +23,7 @@ func _ready():
 	add_theme_constant_override("separation", 12)
 	_init_card_styles()
 	_build_ui()
+	configure_for_ruleset(str(VW.Settings.get_value("match_setup", "ruleset", DEFAULT_RULESET)))
 
 func _init_card_styles():
 	_selected_card_style = StyleBoxFlat.new()
@@ -44,11 +48,11 @@ func _init_card_styles():
 	_hover_card_style.set_content_margin_all(10)
 
 func _build_ui():
-	var instruction_label = Label.new()
-	instruction_label.text = "Select a map:"
-	instruction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	instruction_label.add_theme_font_size_override("font_size", 17)
-	add_child(instruction_label)
+	_instruction_label = Label.new()
+	_instruction_label.text = "Select a map:"
+	_instruction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_instruction_label.add_theme_font_size_override("font_size", 17)
+	add_child(_instruction_label)
 
 	var grid_scroll = ScrollContainer.new()
 	grid_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -63,24 +67,49 @@ func _build_ui():
 	map_grid.add_theme_constant_override("v_separation", 14)
 	grid_scroll.add_child(map_grid)
 
-	var available_maps = VW.Database.list_maps()
-	var saved_map_id = str(VW.Settings.get_value("match_setup", "map_id", "united_states"))
-	var initial_map_id = ""
-	if available_maps.has(saved_map_id):
-		initial_map_id = saved_map_id
-	elif available_maps.has("united_states"):
-		initial_map_id = "united_states"
-	elif not available_maps.is_empty():
-		initial_map_id = str(available_maps[0])
+func _normalize_ruleset(ruleset_id):
+	var normalized = str(ruleset_id).strip_edges().to_lower()
+	if normalized == "original" or normalized == "recharged":
+		return normalized
+	return DEFAULT_RULESET
 
+func configure_for_ruleset(ruleset_id):
+	if map_grid == null or not is_instance_valid(map_grid):
+		return
+	var previous_map_id = selected_map_id
+	active_ruleset = _normalize_ruleset(ruleset_id)
+	if _instruction_label != null and is_instance_valid(_instruction_label):
+		var ruleset_label = "Recharged" if active_ruleset == "recharged" else "Original"
+		_instruction_label.text = "Select a map (" + ruleset_label + " ruleset):"
+
+	for child in map_grid.get_children():
+		map_grid.remove_child(child)
+		child.queue_free()
+	map_cards.clear()
+	_hovered_map_id = ""
+	selected_map_id = ""
+
+	var available_maps = VW.Database.list_maps(false, false, active_ruleset)
 	for map_id in available_maps:
 		var map_definition = VW.Database.get_map(map_id)
 		var card_entry = _create_map_card(map_id, map_definition)
 		map_grid.add_child(card_entry.panel)
 		map_cards[map_id] = card_entry
 
-	if initial_map_id != "":
-		select_map(initial_map_id, false)
+	var saved_map_id = str(VW.Settings.get_value("match_setup", "map_id", "united_states"))
+	var target_map_id = ""
+	if available_maps.has(previous_map_id):
+		target_map_id = previous_map_id
+	elif available_maps.has(saved_map_id):
+		target_map_id = saved_map_id
+	elif available_maps.has("united_states"):
+		target_map_id = "united_states"
+	elif not available_maps.is_empty():
+		target_map_id = str(available_maps[0])
+
+	if target_map_id != "":
+		select_map(target_map_id, false)
+	_refresh_card_styles()
 
 func _create_map_card(map_id, map_definition):
 	var card_panel = PanelContainer.new()
@@ -124,8 +153,8 @@ func _create_map_card(map_id, map_definition):
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card_layout.add_child(name_label)
 
-	var summary_text = str(map_definition.rules_summary).strip_edges() if map_definition != null else ""
-	if summary_text == "":
+	var summary_text = map_definition.get_rules_summary_for_ruleset(active_ruleset) if map_definition != null else ""
+	if summary_text.strip_edges() == "":
 		summary_text = DEFAULT_RULES_SUMMARY
 	var summary_label = Label.new()
 	summary_label.text = summary_text
@@ -202,8 +231,11 @@ func _refresh_card_styles():
 func get_selected_map_id():
 	return selected_map_id
 
+func get_active_ruleset():
+	return active_ruleset
+
 func save_settings():
-	if selected_map_id != "":
+	if selected_map_id != "" and map_cards.has(selected_map_id):
 		VW.Settings.change("match_setup", "map_id", selected_map_id)
 
 func update_responsive_layout():

@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Restricted plant market size with custom Step transitions and regional resource replenishment.",
-  "enabled": false,
+  "rules_summary": "Russia removes Plants #06 and #14, starts with Garbage 0 (empty), uses a restricted 3 Actual / 3 Future market in Steps 1-2 and 4 plants in Step 3, disables the Recharged discount token, and removes the lowest plant on the first pass of Round 2+.",
+  "enabled": true,
   "start_resources": [
-    1,
     3,
-    7,
-    14
+    1,
+    0,
+    6
   ],
   "player_count_info": {
     "2": {
@@ -22,20 +22,20 @@
       "end_game_cities": 21,
       "refill": [
         [
+          2,
           3,
-          2,
-          1,
-          1
-        ],
-        [
-          4,
-          2,
           2,
           1
         ],
         [
-          3,
+          2,
           4,
+          2,
+          1
+        ],
+        [
+          4,
+          3,
           3,
           1
         ]
@@ -49,13 +49,7 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
           2,
-          1,
-          1
-        ],
-        [
-          5,
           3,
           2,
           1
@@ -63,6 +57,12 @@
         [
           3,
           4,
+          2,
+          1
+        ],
+        [
+          4,
+          3,
           3,
           1
         ]
@@ -76,20 +76,20 @@
       "end_game_cities": 17,
       "refill": [
         [
+          3,
           5,
           3,
-          2,
           1
         ],
         [
-          6,
           4,
+          6,
           3,
           2
         ],
         [
-          4,
           5,
+          4,
           4,
           2
         ]
@@ -103,20 +103,20 @@
       "end_game_cities": 15,
       "refill": [
         [
+          4,
           5,
           4,
-          3,
           2
         ],
         [
-          7,
           5,
+          7,
           3,
           3
         ],
         [
-          5,
           6,
+          5,
           5,
           2
         ]
@@ -130,20 +130,20 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
           5,
-          3,
+          7,
+          4,
           2
         ],
         [
-          9,
           6,
+          9,
           5,
           3
         ],
         [
-          6,
           7,
+          6,
           6,
           3
         ]
@@ -2214,9 +2214,26 @@
     "n": "makhachkala",
     "ne": "makhachkala"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "deck_mode": "plug_socket",
+    "remove_plants": [
+      6,
+      14
+    ],
+    "actual_market_size": 3,
+    "futures_market_size": 3,
+    "step_three_market_size": 4,
+    "disable_discount_token": true,
+    "disable_city_count_removal": true,
+    "disable_no_buy_removal": true,
+    "remove_smallest_on_first_pass": true
+  },
   "render_size": [
     3920,
     2940
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Plants #06 and #14 are removed. Starting resources are Coal 3, Oil 1, Garbage 0 (empty), and Uranium 6. The market uses 3 Actual and 3 Futures plants, and Step 3 leaves 4 plants in the Actual Market. City-count plant obsolescence and all-pass removal are disabled; starting in Round 2 the first pass removes the lowest market plant.",
+    "recharged": "Recharged: Plants #06 and #14 are removed. The discount token is disabled. Plug/socket deck setup keeps 11 plug-back plants on top of the socket stack with 6/8/4/0/0 socket removals for 2/3/4/5/6 players. Starting resources are Coal 3, Oil 1, Garbage 0 (empty), and Uranium 6. The market uses 3 Actual and 3 Futures plants and 4 plants in Step 3."
+  }
 }

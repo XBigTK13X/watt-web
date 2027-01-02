@@ -1,6 +1,7 @@
 extends Control
 
 signal region_clicked(region_id)
+signal city_clicked(city_id)
 
 const GameConstants = preload("res://script/generated/game_constants.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
@@ -14,6 +15,8 @@ var _map_base_rect = null
 var _interactive = false
 var _mask_image = null
 var _mask_map_id = ""
+var _preblock_mode = false
+var _blocked_cities = {}
 
 func _ready():
 	clip_contents = true
@@ -35,6 +38,12 @@ func _ready():
 func set_interactive(enabled):
 	_interactive = bool(enabled)
 	_apply_interactive_state()
+
+func set_preblock_mode(enabled):
+	_preblock_mode = bool(enabled)
+
+func set_blocked_cities(blocked_cities):
+	_blocked_cities = blocked_cities.duplicate(true) if typeof(blocked_cities) == TYPE_DICTIONARY else {}
 
 func _apply_interactive_state():
 	mouse_filter = Control.MOUSE_FILTER_STOP if _interactive else Control.MOUSE_FILTER_IGNORE
@@ -59,6 +68,12 @@ func _gui_input(event):
 		click_position = event.position
 	else:
 		return
+	if _preblock_mode:
+		var clicked_city_id = _resolve_city_at_point(click_position)
+		if clicked_city_id != "":
+			accept_event()
+			emit_signal("city_clicked", clicked_city_id)
+		return
 	var region_id = _resolve_region_at_point(click_position)
 	if region_id != "":
 		accept_event()
@@ -75,6 +90,20 @@ func _ensure_mask_image():
 	_mask_image = mask_texture.get_image()
 	_mask_map_id = _map_definition.id
 	return _mask_image
+
+func _resolve_city_at_point(local_position):
+	if _map_definition == null or _fit_zoom <= 0.0:
+		return ""
+	var best_city_id = ""
+	var best_distance = 28.0
+	for city_id in _map_definition.cities.keys():
+		var city = _map_definition.cities[city_id]
+		var city_screen_position = city.position * _fit_zoom + _fit_offset
+		var screen_distance = local_position.distance_to(city_screen_position)
+		if screen_distance < best_distance:
+			best_distance = screen_distance
+			best_city_id = str(city_id)
+	return best_city_id
 
 func _resolve_region_at_point(local_position):
 	if _map_definition == null or _fit_zoom <= 0.0:
@@ -148,6 +177,9 @@ func _draw():
 	if _map_definition == null:
 		return
 	_update_fit_transform()
+	if _preblock_mode:
+		_draw_preblock_map()
+		return
 
 	for edge in _map_definition.connections:
 		var source_city = _map_definition.cities.get(edge.from, null)
@@ -173,6 +205,45 @@ func _draw():
 	if GameConstants.SHOW_REGION_LABELS:
 		_draw_region_labels()
 
+func _draw_preblock_map():
+	for edge in _map_definition.connections:
+		var source_city = _map_definition.cities.get(edge.from, null)
+		var target_city = _map_definition.cities.get(edge.to, null)
+		if source_city == null or target_city == null:
+			continue
+		var start_position = source_city.position * _fit_zoom + _fit_offset
+		var end_position = target_city.position * _fit_zoom + _fit_offset
+		draw_line(start_position, end_position, Color(0.84, 0.75, 0.54, 0.42), 1.2)
+	var font = ThemeDB.fallback_font
+	for city_id in _map_definition.cities.keys():
+		var city = _map_definition.cities[city_id]
+		var city_screen_position = city.position * _fit_zoom + _fit_offset
+		var slot_costs = city.get("slot_costs", [10])
+		var printed_cost = int(slot_costs[0]) if slot_costs is Array and not slot_costs.is_empty() else 10
+		var blocked_entry = _blocked_cities.get(str(city_id), null)
+		var fill_color = Color(0.16, 0.20, 0.27, 0.96)
+		var border_color = Color(0.95, 0.82, 0.36, 0.95)
+		var blocked = typeof(blocked_entry) == TYPE_DICTIONARY and not blocked_entry.is_empty()
+		if blocked:
+			var block_color = str(blocked_entry.get("block_color", "neutral_1"))
+			if block_color == "neutral_2":
+				fill_color = Color(0.38, 0.40, 0.45, 1.0)
+			elif block_color == "trust":
+				fill_color = Color(0.46, 0.42, 0.72, 1.0)
+			else:
+				fill_color = Color(0.62, 0.64, 0.68, 1.0)
+			border_color = Color(0.10, 0.11, 0.14, 1.0)
+		var radius = 11.0
+		draw_circle(city_screen_position, radius + 2.0, Color(0.05, 0.06, 0.09, 0.95))
+		draw_circle(city_screen_position, radius, fill_color)
+		draw_arc(city_screen_position, radius, 0.0, TAU, 20, border_color, 1.6, true)
+		var cost_text = str(printed_cost)
+		var cost_size = font.get_string_size(cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+		var cost_color = Color(0.08, 0.09, 0.12, 1.0) if blocked else Color(0.98, 0.95, 0.82, 1.0)
+		draw_string(font, city_screen_position + Vector2(-cost_size.x * 0.5, 3.5), cost_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, cost_color)
+		var name_color = Color(0.80, 0.84, 0.90, 0.82) if blocked else Color(0.96, 0.93, 0.84, 0.95)
+		draw_string(font, city_screen_position + Vector2(14.0, 4.0), str(city.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, name_color)
+
 func _draw_region_labels():
 	var base_texture = VW.Assets.get_map_base_texture(_map_definition.id)
 	var base_size = base_texture.get_size() if base_texture != null else Vector2.ZERO
@@ -185,7 +256,7 @@ func _draw_region_labels():
 		var region_name = str(region_info.get("name", str(region_id).capitalize()))
 		var region_color = Color.html(str(region_info.get("color", "#4a6fa5")))
 		var is_active = _chosen_regions.has(region_id)
-		var is_adjacent = (not _chosen_regions.is_empty()) and (not is_active) and MatchSetupRules.is_region_adjacent_to_any(_map_definition, region_id, _chosen_regions)
+		var is_adjacent = (not _chosen_regions.is_empty()) and (not is_active) and (bool(_map_definition.rule_overrides.get("allow_non_adjacent_regions", false)) or MatchSetupRules.is_region_adjacent_to_any(_map_definition, region_id, _chosen_regions))
 		var badge_map_position = _region_badge_map_position(region_id, region_info, base_size)
 		var badge_screen_position = badge_map_position * _fit_zoom + _fit_offset
 		var text_size = font.get_string_size(region_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)

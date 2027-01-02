@@ -6,6 +6,9 @@ const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
+const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
+const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const AutomaController = preload("res://script/instance/rules/automa_controller.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const MapBoardView = preload("res://script/instance/ui/map_board_view.gd")
@@ -47,6 +50,7 @@ var _turn_order_houses_row = null
 var _turn_order_house_nodes = {}
 var _turn_order_house_icons = {}
 var _status_row = null
+var _outage_banner_label = null
 var _action_arrow_overlay = null
 var _last_action_seq = 0
 var _automa_pending = false
@@ -156,6 +160,14 @@ func _build_gui():
 	_stage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	_status_row.add_child(_stage_label)
 
+	_outage_banner_label = Label.new()
+	_outage_banner_label.name = "outage_banner_label"
+	_outage_banner_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outage_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outage_banner_label.add_theme_font_size_override("font_size", 15)
+	_outage_banner_label.visible = false
+	root_box.add_child(_outage_banner_label)
+
 	_tab_container = TabContainer.new()
 	_tab_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -197,6 +209,7 @@ func _build_gui():
 	_bureaucracy_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_bureaucracy_panel.power_plants_requested.connect(_on_power_plants_requested)
 	_bureaucracy_panel.move_resource_requested.connect(_on_move_resource_requested)
+	_bureaucracy_panel.sell_uranium_requested.connect(_on_sell_uranium_requested)
 	_bureaucracy_panel.pass_requested.connect(_on_bureaucracy_pass_requested)
 	_tab_container.add_child(_bureaucracy_panel)
 
@@ -374,6 +387,7 @@ func _refresh_all():
 	if _action_log_modal != null and is_instance_valid(_action_log_modal):
 		_action_log_modal.set_state(_game_state, current_seat)
 	_update_turn_banner_and_controls()
+	_update_outage_banner()
 	_update_action_feed_and_toast()
 	if bool(_game_state.get("finished", false)):
 		_sync_end_game_standings_ui()
@@ -630,15 +644,17 @@ func _update_turn_banner_and_controls():
 	var active_player = players[seat] if seat >= 0 and seat < players.size() else null
 	var is_human = _is_human_player(active_player)
 
-	var count_info = GameEngine._player_count_info(_map_definition, players.size())
+	var count_info = GameEngine._player_count_info(_map_definition, players.size(), str(_game_state.get("ruleset", "original")))
 	var step_two_cities = int(count_info.get("step_two_cities", 7))
-	var end_game_cities = int(count_info.get("end_game_cities", 17))
+	var end_game_cities = GameEngine.end_game_city_threshold(_game_state, _map_definition)
+	var recharged_status = RechargedRules.status_summary(_game_state)
 	_stage_label.text = (
 		"Round " + str(round_num) +
 		" | Step " + str(step_num) +
 		" | Phase " + str(phase) + ": " + _phase_title(phase) +
 		" | Step 2: " + str(step_two_cities) +
-		" | End: " + str(end_game_cities)
+		" | End: " + str(end_game_cities) +
+		(" | " + recharged_status if recharged_status != "" else "")
 	)
 	_refresh_undo_button()
 
@@ -664,10 +680,39 @@ func _update_turn_banner_and_controls():
 	elif phase == 4:
 		instruction = "Click a green city on map or finish Phase 4"
 	elif phase == 5:
-		instruction = "Select plants to power or pass Phase 5"
+		if bool(_game_state.get("uranium_sales_active", false)):
+			instruction = "Sell or hold Uranium (Phase 5 Uranium Sales sub-phase)"
+		else:
+			instruction = "Select plants to power or pass Phase 5"
 
 	_turn_label.text = "Turn: " + player_label + " - " + instruction
 	_refresh_turn_order_houses(phase, seat)
+
+func _update_outage_banner():
+	if _outage_banner_label == null or not is_instance_valid(_outage_banner_label):
+		return
+	if _game_state == null or _map_definition == null or not IndiaRules.grid_outage_enabled_for_overrides(_map_definition.rule_overrides):
+		_outage_banner_label.visible = false
+		return
+	var phase = int(_game_state.get("phase", 1))
+	var players = _game_state.get("players", [])
+	var outage_threshold = IndiaRules.outage_threshold(players.size())
+	var new_cities_built = int(_game_state.get("round_new_cities_built", 0))
+	var outage_active = bool(_game_state.get("grid_outage_active", false))
+	if phase == 4:
+		if new_cities_built > outage_threshold:
+			_outage_banner_label.text = "GRID OVERLOAD WARNING: " + str(new_cities_built) + " new cities built > " + str(outage_threshold) + " (2 x " + str(players.size()) + " players); Grid Power Outage will trigger in Phase 5 (all lose 3E per connected city)"
+			_outage_banner_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.36))
+		else:
+			_outage_banner_label.text = "India Grid Monitor: " + str(new_cities_built) + " / " + str(outage_threshold) + " new cities built this Phase 4 (outage triggers above " + str(outage_threshold) + ")"
+			_outage_banner_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+		_outage_banner_label.visible = true
+	elif phase == 5 and outage_active:
+		_outage_banner_label.text = "GRID POWER OUTAGE: all players lose 3E per connected city from their Phase 5 payout"
+		_outage_banner_label.add_theme_color_override("font_color", Color(1.0, 0.42, 0.36))
+		_outage_banner_label.visible = true
+	else:
+		_outage_banner_label.visible = false
 
 func _refresh_turn_order_houses(phase, active_seat):
 	if _turn_order_houses_row == null:
@@ -902,6 +947,8 @@ func _provide_network_state(seat_index):
 			plants = player.get("plants", []).duplicate(),
 			plant_resources = player.get("plant_resources", {}).duplicate(true),
 			stored_resources = player.get("stored_resources", {}).duplicate(true),
+			uranium_mines = player.get("uranium_mines", []).duplicate(),
+			round_resource_market = str(player.get("round_resource_market", "")),
 			frida_plants = player.get("frida_plants", []).duplicate(true),
 			robot_abilities = player.get("robot_abilities", []).duplicate(true)
 		})
@@ -914,17 +961,40 @@ func _provide_network_state(seat_index):
 		host_title = str(_game_state.get("title", "Watt Web Match")),
 		game_id = str(_game_state.get("game_id", "")),
 		map_id = str(_game_state.get("map_id", "germany")),
+		ruleset = str(_game_state.get("ruleset", "original")),
 		deck_id = str(_game_state.get("deck_id", "base_game")),
+		plant_overrides = _game_state.get("plant_overrides", {}).duplicate(true),
+		discount_token = _game_state.get("discount_token", { active = false, plant_number = 0 }).duplicate(true),
+		usa_coal_storage = int(_game_state.get("usa_coal_storage", 0)),
+		uranium_restock_disabled = bool(_game_state.get("uranium_restock_disabled", false)),
+		step_two_reserve_plants = _game_state.get("step_two_reserve_plants", []).duplicate(),
+		trust = _game_state.get("trust", {}).duplicate(true),
 		round_number = int(_game_state.get("round_number", 1)),
 		step = int(_game_state.get("step", 1)),
 		phase = int(_game_state.get("phase", 1)),
+		phase_three_passed_seats = _game_state.get("phase_three_passed_seats", []).duplicate(),
+		round_new_cities_built = int(_game_state.get("round_new_cities_built", 0)),
+		grid_outage_active = bool(_game_state.get("grid_outage_active", false)),
+		final_round_cash_bureaucracy = bool(_game_state.get("final_round_cash_bureaucracy", false)),
+		end_game_triggered = bool(_game_state.get("end_game_triggered", false)),
+		uranium_export_market = _game_state.get("uranium_export_market", []).duplicate(),
+		uranium_export_price = AustraliaRules.highest_available_export_space(_game_state),
+		uranium_sales_active = bool(_game_state.get("uranium_sales_active", false)),
+		uranium_sales_pending_seats = _game_state.get("uranium_sales_pending_seats", []).duplicate(),
+		co2_tax_activated = bool(_game_state.get("co2_tax_activated", false)),
 		active_seat = _active_seat(),
 		turn_order = _game_state.get("turn_order", []).duplicate(),
 		active_regions = _game_state.get("active_regions", []).duplicate(),
 		actual_market = _game_state.get("actual_market", []).duplicate(),
 		futures_market = _game_state.get("futures_market", []).duplicate(),
 		resource_market = _game_state.get("resource_market", {}).duplicate(true),
+		resource_markets = _game_state.get("resource_markets", {}).duplicate(true),
 		city_occupancy = _game_state.get("city_occupancy", {}).duplicate(true),
+		blocked_cities = _game_state.get("blocked_cities", {}).duplicate(true),
+		plant_discard_pile = _game_state.get("plant_discard_pile", []).duplicate(),
+		deck_depletion_count = int(_game_state.get("deck_depletion_count", 0)),
+		all_market_buyable_next_round = bool(_game_state.get("all_market_buyable_next_round", false)),
+		all_market_buyable = bool(_game_state.get("all_market_buyable", false)),
 		auction = _game_state.get("auction", {}).duplicate(true),
 		pending_plant_replacement = _game_state.get("pending_plant_replacement", { active = false }).duplicate(true),
 		frida_surcharge = GameEngine._frida_surcharge_for_human(_game_state),
@@ -954,6 +1024,8 @@ func _provide_network_state(seat_index):
 		plant_resources = target_player.get("plant_resources", {}).duplicate(true),
 		stored_resources = target_player.get("stored_resources", {}).duplicate(true),
 		built_cities = target_player.get("built_cities", []).duplicate(),
+		uranium_mines = target_player.get("uranium_mines", []).duplicate(),
+		round_resource_market = str(target_player.get("round_resource_market", "")),
 		can_undo = seat_can_undo,
 		undo_summary = str(undo_info.get("summary", "")) if seat_can_undo else "",
 		legal_actions = _legal_actions_for_seat(int(seat_index))
@@ -1000,6 +1072,9 @@ func _legal_actions_for_seat(seat_index):
 		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
 		return actions
 	if phase == 5:
+		if bool(_game_state.get("uranium_sales_active", false)):
+			actions.append(NetworkProtocol.ACTION_SELL_URANIUM)
+			return actions
 		actions.append(NetworkProtocol.ACTION_POWER_PLANTS)
 		actions.append(NetworkProtocol.ACTION_MOVE_RESOURCE)
 		actions.append(NetworkProtocol.ACTION_PASS_PHASE)
@@ -1057,8 +1132,14 @@ func _on_plant_replacement_selected(discard_plant_number):
 
 func _on_resource_purchase_requested(cart):
 	var placements = cart.get("placements", [])
+	var request_parameters = {}
+	var requested_market = str(cart.get("market_id", "")).strip_edges().to_lower()
+	if requested_market != "":
+		request_parameters["market_id"] = requested_market
 	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
-		_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = placements, end_phase = true })
+		request_parameters["placements"] = placements
+		request_parameters["end_phase"] = true
+		_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, request_parameters)
 	else:
 		var combined_placements = []
 		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
@@ -1066,7 +1147,9 @@ func _on_resource_purchase_requested(cart):
 			for _unit in range(amount):
 				combined_placements.append({ resource = resource_type, plant_number = 0 })
 		if not combined_placements.is_empty():
-			_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, { placements = combined_placements, end_phase = true })
+			request_parameters["placements"] = combined_placements
+			request_parameters["end_phase"] = true
+			_commit_local_action(NetworkProtocol.ACTION_BUY_RESOURCE, request_parameters)
 		else:
 			_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})
 
@@ -1082,6 +1165,12 @@ func _on_power_plants_requested(payload):
 func _on_move_resource_requested(payload):
 	if typeof(payload) == TYPE_DICTIONARY:
 		_commit_local_action(NetworkProtocol.ACTION_MOVE_RESOURCE, payload)
+
+func _on_sell_uranium_requested(payload):
+	if typeof(payload) == TYPE_DICTIONARY:
+		_commit_local_action(NetworkProtocol.ACTION_SELL_URANIUM, payload)
+	else:
+		_commit_local_action(NetworkProtocol.ACTION_SELL_URANIUM, { sell = bool(payload) })
 
 func _on_bureaucracy_pass_requested():
 	_commit_local_action(NetworkProtocol.ACTION_PASS_PHASE, {})

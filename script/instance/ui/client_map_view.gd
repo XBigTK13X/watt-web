@@ -439,15 +439,50 @@ func _refresh_selected_city_ui():
 		return
 	var occupancy = _state_data.get("city_occupancy", {}).get(_selected_city_id, [])
 	var step = int(_state_data.get("step", 1))
-	var next_cost = "Full" if occupancy.size() >= step else (str(10 + occupancy.size() * 5) + " Elektro")
-	_inspect_label.text = city.name + " (" + str(city.region_id).capitalize() + ") | Next Slot: " + next_cost + " | Built: " + str(occupancy.size()) + "/" + str(step)
+	var full_slot_costs = MapGraph.get_city_slot_costs(_map_definition, _selected_city_id)
+	var slot_min_steps = MapGraph.get_city_slot_min_steps(_map_definition, _selected_city_id)
+	var total_slots = full_slot_costs.size()
+	var next_open_cost = MapGraph.get_next_open_slot_cost(_map_definition, _selected_city_id, occupancy.size(), step)
+	var next_cost = "Full"
+	if occupancy.size() < total_slots:
+		if next_open_cost >= 0:
+			next_cost = str(next_open_cost) + " Elektro"
+		else:
+			var next_slot_index = occupancy.size()
+			var next_min_step = int(slot_min_steps[next_slot_index]) if next_slot_index < slot_min_steps.size() else next_slot_index + 1
+			next_cost = "Locked until Step " + str(next_min_step)
+	var inspect_text = city.name + " (" + str(city.region_id).capitalize() + ") | Next Slot: " + next_cost + " | Built: " + str(occupancy.size()) + "/" + str(total_slots)
+	var district_cost_value = MapGraph.get_city_district_cost(_map_definition, _selected_city_id)
+	if district_cost_value > 0:
+		inspect_text += " | District Cost: " + str(district_cost_value) + " Elektro"
+	if MapGraph.is_small_district(_map_definition, _selected_city_id):
+		inspect_text += " | Small District"
+	if MapGraph.is_starting_city(_map_definition, _selected_city_id):
+		inspect_text += " | Starting City"
+	var blocked_cities = _state_data.get("blocked_cities", {}) if _state_data != null else {}
+	var blocked_entry = blocked_cities.get(str(_selected_city_id), null)
+	if typeof(blocked_entry) == TYPE_DICTIONARY and not blocked_entry.is_empty():
+		inspect_text += " | Blocked (" + str(blocked_entry.get("block_group", "neutral")) + " house)"
+	if MapGraph.uses_transit_cost(_map_definition) and occupancy.is_empty():
+		var printed_building_cost = MapGraph.get_next_open_slot_cost(_map_definition, _selected_city_id, occupancy.size(), step)
+		if printed_building_cost >= 0:
+			if _client_built_cities.is_empty():
+				inspect_text += " | First house: building cost " + str(printed_building_cost) + "E"
+			else:
+				var path_result = MapGraph.shortest_connection_path(_map_definition, _client_built_cities, _selected_city_id, _state_data.get("active_regions", []))
+				if int(path_result.cost) < MapGraph.INFINITY_COST:
+					var resolved_path = path_result.path
+					var transit_spaces = int(path_result.get("transit_spaces", max(0, resolved_path.size() - 2)))
+					var transit_total = transit_spaces * MapGraph.transit_space_cost() + printed_building_cost
+					inspect_text += " | Transit " + str(transit_spaces) + " space(s) (" + str(transit_spaces * MapGraph.transit_space_cost()) + "E) + building " + str(printed_building_cost) + "E = " + str(transit_total) + "E"
+	_inspect_label.text = inspect_text
 	var phase = int(_state_data.get("phase", 1))
 	var is_staged = _staged_cities.has(_selected_city_id)
 	var cart = MapGraph.calculate_staged_cart(_map_definition, _state_data, _client_seat, _client_built_cities, _staged_cities) if _can_build_turn else { total_cost = 0 }
 	var remaining_elektro = _client_elektro - int(cart.total_cost)
 	var build_cost = _client_city_build_cost(_selected_city_id) if (_can_build_turn and not is_staged) else -1
 	var can_build_city = _can_build_turn and phase == 4 and (is_staged or (build_cost >= 0 and remaining_elektro >= build_cost))
-	_build_button.visible = (_can_build_turn and phase == 4 and (is_staged or occupancy.size() < step))
+	_build_button.visible = (_can_build_turn and phase == 4 and (is_staged or occupancy.size() < total_slots))
 	_build_button.disabled = not can_build_city
 	if is_staged:
 		_build_button.text = "Unstage"

@@ -2,6 +2,12 @@ extends PanelContainer
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
+const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
+const DualResourceMarketUi = preload("res://script/instance/ui/dual_resource_market_ui.gd")
+const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
+const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const ResourceTrackGrid = preload("res://script/instance/ui/resource_track_grid.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
@@ -15,6 +21,10 @@ const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
 var _track_grid = null
 var _cart_items_row = null
 var _cart_summary_row = null
+var _coal_storage_label = null
+var _uranium_export_panel = null
+var _uranium_export_label = null
+var _uranium_export_grid = null
 var _warning_label = null
 var _purchase_button = null
 var _remove_one_button = null
@@ -37,6 +47,11 @@ var _owned_plant_cards = {}
 var _warning_text = ""
 var _bin_cells = {}
 var _last_feedback_seq = -1
+var _market_switcher_row = null
+var _north_market_button = null
+var _south_market_button = null
+var _market_lock_label = null
+var _selected_market_id = ""
 
 func _ready():
 	var panel_alt = VW.Assets.get_ui_texture("panel_frame_alt") if VW.Assets != null else null
@@ -56,6 +71,40 @@ func _ready():
 	layout.add_theme_constant_override("separation", 10)
 	add_child(layout)
 
+	_market_switcher_row = HBoxContainer.new()
+	_market_switcher_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_market_switcher_row.add_theme_constant_override("separation", 8)
+	_market_switcher_row.visible = false
+	layout.add_child(_market_switcher_row)
+
+	var market_chooser_title = Label.new()
+	market_chooser_title.text = "Korea Resource Market:"
+	market_chooser_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	market_chooser_title.add_theme_font_size_override("font_size", 15)
+	_market_switcher_row.add_child(market_chooser_title)
+
+	_north_market_button = VW.Chrome.styled_button("North Market", 14)
+	_north_market_button.name = "north_market_button"
+	_north_market_button.custom_minimum_size = Vector2(148, 36)
+	VW.Chrome.attach_focus_ring(_north_market_button)
+	_north_market_button.pressed.connect(_on_market_selected.bind(KoreaRules.MARKET_NORTH))
+	_market_switcher_row.add_child(_north_market_button)
+
+	_south_market_button = VW.Chrome.styled_button("South Market", 14)
+	_south_market_button.name = "south_market_button"
+	_south_market_button.custom_minimum_size = Vector2(148, 36)
+	VW.Chrome.attach_focus_ring(_south_market_button)
+	_south_market_button.pressed.connect(_on_market_selected.bind(KoreaRules.MARKET_SOUTH))
+	_market_switcher_row.add_child(_south_market_button)
+
+	_market_lock_label = Label.new()
+	_market_lock_label.name = "market_lock_label"
+	_market_lock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_market_lock_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_market_lock_label.add_theme_font_size_override("font_size", 14)
+	_market_lock_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	_market_switcher_row.add_child(_market_lock_label)
+
 	var track_scroll = ScrollContainer.new()
 	track_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	track_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -68,6 +117,39 @@ func _ready():
 	_track_grid.add_theme_constant_override("h_separation", 6)
 	_track_grid.add_theme_constant_override("v_separation", 8)
 	track_scroll.add_child(_track_grid)
+
+	_coal_storage_label = Label.new()
+	_coal_storage_label.name = "coal_storage_label"
+	_coal_storage_label.visible = false
+	_coal_storage_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_coal_storage_label.add_theme_font_size_override("font_size", 14)
+	_coal_storage_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	layout.add_child(_coal_storage_label)
+
+	_uranium_export_panel = VW.Chrome.panel_container(Vector2(0, 128), Color(0.10, 0.13, 0.18, 0.96), Color(0.96, 0.80, 0.28, 0.85))
+	_uranium_export_panel.name = "uranium_export_panel"
+	_uranium_export_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_uranium_export_panel.visible = false
+	layout.add_child(_uranium_export_panel)
+
+	var uranium_export_box = VBoxContainer.new()
+	uranium_export_box.add_theme_constant_override("separation", 6)
+	_uranium_export_panel.add_child(uranium_export_box)
+
+	_uranium_export_label = Label.new()
+	_uranium_export_label.name = "uranium_export_label"
+	_uranium_export_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_uranium_export_label.add_theme_font_size_override("font_size", 14)
+	_uranium_export_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	uranium_export_box.add_child(_uranium_export_label)
+
+	_uranium_export_grid = GridContainer.new()
+	_uranium_export_grid.name = "uranium_export_grid"
+	_uranium_export_grid.columns = 12
+	_uranium_export_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_uranium_export_grid.add_theme_constant_override("h_separation", 4)
+	_uranium_export_grid.add_theme_constant_override("v_separation", 4)
+	uranium_export_box.add_child(_uranium_export_grid)
 
 	var cart_panel = VW.Chrome.panel_container(Vector2(0, 120), Color(0.11, 0.14, 0.20, 0.96), Color(0.45, 0.56, 0.72, 0.85))
 	cart_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -189,8 +271,11 @@ func set_state(map_definition, game_state):
 	var had_focus_inside = current_focus != null and is_instance_valid(current_focus) and (self == current_focus or is_ancestor_of(current_focus))
 	_current_game_state = game_state
 	_map_definition = map_definition
+	_selected_market_id = DualResourceMarketUi.initial_selection(_current_game_state, _selected_market_id)
 	_reset_cart()
+	_update_market_switcher()
 	_rebuild_market_grid()
+	_update_uranium_export_market()
 	_refresh_cart_ui()
 	_apply_resource_feedback(game_state)
 	if had_focus_inside and is_visible_in_tree():
@@ -215,6 +300,36 @@ func _sync_pending_cart_from_placements():
 		if _pending_cart.has(resource_name):
 			_pending_cart[resource_name] = int(_pending_cart[resource_name]) + 1
 
+func _is_dual_market_mode():
+	return DualResourceMarketUi.is_dual_market_mode(_current_game_state)
+
+func _locked_market_id():
+	return DualResourceMarketUi.locked_market_id(_current_game_state)
+
+func _selected_market():
+	return DualResourceMarketUi.selected_market(_current_game_state, _selected_market_id)
+
+func _update_market_switcher():
+	if _market_switcher_row == null or not is_instance_valid(_market_switcher_row):
+		return
+	if not _is_dual_market_mode():
+		_market_switcher_row.visible = false
+		return
+	_market_switcher_row.visible = true
+	DualResourceMarketUi.apply_switcher_state(_north_market_button, _south_market_button, _market_lock_label, _selected_market_id, _locked_market_id())
+
+func _on_market_selected(market_id):
+	if not _is_dual_market_mode():
+		return
+	var normalized_market = str(market_id).strip_edges().to_lower()
+	if normalized_market == _selected_market_id:
+		return
+	_selected_market_id = normalized_market
+	_reset_cart()
+	_update_market_switcher()
+	_rebuild_market_grid()
+	_refresh_cart_ui()
+
 func _rebuild_market_grid():
 	var viewport = get_viewport()
 	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
@@ -222,7 +337,9 @@ func _rebuild_market_grid():
 	var row_enabled = {}
 	for resource_type in RESOURCE_TYPES:
 		row_enabled[resource_type] = _can_add_resource(resource_type)
-	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_map_definition, _track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled)
+	_bin_cells = ResourceTrackGrid.rebuild_market_grid(_map_definition, _track_grid, _current_game_state, _pending_cart, _on_resource_row_activated, row_enabled, _selected_market(), _selected_market_id)
+	_update_coal_storage_indicator()
+	_update_uranium_export_market()
 	if focused_name != "":
 		var restored = _track_grid.find_child(focused_name, true, false)
 		if VW.Chrome.is_control_focusable(restored):
@@ -230,8 +347,16 @@ func _rebuild_market_grid():
 		else:
 			VW.Chrome.ensure_valid_focus(self, _purchase_button)
 
+func _step_max_resource_price():
+	return IndiaRules.step_max_resource_price(_current_game_state)
+
+func _round_robin_single_token_buy():
+	return IndiaRules.round_robin_single_token_buy(_current_game_state)
+
 func _can_add_resource(resource_type):
 	if _current_game_state == null:
+		return false
+	if AustraliaRules.export_market_enabled(_current_game_state) and str(resource_type) == "uranium":
 		return false
 	var phase = int(_current_game_state.get("phase", 1))
 	if phase != 3:
@@ -243,15 +368,24 @@ func _can_add_resource(resource_type):
 	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	if not is_local_turn:
 		return false
-	var simulated_market = _simulated_market()
-	var next_price = ResourceMarket.next_unit_price(simulated_market, resource_type)
+	if _round_robin_single_token_buy() and _cart_total_count() >= 1:
+		return false
+	if _is_dual_market_mode():
+		var locked_market = _locked_market_id()
+		if locked_market != "" and locked_market != _selected_market_id:
+			return false
+	var simulation = _simulate_pending_cart()
+	var next_price = ResourceMarket.next_unit_price(simulation.market, resource_type, _step_max_resource_price())
+	if next_price < 0 and resource_type == "coal" and RechargedRules.can_buy_coal_from_storage(_current_game_state, int(simulation.storage_remaining), simulation.market):
+		next_price = RechargedRules.COAL_STORAGE_PRICE
 	if next_price < 0:
 		return false
+	next_price = ResourceMarket.effective_unit_price(_current_game_state, active_player, resource_type, next_price)
 	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
 	var simulated_player = _simulated_player(active_player)
-	if not ResourceMarket.can_store_resource(simulated_player, deck_id, resource_type, 1):
+	if not ResourceMarket.can_store_resource(simulated_player, deck_id, resource_type, 1, _current_game_state):
 		return false
-	var current_cost = _cart_total_cost()
+	var current_cost = int(simulation.total_cost) if bool(simulation.valid) else -1
 	if current_cost < 0:
 		return false
 	var remaining_elektro = int(active_player.get("elektro", 0)) - current_cost
@@ -281,28 +415,82 @@ func _apply_resource_feedback(game_state):
 			if cell != null and is_instance_valid(cell):
 				VisualFeedbackHelpers.pulse_control(cell, Vector2(1.10, 1.10), accent.lightened(0.45), 0.6)
 
-func _simulated_market():
-	var base_market = _current_game_state.get("resource_market", {})
-	var simulated = base_market.duplicate(true)
+func _simulate_pending_cart():
+	var simulated_market = {}
+	if _current_game_state != null:
+		simulated_market = _selected_market().duplicate(true)
+	var storage_remaining = int(_current_game_state.get("usa_coal_storage", 0)) if _current_game_state != null else 0
+	var active_player = DualResourceMarketUi.active_player(_current_game_state)
+	var step_max_price = _step_max_resource_price()
+	var total_cost = 0
+	var storage_bought = 0
+	var storage_spent = 0
+	var valid = true
 	for resource_type in RESOURCE_TYPES:
 		var count = int(_pending_cart.get(resource_type, 0))
 		for _step in range(count):
-			ResourceMarket.buy_one(simulated, resource_type)
-	return simulated
+			var price = ResourceMarket.next_unit_price(simulated_market, resource_type, step_max_price)
+			if price >= 0:
+				ResourceMarket.buy_one(simulated_market, resource_type, step_max_price)
+			elif resource_type == "coal" and RechargedRules.can_buy_coal_from_storage(_current_game_state, storage_remaining, simulated_market):
+				price = RechargedRules.COAL_STORAGE_PRICE
+				storage_remaining -= 1
+				storage_bought += 1
+				storage_spent += price
+			else:
+				valid = false
+				price = 0
+			if not valid:
+				break
+			price = ResourceMarket.effective_unit_price(_current_game_state, active_player, resource_type, price)
+			total_cost += price
+		if not valid:
+			break
+	return {
+		market = simulated_market,
+		storage_remaining = storage_remaining,
+		storage_bought = storage_bought,
+		storage_spent = storage_spent,
+		total_cost = total_cost,
+		valid = valid
+	}
+
+func _simulated_market():
+	return _simulate_pending_cart().market
 
 func _cart_total_cost():
-	var base_market = _current_game_state.get("resource_market", {})
-	var simulated = base_market.duplicate(true)
-	var total = 0
-	for resource_type in RESOURCE_TYPES:
-		var count = int(_pending_cart.get(resource_type, 0))
-		for _step in range(count):
-			var price = ResourceMarket.next_unit_price(simulated, resource_type)
-			if price < 0:
-				return -1
-			total += price
-			ResourceMarket.buy_one(simulated, resource_type)
-	return total
+	var simulation = _simulate_pending_cart()
+	if not bool(simulation.valid):
+		return -1
+	return int(simulation.total_cost)
+
+func _update_uranium_export_market():
+	if _uranium_export_panel == null or not is_instance_valid(_uranium_export_panel):
+		return
+	if _current_game_state == null or not AustraliaRules.export_market_enabled(_current_game_state):
+		_uranium_export_panel.visible = false
+		return
+	var export_price = AustraliaRules.highest_available_export_space(_current_game_state)
+	var token_count = AustraliaRules.export_market_token_count(_current_game_state)
+	_uranium_export_label.text = "Uranium Export Market | Current Export Price: " + str(export_price) + "E | " + str(token_count) + "/12 tokens on spaces 1-12 (sold in Phase 5, not buyable in Phase 3)"
+	ResourceTrackGrid.rebuild_uranium_export_grid(_current_game_state, _uranium_export_grid)
+	_uranium_export_panel.visible = true
+
+func _update_coal_storage_indicator():
+	if _coal_storage_label == null or not is_instance_valid(_coal_storage_label):
+		return
+	if _current_game_state == null or not RechargedRules.usa_coal_storage_active(_current_game_state):
+		_coal_storage_label.visible = false
+		return
+	var storage_total = RechargedRules.coal_storage_count(_current_game_state)
+	var simulation = _simulate_pending_cart()
+	var pending_storage = int(simulation.storage_bought) if bool(simulation.valid) else 0
+	var remaining_storage = int(simulation.storage_remaining) if bool(simulation.valid) else storage_total
+	var indicator_text = "USA Coal Storage Space: " + str(storage_total) + " coal (8 Elektro each when spaces 1..8 are depleted)"
+	if pending_storage > 0:
+		indicator_text += " | In cart: " + str(pending_storage) + " (remaining " + str(remaining_storage) + ")"
+	_coal_storage_label.text = indicator_text
+	_coal_storage_label.visible = true
 
 func _cart_total_count():
 	var total = 0
@@ -313,20 +501,31 @@ func _cart_total_count():
 func _simulated_player(active_player, excluded_placement_index = -1):
 	var simulated = active_player.duplicate(true)
 	var deck_id = str(_current_game_state.get("deck_id", "base_game")) if _current_game_state != null else "base_game"
-	ResourceMarket.ensure_plant_resources(simulated, deck_id)
+	ResourceMarket.ensure_plant_resources(simulated, deck_id, _current_game_state)
 	for placement_index in range(_pending_placements.size()):
 		if placement_index == excluded_placement_index:
 			continue
 		var placement = _pending_placements[placement_index]
-		ResourceMarket.add_resource_to_plant(simulated, deck_id, int(placement.get("plant_number", 0)), str(placement.get("resource", "")))
+		ResourceMarket.add_resource_to_plant(simulated, deck_id, int(placement.get("plant_number", 0)), str(placement.get("resource", "")), _current_game_state)
 	return simulated
+
+func _resource_labels():
+	return ResourceLabels.resolve(_map_definition, _current_game_state)
+
+func _resource_display_name(resource_type):
+	return ResourceLabels.display_name(resource_type, _resource_labels())
 
 func _on_resource_row_activated(resource_type):
 	if _current_game_state == null:
 		return
+	var resource_display_name = _resource_display_name(resource_type)
 	var phase = int(_current_game_state.get("phase", 1))
 	if phase != 3:
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": resources can only be bought in Phase 3."
+		_warning_text = "Cannot add " + resource_display_name + ": resources can only be bought in Phase 3."
+		_refresh_cart_ui()
+		return
+	if AustraliaRules.export_market_enabled(_current_game_state) and str(resource_type) == "uranium":
+		_warning_text = "[Australia] Uranium is not sold on the standard market; it is exported in Phase 5 on the 12-space Uranium Export Market."
 		_refresh_cart_ui()
 		return
 
@@ -336,35 +535,54 @@ func _on_resource_row_activated(resource_type):
 	var active_mode = str(active_player.get("control_mode", "local")) if active_player != null else ""
 	var is_local_turn = not _read_only and active_player != null and active_mode != "automa_frida" and active_mode != "automa_robots" and (_restricted_seat_index < 0 or active_seat_index == _restricted_seat_index)
 	if not is_local_turn:
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": wait for your turn."
+		_warning_text = "Cannot add " + resource_display_name + ": wait for your turn."
 		_refresh_cart_ui()
 		return
+	if _round_robin_single_token_buy() and _cart_total_count() >= 1:
+		_warning_text = "[India] Round-robin Phase 3 allows only 1 resource token per turn."
+		_refresh_cart_ui()
+		return
+	if _is_dual_market_mode():
+		var locked_market = _locked_market_id()
+		if locked_market != "" and locked_market != _selected_market_id:
+			_warning_text = "Cannot add " + resource_display_name + ": already locked to " + KoreaRules.market_label(locked_market) + " market for this round."
+			_refresh_cart_ui()
+			return
 
-	var simulated_market = _simulated_market()
-	var next_price = ResourceMarket.next_unit_price(simulated_market, resource_type)
-	if next_price < 0:
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": no " + resource_type + " remaining in market."
+	var simulation = _simulate_pending_cart()
+	var step_max_price = _step_max_resource_price()
+	var raw_next_price = ResourceMarket.next_unit_price(simulation.market, resource_type)
+	if raw_next_price >= 0 and step_max_price >= 0 and raw_next_price > step_max_price:
+		_warning_text = "[India] Step-locked: Step " + str(int(_current_game_state.get("step", 1))) + " only permits market spaces up to " + str(step_max_price) + " Elektro."
 		_refresh_cart_ui()
 		return
+	var next_price = ResourceMarket.next_unit_price(simulation.market, resource_type, step_max_price)
+	if next_price < 0 and resource_type == "coal" and RechargedRules.can_buy_coal_from_storage(_current_game_state, int(simulation.storage_remaining), simulation.market):
+		next_price = RechargedRules.COAL_STORAGE_PRICE
+	if next_price < 0:
+		_warning_text = "Cannot add " + resource_display_name + ": no " + ResourceLabels.log_name(resource_type, _resource_labels()) + " remaining in market."
+		_refresh_cart_ui()
+		return
+	next_price = ResourceMarket.effective_unit_price(_current_game_state, active_player, resource_type, next_price)
 
 	var deck_id = str(_current_game_state.get("deck_id", "base_game"))
 	var simulated_player = _simulated_player(active_player)
-	if not ResourceMarket.can_store_resource(simulated_player, deck_id, resource_type, 1):
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": your power plants cannot hold any more " + resource_type + "."
+	if not ResourceMarket.can_store_resource(simulated_player, deck_id, resource_type, 1, _current_game_state):
+		_warning_text = "Cannot add " + resource_display_name + ": your power plants cannot hold any more " + ResourceLabels.log_name(resource_type, _resource_labels()) + "."
 		_refresh_cart_ui()
 		return
 
-	var current_cost = _cart_total_cost()
+	var current_cost = int(simulation.total_cost) if bool(simulation.valid) else -1
 	var player_elektro = int(active_player.get("elektro", 0))
 	var remaining_elektro = player_elektro - current_cost
 	if remaining_elektro < next_price:
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": costs " + str(next_price) + "E, but only " + str(remaining_elektro) + "E remaining."
+		_warning_text = "Cannot add " + resource_display_name + ": costs " + str(next_price) + "E, but only " + str(remaining_elektro) + "E remaining."
 		_refresh_cart_ui()
 		return
 
-	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type)
+	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type, _current_game_state)
 	if valid_plants.is_empty():
-		_warning_text = "Cannot add " + resource_type.capitalize() + ": your power plants cannot hold any more " + resource_type + "."
+		_warning_text = "Cannot add " + resource_display_name + ": your power plants cannot hold any more " + ResourceLabels.log_name(resource_type, _resource_labels()) + "."
 		_refresh_cart_ui()
 		return
 
@@ -429,6 +647,8 @@ func _on_purchase_pressed():
 			plant_number = int(placement.get("plant_number", 0))
 		})
 	order["placements"] = placements_payload
+	if _is_dual_market_mode() and _selected_market_id != "":
+		order["market_id"] = _selected_market_id
 	purchase_requested.emit(order)
 
 func _on_staged_pip_activated(_plant_number, _slot_index, slot_data):
@@ -453,7 +673,7 @@ func _on_staged_pip_activated(_plant_number, _slot_index, slot_data):
 	var simulated_player = _simulated_player(active_player, placement_index)
 	var resource_type = str(_pending_placements[placement_index].get("resource", ""))
 	var current_plant = int(_pending_placements[placement_index].get("plant_number", 0))
-	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type)
+	var valid_plants = ResourceMarket.find_valid_plants_for_resource(simulated_player, deck_id, resource_type, _current_game_state)
 	if valid_plants.size() <= 1:
 		return
 	var current_position = valid_plants.find(current_plant)
@@ -521,15 +741,15 @@ func _refresh_cart_ui():
 		_cart_items_row.add_child(none_label)
 	else:
 		var player_copy = display_player.duplicate(true)
-		ResourceMarket.ensure_plant_resources(player_copy, deck_id)
+		ResourceMarket.ensure_plant_resources(player_copy, deck_id, _current_game_state)
 		var plant_resources = player_copy.get("plant_resources", {})
 		var can_cycle = phase == 3 and is_local_turn
 		for plant_number in player_copy.get("plants", []):
 			var numeric_plant = int(plant_number)
-			var plant_def = VW.Database.get_plant(deck_id, numeric_plant)
+			var plant_def = VW.Database.get_plant_for_state(_current_game_state, numeric_plant)
 			if plant_def == null:
 				continue
-			var capacity = ResourceMarket.plant_storage_capacity(plant_def)
+			var capacity = ResourceMarket.plant_storage_capacity(plant_def, _current_game_state)
 			var slots = []
 			for committed_token in plant_resources.get(str(numeric_plant), []):
 				if slots.size() < capacity:
@@ -555,7 +775,9 @@ func _refresh_cart_ui():
 			var owned_card = OwnedPlantCard.new()
 			owned_card.setup(plant_def, deck_id, {
 				card_size = Vector2(104, 136),
-				slots = slots
+				slots = slots,
+				map_definition = _map_definition,
+				game_state = _current_game_state
 			})
 			owned_card.pip_activated.connect(_on_staged_pip_activated)
 			_cart_items_row.add_child(owned_card)
@@ -572,6 +794,7 @@ func _refresh_cart_ui():
 		_warning_label.visible = true
 	else:
 		_warning_label.visible = false
+	_update_coal_storage_indicator()
 
 func _add_summary_label(text_value):
 	var label = Label.new()

@@ -2,11 +2,13 @@ extends VBoxContainer
 
 const SeatRegistry = preload("res://script/instance/network/seat_registry.gd")
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+const GameEngine = preload("res://script/instance/rules/game_engine.gd")
 const RegionPickerMapView = preload("res://script/instance/ui/region_picker_map_view.gd")
 const SetupRegionsStep = preload("res://script/instance/ui/setup_regions_step.gd")
 
 var map_preview = null
 var map_name_label = null
+var ruleset_value_label = null
 var map_rules_label = null
 var deck_value_label = null
 var regions_value_label = null
@@ -59,6 +61,11 @@ func _build_ui():
 	map_name_label.add_theme_font_size_override("font_size", 20)
 	map_name_label.add_theme_color_override("font_color", Color(0.98, 0.84, 0.42, 1.0))
 	map_column.add_child(map_name_label)
+
+	ruleset_value_label = Label.new()
+	ruleset_value_label.add_theme_font_size_override("font_size", 15)
+	ruleset_value_label.add_theme_color_override("font_color", Color(0.90, 0.92, 0.96, 0.96))
+	map_column.add_child(ruleset_value_label)
 
 	var preview_frame = VW.Chrome.panel_container(Vector2(260, 190), Color(0.06, 0.08, 0.11, 0.96), Color(0.32, 0.38, 0.48, 0.85))
 	preview_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -132,14 +139,21 @@ func update_responsive_layout():
 func scroll_by_direction(direction):
 	return VW.Chrome.scroll_container_by(_scroll_container, direction)
 
+func _ruleset_display_name(ruleset_id):
+	return "Recharged" if str(ruleset_id).strip_edges().to_lower() == "recharged" else "Original"
+
 func populate(match_config, map_definition, deck_label):
 	var map_id = str(match_config.get("map_id", ""))
+	var ruleset_id = str(match_config.get("ruleset", "original")).strip_edges().to_lower()
+	if ruleset_id != "original" and ruleset_id != "recharged":
+		ruleset_id = "original"
 	var seats = match_config.get("seats", [])
 	var active_regions = match_config.get("active_regions", [])
 
 	var map_name = map_definition.display_name if map_definition != null and str(map_definition.display_name) != "" else map_id.replace("_", " ").capitalize()
 	map_name_label.text = "Map: " + map_name
-	var summary_text = str(map_definition.rules_summary).strip_edges() if map_definition != null else ""
+	ruleset_value_label.text = "Ruleset: " + _ruleset_display_name(ruleset_id)
+	var summary_text = map_definition.get_rules_summary_for_ruleset(ruleset_id).strip_edges() if map_definition != null else ""
 	map_rules_label.text = summary_text if summary_text != "" else "Standard base game rules."
 	deck_value_label.text = "Plant Deck: " + str(deck_label)
 
@@ -148,12 +162,35 @@ func populate(match_config, map_definition, deck_label):
 	sorted_regions.sort()
 	for region_id in sorted_regions:
 		region_names.append(SetupRegionsStep.region_display_name(map_definition, region_id))
-	regions_value_label.text = "Active Regions (" + str(region_names.size()) + "): " + ", ".join(region_names)
+	var blocked_spaces = match_config.get("blocked_spaces", {})
+	var blocked_count = 0
+	if typeof(blocked_spaces) == TYPE_DICTIONARY:
+		for color_key in blocked_spaces.keys():
+			var color_spaces = blocked_spaces[color_key]
+			if typeof(color_spaces) == TYPE_ARRAY:
+				blocked_count += color_spaces.size()
+	elif typeof(blocked_spaces) == TYPE_ARRAY:
+		blocked_count = blocked_spaces.size()
+	if blocked_count > 0:
+		regions_value_label.text = "Active Regions (" + str(region_names.size()) + "): " + ", ".join(region_names) + " | Pre-blocked Spaces: " + str(blocked_count)
+	else:
+		regions_value_label.text = "Active Regions (" + str(region_names.size()) + "): " + ", ".join(region_names)
 
-	var count_info = MatchSetupRules._player_count_info(map_definition, seats.size())
+	var count_info = MatchSetupRules._player_count_info(map_definition, seats.size(), ruleset_id)
+	var threshold_state = {
+		active_regions = active_regions,
+		ruleset = ruleset_id,
+		players = seats
+	}
+	var end_game_threshold = GameEngine.end_game_city_threshold(threshold_state, map_definition)
+	var step_two_text = "Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " cities"
+	if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("permanent_step_one", false)):
+		step_two_text = "Step 2: disabled (permanent Step 1)"
+	elif map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("step_two_when_all_cities_occupied", false)):
+		step_two_text += " (or all cities occupied)"
 	thresholds_label.text = (
-		"Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " cities"
-		+ " | End Game: " + str(int(count_info.get("end_game_cities", 17))) + " cities"
+		step_two_text
+		+ " | End Game: " + str(end_game_threshold) + " cities"
 		+ " | Max Plants: " + str(int(count_info.get("max_plants", 3)))
 	)
 

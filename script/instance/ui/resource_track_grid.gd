@@ -1,11 +1,17 @@
 extends RefCounted
 
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
+const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
+const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 
 const ALL_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
+const CO2_TAX_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const RESOURCE_TYPES = ["coal", "oil", "garbage", "uranium"]
+const EXPORT_MARKET_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
-static func rebuild_market_grid(map_definition, grid_container, current_game_state, pending_cart, on_row_activated, row_enabled_by_resource = {}):
+static func rebuild_market_grid(map_definition, grid_container, current_game_state, pending_cart, on_row_activated, row_enabled_by_resource = {}, market_override = null, market_id = ""):
 	var bin_cells = {}
 	if current_game_state == null:
 		return bin_cells
@@ -14,13 +20,18 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 		grid_container.remove_child(child)
 		child.queue_free()
 
+	var co2_track = AustraliaRules.step_three_co2_tax_enabled_for_map(map_definition)
+	var prices = CO2_TAX_PRICES if co2_track else ALL_PRICES
+	var rendered_resources = ["coal", "oil", "garbage"] if co2_track else RESOURCE_TYPES
+	grid_container.columns = prices.size() + 1
+
 	var corner = Label.new()
 	corner.text = ""
 	corner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	corner.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
 	grid_container.add_child(corner)
 
-	for price in ALL_PRICES:
+	for price in prices:
 		var price_cell = VW.Chrome.panel_container(Vector2(0, 34), Color(0.16, 0.19, 0.26, 0.95), Color(0.85, 0.68, 0.25, 0.8))
 		price_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var price_row = HBoxContainer.new()
@@ -45,23 +56,30 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 			price_row.add_child(badge)
 		grid_container.add_child(price_cell)
 
-	var market = current_game_state.get("resource_market", {})
+	var market = market_override if typeof(market_override) == TYPE_DICTIONARY else current_game_state.get("resource_market", {})
 	var seat_count = current_game_state.get("players", []).size()
-	var count_info = GameEngine._player_count_info(map_definition, seat_count)
+	var count_info = GameEngine._player_count_info(map_definition, seat_count, str(current_game_state.get("ruleset", "original")))
 	var refill_table = count_info.get("refill")
+	if str(market_id) != "":
+		refill_table = KoreaRules.refill_table_for_market(count_info, str(market_id))
+	if typeof(refill_table) != TYPE_ARRAY or refill_table.is_empty():
+		refill_table = [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]]
 
 	var current_step = clamp(int(current_game_state.get("step", 1)), 1, 3)
+	var step_max_price = IndiaRules.step_max_resource_price(current_game_state)
+	var resource_labels = ResourceLabels.resolve(map_definition, current_game_state)
 
-	for resource_index in range(RESOURCE_TYPES.size()):
-		var resource_type = RESOURCE_TYPES[resource_index]
+	for resource_type in rendered_resources:
+		var resource_index = RESOURCE_TYPES.find(resource_type)
 		var bins = market.get(resource_type, [])
 		var bin_by_price = {}
 		var next_price = -1
 		for bin_entry in bins:
 			var price_value = int(bin_entry.get("price", 0))
 			var amount = int(bin_entry.get("amount", 0))
+			var bin_active = not bin_entry.has("active") or bool(bin_entry.get("active", true))
 			bin_by_price[price_value] = bin_entry
-			if amount > 0 and next_price == -1:
+			if bin_active and amount > 0 and next_price == -1 and (step_max_price < 0 or price_value <= step_max_price):
 				next_price = price_value
 
 		var row_header_box = VBoxContainer.new()
@@ -70,7 +88,7 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 
 		var row_button = Button.new()
 		row_button.name = "row_button_" + resource_type
-		row_button.text = resource_type.capitalize()
+		row_button.text = ResourceLabels.display_name(resource_type, resource_labels)
 		row_button.icon = VW.Assets.get_resource_texture(resource_type)
 		row_button.expand_icon = true
 		row_button.add_theme_constant_override("icon_max_width", 56)
@@ -108,19 +126,60 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 		grid_container.add_child(row_header_box)
 
 		var pending_remaining = int(pending_cart.get(resource_type, 0))
-		for price in ALL_PRICES:
+		for price in prices:
 			if bin_by_price.has(price):
 				var entry = bin_by_price[price]
 				var capacity = int(entry.get("capacity", 0))
 				var amount = int(entry.get("amount", 0))
-				var is_cheapest = (price == next_price)
+				var bin_active = not entry.has("active") or bool(entry.get("active", true))
+				if co2_track:
+					if current_step >= 3:
+						bin_active = price >= 3
+					else:
+						bin_active = price <= 8
+				var is_co2_disabled = co2_track and price <= 2 and current_step == 3
+				var is_co2_locked = co2_track and price >= 9 and current_step < 3
+				var is_step_locked = (step_max_price >= 0 and price > step_max_price) or is_co2_disabled or is_co2_locked
+				var bin_disabled = not bin_active or is_step_locked
+				var is_cheapest = (price == next_price) and not bin_disabled
 				var border_color = Color(0.35, 0.92, 0.45, 0.95) if is_cheapest else Color(0.35, 0.42, 0.54, 0.85)
-				var space_panel = VW.Chrome.panel_container(Vector2(0, 96), Color(0.13, 0.16, 0.22, 0.95), border_color)
+				var background_color = Color(0.13, 0.16, 0.22, 0.95)
+				if bin_disabled:
+					border_color = Color(0.72, 0.28, 0.28, 0.85)
+					background_color = Color(0.09, 0.09, 0.12, 0.92)
+				var space_panel = VW.Chrome.panel_container(Vector2(0, 96), background_color, border_color)
 				space_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				space_panel.set_meta("step_locked", is_step_locked)
+				space_panel.set_meta("disabled", bin_disabled)
+				space_panel.set_meta("active", bin_active)
+				space_panel.set_meta("co2_tax_disabled", is_co2_disabled)
+				space_panel.set_meta("co2_tax_locked", is_co2_locked)
+				space_panel.set_meta("inactive", not bin_active)
+				if is_co2_disabled:
+					space_panel.tooltip_text = "Step 3 CO2 Tax: space " + str(price) + " is permanently disabled"
+				elif is_co2_locked:
+					space_panel.tooltip_text = "CO2 Tax: space " + str(price) + " unlocks in Step 3"
+				elif is_step_locked:
+					space_panel.tooltip_text = "Step " + str(current_step) + " locked: spaces above " + str(step_max_price) + " Elektro cannot be purchased"
 				var slot_box = VBoxContainer.new()
 				slot_box.alignment = BoxContainer.ALIGNMENT_CENTER
 				slot_box.add_theme_constant_override("separation", 2)
 				space_panel.add_child(slot_box)
+				if is_step_locked:
+					var lock_label = Label.new()
+					lock_label.name = "step_lock_label_" + resource_type + "_" + str(price)
+					if is_co2_disabled:
+						lock_label.name = "co2_tax_disabled_label_" + resource_type + "_" + str(price)
+						lock_label.text = "DISABLED"
+					elif is_co2_locked:
+						lock_label.name = "co2_tax_lock_label_" + resource_type + "_" + str(price)
+						lock_label.text = "CO2 LOCKED"
+					else:
+						lock_label.text = "LOCKED"
+					lock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					lock_label.add_theme_font_size_override("font_size", 10)
+					lock_label.add_theme_color_override("font_color", Color(0.96, 0.52, 0.48))
+					slot_box.add_child(lock_label)
 				if capacity == 3:
 					var top_checked = 0 < amount and pending_remaining > 0
 					if top_checked:
@@ -154,6 +213,44 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 				unused_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid_container.add_child(unused_panel)
 	return bin_cells
+
+static func rebuild_uranium_export_grid(current_game_state, grid_container):
+	var export_cells = {}
+	if current_game_state == null:
+		return export_cells
+	for child in grid_container.get_children():
+		grid_container.remove_child(child)
+		child.queue_free()
+	grid_container.columns = EXPORT_MARKET_PRICES.size()
+	var export_price = AustraliaRules.highest_available_export_space(current_game_state)
+	for price in EXPORT_MARKET_PRICES:
+		var amount = AustraliaRules.export_market_space_amount(current_game_state, price)
+		var is_occupied = amount > 0
+		var is_current_price = price == export_price and export_price > 0
+		var border_color = Color(0.96, 0.80, 0.28, 0.95) if is_current_price else Color(0.35, 0.42, 0.54, 0.85)
+		var background_color = Color(0.18, 0.16, 0.09, 0.95) if is_current_price else Color(0.13, 0.16, 0.22, 0.95)
+		var space_panel = VW.Chrome.panel_container(Vector2(0, 64), background_color, border_color)
+		space_panel.name = "uranium_export_space_" + str(price)
+		space_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		space_panel.set_meta("price", price)
+		space_panel.set_meta("amount", amount)
+		space_panel.set_meta("occupied", is_occupied)
+		space_panel.set_meta("current_export_price", is_current_price)
+		var slot_box = VBoxContainer.new()
+		slot_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot_box.add_theme_constant_override("separation", 2)
+		space_panel.add_child(slot_box)
+		var price_label = Label.new()
+		price_label.name = "uranium_export_price_" + str(price)
+		price_label.text = str(price) + "E"
+		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		price_label.add_theme_font_size_override("font_size", 12)
+		price_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28) if is_current_price else Color(0.82, 0.86, 0.92))
+		slot_box.add_child(price_label)
+		slot_box.add_child(_make_slot_icon("uranium", Vector2(34, 34), is_occupied))
+		grid_container.add_child(space_panel)
+		export_cells[price] = space_panel
+	return export_cells
 
 static func _make_slot_icon(resource_type, icon_size, is_filled, is_checked = false):
 	var token_icon = TextureRect.new()

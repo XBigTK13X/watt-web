@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Nuclear ban until building in Hungary, Czechia, or Slovakia; Wien gives 1 Elektro garbage discount; uranium starts at 8.",
-  "enabled": false,
+  "rules_summary": "Central Europe bans Nuclear plants outside Hungary, Czech Republic, and Slovakia, and lets players owning Wien buy Garbage at a 1 Elektro discount (minimum 1 Elektro). Uranium starts at 8 Elektro.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
     7,
-    14
+    8
   ],
   "player_count_info": {
     "2": {
@@ -22,20 +22,20 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
-          2,
+          4,
+          1,
           1,
           1
         ],
         [
-          4,
+          5,
           2,
-          2,
+          3,
           1
         ],
         [
           3,
-          4,
+          3,
           3,
           1
         ]
@@ -49,20 +49,20 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
+          5,
           2,
           1,
           1
         ],
         [
-          5,
-          3,
+          6,
           2,
+          3,
           1
         ],
         [
           3,
-          4,
+          3,
           3,
           1
         ]
@@ -76,22 +76,22 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
-          3,
+          6,
+          2,
           2,
           1
         ],
         [
-          6,
-          4,
+          7,
           3,
+          4,
           2
         ],
         [
-          4,
           5,
           4,
-          2
+          4,
+          1
         ]
       ]
     },
@@ -103,20 +103,20 @@
       "end_game_cities": 15,
       "refill": [
         [
-          5,
-          4,
+          7,
+          3,
           3,
           2
         ],
         [
-          7,
-          5,
-          3,
-          3
+          8,
+          4,
+          4,
+          2
         ],
         [
           5,
-          6,
+          5,
           5,
           2
         ]
@@ -130,22 +130,22 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
-          5,
+          8,
+          4,
           3,
           2
         ],
         [
           9,
-          6,
+          5,
           5,
           3
         ],
         [
           6,
-          7,
+          5,
           6,
-          3
+          2
         ]
       ]
     }
@@ -1848,9 +1848,28 @@
     "n": "innsbruck",
     "ne": "innsbruck"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "nuclear_allowed_regions": [
+      "region_2",
+      "region_3",
+      "region_5"
+    ],
+    "nuclear_ban_reason": "Nuclear plants require at least 1 city in Hungary, Czech Republic, or Slovakia",
+    "city_resource_discounts": {
+      "wien": {
+        "resource": "garbage",
+        "discount": 1,
+        "min_price": 1,
+        "label": "Wien Garbage discount"
+      }
+    }
+  },
   "render_size": [
     2592,
     3600
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Nuclear plants are banned in Poland and Austria; players need at least 1 city in Hungary, Czech Republic, or Slovakia to buy Nuclear plants. Wien gives a garbage discount of 1 Elektro per token (minimum 1 Elektro). Uranium starts at 8 Elektro.",
+    "recharged": "Recharged: Nuclear plants are banned in Poland and Austria; players need at least 1 city in Hungary, Czech Republic, or Slovakia to buy Nuclear plants. Wien gives a garbage discount of 1 Elektro per token (minimum 1 Elektro). Uranium starts at 8 Elektro."
+  }
 }

@@ -2,6 +2,7 @@ extends Control
 
 const HiddenInfoConfirmDialog = preload("res://script/instance/ui/hidden_info_confirm_dialog.gd")
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const ClientMapView = preload("res://script/instance/ui/client_map_view.gd")
 const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
@@ -355,12 +356,22 @@ func _build_merged_client_state(public_state, private_state):
 				player["stored_resources"] = private_state.get("stored_resources", {}).duplicate(true)
 			if private_state.has("built_cities"):
 				player["built_cities"] = private_state.get("built_cities", []).duplicate()
+			if private_state.has("round_resource_market"):
+				player["round_resource_market"] = str(private_state.get("round_resource_market", ""))
+			if private_state.has("uranium_mines"):
+				player["uranium_mines"] = private_state.get("uranium_mines", []).duplicate()
 	return merged
 
 func _on_resource_purchase_requested(cart):
 	var placements = cart.get("placements", [])
+	var request_parameters = {}
+	var requested_market = str(cart.get("market_id", "")).strip_edges().to_lower()
+	if requested_market != "":
+		request_parameters["market_id"] = requested_market
 	if typeof(placements) == TYPE_ARRAY and not placements.is_empty():
-		_on_action_requested("buy_resource", { placements = placements, end_phase = true })
+		request_parameters["placements"] = placements
+		request_parameters["end_phase"] = true
+		_on_action_requested("buy_resource", request_parameters)
 	else:
 		var combined_placements = []
 		for resource_type in ResourceMarketPanel.RESOURCE_TYPES:
@@ -368,7 +379,9 @@ func _on_resource_purchase_requested(cart):
 			for _unit in range(amount):
 				combined_placements.append({ resource = resource_type, plant_number = 0 })
 		if not combined_placements.is_empty():
-			_on_action_requested("buy_resource", { placements = combined_placements, end_phase = true })
+			request_parameters["placements"] = combined_placements
+			request_parameters["end_phase"] = true
+			_on_action_requested("buy_resource", request_parameters)
 		else:
 			_on_action_requested("pass_phase", {})
 
@@ -406,9 +419,10 @@ func apply_state(public_state, private_state):
 	_player_strip.set_state(merged_state)
 	if _log_view != null and is_instance_valid(_log_view):
 		_log_view.set_state(merged_state, client_seat)
-	var count_info = GameEngine._player_count_info(map_definition, public_state.get("players", []).size())
+	var count_info = GameEngine._player_count_info(map_definition, public_state.get("players", []).size(), str(public_state.get("ruleset", "original")))
 	var role_prefix = "Spectating" if is_spectator else ("Seat " + str(client_seat + 1) if client_seat >= 0 else "Connected")
-	_feedback_label.text = role_prefix + " | Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " | End: " + str(int(count_info.get("end_game_cities", 17)))
+	var recharged_status = RechargedRules.status_summary(public_state)
+	_feedback_label.text = role_prefix + " | Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " | End: " + str(GameEngine.end_game_city_threshold(public_state, map_definition)) + (" | " + recharged_status if recharged_status != "" else "")
 	_update_client_visual_feedback(public_state, client_seat, is_spectator)
 
 func _update_client_visual_feedback(public_state, client_seat, is_spectator):

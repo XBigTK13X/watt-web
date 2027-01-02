@@ -5,13 +5,13 @@
     "original",
     "recharged"
   ],
-  "rules_summary": "Planned economy with plants appearing in strict numerical order without shuffling and Step-gated regional expansion.",
-  "enabled": false,
+  "rules_summary": "China uses a planned economy with no Future Market, a deterministic ascending deck (5..30 then 31..35 with Step 3 then 36..50), fixed player-count removals, deferred Phase 5 market refill with pruning, and Phase-5-only Step 3 with a 4-plant market.",
+  "enabled": true,
   "start_resources": [
-    1,
-    3,
+    5,
+    5,
     7,
-    14
+    0
   ],
   "player_count_info": {
     "2": {
@@ -22,21 +22,21 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
+          4,
           2,
+          2,
+          1
+        ],
+        [
+          4,
+          2,
+          2,
+          1
+        ],
+        [
+          3,
+          4,
           1,
-          1
-        ],
-        [
-          4,
-          2,
-          2,
-          1
-        ],
-        [
-          3,
-          4,
-          3,
           1
         ]
       ]
@@ -49,9 +49,9 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
+          5,
+          3,
           2,
-          1,
           1
         ],
         [
@@ -63,7 +63,7 @@
         [
           3,
           4,
-          3,
+          1,
           1
         ]
       ]
@@ -76,10 +76,10 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
+          6,
+          4,
           3,
-          2,
-          1
+          2
         ],
         [
           6,
@@ -90,7 +90,7 @@
         [
           4,
           5,
-          4,
+          2,
           2
         ]
       ]
@@ -103,10 +103,10 @@
       "end_game_cities": 15,
       "refill": [
         [
+          7,
           5,
-          4,
           3,
-          2
+          3
         ],
         [
           7,
@@ -117,7 +117,7 @@
         [
           5,
           6,
-          5,
+          3,
           2
         ]
       ]
@@ -130,10 +130,10 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
+          9,
+          6,
           5,
-          3,
-          2
+          3
         ],
         [
           9,
@@ -144,7 +144,7 @@
         [
           6,
           7,
-          6,
+          3,
           3
         ]
       ]
@@ -2046,9 +2046,21 @@
     "n": "haikou",
     "ne": "kunming"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "deck_mode": "china_planned",
+    "no_future_market": true,
+    "no_mid_phase_two_refill_before_step_three": true,
+    "disable_discount_token": true,
+    "disable_no_buy_removal": true,
+    "disable_city_count_removal": true,
+    "step_three_market_size": 4
+  },
   "render_size": [
     3600,
     2590
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: China has no Future Market and uses a planned economy deck with Plants #05..#30 ascending, #31..#35 with Step 3, and #36..#50 shuffled. Round 1 deals Plants 5, 6 for 2 players (no Trust), 5, 6, 7 for 3 players, 5, 6, 7, 8 for 4 players, and one plant per player thereafter. Step 3 begins only in Phase 5 with a 4-plant market.",
+    "recharged": "Recharged: China has no Future Market, disables the discount token, and uses the planned economy deck. In 2-player games the Trust claims the second planned plant after the first human purchase or pass. Phase 5 refills the market with mandatory draws and pruning to the target size, and Step 3 begins only in Phase 5 with a 4-plant market."
+  }
 }

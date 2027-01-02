@@ -1,7 +1,10 @@
 extends PanelContainer
 
+const AuctionRules = preload("res://script/instance/rules/auction_rules.gd")
 const GameEngine = preload("res://script/instance/rules/game_engine.gd")
+const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
+const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const VisualFeedbackHelpers = preload("res://script/instance/ui/visual_feedback_helpers.gd")
 
@@ -13,6 +16,8 @@ signal pass_phase_requested()
 
 var _actual_row = null
 var _futures_row = null
+var _futures_column = null
+var _futures_visible = true
 var _markets_row = null
 var _markets_divider = null
 var _step_label = null
@@ -47,6 +52,7 @@ var _round_summary_title_label = null
 var _round_summary_row = null
 var _last_feedback_seq = -1
 var _previous_market_plants = []
+var _market_card_size = Vector2(142, 186)
 
 func set_restricted_seat_index(seat_index):
 	_restricted_seat_index = int(seat_index)
@@ -115,22 +121,22 @@ func _ready():
 	_markets_divider = VSeparator.new()
 	_markets_row.add_child(_markets_divider)
 
-	var futures_col = VBoxContainer.new()
-	futures_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	futures_col.add_theme_constant_override("separation", 8)
-	_markets_row.add_child(futures_col)
+	_futures_column = VBoxContainer.new()
+	_futures_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_futures_column.add_theme_constant_override("separation", 8)
+	_markets_row.add_child(_futures_column)
 
 	var futures_label = Label.new()
 	futures_label.text = "Futures Market"
 	futures_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	futures_col.add_child(futures_label)
+	_futures_column.add_child(futures_label)
 
 	_futures_row = HFlowContainer.new()
 	_futures_row.alignment = FlowContainer.ALIGNMENT_CENTER
 	_futures_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_futures_row.add_theme_constant_override("h_separation", 12)
 	_futures_row.add_theme_constant_override("v_separation", 12)
-	futures_col.add_child(_futures_row)
+	_futures_column.add_child(_futures_row)
 
 	_auction_box = VW.Chrome.panel_container(Vector2(0, 110), Color(0.14, 0.17, 0.24, 0.98), Color(0.95, 0.78, 0.28, 1.0))
 	_auction_box.visible = false
@@ -283,6 +289,7 @@ func _ready():
 	bid_controls.add_child(_pending_bid_label)
 
 	VW.Chrome.connect_layout_listener(self, _update_responsive_layout)
+	_update_responsive_layout()
 
 func _unhandled_input(event):
 	if not is_visible_in_tree() or not _is_local_turn or event.is_echo():
@@ -339,14 +346,39 @@ func focus_default_control():
 		return true
 	return false
 
+func _resolve_market_card_size(actual_count):
+	if not VW.is_portrait() and int(actual_count) <= 4:
+		return Vector2(142, 186)
+	var viewport_width = 1280.0
+	if is_inside_tree() and get_viewport() != null:
+		viewport_width = get_viewport().get_visible_rect().size.x
+	if viewport_width <= 0.0:
+		viewport_width = 1280.0
+	var column_count = max(1, int(actual_count))
+	var available_width = viewport_width * (0.88 if VW.is_portrait() else 0.44)
+	var horizontal_gap = 12.0
+	var slot_width = (available_width - horizontal_gap * float(column_count - 1)) / float(column_count)
+	var card_width = clamp(slot_width - 8.0, 84.0, 142.0)
+	var card_height = round(card_width * 186.0 / 142.0)
+	return Vector2(round(card_width), card_height)
+
 func _update_responsive_layout():
 	if _markets_row == null or not is_instance_valid(_markets_row):
 		return
 	var is_portrait = VW.is_portrait()
 	_markets_row.vertical = is_portrait
-	_markets_divider.visible = not is_portrait
+	_markets_divider.visible = _futures_visible and not is_portrait
 	if _owned_content_row != null and is_instance_valid(_owned_content_row):
 		_owned_content_row.vertical = is_portrait
+	if _game_state != null:
+		var actual_count = 0
+		for market_plant in _game_state.get("actual_market", []):
+			if int(market_plant) > 0:
+				actual_count += 1
+		var target_card_size = _resolve_market_card_size(actual_count)
+		if target_card_size != _market_card_size:
+			_market_card_size = target_card_size
+			set_state(_game_state)
 
 func set_state(game_state):
 	_game_state = game_state
@@ -368,7 +400,31 @@ func set_state(game_state):
 	var active_elektro = int(active_player.get("elektro", 0)) if active_player != null else 0
 	_is_local_turn = is_local_turn
 
-	_step_label.text = "Step " + str(step) + (" (6-card market)" if step == 3 else "")
+	var actual_market_count = 0
+	for market_plant in game_state.get("actual_market", []):
+		if int(market_plant) > 0:
+			actual_market_count += 1
+	var future_market_entries = []
+	var no_future_market = PlantMarket.no_future_market_enabled(game_state)
+	if not no_future_market:
+		for market_plant in game_state.get("futures_market", []):
+			if int(market_plant) > 0:
+				future_market_entries.append(int(market_plant))
+	_futures_visible = not no_future_market and not future_market_entries.is_empty()
+	if _futures_column != null and is_instance_valid(_futures_column):
+		_futures_column.visible = _futures_visible
+	if _markets_divider != null and is_instance_valid(_markets_divider):
+		_markets_divider.visible = _futures_visible and not VW.is_portrait()
+	var market_configuration = PlantMarket.get_market_configuration_for_state(game_state)
+	var market_note = ""
+	if step == 3:
+		market_note = " (" + str(int(market_configuration.step_three)) + "-card market)"
+	elif actual_market_count >= 5:
+		market_note = " (5-plant actual market)"
+	elif int(market_configuration.actual) != 4:
+		market_note = " (" + str(int(market_configuration.actual)) + "-plant actual market)"
+	_step_label.text = "Step " + str(step) + market_note
+	_market_card_size = _resolve_market_card_size(actual_market_count)
 
 	var viewport = get_viewport()
 	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null
@@ -387,40 +443,56 @@ func set_state(game_state):
 	var high_bidder_color = str(players[high_bidder_seat].get("color", "")) if high_bidder_seat >= 0 and high_bidder_seat < players.size() else ""
 	var current_auction_bid = int(auction.get("current_bid", 0)) if auction_active else 0
 
+	var discount_token = game_state.get("discount_token", {})
+	var discount_active = typeof(discount_token) == TYPE_DICTIONARY and bool(discount_token.get("active", false))
+	var discounted_plant_number = int(discount_token.get("plant_number", 0)) if discount_active else 0
+
 	var actual_entries = []
 	var has_any_surcharge = false
 	for plant_number in game_state.get("actual_market", []):
 		var numeric_plant = int(plant_number)
+		if numeric_plant <= 0:
+			continue
 		var minimum_cost = int(minimum_costs.get(str(numeric_plant), numeric_plant))
 		if not game_state.has("frida_state") and typeof(provided_minimum_costs) == TYPE_DICTIONARY and provided_minimum_costs.has(str(numeric_plant)):
 			minimum_cost = max(minimum_cost, int(provided_minimum_costs.get(str(numeric_plant), numeric_plant)))
 		if minimum_cost > numeric_plant:
 			has_any_surcharge = true
+		var nuclear_eligibility = { allowed = true, reason = "" }
+		if active_seat_index >= 0:
+			nuclear_eligibility = AuctionRules.can_player_buy_plant(game_state, active_seat_index, numeric_plant)
 		actual_entries.append({
 			plant_number = numeric_plant,
-			minimum_cost = minimum_cost
+			minimum_cost = minimum_cost,
+			is_discounted = discount_active and numeric_plant == discounted_plant_number,
+			nuclear_restricted = not bool(nuclear_eligibility.get("allowed", true)),
+			restriction_reason = str(nuclear_eligibility.get("reason", ""))
 		})
 
 	var frida_surcharge_color = _resolve_frida_surcharge_color(game_state)
-	var reserve_header_space = has_any_surcharge or auction_active
+	var reserve_header_space = has_any_surcharge or auction_active or discount_active
 	for entry in actual_entries:
 		var numeric_plant = int(entry.plant_number)
 		var minimum_cost = int(entry.minimum_cost)
-		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= minimum_cost
+		var nuclear_restricted = bool(entry.nuclear_restricted)
+		var can_nominate = phase == 2 and not auction_active and not replacement_active and is_local_turn and active_elektro >= minimum_cost and not nuclear_restricted
 		var is_active_auction = auction_active and numeric_plant == auction_plant_number
-		var card_slot = _make_market_card(numeric_plant, can_nominate, minimum_cost, is_active_auction, high_bidder_color, high_bidder_seat, current_auction_bid, reserve_header_space, frida_surcharge_color)
+		var card_slot = _make_market_card(numeric_plant, can_nominate, minimum_cost, is_active_auction, high_bidder_color, high_bidder_seat, current_auction_bid, reserve_header_space, frida_surcharge_color, bool(entry.is_discounted), nuclear_restricted, str(entry.restriction_reason))
 		_plant_cards[numeric_plant] = card_slot.get_meta("card_button", card_slot)
 		_actual_row.add_child(card_slot)
-	for plant_number in game_state.get("futures_market", []):
-		var numeric_plant = int(plant_number)
-		var card_slot = _make_market_card(numeric_plant, false, numeric_plant, false, "", -1, 0, reserve_header_space, "")
+	for numeric_plant in future_market_entries:
+		var future_eligibility = { allowed = true, reason = "" }
+		if active_seat_index >= 0:
+			future_eligibility = AuctionRules.can_player_buy_plant(game_state, active_seat_index, numeric_plant)
+		var card_slot = _make_market_card(numeric_plant, false, numeric_plant, false, "", -1, 0, reserve_header_space, "", false, not bool(future_eligibility.get("allowed", true)), str(future_eligibility.get("reason", "")))
 		_plant_cards[numeric_plant] = card_slot.get_meta("card_button", card_slot)
 		_futures_row.add_child(card_slot)
 
 	_refresh_owned_summary(game_state, active_seat_index)
 	_refresh_round_summary(auction, round_number)
 	if _pass_phase_button != null and is_instance_valid(_pass_phase_button):
-		var can_pass_phase = phase == 2 and round_number > 1 and not auction_active and not replacement_active and is_local_turn
+		var can_decline_bonus = int(auction.get("bought_discounted_seat", -1)) == active_seat_index
+		var can_pass_phase = phase == 2 and (round_number > 1 or can_decline_bonus) and not auction_active and not replacement_active and is_local_turn
 		_pass_phase_button.visible = can_pass_phase
 		_pass_phase_button.disabled = not can_pass_phase
 		_pass_phase_button.focus_mode = Control.FOCUS_ALL if can_pass_phase else Control.FOCUS_NONE
@@ -445,10 +517,12 @@ func set_state(game_state):
 func _apply_plant_market_feedback(game_state):
 	var actual_plants = []
 	for plant_number in game_state.get("actual_market", []):
-		actual_plants.append(int(plant_number))
+		if int(plant_number) > 0:
+			actual_plants.append(int(plant_number))
 	var current_plants = actual_plants.duplicate()
 	for plant_number in game_state.get("futures_market", []):
-		current_plants.append(int(plant_number))
+		if int(plant_number) > 0:
+			current_plants.append(int(plant_number))
 	var current_seq = int(game_state.get("action_seq", 0))
 	if _last_feedback_seq < 0:
 		_last_feedback_seq = current_seq
@@ -539,9 +613,9 @@ func _refresh_owned_summary(game_state, active_seat_index):
 		if is_replacing_here:
 			var new_plant_number = int(pending_replacement.get("new_plant_number", 0))
 			_replacement_label.text = "Plant limit reached! Pick an owned plant to replace with Plant #" + str(new_plant_number)
-			var won_plant = VW.Database.get_plant(_deck_id, new_plant_number)
+			var won_plant = GameEngine.get_plant(_game_state, new_plant_number)
 			if won_plant != null:
-				_replacement_preview_box.add_child(VW.Assets.build_plant_card(won_plant, _deck_id, Vector2(72, 94)))
+				_replacement_preview_box.add_child(VW.Assets.build_plant_card(won_plant, _deck_id, Vector2(72, 94), ResourceLabels.for_state(_game_state)))
 
 	for child in _owned_plants_row.get_children():
 		child.queue_free()
@@ -552,17 +626,18 @@ func _refresh_owned_summary(game_state, active_seat_index):
 		none_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
 		_owned_plants_row.add_child(none_label)
 		return
-	ResourceMarket.ensure_plant_resources(player, _deck_id)
+	ResourceMarket.ensure_plant_resources(player, _deck_id, _game_state)
 	var plant_resources = player.get("plant_resources", {})
 	var first_replace_button = null
 	for plant_number in owned:
 		var numeric_plant = int(plant_number)
-		var plant = VW.Database.get_plant(_deck_id, numeric_plant)
+		var plant = GameEngine.get_plant(_game_state, numeric_plant)
 		if plant != null:
 			var owned_card = OwnedPlantCard.new()
 			var card_options = {
 				card_size = Vector2(124, 162),
-				stored_tokens = plant_resources.get(str(numeric_plant), [])
+				stored_tokens = plant_resources.get(str(numeric_plant), []),
+				game_state = _game_state
 			}
 			if is_replacing_here:
 				card_options["card_interactive"] = true
@@ -944,11 +1019,55 @@ func _build_adjusted_cost_badge(plant_number, minimum_cost, badge_width, frida_c
 	badge_row.add_child(surcharge_label)
 	return badge_panel
 
-func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auction = false, high_bidder_color = "", high_bidder_seat = -1, current_bid = 0, reserve_header_space = false, frida_surcharge_color = ""):
+func _build_discount_badge(badge_width):
+	var badge_panel = PanelContainer.new()
+	badge_panel.name = "discount_token_badge"
+	badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_panel.custom_minimum_size = Vector2(badge_width, 28)
+	var badge_style = VW.Chrome.make_plant_card_style(Color(0.05, 0.07, 0.11, 0.96), Color(0.98, 0.78, 0.24, 1.0), 2, 2, 6)
+	badge_style.content_margin_left = 6
+	badge_style.content_margin_right = 6
+	badge_panel.add_theme_stylebox_override("panel", badge_style)
+	var badge_label = Label.new()
+	badge_label.name = "discount_token_label"
+	badge_label.text = "1E DISCOUNT"
+	badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_label.add_theme_font_size_override("font_size", 13)
+	badge_label.add_theme_color_override("font_color", Color(1.0, 0.90, 0.36, 1.0))
+	badge_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 1.0))
+	badge_label.add_theme_constant_override("outline_size", 2)
+	badge_panel.add_child(badge_label)
+	return badge_panel
+
+func _build_nuclear_ban_badge(badge_width):
+	var badge_panel = PanelContainer.new()
+	badge_panel.name = "nuclear_ban_badge"
+	badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_panel.custom_minimum_size = Vector2(badge_width, 28)
+	var badge_style = VW.Chrome.make_plant_card_style(Color(0.20, 0.06, 0.07, 0.96), Color(0.94, 0.34, 0.34, 1.0), 2, 2, 6)
+	badge_style.content_margin_left = 6
+	badge_style.content_margin_right = 6
+	badge_panel.add_theme_stylebox_override("panel", badge_style)
+	var badge_label = Label.new()
+	badge_label.name = "nuclear_ban_label"
+	badge_label.text = "NUCLEAR BAN"
+	badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge_label.add_theme_font_size_override("font_size", 12)
+	badge_label.add_theme_color_override("font_color", Color(1.0, 0.80, 0.78, 1.0))
+	badge_panel.add_child(badge_label)
+	return badge_panel
+
+func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auction = false, high_bidder_color = "", high_bidder_seat = -1, current_bid = 0, reserve_header_space = false, frida_surcharge_color = "", is_discounted = false, nuclear_restricted = false, restriction_reason = ""):
+	if nuclear_restricted:
+		clickable = false
 	var resolved_minimum_cost = int(plant_number) if int(minimum_cost) < 0 else int(minimum_cost)
 	var surcharge_amount = max(0, resolved_minimum_cost - int(plant_number))
-	var plant = VW.Database.get_plant(_deck_id, plant_number)
-	var card_size = Vector2(142, 186)
+	var plant = GameEngine.get_plant(_game_state, plant_number)
+	var card_size = _market_card_size
 	var button_size = card_size + Vector2(8, 8)
 	var active_border_color = VW.Assets.get_player_color(high_bidder_color) if high_bidder_color != "" else Color(0.98, 0.82, 0.28, 1.0)
 	var normal_border = active_border_color if is_active_auction else (Color(0.38, 0.48, 0.62, 0.92) if clickable else Color(0.24, 0.28, 0.36, 0.78))
@@ -973,9 +1092,11 @@ func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auc
 	card_button.add_theme_stylebox_override("disabled", disabled_style)
 	card_button.set_meta("minimum_cost", resolved_minimum_cost)
 	card_button.set_meta("is_active_auction", is_active_auction)
+	card_button.set_meta("nuclear_restricted", bool(nuclear_restricted))
+	card_button.set_meta("nuclear_ban_reason", str(restriction_reason))
 
 	if plant != null:
-		var card_visual = VW.Assets.build_plant_card(plant, _deck_id, card_size)
+		var card_visual = VW.Assets.build_plant_card(plant, _deck_id, card_size, ResourceLabels.for_state(_game_state))
 		card_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var center_holder = CenterContainer.new()
 		center_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -985,7 +1106,11 @@ func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auc
 	else:
 		card_button.text = "#" + str(plant_number)
 
-	if surcharge_amount > 0:
+	if nuclear_restricted:
+		card_button.tooltip_text = "Plant #" + str(plant_number) + " | NUCLEAR BAN: " + str(restriction_reason)
+	elif is_discounted:
+		card_button.tooltip_text = "Plant #" + str(plant_number) + " | Min Cost: " + str(resolved_minimum_cost) + " Elektro (1E DISCOUNT)"
+	elif surcharge_amount > 0:
 		card_button.tooltip_text = "Plant #" + str(plant_number) + " | Min Cost: " + str(resolved_minimum_cost) + " Elektro (+" + str(surcharge_amount) + " Frida)"
 
 	VW.Chrome.attach_focus_ring(card_button)
@@ -1001,6 +1126,14 @@ func _make_market_card(plant_number, clickable, minimum_cost = -1, is_active_auc
 	card_slot.set_meta("card_button", card_button)
 	if is_active_auction:
 		card_slot.add_child(_build_active_auction_badge(high_bidder_color, high_bidder_seat, current_bid, button_size.x))
+		if nuclear_restricted:
+			card_slot.add_child(_build_nuclear_ban_badge(button_size.x))
+		elif is_discounted:
+			card_slot.add_child(_build_discount_badge(button_size.x))
+	elif nuclear_restricted:
+		card_slot.add_child(_build_nuclear_ban_badge(button_size.x))
+	elif is_discounted:
+		card_slot.add_child(_build_discount_badge(button_size.x))
 	elif surcharge_amount > 0:
 		var badge_panel = _build_adjusted_cost_badge(plant_number, resolved_minimum_cost, button_size.x, frida_surcharge_color)
 		if badge_panel != null:

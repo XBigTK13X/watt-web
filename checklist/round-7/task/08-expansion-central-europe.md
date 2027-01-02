@@ -21,12 +21,12 @@ Enable and fully support the **Central Europe** expansion map in both `original`
 - `testing/suites/expansion_maps_tests.gd`
 
 ## Implementation Checklist
-- [ ] Inspect `data/maps/central_europe.json` regions and cities to identify the exact `city_id` for **Wien** (Vienna) and verify which `region_id`s belong to **Poland**, **Austria**, **Hungary**, **Czech Republic**, and **Slovakia** (confirming `nuclear_allowed_regions` covers Hungary, Czech Republic, and Slovakia accurately).
-- [ ] Implement reusable **City Resource Discount** hook via `rule_overrides.city_resource_discounts` (e.g. `{ "wien": { "resource": "garbage", "discount": 1, "min_price": 1, "label": "Wien Garbage discount" } }`):
+- [x] Inspect `data/maps/central_europe.json` regions and cities to identify the exact `city_id` for **Wien** (Vienna) and verify which `region_id`s belong to **Poland**, **Austria**, **Hungary**, **Czech Republic**, and **Slovakia** (confirming `nuclear_allowed_regions` covers Hungary, Czech Republic, and Slovakia accurately).
+- [x] Implement reusable **City Resource Discount** hook via `rule_overrides.city_resource_discounts` (e.g. `{ "wien": { "resource": "garbage", "discount": 1, "min_price": 1, "label": "Wien Garbage discount" } }`):
   - Add helper `ResourceMarket.effective_unit_price(state, player, resource_type, base_price)` applying matching city discounts with `max(min_price, base_price - discount)`.
   - Use `effective_unit_price` in `GameEngine._handle_buy_resource()` (both simulation and commit), `PurchaseRules._unaffordable_minimum()`, Automa/Robots Phase 3 buying, and `ResourceMarketPanel` / `ClientDashboardView` price display/cart totals.
   - When a discount is applied during a purchase, record it clearly in the Phase 3 action-log detail (e.g. `[Central Europe] Wien discount (-1E/garbage, min 1E) saved XE`).
-- [ ] Update `data/maps/central_europe.json`:
+- [x] Update `data/maps/central_europe.json`:
   - Set `enabled: true` and `editions: ["original", "recharged"]`.
   - Set `start_resources: [1, 3, 7, 8]` (Coal `1..8`, Oil `3..8`, Garbage `7..8`, Uranium `8, 10, 12, 14, 16` = 5 tokens).
   - Populate Central Europe's exact replenishment table from `airef/game-rules/md/map-benelux-central-europe.md` for 2P-6P across Steps 1-3:
@@ -36,7 +36,7 @@ Enable and fully support the **Central Europe** expansion map in both `original`
     - 5P: `[7,3,3,2]`, `[8,4,4,2]`, `[5,5,5,2]`
     - 6P: `[8,4,3,2]`, `[9,5,5,3]`, `[6,5,6,2]`
   - Configure `rule_overrides` (`nuclear_allowed_regions`, `nuclear_ban_reason`, `city_resource_discounts`) and clear `rules_summary` / `rules_notes_by_edition`.
-- [ ] In `script/instance/rules/recharged_trust.gd`, honor Central Europe's Nuclear ban for the 2P Recharged Trust (if the Trust's targeted 4th Current Market plant is Nuclear and the Trust has no city in Hungary/Czech Republic/Slovakia, the Trust skips taking a plant that round and logs `[Central Europe - Trust] Skipped Nuclear Plant #N (no city in allowed region)`).
+- [x] In `script/instance/rules/recharged_trust.gd`, honor Central Europe's Nuclear ban for the 2P Recharged Trust (if the Trust's targeted 4th Current Market plant is Nuclear and the Trust has no city in Hungary/Czech Republic/Slovakia, the Trust skips taking a plant that round and logs `[Central Europe - Trust] Skipped Nuclear Plant #N (no city in allowed region)`).
 
 ## Constraints & Edge Cases
 - Wien's Garbage discount must never reduce a token's price below `1 Elektro` (buying from space `1` still costs `1 Elektro`; buying from spaces `2..8` costs `space_price - 1`).
@@ -45,15 +45,15 @@ Enable and fully support the **Central Europe** expansion map in both `original`
 - Follow all Watt Web coding standards (no comments, no single-character variable names, no abbreviations).
 
 ## Verification & Tests
-- [ ] Add Central Europe unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
+- [x] Add Central Europe unit tests to `testing/suites/expansion_maps_tests.gd` verifying:
   - Starting resources match `[1, 3, 7, 8]` (Coal 24, Oil 18, Garbage 6, Uranium 5).
   - Player with cities only in Poland/Austria (or 0 cities) cannot nominate or bid on Nuclear plants, while a player with a city in Hungary/Czech Republic/Slovakia can.
   - Player owning `wien` pays `space_price - 1` for Garbage on spaces `2..8`, pays `1 Elektro` on space `1` (minimum floor), pays full price for Coal/Oil/Uranium, and gets a `[Central Europe]` Wien discount note in the action log.
   - Player owning `wien` with `6 Elektro` when Garbage is at space `7` is NOT auto-passed in Phase 3.
   - Phase 5 refills match Central Europe's replenishment table.
-- [ ] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
-- [ ] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
-- [ ] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
+- [x] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
+- [x] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
+- [x] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
 
 ## Acceptance Criteria
 - Central Europe is selectable and playable in Original and Recharged modes with regional Nuclear restrictions, Wien Garbage discount in engine/UI/auto-pass/action log, accurate replenishment, and passing tests.

@@ -3,7 +3,9 @@ extends VBoxContainer
 signal validity_changed(is_valid)
 
 const MatchSetupRules = preload("res://script/instance/rules/match_setup_rules.gd")
+const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const RegionPickerMapView = preload("res://script/instance/ui/region_picker_map_view.gd")
+const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
 
 const DISTINCT_REGION_COLORS = {
 	"#3a7ca5": "#2566a8",
@@ -23,12 +25,19 @@ var region_picker_map = null
 var region_buttons = {}
 var chosen_regions = []
 var required_region_count = 3
+var preblock_mode = false
+var blocked_cities = {}
+var block_color_keys = []
+var active_block_color = ""
+var clear_blocks_button = null
+var _preblock_quota_label = null
 
 var _split_container = null
 var _left_column = null
 var _map_definition = null
 var _configured_map_id = ""
 var _configured_seat_count = 0
+var _configured_ruleset = ""
 var _region_warning_sequence = 0
 var _selected_style = null
 var _unselected_style = null
@@ -127,6 +136,7 @@ func _build_ui():
 	region_picker_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	region_picker_map.set_interactive(true)
 	region_picker_map.region_clicked.connect(_on_map_region_clicked)
+	region_picker_map.city_clicked.connect(_on_map_city_clicked)
 	map_frame.add_child(region_picker_map)
 
 func update_responsive_layout():
@@ -142,29 +152,54 @@ func focus_default_control():
 	if auto_select_button != null and is_instance_valid(auto_select_button):
 		auto_select_button.call_deferred("grab_focus")
 
-func configure(map_definition, seat_count, preserve_if_matching = true):
+func configure(map_definition, seat_count, preserve_if_matching = true, ruleset_id = "original"):
 	var next_map_id = map_definition.id if map_definition != null else ""
-	var count_info = MatchSetupRules._player_count_info(map_definition, seat_count)
+	var normalized_ruleset = str(ruleset_id).strip_edges().to_lower()
+	var count_info = MatchSetupRules._player_count_info(map_definition, seat_count, ruleset_id)
 	var next_required_count = min(int(count_info.get("regions", 3)), map_definition.regions.size() if map_definition != null else 3)
+	var next_preblock_mode = MatchSetupRules.preblock_enabled_for_map(map_definition, seat_count, ruleset_id)
 	var should_preserve = (
 		preserve_if_matching
 		and next_map_id == _configured_map_id
 		and int(seat_count) == _configured_seat_count
 		and next_required_count == required_region_count
+		and next_preblock_mode == preblock_mode
 		and _are_regions_all_in_map(map_definition, chosen_regions)
+	)
+	var same_preblock_identity = (
+		next_map_id == _configured_map_id
+		and int(seat_count) == _configured_seat_count
+		and normalized_ruleset == _configured_ruleset
 	)
 	_map_definition = map_definition
 	_configured_map_id = next_map_id
 	_configured_seat_count = int(seat_count)
+	_configured_ruleset = normalized_ruleset
 	required_region_count = next_required_count
+	preblock_mode = next_preblock_mode
 
 	if not should_preserve:
 		chosen_regions.clear()
+	if not preblock_mode or not same_preblock_identity:
+		blocked_cities.clear()
+	block_color_keys = ManhattanRules.neutral_color_keys(seat_count) if preblock_mode else []
+	if preblock_mode and (active_block_color == "" or not block_color_keys.has(active_block_color)):
+		active_block_color = str(block_color_keys[0]) if not block_color_keys.is_empty() else ""
 
 	region_buttons.clear()
+	_preblock_quota_label = null
 	_show_warning("")
 	var map_name = map_definition.display_name if map_definition != null else next_map_id
-	title_label.text = "Select " + str(required_region_count) + " Contiguous Regions (" + map_name + ")"
+	if preblock_mode:
+		var block_total = ManhattanRules.expected_neutral_block_count(seat_count)
+		title_label.text = "Block " + str(block_total) + " Spaces (" + map_name + ") - " + str(block_color_keys.size()) + " neutral color(s)"
+		auto_select_button.text = "Auto-Block"
+	else:
+		auto_select_button.text = "Auto Select"
+		if AustraliaRules.allow_non_adjacent_regions_for_map(map_definition):
+			title_label.text = "Select " + str(required_region_count) + " Regions (" + map_name + ") - non-adjacent allowed"
+		else:
+			title_label.text = "Select " + str(required_region_count) + " Contiguous Regions (" + map_name + ")"
 
 	for child in region_buttons_list.get_children():
 		region_buttons_list.remove_child(child)
@@ -173,27 +208,59 @@ func configure(map_definition, seat_count, preserve_if_matching = true):
 	if map_definition != null:
 		var region_keys = map_definition.regions.keys()
 		region_keys.sort()
-		for region_id in region_keys:
-			var region_name = region_display_name(map_definition, region_id)
-			var is_selected = chosen_regions.has(region_id)
-			var region_button = Button.new()
-			region_button.toggle_mode = true
-			region_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			region_button.custom_minimum_size = Vector2(210, 44)
-			region_button.text = region_name
-			region_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			region_button.icon = _make_region_swatch_texture(map_definition, region_id)
-			region_button.add_theme_constant_override("h_separation", 10)
-			region_button.set_pressed_no_signal(is_selected)
-			VW.Chrome.pass_drag_to_scroll(region_button)
-			VW.Chrome.attach_focus_ring(region_button)
-			region_button.toggled.connect(_on_region_button_toggled.bind(region_id, region_button))
-			_apply_button_visual(region_button, is_selected)
-			region_buttons_list.add_child(region_button)
-			region_buttons[region_id] = region_button
+		if preblock_mode:
+			if chosen_regions.is_empty() and not region_keys.is_empty():
+				chosen_regions.append(str(region_keys[0]))
+			for color_index in range(block_color_keys.size()):
+				var color_key = str(block_color_keys[color_index])
+				var color_button = Button.new()
+				color_button.toggle_mode = true
+				color_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				color_button.custom_minimum_size = Vector2(210, 40)
+				color_button.text = "Neutral Color " + str(color_index + 1)
+				color_button.set_pressed_no_signal(color_key == active_block_color)
+				VW.Chrome.attach_focus_ring(color_button)
+				color_button.toggled.connect(_on_block_color_toggled.bind(color_key, color_button))
+				_apply_button_visual(color_button, color_key == active_block_color)
+				region_buttons_list.add_child(color_button)
+				region_buttons[color_key] = color_button
+			_preblock_quota_label = Label.new()
+			_preblock_quota_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_preblock_quota_label.add_theme_font_size_override("font_size", 13)
+			_preblock_quota_label.add_theme_color_override("font_color", Color(0.84, 0.88, 0.94, 0.95))
+			region_buttons_list.add_child(_preblock_quota_label)
+			clear_blocks_button = VW.Chrome.styled_button("Clear Blocks", 14)
+			clear_blocks_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			clear_blocks_button.pressed.connect(clear_preblock)
+			region_buttons_list.add_child(clear_blocks_button)
+		else:
+			clear_blocks_button = null
+			for region_id in region_keys:
+				var region_name = region_display_name(map_definition, region_id)
+				var is_selected = chosen_regions.has(region_id)
+				var region_button = Button.new()
+				region_button.toggle_mode = true
+				region_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				region_button.custom_minimum_size = Vector2(210, 44)
+				region_button.text = region_name
+				region_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				region_button.icon = _make_region_swatch_texture(map_definition, region_id)
+				region_button.add_theme_constant_override("h_separation", 10)
+				region_button.set_pressed_no_signal(is_selected)
+				VW.Chrome.pass_drag_to_scroll(region_button)
+				VW.Chrome.attach_focus_ring(region_button)
+				region_button.toggled.connect(_on_region_button_toggled.bind(region_id, region_button))
+				_apply_button_visual(region_button, is_selected)
+				region_buttons_list.add_child(region_button)
+				region_buttons[region_id] = region_button
 
-	_refresh_status()
+	if preblock_mode:
+		_refresh_preblock_controls()
+	else:
+		_refresh_status()
 	if region_picker_map != null:
+		region_picker_map.set_preblock_mode(preblock_mode)
+		region_picker_map.set_blocked_cities(blocked_cities)
 		region_picker_map.set_map_and_regions(_map_definition, chosen_regions)
 
 func _are_regions_all_in_map(map_definition, region_ids):
@@ -207,16 +274,26 @@ func _are_regions_all_in_map(map_definition, region_ids):
 func auto_select_regions():
 	if _map_definition == null:
 		return
+	if preblock_mode:
+		auto_select_preblock()
+		return
 	var previous_sorted = chosen_regions.duplicate()
 	previous_sorted.sort()
 	var selected = []
-	for attempt_index in range(6):
+	var fallback_selected = []
+	for attempt_index in range(12):
 		var candidate = MatchSetupRules._select_active_regions(_map_definition, required_region_count)
+		if not MatchSetupRules.are_regions_connected(_map_definition, candidate):
+			continue
+		if fallback_selected.is_empty():
+			fallback_selected = candidate.duplicate()
 		selected = candidate
 		var candidate_sorted = candidate.duplicate()
 		candidate_sorted.sort()
 		if candidate_sorted != previous_sorted:
 			break
+	if selected.is_empty():
+		selected = fallback_selected
 	chosen_regions = selected.duplicate()
 	_show_warning("")
 	for region_id in region_buttons.keys():
@@ -227,6 +304,127 @@ func auto_select_regions():
 	_refresh_status()
 	if region_picker_map != null:
 		region_picker_map.set_map_and_regions(_map_definition, chosen_regions)
+
+func _blocked_group_lookup():
+	var groups = {}
+	for color_key in block_color_keys:
+		groups[color_key] = []
+	for city_id in blocked_cities.keys():
+		var blocked_entry = blocked_cities[city_id]
+		if typeof(blocked_entry) != TYPE_DICTIONARY:
+			continue
+		var block_color = str(blocked_entry.get("block_color", ""))
+		if not groups.has(block_color):
+			groups[block_color] = []
+		groups[block_color].append(str(city_id))
+	return groups
+
+func _blocked_color_count(color_key):
+	var count_value = 0
+	for city_id in blocked_cities.keys():
+		var blocked_entry = blocked_cities[city_id]
+		if typeof(blocked_entry) == TYPE_DICTIONARY and str(blocked_entry.get("block_color", "")) == str(color_key):
+			count_value += 1
+	return count_value
+
+func _refresh_preblock_controls():
+	if _preblock_quota_label != null and is_instance_valid(_preblock_quota_label):
+		var quota_parts = ["10E 3", "15E 3", "20E 2", "25E 2", "30E 2", "35E 2"]
+		_preblock_quota_label.text = "Quota per color: " + ", ".join(quota_parts) + "\nActive: " + active_block_color.capitalize() + "\nClick a space to toggle a neutral house."
+	for color_key in block_color_keys:
+		if region_buttons.has(color_key):
+			var color_button = region_buttons[color_key]
+			if is_instance_valid(color_button):
+				color_button.text = str(color_key).replace("_", " ").capitalize() + " (" + str(_blocked_color_count(color_key)) + "/14)"
+				color_button.set_pressed_no_signal(color_key == active_block_color)
+				_apply_button_visual(color_button, color_key == active_block_color)
+	_refresh_status()
+	if region_picker_map != null:
+		region_picker_map.set_blocked_cities(blocked_cities)
+		region_picker_map.queue_redraw()
+
+func auto_select_preblock():
+	if _map_definition == null:
+		return
+	var groups = ManhattanRules.auto_select_blocked_space_groups(_map_definition, _configured_seat_count)
+	blocked_cities.clear()
+	for color_key in groups.keys():
+		for raw_city_id in groups[color_key]:
+			var city_id = str(raw_city_id)
+			blocked_cities[city_id] = {
+				block_color = str(color_key),
+				block_cost = ManhattanRules.city_building_cost(_map_definition, city_id)
+			}
+	active_block_color = str(block_color_keys[0]) if not block_color_keys.is_empty() else ""
+	_show_warning("")
+	_refresh_preblock_controls()
+
+func clear_preblock():
+	blocked_cities.clear()
+	active_block_color = str(block_color_keys[0]) if not block_color_keys.is_empty() else ""
+	_show_warning("")
+	_refresh_preblock_controls()
+
+func _on_block_color_toggled(pressed, color_key, color_button):
+	if not pressed:
+		if active_block_color == str(color_key):
+			color_button.set_pressed_no_signal(true)
+		return
+	active_block_color = str(color_key)
+	_refresh_preblock_controls()
+
+func _on_map_city_clicked(city_id):
+	if not preblock_mode or _map_definition == null:
+		return
+	var normalized_city_id = str(city_id)
+	if blocked_cities.has(normalized_city_id):
+		blocked_cities.erase(normalized_city_id)
+		_refresh_preblock_controls()
+		return
+	if active_block_color == "":
+		active_block_color = str(block_color_keys[0]) if not block_color_keys.is_empty() else ""
+	if active_block_color == "":
+		return
+	var cost_value = ManhattanRules.city_building_cost(_map_definition, normalized_city_id)
+	if not ManhattanRules.PREBLOCK_QUOTA.has(cost_value):
+		_show_warning("Cost " + str(cost_value) + " Elektro cannot be blocked.")
+		return
+	var current_count = _blocked_color_count(active_block_color)
+	if current_count >= 14:
+		_show_warning("Neutral color already has 14 blocked spaces.")
+		return
+	var cost_count = 0
+	for existing_city_id in blocked_cities.keys():
+		var blocked_entry = blocked_cities[existing_city_id]
+		if typeof(blocked_entry) != TYPE_DICTIONARY:
+			continue
+		if str(blocked_entry.get("block_color", "")) == active_block_color and int(blocked_entry.get("block_cost", 0)) == cost_value:
+			cost_count += 1
+	if cost_count >= ManhattanRules.quota_remaining(cost_value):
+		_show_warning("Quota reached: " + str(cost_value) + " Elektro allows " + str(ManhattanRules.quota_remaining(cost_value)) + " blocked spaces per color.")
+		return
+	blocked_cities[normalized_city_id] = {
+		block_color = active_block_color,
+		block_cost = cost_value
+	}
+	if _blocked_color_count(active_block_color) >= 14 and block_color_keys.size() > 1:
+		for color_key in block_color_keys:
+			if _blocked_color_count(color_key) < 14:
+				active_block_color = str(color_key)
+				break
+	_show_warning("")
+	_refresh_preblock_controls()
+
+func get_blocked_spaces():
+	if not preblock_mode:
+		return {}
+	var groups = _blocked_group_lookup()
+	var sorted_groups = {}
+	for color_key in groups.keys():
+		var sorted_city_ids = groups[color_key].duplicate()
+		sorted_city_ids.sort()
+		sorted_groups[color_key] = sorted_city_ids
+	return sorted_groups
 
 func _on_map_region_clicked(region_id):
 	if not region_buttons.has(region_id):
@@ -247,7 +445,7 @@ func _on_region_button_toggled(pressed, region_id, region_button):
 			_apply_button_visual(region_button, false)
 			_show_warning("Already selected " + str(chosen_regions.size()) + " / " + str(required_region_count) + " regions.")
 			return
-		elif MatchSetupRules.is_region_adjacent_to_any(_map_definition, region_id, chosen_regions):
+		elif AustraliaRules.allow_non_adjacent_regions_for_map(_map_definition) or MatchSetupRules.is_region_adjacent_to_any(_map_definition, region_id, chosen_regions):
 			if not chosen_regions.has(region_id):
 				chosen_regions.append(region_id)
 			_show_warning("")
@@ -306,7 +504,14 @@ func _show_warning(message):
 
 func _refresh_status():
 	var valid = is_selection_valid()
-	status_label.text = str(chosen_regions.size()) + " / " + str(required_region_count) + " Regions Enabled"
+	if preblock_mode:
+		var expected_total = ManhattanRules.expected_neutral_block_count(_configured_seat_count)
+		var parts = []
+		for color_key in block_color_keys:
+			parts.append(str(color_key).replace("_", " ").capitalize() + " " + str(_blocked_color_count(color_key)) + "/14")
+		status_label.text = "Blocked " + str(blocked_cities.size()) + " / " + str(expected_total) + " (" + ", ".join(parts) + ")"
+	else:
+		status_label.text = str(chosen_regions.size()) + " / " + str(required_region_count) + " Regions Enabled"
 	if valid:
 		status_label.add_theme_color_override("font_color", Color(0.45, 0.95, 0.55))
 	else:
@@ -316,6 +521,11 @@ func _refresh_status():
 func is_selection_valid():
 	if _map_definition == null:
 		return false
+	if preblock_mode:
+		if blocked_cities.size() != ManhattanRules.expected_neutral_block_count(_configured_seat_count):
+			return false
+		var validation = ManhattanRules.validate_blocked_spaces(_map_definition, _configured_seat_count, _blocked_group_lookup())
+		return bool(validation.valid)
 	var count_ok = chosen_regions.size() == required_region_count
 	var connected_ok = not chosen_regions.is_empty() and MatchSetupRules.are_regions_connected(_map_definition, chosen_regions)
 	return count_ok and connected_ok
@@ -326,6 +536,9 @@ func get_chosen_regions():
 static func region_display_name(map_definition, region_id):
 	if map_definition != null and map_definition.regions.has(region_id):
 		var region_info = map_definition.regions[region_id]
+		var display_name = str(region_info.get("display_name", "")).strip_edges()
+		if display_name != "":
+			return display_name
 		return str(region_info.get("name", str(region_id).capitalize()))
 	return str(region_id).capitalize()
 

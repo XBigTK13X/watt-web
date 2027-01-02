@@ -86,13 +86,19 @@ func _load_decks_directory():
 			by_number = by_number
 		}
 
-func list_maps(include_dev = false, include_disabled = false):
+func list_maps(include_dev = false, include_disabled = false, ruleset = ""):
 	ensure_loaded()
+	var normalized_ruleset = str(ruleset).strip_edges().to_lower()
 	var keys = []
 	for map_id in _maps.keys():
 		var map_definition = _maps[map_id]
-		if (include_dev or not map_definition.is_dev) and (include_disabled or map_definition.enabled):
-			keys.append(map_id)
+		if not (include_dev or not map_definition.is_dev):
+			continue
+		if not (include_disabled or map_definition.enabled):
+			continue
+		if normalized_ruleset != "" and not map_definition.supports_ruleset(normalized_ruleset):
+			continue
+		keys.append(map_id)
 	keys.sort()
 	return keys
 
@@ -115,6 +121,25 @@ func get_plant(deck_id, plant_number):
 	if deck == null:
 		return null
 	return deck.by_number.get(int(plant_number), null)
+
+func get_plant_for_state(state, plant_number):
+	ensure_loaded()
+	var normalized_number = int(plant_number)
+	var deck_id = "base_game"
+	if typeof(state) == TYPE_DICTIONARY:
+		deck_id = str(state.get("deck_id", "base_game"))
+		var overrides = state.get("plant_overrides", {})
+		if typeof(overrides) == TYPE_DICTIONARY:
+			var override_payload = overrides.get(str(normalized_number), null)
+			if override_payload is PlantDefinition:
+				var existing_definition = override_payload
+				existing_definition.is_override = true
+				return existing_definition
+			if typeof(override_payload) == TYPE_DICTIONARY:
+				var override_definition = PlantDefinition.from_dictionary(override_payload)
+				override_definition.is_override = true
+				return override_definition
+	return get_plant(deck_id, normalized_number)
 
 func _load_frida_cards():
 	var payload = _load_json_file(FRIDA_CARDS_PATH)
