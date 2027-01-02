@@ -1,6 +1,7 @@
 {
   "id": "uk_ireland",
   "display_name": "UK & Ireland",
+  "star_rating": 3,
   "editions": [
     "original",
     "recharged"

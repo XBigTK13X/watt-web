@@ -1,6 +1,7 @@
 {
   "id": "korea",
   "display_name": "Korea",
+  "star_rating": 3,
   "editions": [
     "original",
     "recharged"

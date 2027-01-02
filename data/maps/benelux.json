@@ -1,6 +1,7 @@
 {
   "id": "benelux",
   "display_name": "Benelux",
+  "star_rating": 2,
   "editions": [
     "original",
     "recharged"

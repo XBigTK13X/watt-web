@@ -1,6 +1,7 @@
 {
   "id": "russia",
   "display_name": "Russia",
+  "star_rating": 4,
   "editions": [
     "original",
     "recharged"

@@ -1,6 +1,7 @@
 {
   "id": "france",
   "display_name": "France",
+  "star_rating": 2,
   "editions": [
     "original",
     "recharged"

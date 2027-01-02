@@ -1,6 +1,7 @@
 {
   "id": "europe",
   "display_name": "Europe",
+  "star_rating": 2,
   "editions": [
     "recharged"
   ],

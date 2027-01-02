@@ -1,6 +1,7 @@
 {
   "id": "australia",
   "display_name": "Australia",
+  "star_rating": 5,
   "editions": [
     "original",
     "recharged"

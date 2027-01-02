@@ -1,6 +1,7 @@
 {
   "id": "united_states",
   "display_name": "USA",
+  "star_rating": 1,
   "editions": [
     "original",
     "recharged"

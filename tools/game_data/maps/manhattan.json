@@ -1,6 +1,7 @@
 {
   "id": "manhattan",
   "display_name": "Manhattan",
+  "star_rating": 5,
   "editions": [
     "recharged"
   ],

@@ -49,6 +49,7 @@ func run(runner):
 	runner.add_child(setup)
 
 	runner.assert_true(setup._current_step == MatchSetup.STEP_SEATS, "Match setup starts on Step 1 (Seats)")
+	runner.assert_true(setup._panel.anchor_left == 0.0 and setup._panel.anchor_top == 0.0 and setup._panel.anchor_right == 1.0 and setup._panel.anchor_bottom == 1.0, "Match setup wizard panel uses the full viewport")
 	runner.assert_true(setup._seats_step.visible and not setup._ruleset_step.visible and not setup._map_step.visible and not setup._deck_step.visible and not setup._regions_step.visible and not setup._confirm_step.visible, "Only Step 1 is visible initially")
 
 	var rows = setup._seats_step.seat_rows
@@ -88,29 +89,49 @@ func run(runner):
 	runner.assert_true(not setup._map_step.visible and setup._next_button.text == "Next: Choose Map", "Ruleset step precedes Map step")
 	runner.assert_true(setup._ruleset_step.get_selected_ruleset() == "original", "Ruleset step defaults to Original")
 	runner.assert_true(setup._ruleset_step.ruleset_cards.has("original") and setup._ruleset_step.ruleset_cards.has("recharged"), "Ruleset step shows Original and Recharged cards")
-	var combined_ruleset_summary = (
-		str(setup._ruleset_step.ruleset_cards["original"].summary_label.text) + " " +
-		str(setup._ruleset_step.ruleset_cards["recharged"].summary_label.text)
-	).to_lower()
-	runner.assert_true(combined_ruleset_summary.find("plug") >= 0 and combined_ruleset_summary.find("socket") >= 0, "Ruleset summaries explain plug/socket setup")
-	runner.assert_true(combined_ruleset_summary.find("\"1\" discount token") >= 0, "Ruleset summaries explain the discount token")
-	runner.assert_true(combined_ruleset_summary.find("#39") >= 0 and combined_ruleset_summary.find("8e") >= 0, "Ruleset summaries explain Germany #39 and USA 8E map rules")
-	runner.assert_true(combined_ruleset_summary.find("against the trust") >= 0, "Ruleset summaries explain 2P Against the Trust")
+	runner.assert_true(setup._ruleset_step.comparison_rows.size() >= 4, "Ruleset step renders a 3-column comparison table")
+	var table_text_parts = []
+	for table_row in setup._ruleset_step.comparison_rows:
+		runner.assert_true(table_row.row.get_child_count() == 3, "Each ruleset comparison table row has 3 columns")
+		runner.assert_true(str(table_row.element_label.text).strip_edges() != "", "Comparison row has element title")
+		runner.assert_true(str(table_row.original_label.text).strip_edges() != "", "Comparison row has Original rule")
+		runner.assert_true(str(table_row.recharged_label.text).strip_edges() != "", "Comparison row has Recharged rule")
+		table_text_parts.append(str(table_row.element_label.text) + " " + str(table_row.original_label.text) + " " + str(table_row.recharged_label.text))
+	var combined_ruleset_table = " ".join(table_text_parts).to_lower()
+	runner.assert_true(combined_ruleset_table.find("plug") >= 0 and combined_ruleset_table.find("socket") >= 0, "Ruleset table explains plug/socket setup")
+	runner.assert_true(combined_ruleset_table.find("discount token") >= 0, "Ruleset table explains the discount token")
+	runner.assert_true(combined_ruleset_table.find("garbage") >= 0, "Ruleset table explains starting garbage differences")
+	runner.assert_true(combined_ruleset_table.find("map rules") >= 0, "Ruleset table explains map rules differences")
 
 	setup._on_next_pressed()
 	runner.assert_true(setup._current_step == MatchSetup.STEP_MAP and setup._map_step.visible, "Next from Step 2 advances to Step 3 (Map)")
+	runner.assert_true(is_equal_approx(setup._map_step.map_list_scroll.size_flags_stretch_ratio, 2.0) and is_equal_approx(setup._map_step.detail_panel.size_flags_stretch_ratio, 1.0), "Step 3 uses a 66/33 split between map list and description panel")
 	var listed_maps = VW.Database.list_maps(false, false, "original")
 	runner.assert_true(setup._map_step.map_cards.size() == listed_maps.size(), "Step 3 displays a card for every Original-compatible map")
-	for map_id in listed_maps:
+	for map_index in range(setup._map_step.ordered_map_ids.size()):
+		var map_id = setup._map_step.ordered_map_ids[map_index]
 		runner.assert_true(setup._map_step.map_cards.has(map_id), "Step 3 includes Original-compatible map " + map_id)
+		if map_index > 0:
+			var previous_name = VW.Database.get_map(setup._map_step.ordered_map_ids[map_index - 1]).display_name.to_lower()
+			var current_name = VW.Database.get_map(map_id).display_name.to_lower()
+			runner.assert_true(previous_name <= current_name, "Step 3 maps are sorted alphabetically by display name")
 	for map_id in setup._map_step.map_cards.keys():
 		var card_entry = setup._map_step.map_cards[map_id]
 		var map_definition = VW.Database.get_map(map_id)
 		runner.assert_true(card_entry.preview_rect.texture != null, "Step 3 map card renders preview image for " + map_id)
 		runner.assert_true(card_entry.name_label.text == map_definition.display_name, "Step 3 map card shows map name label for " + map_id)
-		runner.assert_true(card_entry.summary_label.text.strip_edges() != "", "Step 3 map card shows rules explanation for " + map_id)
-	runner.assert_true(setup._map_step.map_cards["germany"].summary_label.text == "Standard base game rules.", "Original base game map explains standard rules")
-	runner.assert_true(setup._map_step.map_cards["italy"].summary_label.text != "Standard base game rules.", "Expansion map explains differences from base game")
+		runner.assert_true(card_entry.star_rating_view != null and card_entry.star_rating_view.rating == map_definition.star_rating, "Step 3 map card shows star rating for " + map_id)
+		runner.assert_true(map_definition.star_rating >= 1 and map_definition.star_rating <= 5, "Map star rating is in 1..5 for " + map_id)
+	runner.assert_true(VW.Database.get_map("germany").star_rating == 1 and VW.Database.get_map("united_states").star_rating == 1, "Germany and USA are 1-star core rules maps")
+	runner.assert_true(VW.Database.get_map("australia").star_rating == 5 and VW.Database.get_map("india").star_rating == 5 and VW.Database.get_map("manhattan").star_rating == 5, "Highest-deviation maps have 5-star ratings")
+
+	setup._map_step.map_cards["germany"].button.mouse_entered.emit()
+	runner.assert_true(setup._map_step.get_displayed_detail_map_id() == "germany", "Hovering Germany shows Germany in right-hand description panel")
+	runner.assert_true(setup._map_step.get_displayed_detail_text().find("Standard base game rules.") >= 0, "Original Germany hover panel explains standard rules")
+	setup._map_step.map_cards["italy"].button.mouse_entered.emit()
+	runner.assert_true(setup._map_step.get_displayed_detail_map_id() == "italy", "Hovering Italy updates right-hand description panel to Italy")
+	runner.assert_true(setup._map_step.get_displayed_detail_text().find("3..8") >= 0, "Original Italy hover panel explains tighter starting resources")
+	setup._map_step.map_cards["italy"].button.mouse_exited.emit()
 
 	setup._map_step.map_cards["italy"].button.pressed.emit()
 	runner.assert_true(setup._map_step.get_selected_map_id() == "italy", "Clicking a map card selects that map")
@@ -124,8 +145,33 @@ func run(runner):
 	var recharged_maps = VW.Database.list_maps(false, false, "recharged")
 	runner.assert_true(setup._map_step.map_cards.size() == recharged_maps.size(), "Step 3 displays a card for every Recharged-compatible map")
 	runner.assert_true(setup._map_step.get_selected_map_id() == "italy", "Switching to Recharged preserves a compatible map selection")
-	runner.assert_true(setup._map_step.map_cards["germany"].summary_label.text.to_lower().find("nuclear") >= 0 and setup._map_step.map_cards["germany"].summary_label.text.find("#39") >= 0, "Recharged Germany card shows Nuclear Phase-Out note")
-	runner.assert_true(setup._map_step.map_cards["united_states"].summary_label.text.to_lower().find("coal storage") >= 0 and setup._map_step.map_cards["united_states"].summary_label.text.find("8 Elektro") >= 0, "Recharged USA card shows coal storage note")
+	setup._map_step.map_cards["germany"].button.mouse_entered.emit()
+	var recharged_germany_detail = setup._map_step.get_displayed_detail_text()
+	runner.assert_true(recharged_germany_detail.to_lower().find("nuclear") >= 0 and recharged_germany_detail.find("#39") >= 0, "Recharged Germany hover panel shows Nuclear Phase-Out note")
+	setup._map_step.map_cards["united_states"].button.mouse_entered.emit()
+	var recharged_usa_detail = setup._map_step.get_displayed_detail_text()
+	runner.assert_true(recharged_usa_detail.to_lower().find("coal storage") >= 0 and recharged_usa_detail.find("8 Elektro") >= 0, "Recharged USA hover panel shows coal storage note")
+	setup._map_step.map_cards["united_states"].button.mouse_exited.emit()
+
+	var canonical_order = setup._map_step.detail_panel.CANONICAL_SECTION_ORDER
+	for check_ruleset in ["original", "recharged"]:
+		setup._map_step.configure_for_ruleset(check_ruleset)
+		for check_map_id in setup._map_step.ordered_map_ids:
+			setup._map_step.map_cards[check_map_id].button.mouse_entered.emit()
+			var detail_text_lower = setup._map_step.get_displayed_detail_text().to_lower()
+			runner.assert_true(detail_text_lower.find("trust") < 0, "Map detail omits Trust mode for " + check_map_id + " (" + check_ruleset + ")")
+			runner.assert_true(detail_text_lower.find("recharged") < 0 and detail_text_lower.find("original") < 0, "Map detail omits Original/Recharged cross-talk for " + check_map_id + " (" + check_ruleset + ")")
+			var section_titles = setup._map_step.detail_panel.get_displayed_section_titles()
+			var previous_order_index = -1
+			for section_title in section_titles:
+				if section_title == "MAP RULES":
+					continue
+				var current_order_index = canonical_order.find(section_title)
+				runner.assert_true(current_order_index > previous_order_index, "Map detail sections follow canonical order for " + check_map_id + " (" + check_ruleset + ")")
+				previous_order_index = current_order_index
+			setup._map_step.map_cards[check_map_id].button.mouse_exited.emit()
+	setup._map_step.configure_for_ruleset("recharged")
+	setup._map_step.select_map("italy", false)
 
 	var germany_definition = VW.Database.get_map("germany")
 	var italy_definition = VW.Database.get_map("italy")

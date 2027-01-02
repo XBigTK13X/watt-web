@@ -1,6 +1,7 @@
 {
   "id": "sample_map",
   "display_name": "Sample Grid",
+  "star_rating": 1,
   "editions": [
     "original",
     "recharged"

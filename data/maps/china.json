@@ -1,6 +1,7 @@
 {
   "id": "china",
   "display_name": "China",
+  "star_rating": 4,
   "editions": [
     "original",
     "recharged"

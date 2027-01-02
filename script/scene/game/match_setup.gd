@@ -87,12 +87,10 @@ func _init_step_styles():
 
 func _build_gui():
 	VW.Chrome.add_backdrop(self)
-	var center = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
 
-	_panel = VW.Chrome.panel_container(Vector2(1060, 720))
-	center.add_child(_panel)
+	_panel = VW.Chrome.panel_container(Vector2(0, 0))
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_panel)
 
 	var layout = VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -101,7 +99,7 @@ func _build_gui():
 	_panel.add_child(layout)
 
 	_title_label = Label.new()
-	_title_label.text = "New Match Setup"
+	_title_label.text = "New Game"
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.add_theme_font_size_override("font_size", 26)
 	layout.add_child(_title_label)
@@ -192,7 +190,6 @@ func _build_gui():
 func _update_responsive_layout():
 	if _panel == null or not is_instance_valid(_panel):
 		return
-	_panel.custom_minimum_size = VW.Chrome.clamped_panel_size(Vector2(1060, 720))
 	var is_portrait = VW.is_portrait()
 	for step_item in _step_indicator_items:
 		if is_instance_valid(step_item.label):
@@ -348,7 +345,13 @@ func _launch_match_with_config(match_config):
 	VW.Scenes.goto(VW.Scenes.HOST_BOARD)
 
 func try_gamepad_scroll_fallback(_focus_owner, direction):
-	if _current_step == STEP_CONFIRM and _confirm_step != null and is_instance_valid(_confirm_step) and direction.y != 0.0:
+	if direction.y == 0.0:
+		return false
+	if _current_step == STEP_RULESET and _ruleset_step != null and is_instance_valid(_ruleset_step):
+		return _ruleset_step.scroll_by_direction(direction)
+	if _current_step == STEP_MAP and _map_step != null and is_instance_valid(_map_step):
+		return _map_step.scroll_detail_by_direction(direction)
+	if _current_step == STEP_CONFIRM and _confirm_step != null and is_instance_valid(_confirm_step):
 		return _confirm_step.scroll_by_direction(direction)
 	return false
 

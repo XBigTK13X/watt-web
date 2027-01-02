@@ -15,6 +15,7 @@ const DEFAULT_EDITIONS = ["original", "recharged"]
 
 var id = ""
 var display_name = ""
+var star_rating = 1
 var editions = ["original", "recharged"]
 var rules_summary = ""
 var rules_notes_by_edition = {}
@@ -62,6 +63,7 @@ static func from_dictionary(payload):
 	var definition = new()
 	definition.id = str(payload.get("id", ""))
 	definition.display_name = str(payload.get("display_name", definition.id))
+	definition.star_rating = clampi(int(payload.get("star_rating", 1)), 1, 5)
 	var parsed_editions = []
 	var raw_editions = payload.get("editions", DEFAULT_EDITIONS)
 	if raw_editions is Array:

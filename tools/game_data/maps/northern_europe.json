@@ -1,6 +1,7 @@
 {
   "id": "northern_europe",
   "display_name": "Northern Europe",
+  "star_rating": 3,
   "editions": [
     "original",
     "recharged"

@@ -1,6 +1,7 @@
 {
   "id": "north_america",
   "display_name": "North America",
+  "star_rating": 2,
   "editions": [
     "recharged"
   ],

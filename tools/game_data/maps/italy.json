@@ -1,6 +1,7 @@
 {
   "id": "italy",
   "display_name": "Italy",
+  "star_rating": 2,
   "editions": [
     "original",
     "recharged"

@@ -1,6 +1,7 @@
 {
   "id": "brazil",
   "display_name": "Brazil",
+  "star_rating": 2,
   "editions": [
     "original",
     "recharged"

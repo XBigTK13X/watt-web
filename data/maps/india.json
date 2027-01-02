@@ -1,6 +1,7 @@
 {
   "id": "india",
   "display_name": "India",
+  "star_rating": 5,
   "editions": [
     "original",
     "recharged"

@@ -1,6 +1,7 @@
 {
   "id": "germany",
   "display_name": "Germany",
+  "star_rating": 1,
   "editions": [
     "original",
     "recharged"

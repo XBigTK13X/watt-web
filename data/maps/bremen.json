@@ -1,6 +1,7 @@
 {
   "id": "bremen",
   "display_name": "Bremen",
+  "star_rating": 4,
   "editions": [
     "original",
     "recharged"

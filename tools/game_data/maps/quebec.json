@@ -1,6 +1,7 @@
 {
   "id": "quebec",
   "display_name": "Quebec",
+  "star_rating": 2,
   "editions": [
     "original"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "japan",
   "display_name": "Japan",
+  "star_rating": 3,
   "editions": [
     "original",
     "recharged"

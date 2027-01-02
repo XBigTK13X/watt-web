@@ -1,6 +1,7 @@
 {
   "id": "central_europe",
   "display_name": "Central Europe",
+  "star_rating": 2,
   "editions": [
     "original",
     "recharged"
