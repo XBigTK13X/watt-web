@@ -23,7 +23,7 @@ Enable and fully support the **Middle East** expansion map in both `original` an
 - `testing/suites/expansion_maps_tests.gd`
 
 ## Implementation Checklist
-- [ ] Update `tools/game_data/maps/middle_east.json`:
+- [x] Update `tools/game_data/maps/middle_east.json`:
   - Set `enabled: true`, `editions: ["original", "recharged"]`, and `star_rating: 5`.
   - Add geographic `display_name` values to all 6 regions (`region_1`..`region_6`).
   - Set `start_resources: [2, 2, 8, 12]` (Coal/Natural Gas `2..8`, Oil `2..8`, Garbage `8`, Uranium `12..16`).
@@ -43,8 +43,8 @@ Enable and fully support the **Middle East** expansion map in both `original` an
     - `step_two_on_first_step_three_draw: true`
     - `step_two_tuck_two_largest: true`
   - Set clean `rules_summary` and `rules_notes_by_edition` (without Trust mode notes).
-- [ ] Sync map data (`tools/.venv/bin/python tools/sync_godot_data.py`) and render clean-room map graphics (`./regenerate_assets.sh --graphics`) so `map_middle_east_base.jpg`, `map_middle_east_preview.jpg`, `map_middle_east_overlay.png`, and `map_middle_east_region_mask.png` exist and load via `VW.Assets`.
-- [ ] Create `script/instance/rules/middle_east_rules.gd` to keep Middle East mechanics clean and modular:
+- [x] Sync map data (`tools/.venv/bin/python tools/sync_godot_data.py`) and render clean-room map graphics (`./regenerate_assets.sh --graphics`) so `map_middle_east_base.jpg`, `map_middle_east_preview.jpg`, `map_middle_east_overlay.png`, and `map_middle_east_region_mask.png` exist and load via `VW.Assets`.
+- [x] Create `script/instance/rules/middle_east_rules.gd` to keep Middle East mechanics clean and modular:
   - **Step 1 Garbage & Nuclear Current Market Filter:**
     - During setup and throughout Step 1, Garbage and Nuclear plants stay untouched in the Future Market.
     - Whenever any Garbage or Nuclear plant (pure Garbage, Hybrid Oil/Garbage, or Uranium/Nuclear) enters the Current Market (at setup or during Step 1 market refills), immediately remove it and draw a replacement (repeating until Current Market holds no Garbage/Nuclear plants or draw stack empties).
@@ -62,8 +62,8 @@ Enable and fully support the **Middle East** expansion map in both `original` an
     - On the **2nd** draw of the Step 3 card: trigger Step 3 normally at the start of the next phase and log `[Middle East] 2nd Step 3 draw triggered Step 3`.
   - **Step 2 Phase 5 Market Cycling (`step_two_tuck_two_largest: true`):**
     - During Step 2 Phase 5, tuck the **2 largest** Future Market plants beneath the draw stack **one after the other** (tuck 1st largest -> draw replacement -> tuck 2nd largest -> draw replacement), logging `[Middle East] Step 2 Phase 5 tucked 2 largest plants (#N, #M) under draw stack`.
-- [ ] Update `MapRulesSummaryBuilder` (`script/instance/rules/map_rules_summary_builder.gd`) and `RulesReferenceModal` (`script/instance/ui/rules_reference_modal.gd`) to display Middle East's rules in canonical order (and live Step 3 card draw counter in `RulesReferenceModal`).
-- [ ] Update enabled-map count assertions in `testing/suites/expansion_maps_tests.gd`.
+- [x] Update `MapRulesSummaryBuilder` (`script/instance/rules/map_rules_summary_builder.gd`) and `RulesReferenceModal` (`script/instance/ui/rules_reference_modal.gd`) to display Middle East's rules in canonical order (and live Step 3 card draw counter in `RulesReferenceModal`).
+- [x] Update enabled-map count assertions in `testing/suites/expansion_maps_tests.gd`.
 
 ## Constraints & Edge Cases
 - When relocating Oil from spaces `8..2` to Space `1`, stop if all Oil tokens on the board are already on Space `1` (do not create Oil tokens out of thin air!).
@@ -72,7 +72,7 @@ Enable and fully support the **Middle East** expansion map in both `original` an
 - Follow all Watt Web coding standards (no comments, no single-character variable names, no abbreviations).
 
 ## Verification & Tests
-- [ ] Add Middle East unit tests in `testing/suites/expansion_maps_tests.gd` verifying:
+- [x] Add Middle East unit tests in `testing/suites/expansion_maps_tests.gd` verifying:
   - Middle East is selectable in both `original` and `recharged` rulesets with non-null generated textures and `Natural Gas` label for Coal.
   - Pool limits cap Garbage at `21` and Uranium at `11`; Space 1 accepts `0` Garbage and `0` Uranium; starting resources initialize to `[2, 2, 8, 12]`.
   - Step 1 filter keeps Garbage/Nuclear plants in Future Market, removes plug-back plants (`#06`, `#11`, `#14`) from the game when reaching Current Market, and tucks larger Garbage/Nuclear plants under the draw stack.
@@ -80,9 +80,9 @@ Enable and fully support the **Middle East** expansion map in both `original` an
   - Connecting 7+ cities does NOT trigger Step 2; 1st Step 3 draw triggers Step 2 at start of next phase, puts Step 3 back under the shuffled draw stack, and removes the 2 lowest plants one by one with replacements.
   - Step 2 Phase 5 tucks 2 largest plants sequentially with a draw between them; 2nd Step 3 draw triggers Step 3.
   - Phase 5 replenishment matches the Middle East Resource Supply Table.
-- [ ] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
-- [ ] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
-- [ ] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
+- [x] Run `python3 testing/run_tests.py` and confirm all tests pass (exit code 0).
+- [x] Run `python3 tools/validate_repo.py` and confirm validation passes (exit code 0).
+- [x] Verify `script/singleton/scenes.gd` has `var FIRST_SCENE = MAIN_MENU`.
 
 ## Acceptance Criteria
 - Middle East is rendered, selectable, and playable under both Original and Recharged rulesets with Natural Gas labels, capped pools, Space 1 unlimited Oil + relocation, Step 1 Garbage/Nuclear Current Market filter, Step 3-card-driven Step 2/Step 3 transitions, Step 2 dual-tuck cycling, canonical map summary, and clear action logs.

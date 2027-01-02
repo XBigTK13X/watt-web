@@ -375,7 +375,12 @@ func _update_responsive_layout():
 		for market_plant in _game_state.get("actual_market", []):
 			if int(market_plant) > 0:
 				actual_count += 1
-		var target_card_size = _resolve_market_card_size(actual_count)
+		var future_count = 0
+		if not PlantMarket.no_future_market_enabled(_game_state):
+			for market_plant in _game_state.get("futures_market", []):
+				if int(market_plant) > 0:
+					future_count += 1
+		var target_card_size = _resolve_market_card_size(max(actual_count, future_count))
 		if target_card_size != _market_card_size:
 			_market_card_size = target_card_size
 			set_state(_game_state)
@@ -423,8 +428,10 @@ func set_state(game_state):
 		market_note = " (5-plant actual market)"
 	elif int(market_configuration.actual) != 4:
 		market_note = " (" + str(int(market_configuration.actual)) + "-plant actual market)"
+	elif int(market_configuration.futures) != 4:
+		market_note = " (" + str(int(market_configuration.actual)) + " Current + " + str(int(market_configuration.futures)) + " Future market)"
 	_step_label.text = "Step " + str(step) + market_note
-	_market_card_size = _resolve_market_card_size(actual_market_count)
+	_market_card_size = _resolve_market_card_size(max(actual_market_count, future_market_entries.size()))
 
 	var viewport = get_viewport()
 	var current_focus = viewport.gui_get_focus_owner() if viewport != null else null

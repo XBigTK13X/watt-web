@@ -648,11 +648,16 @@ func _update_turn_banner_and_controls():
 	var step_two_cities = int(count_info.get("step_two_cities", 7))
 	var end_game_cities = GameEngine.end_game_city_threshold(_game_state, _map_definition)
 	var recharged_status = RechargedRules.status_summary(_game_state)
+	var swapped_phase_note = " | Swapped Phase 1/2" if _map_definition != null and bool(_map_definition.rule_overrides.get("swap_turn_order_and_auction_phases", false)) else ""
+	var step_two_note = " | Step 2: " + str(step_two_cities)
+	if _map_definition != null and typeof(_map_definition.rule_overrides) == TYPE_DICTIONARY and bool(_map_definition.rule_overrides.get("step_two_on_first_step_three_draw", false)):
+		step_two_note = " | Step 2: 1st Step 3 card draw"
 	_stage_label.text = (
 		"Round " + str(round_num) +
 		" | Step " + str(step_num) +
 		" | Phase " + str(phase) + ": " + _phase_title(phase) +
-		" | Step 2: " + str(step_two_cities) +
+		swapped_phase_note +
+		step_two_note +
 		" | End: " + str(end_game_cities) +
 		(" | " + recharged_status if recharged_status != "" else "")
 	)
@@ -968,6 +973,9 @@ func _provide_network_state(seat_index):
 		usa_coal_storage = int(_game_state.get("usa_coal_storage", 0)),
 		uranium_restock_disabled = bool(_game_state.get("uranium_restock_disabled", false)),
 		step_two_reserve_plants = _game_state.get("step_two_reserve_plants", []).duplicate(),
+		step_three_card_draws = int(_game_state.get("step_three_card_draws", 0)),
+		step_two_pending = bool(_game_state.get("step_two_pending", false)),
+		step_three_pending = bool(_game_state.get("step_three_pending", false)),
 		trust = _game_state.get("trust", {}).duplicate(true),
 		round_number = int(_game_state.get("round_number", 1)),
 		step = int(_game_state.get("step", 1)),

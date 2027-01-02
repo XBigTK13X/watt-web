@@ -239,6 +239,8 @@ func _refresh_rules_summary():
 		ResourceLabels.display_name("uranium", resource_labels)
 	]
 	var step_two_threshold_text = str(int(info.get("step_two_cities", 7))) + " cities"
+	if map_def != null and typeof(map_def.rule_overrides) == TYPE_DICTIONARY and bool(map_def.rule_overrides.get("step_two_on_first_step_three_draw", false)):
+		step_two_threshold_text = "1st Step 3 card draw (connected cities disabled)"
 	if map_def != null and typeof(map_def.rule_overrides) == TYPE_DICTIONARY and bool(map_def.rule_overrides.get("permanent_step_one", false)):
 		step_two_threshold_text = "disabled (permanent Step 1)"
 	elif map_def != null and typeof(map_def.rule_overrides) == TYPE_DICTIONARY and bool(map_def.rule_overrides.get("step_two_when_all_cities_occupied", false)):
@@ -270,6 +272,48 @@ func _refresh_rules_summary():
 	)
 	var rule_overrides = map_def.rule_overrides if map_def != null else {}
 	var map_rule_extra_lines = []
+	if map_def != null and str(map_def.id) == "south_africa":
+		map_rule_extra_lines.append("Plant Removal: Plant #07 is removed from the game before market and deck setup.")
+		map_rule_extra_lines.append("Starting market: Coal 1..8, Oil 4..8, Garbage 5..8, and Uranium 12..16 (21 Garbage and 11 Uranium tokens in play).")
+		map_rule_extra_lines.append("Coal Storage Space (8 Elektro): starts empty, receives burned Coal in Phase 5, supplies Phase 5 Coal resupply, and sells Coal for 8 Elektro when Coal market spaces 1..8 are depleted; currently " + str(RechargedRules.coal_storage_count(_game_state)) + " coal stored.")
+		map_rule_extra_lines.append("4 twin metropolises: Cape Town, Durban, Johannesburg, and Pretoria each have two city spaces joined by a 0 Elektro connection.")
+		map_rule_extra_lines.append("6 international flags: Zimbabwe, Mozambique, Botswana, Namibia, Eswatini, and Lesotho each cost a flat 30 Elektro including the single house (0 building cost + 30 Elektro connection), accept only one player, are available from Step 1, cannot be a first city, and update connected cities immediately.")
+	if map_def != null and str(map_def.id) == "baden_wurttemberg":
+		map_rule_extra_lines.append("Swapped Phase 1/2: Phase 1 is Auction Power Plants and Phase 2 is Determine Player Order; Round 1 starts from the random order and rearranges player order after the first auction before Phases 3-4")
+		if ruleset_id != "recharged":
+			map_rule_extra_lines.append("No-Purchase Removal: if no power plant is sold in an auction round, remove the 2 lowest-numbered market plants and draw 2 replacements")
+			map_rule_extra_lines.append("City-Count Plant Obsolescence: disabled (connecting cities never removes low-numbered plants)")
+		map_rule_extra_lines.append("5 Transregional Cities: Strasbourg, Basel, Ludwigshafen, Nürnberg, and Augsburg are locked in Step 1, cost 15 Elektro in Step 2, accept a second house for 20 Elektro in Step 3, and reject a third house")
+		map_rule_extra_lines.append("Custom Step 2 Thresholds: 9 cities (2 players), 6 cities (3-5 players), and 5 cities (6 players); Phase 5 uses the Baden-Württemberg Resource Supply Table")
+	if map_def != null and str(map_def.id) == "north_america":
+		map_rule_extra_lines.append("7 regions across 49 cities (3/3/4/5/5 active for 2-6 players)")
+		map_rule_extra_lines.append("9-space resource track: spaces 1..9 for Coal, Oil, Garbage, and Uranium (Coal 4/4/4/2/2/2/2/2/2, Oil 2/2/2/2/2/2/2/2/4, Garbage 3/3/3/3/3/3/3/3/0, Uranium 1/1/1/1/1/1/2/2/2; 24/24/24/12 supply pools)")
+		map_rule_extra_lines.append("Starting market: Coal 2..9, Oil 4..9, Garbage 3..8, Uranium 9")
+		map_rule_extra_lines.append("New York and Mexico City are 0 Elektro twin metropolises: each has two city spaces joined by a 0 Elektro internal connection, with at most 1 house in each of the two spaces")
+	if map_def != null and str(map_def.id) == "europe":
+		map_rule_extra_lines.append("7 regions across 49 cities (3/3/4/5/5 active for 2-6 players)")
+		map_rule_extra_lines.append("9-space resource track: spaces 1..9 for Coal, Oil, Garbage, and Uranium (Coal 4/4/4/2/2/2/2/2/2, Oil 2/2/2/2/2/2/2/2/4, Garbage 3/3/3/3/3/3/3/3/0, Uranium 1/1/1/1/1/1/2/2/2; 24/24/24/12 supply pools)")
+		map_rule_extra_lines.append("Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9")
+		map_rule_extra_lines.append("Opening market: 4 Current and 5 Future plants (9 total) in Step 1; at the start of Step 2 the lowest Current Market plant is removed without replacement, reducing the market to 4 Current and 4 Future plants (8 total)")
+		if ruleset_id == "recharged":
+			map_rule_extra_lines.append("No Plug Card on Draw Stack: draw 9 plug-back plants into the opening market and start the shuffled draw stack directly without a plug-back card on top, with the Step 3 card underneath")
+	if map_def != null and str(map_def.id) == "middle_east":
+		map_rule_extra_lines.append("6 regions across 42 cities (3/3/4/5/5 active for 2-6 players)")
+		map_rule_extra_lines.append("Natural Gas replaces Coal; starting market Natural Gas 2..8, Oil 2..8, Garbage 8, Uranium 12..16; pools 24 Natural Gas, 24 Oil, 21 Garbage, and 11 Uranium tokens")
+		map_rule_extra_lines.append("Garbage and Uranium minimum price 2 Elektro (Space 1 capacity 0); Oil Space 1 has unlimited capacity")
+		map_rule_extra_lines.append("Phase 5 Oil shortage relocation: if supply cannot fill the full Oil refill amount, relocate Oil tokens one by one from the most expensive occupied spaces (8..2) directly onto Space 1 (1 Elektro), stopping if all Oil tokens are already on Space 1")
+		map_rule_extra_lines.append("Step 1 Garbage & Nuclear filter: during setup and Step 1, Garbage and Nuclear plants stay in the Future Market and are immediately removed from the Current Market with a replacement draw; plug-back plants #06, #11, and #14 are removed from the game and larger plants go face down beneath the draw stack")
+		map_rule_extra_lines.append("Step 2 trigger: connected cities do NOT trigger Step 2; the 1st Step 3 card draw queues Step 2 for the start of the next phase, reshuffles the remaining draw stack with the Step 3 card underneath, and removes the 2 lowest Current Market plants one after another with a replacement draw between them")
+		map_rule_extra_lines.append("Step 3 trigger: the 2nd Step 3 card draw triggers Step 3 at the start of the next phase")
+		map_rule_extra_lines.append("Step 2 Phase 5: tuck the 2 largest Future Market plants beneath the draw stack one after another with a replacement draw between them")
+		var oil_space_one_count = 0
+		var live_market = _game_state.get("resource_market", {})
+		if typeof(live_market) == TYPE_DICTIONARY:
+			for oil_bin in live_market.get("oil", []):
+				if typeof(oil_bin) == TYPE_DICTIONARY and int(oil_bin.get("price", 0)) == 1:
+					oil_space_one_count = int(oil_bin.get("amount", 0))
+		map_rule_extra_lines.append("Step 3 Card Draws: " + str(int(_game_state.get("step_three_card_draws", 0))) + " / 2 (1st draw triggers Step 2; 2nd draw triggers Step 3)")
+		map_rule_extra_lines.append("Oil Space 1: " + str(oil_space_one_count) + " Oil token(s) (unlimited)")
 	var protected_fuel_types = rule_overrides.get("protect_fuel_types_from_removal", [])
 	if typeof(protected_fuel_types) == TYPE_ARRAY and not protected_fuel_types.is_empty():
 		var protected_fuel_names = []
@@ -459,7 +503,8 @@ func _refresh_rules_summary():
 	var configured_actual_market_size = max(1, int(rule_overrides.get("actual_market_size", 4)))
 	var configured_futures_market_size = max(1, int(rule_overrides.get("futures_market_size", 4)))
 	var configured_step_three_market_size = max(1, int(rule_overrides.get("step_three_market_size", 6)))
-	if configured_actual_market_size != 4 or configured_futures_market_size != 4 or configured_step_three_market_size != 6:
+	var configured_step_two_lowest_removal = bool(rule_overrides.get("step_two_remove_lowest_without_replacement", false))
+	if (configured_actual_market_size != 4 or configured_futures_market_size != 4 or configured_step_three_market_size != 6) and not configured_step_two_lowest_removal:
 		map_rule_extra_lines.append(
 			"Restricted Plant Market: " + str(configured_actual_market_size) + " Actual and " + str(configured_futures_market_size) +
 			" Futures plants in Steps 1-2, " + str(configured_step_three_market_size) + " plants in Step 3"
@@ -475,7 +520,7 @@ func _refresh_rules_summary():
 		map_rule_extra_lines.append("Deferred Phase 2 Refill: no replacement plant is drawn when a plant is bought in Steps 1-2; the market is refilled in Phase 5")
 	if configured_deck_mode == "china_planned":
 		map_rule_extra_lines.append("Phase-5-Only Step 3: the Step 3 card activates only in Phase 5, removes the smallest market plant, fills the market to 4 plants, and resumes mid-auction replacements")
-	if bool(rule_overrides.get("disable_city_count_removal", false)):
+	if bool(rule_overrides.get("disable_city_count_removal", false)) and (map_def == null or str(map_def.id) != "baden_wurttemberg"):
 		map_rule_extra_lines.append("City-Count Plant Obsolescence: disabled (connecting cities never removes low plants)")
 	if bool(rule_overrides.get("disable_no_buy_removal", false)):
 		map_rule_extra_lines.append("No-Purchase Phase 2 Removal: disabled (all players passing does not remove a plant)")
@@ -502,8 +547,8 @@ func _refresh_rules_summary():
 			var phase_out_plant = RechargedRules.phase_out_plant_for_deck(_game_state)
 			var phase_out_label = RechargedRules.phase_out_status_label(_game_state)
 			recharged_notes.append(phase_out_label + " active: buying Plant #" + str(phase_out_plant) + " halted all further Uranium resupply")
-		if RechargedRules.usa_coal_storage_active(_game_state):
-			recharged_notes.append("USA Coal Storage Space: " + str(RechargedRules.coal_storage_count(_game_state)) + " coal stored; buy at 8 Elektro each when market Coal spaces 1..8 are depleted")
+		if RechargedRules.usa_coal_storage_active(_game_state) and (map_def == null or str(map_def.id) != "south_africa"):
+			recharged_notes.append(RechargedRules.coal_storage_space_title(_game_state) + ": " + str(RechargedRules.coal_storage_count(_game_state)) + " coal stored; buy at 8 Elektro each when market Coal spaces 1..8 are depleted")
 		var trust_state = _game_state.get("trust", {})
 		if typeof(trust_state) == TYPE_DICTIONARY and trust_state.has("houses_total"):
 			recharged_notes.append(

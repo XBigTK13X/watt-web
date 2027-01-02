@@ -415,6 +415,8 @@ static func _city_cost_for_robot(map_definition, state, player, city_id, forbid_
 	var slot_cost = MapGraph.get_next_open_slot_cost(map_definition, city_id, occupants.size(), step)
 	if slot_cost < 0:
 		return -1
+	if MapGraph.is_international_flag_city(map_definition, city_id) and player.built_cities.is_empty():
+		return -1
 	var connection_cost = 0
 	if MapGraph.restricted_starting_cities(map_definition):
 		var active_regions = state.get("active_regions", [])

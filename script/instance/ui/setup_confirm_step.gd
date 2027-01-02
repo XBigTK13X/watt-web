@@ -184,7 +184,9 @@ func populate(match_config, map_definition, deck_label):
 	}
 	var end_game_threshold = GameEngine.end_game_city_threshold(threshold_state, map_definition)
 	var step_two_text = "Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " cities"
-	if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("permanent_step_one", false)):
+	if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("step_two_on_first_step_three_draw", false)):
+		step_two_text = "Step 2: 1st Step 3 card draw"
+	elif map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("permanent_step_one", false)):
 		step_two_text = "Step 2: disabled (permanent Step 1)"
 	elif map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("step_two_when_all_cities_occupied", false)):
 		step_two_text += " (or all cities occupied)"

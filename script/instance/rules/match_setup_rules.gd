@@ -10,6 +10,7 @@ const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 static func create_match(config):
 	VW.Database.ensure_loaded()
@@ -192,9 +193,11 @@ static func create_match(config):
 		RechargedTrust.setup_trust(created_state, map_definition, config.get("trust_blocked_spaces", null))
 	if map_definition != null:
 		AustraliaRules.initialize_match_state(created_state)
+		MiddleEastRules.initialize_match_state(created_state)
 		_record_map_deck_setup_log(created_state, map_definition, ruleset_id)
 		_record_region_plant_substitution_log(created_state, map_definition, active_regions, plant_overrides)
 		_record_dual_market_setup_log(created_state, map_definition)
+		_record_nine_space_market_setup_log(created_state, map_definition, ruleset_id)
 		if bool(map_definition.rule_overrides.get("promote_lowest_future_ecological", false)):
 			PlantMarket.sort_market(created_state)
 	return created_state
@@ -220,6 +223,42 @@ static func _record_dual_market_setup_log(state, map_definition):
 	)
 	var summary_text = "[" + map_name + "] Divided resource markets initialized: North (" + north_summary + "), South (" + south_summary + ")"
 	var detail_text = map_name + " uses separate North and South markets; each player may buy from only one market per round, the Trust prefers South on ties, and Phase 5 refills North first then South from the shared supply"
+	RechargedRules.record_system_history(state, null, summary_text, detail_text, "map_setup")
+
+static func _format_nine_space_start_range(start_value, maximum_space):
+	var numeric_start = int(start_value)
+	var numeric_maximum = int(maximum_space)
+	if numeric_start <= 0:
+		return "empty"
+	if numeric_start == numeric_maximum:
+		return str(numeric_start)
+	return str(numeric_start) + ".." + str(numeric_maximum)
+
+static func _record_nine_space_market_setup_log(state, map_definition, ruleset_id):
+	if map_definition == null:
+		return
+	var overrides = map_definition.rule_overrides
+	if not ResourceMarket.uses_nine_space_track(overrides):
+		return
+	var map_name = str(map_definition.display_name)
+	var start_resources = map_definition.get_start_resources_for_ruleset(ruleset_id)
+	var coal_start = int(start_resources[0]) if start_resources.size() > 0 else 1
+	var oil_start = int(start_resources[1]) if start_resources.size() > 1 else 1
+	var garbage_start = int(start_resources[2]) if start_resources.size() > 2 else 1
+	var uranium_start = int(start_resources[3]) if start_resources.size() > 3 else 1
+	var coal_range = _format_nine_space_start_range(coal_start, 9)
+	var oil_range = _format_nine_space_start_range(oil_start, 9)
+	var garbage_range = _format_nine_space_start_range(garbage_start, 8)
+	var uranium_range = _format_nine_space_start_range(uranium_start, 9)
+	var market = state.get("resource_market", {})
+	var summary_text = "[" + map_name + "] 9-space resource track initialized: Coal " + coal_range + ", Oil " + oil_range + ", Garbage " + garbage_range + ", Uranium " + uranium_range
+	var detail_text = (
+		map_name + " 9-space resource track starting market: Coal " + coal_range + " (" + str(ResourceMarket.total_stock(market, "coal")) + " tokens), " +
+		"Oil " + oil_range + " (" + str(ResourceMarket.total_stock(market, "oil")) + " tokens), " +
+		"Garbage " + garbage_range + " (" + str(ResourceMarket.total_stock(market, "garbage")) + " tokens), " +
+		"Uranium " + uranium_range + " (" + str(ResourceMarket.total_stock(market, "uranium")) + " tokens); " +
+		"Phase 5 refills from space 9 downward (Garbage from space 8) using the " + map_name + " Resource Supply Table"
+	)
 	RechargedRules.record_system_history(state, null, summary_text, detail_text, "map_setup")
 
 static func collect_region_plant_overrides(map_definition, active_regions):
@@ -366,7 +405,10 @@ static func _record_map_deck_setup_log(state, map_definition, ruleset_id):
 		var early_step_three_summary = "[" + map_name + "] Early Step 3 card placed with " + str(step_three_cards_underneath) + " plants underneath"
 		var early_step_three_detail = map_name + " deck setup inserts the Step 3 card " + str(step_three_cards_underneath) + " positions above the bottom of the draw pile; those plants are shuffled with cycled high plants when Step 3 is drawn"
 		RechargedRules.record_system_history(state, null, early_step_three_summary, early_step_three_detail, "map_setup")
-	if removed_plants.is_empty() and initial_market_plants.is_empty() and not has_top_cards and protected_fuel_types.is_empty() and reserve_plants.is_empty() and not china_planned:
+	var market_configuration = PlantMarket.get_market_configuration(overrides)
+	var has_custom_market_configuration = int(market_configuration.actual) != 4 or int(market_configuration.futures) != 4 or int(market_configuration.step_three) != 6
+	var has_no_top_plug_override = normalized_ruleset == "recharged" and PlantMarket.no_plug_card_on_draw_stack(overrides)
+	if removed_plants.is_empty() and initial_market_plants.is_empty() and not has_top_cards and protected_fuel_types.is_empty() and reserve_plants.is_empty() and not china_planned and not has_custom_market_configuration and not has_no_top_plug_override:
 		return
 	var summary_parts = []
 	var detail_parts = []
@@ -384,12 +426,32 @@ static func _record_map_deck_setup_log(state, map_definition, ruleset_id):
 		var removed_label_text = ", ".join(removed_labels)
 		summary_parts.append(removed_label_text + " removed from the game")
 		detail_parts.append(map_name + " map rules require " + removed_label_text + " to be removed before market and deck construction")
-	var market_configuration = PlantMarket.get_market_configuration(overrides)
 	var configured_market_summary = ""
-	if int(market_configuration.actual) != 4 or int(market_configuration.futures) != 4 or int(market_configuration.step_three) != 6:
+	var step_two_remove_lowest = PlantMarket.step_two_remove_lowest_without_replacement(overrides)
+	if step_two_remove_lowest:
+		var step_two_configuration = PlantMarket.get_market_configuration(overrides, 2)
+		configured_market_summary = (
+			str(int(market_configuration.actual)) + " Current / " + str(int(market_configuration.futures)) + " Future opening market (" +
+			str(int(market_configuration.actual) + int(market_configuration.futures)) + " plants); at the start of Step 2 remove the lowest Current Market plant without replacement, leaving " +
+			str(int(step_two_configuration.actual)) + " Current / " + str(int(step_two_configuration.futures)) + " Future (" +
+			str(int(step_two_configuration.actual) + int(step_two_configuration.futures)) + " plants) for the rest of the game"
+		)
+		summary_parts.append(configured_market_summary)
+		detail_parts.append(
+			map_name + " map rules deal " + str(int(market_configuration.actual) + int(market_configuration.futures)) + " opening plants ascending into " +
+			str(int(market_configuration.actual)) + " Current and " + str(int(market_configuration.futures)) + " Future slots; at the start of Step 2 the lowest Current Market plant is removed without drawing a replacement, leaving " +
+			str(int(step_two_configuration.actual)) + " Current and " + str(int(step_two_configuration.futures)) + " Future plants"
+		)
+	elif has_custom_market_configuration:
 		configured_market_summary = str(int(market_configuration.actual)) + " Actual / " + str(int(market_configuration.futures)) + " Futures market in Steps 1-2 and " + str(int(market_configuration.step_three)) + " plants in Step 3"
 		summary_parts.append(configured_market_summary)
 		detail_parts.append(map_name + " map rules restrict the Power Plant market to " + configured_market_summary)
+	if has_no_top_plug_override:
+		summary_parts.append("no plug-back card placed on top of the draw stack")
+		detail_parts.append(
+			map_name + " Recharged setup draws " + str(int(market_configuration.actual) + int(market_configuration.futures)) +
+			" plug-back cards directly into the opening market and starts the draw stack with no plug-back card on top, placing the Step 3 card at the bottom"
+		)
 	if configured_deck_mode == "plug_socket":
 		summary_parts.append("plug/socket deck setup")
 		if normalized_ruleset == "recharged":

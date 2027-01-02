@@ -7,6 +7,7 @@ const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
 const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
+const PlantMarket = preload("res://script/instance/rules/plant_market.gd")
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const BureaucracyRules = preload("res://script/instance/rules/bureaucracy_rules.gd")
 const BureaucracyPanel = preload("res://script/instance/ui/bureaucracy_panel.gd")
@@ -228,6 +229,68 @@ func _resolve_nominate_card_size(plant_count):
 	var card_height = round(card_width * 154.0 / 118.0)
 	return Vector2(round(card_width), card_height)
 
+func _resolve_future_card_size(plant_count):
+	var viewport_width = 1280.0
+	if is_inside_tree() and get_viewport() != null:
+		viewport_width = get_viewport().get_visible_rect().size.x
+	if viewport_width <= 0.0:
+		viewport_width = 1280.0
+	var column_count = max(1, int(plant_count))
+	var available_width = viewport_width * (0.88 if VW.is_portrait() else 0.44)
+	var horizontal_gap = 6.0
+	var slot_width = (available_width - horizontal_gap * float(column_count - 1)) / float(column_count)
+	var card_width = clamp(slot_width, 54.0, 90.0)
+	var card_height = round(card_width * 154.0 / 118.0)
+	return Vector2(round(card_width), card_height)
+
+func _append_future_market_cards(public_state, deck_id):
+	if PlantMarket.no_future_market_enabled(public_state):
+		return
+	var future_plants = []
+	for raw_plant in public_state.get("futures_market", []):
+		var numeric_plant = int(raw_plant)
+		if numeric_plant > 0:
+			future_plants.append(numeric_plant)
+	if future_plants.is_empty():
+		return
+	var future_section = VBoxContainer.new()
+	future_section.name = "client_future_market_section"
+	future_section.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	future_section.add_theme_constant_override("separation", 4)
+	future_section.set_meta("future_market_count", future_plants.size())
+	var future_title = Label.new()
+	future_title.name = "client_future_market_title"
+	future_title.text = "Future Market (" + str(future_plants.size()) + ")"
+	future_title.add_theme_font_size_override("font_size", 13)
+	future_title.add_theme_color_override("font_color", Color(0.90, 0.82, 0.55))
+	future_section.add_child(future_title)
+	var future_row = HFlowContainer.new()
+	future_row.name = "client_future_market_row"
+	future_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	future_row.add_theme_constant_override("h_separation", 6)
+	future_row.add_theme_constant_override("v_separation", 6)
+	future_row.set_meta("future_market_count", future_plants.size())
+	future_section.add_child(future_row)
+	var future_card_size = _resolve_future_card_size(future_plants.size())
+	for plant_number in future_plants:
+		var plant_definition = VW.Database.get_plant_for_state(public_state, plant_number)
+		var card_control = null
+		if plant_definition != null:
+			card_control = VW.Assets.build_plant_card(plant_definition, deck_id, future_card_size, ResourceLabels.for_state(public_state))
+		else:
+			var fallback_label = Label.new()
+			fallback_label.text = "#" + str(plant_number)
+			fallback_label.custom_minimum_size = future_card_size
+			card_control = fallback_label
+		card_control.name = "client_future_market_card_" + str(plant_number)
+		card_control.modulate = Color(1.0, 1.0, 1.0, 0.76)
+		card_control.set_meta("plant_number", plant_number)
+		card_control.set_meta("future_market_card", true)
+		if card_control is Control:
+			card_control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		future_row.add_child(card_control)
+	_phase_actions_box.add_child(future_section)
+
 func _update_outage_banner(public_state, phase):
 	if _outage_banner_label == null or not is_instance_valid(_outage_banner_label):
 		return
@@ -350,7 +413,9 @@ func update_state(public_state, private_state):
 	var turn_badge = "Read-Only" if is_spectator else ("YOUR TURN" if is_my_turn else ("Select a Seat" if seat_index < 0 else "Waiting"))
 
 	var recharged_status = RechargedRules.status_summary(public_state)
-	_status_label.text = player_name + " (" + turn_badge + ") | Step " + str(step) + " Phase " + str(phase) + (" | " + recharged_status if recharged_status != "" else "")
+	var status_map_definition = VW.Database.get_map(str(public_state.get("map_id", ""))) if VW.Database != null else null
+	var swapped_phase_note = " | Swapped Phase 1/2" if status_map_definition != null and bool(status_map_definition.rule_overrides.get("swap_turn_order_and_auction_phases", false)) else ""
+	_status_label.text = player_name + " (" + turn_badge + ") | Step " + str(step) + " Phase " + str(phase) + swapped_phase_note + (" | " + recharged_status if recharged_status != "" else "")
 	_elektro_label.text = "-" if is_spectator else (str(private_state.get("elektro", 0)) if seat_index >= 0 else "0")
 	_update_outage_banner(public_state, phase)
 	_update_australia_indicators(public_state, private_state, seat_index)
@@ -403,7 +468,7 @@ func update_state(public_state, private_state):
 			_resources_label.visible = true
 			var coal_storage_suffix = ""
 			if RechargedRules.usa_coal_storage_active(public_state):
-				coal_storage_suffix = " | USA Coal Storage: " + str(RechargedRules.coal_storage_count(public_state)) + " coal (8E each)"
+				coal_storage_suffix = " | " + RechargedRules.coal_storage_display_label(public_state) + ": " + str(RechargedRules.coal_storage_count(public_state)) + " coal (8E each)"
 			var resource_labels = ResourceLabels.for_state(public_state)
 			_resources_label.text = "Stored Fuel -> " + ResourceLabels.display_name("coal", resource_labels) + ": " + str(stored.get("coal", 0)) + " | " + ResourceLabels.display_name("oil", resource_labels) + ": " + str(stored.get("oil", 0)) + " | " + ResourceLabels.display_name("garbage", resource_labels) + ": " + str(stored.get("garbage", 0)) + " | " + ResourceLabels.display_name("uranium", resource_labels) + ": " + str(stored.get("uranium", 0)) + coal_storage_suffix
 
@@ -558,6 +623,62 @@ func _apply_dashboard_deltas(seat_index, is_my_turn, is_spectator, private_state
 			if not _last_plants.has(plant_num) and plant_cards_by_num.has(int(plant_num)):
 				VisualFeedbackHelpers.pulse_control(plant_cards_by_num[int(plant_num)], Vector2(1.10, 1.10), seat_color.lightened(0.4), 0.65)
 	_last_plants = current_plants
+
+func _build_nine_space_client_track(public_state, resource_labels):
+	var track_panel = VW.Chrome.panel_container(Vector2(0, 112), Color(0.10, 0.13, 0.18, 0.96), Color(0.45, 0.56, 0.72, 0.85))
+	track_panel.name = "client_nine_space_resource_track"
+	track_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_panel.set_meta("nine_space_track", true)
+	var track_grid = GridContainer.new()
+	track_grid.name = "client_nine_space_track_grid"
+	track_grid.columns = ResourceMarket.NINE_SPACE_PRICES.size() + 1
+	track_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_grid.add_theme_constant_override("h_separation", 2)
+	track_grid.add_theme_constant_override("v_separation", 2)
+	track_panel.add_child(track_grid)
+	var corner_label = Label.new()
+	corner_label.text = "Space"
+	corner_label.add_theme_font_size_override("font_size", 11)
+	corner_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+	track_grid.add_child(corner_label)
+	for price in ResourceMarket.NINE_SPACE_PRICES:
+		var price_header = Label.new()
+		price_header.name = "client_track_price_" + str(price)
+		price_header.text = str(price)
+		price_header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		price_header.add_theme_font_size_override("font_size", 11)
+		price_header.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+		track_grid.add_child(price_header)
+	var active_market = public_state.get("resource_market", {})
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		var resource_header = Label.new()
+		resource_header.text = ResourceLabels.display_name(resource_type, resource_labels)
+		resource_header.add_theme_font_size_override("font_size", 11)
+		resource_header.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
+		track_grid.add_child(resource_header)
+		var bins_by_price = {}
+		for bin_entry in active_market.get(resource_type, []):
+			bins_by_price[int(bin_entry.get("price", 0))] = bin_entry
+		for price in ResourceMarket.NINE_SPACE_PRICES:
+			var bin_entry = bins_by_price.get(price, {})
+			var capacity = int(bin_entry.get("capacity", 0))
+			var amount = int(bin_entry.get("amount", 0))
+			var cell_label = Label.new()
+			cell_label.name = "client_track_" + resource_type + "_" + str(price)
+			cell_label.text = "-" if capacity <= 0 else str(amount) + "/" + str(capacity)
+			cell_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cell_label.add_theme_font_size_override("font_size", 11)
+			cell_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28) if amount > 0 else Color(0.58, 0.64, 0.74))
+			cell_label.set_meta("resource", resource_type)
+			cell_label.set_meta("price", price)
+			cell_label.set_meta("capacity", capacity)
+			cell_label.set_meta("amount", amount)
+			if capacity <= 0:
+				cell_label.tooltip_text = ResourceLabels.display_name(resource_type, resource_labels) + " space " + str(price) + ": no slots"
+			else:
+				cell_label.tooltip_text = ResourceLabels.display_name(resource_type, resource_labels) + " space " + str(price) + ": " + str(amount) + "/" + str(capacity) + " " + resource_type
+			track_grid.add_child(cell_label)
+	return track_panel
 
 func _make_action_button(label_text, base_width, icon_texture = null, font_size = 16):
 	var is_portrait = VW.is_portrait()
@@ -793,20 +914,22 @@ func _resource_discount_player(public_state, private_state):
 
 func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = null):
 	for child in _phase_actions_box.get_children():
+		_phase_actions_box.remove_child(child)
 		child.queue_free()
 	_sell_uranium_button = null
 	_hold_uranium_button = null
 	_phase_hint_label.visible = false
 	_phase_hint_label.text = ""
-
-	if not is_my_turn:
-		_phase_hint_label.text = "Waiting for active player..."
-		_phase_hint_label.visible = true
-		return
-
 	var phase = int(public_state.get("phase", 1))
 	var round_number = int(public_state.get("round_number", 1))
 	var deck_id = str(public_state.get("deck_id", "base_game"))
+
+	if not is_my_turn:
+		if phase == 2:
+			_append_future_market_cards(public_state, deck_id)
+		_phase_hint_label.text = "Waiting for active player..."
+		_phase_hint_label.visible = true
+		return
 	var elektro = int(private_state.get("elektro", 0))
 	var auction = public_state.get("auction", {})
 	var auction_active = bool(auction.get("active", false))
@@ -922,6 +1045,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 				var pass_phase_button = _make_action_button("Pass", 152, null, 15)
 				pass_phase_button.pressed.connect(func(): action_requested.emit("pass_phase", {}))
 				_phase_actions_box.add_child(pass_phase_button)
+			_append_future_market_cards(public_state, deck_id)
 			return
 	elif phase == 3:
 		var resource_markets = public_state.get("resource_markets", {})
@@ -943,7 +1067,7 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 				_phase_hint_label.text = "Korea divided markets: choose North or South market; all Phase 3 purchases this round must come from one market"
 			_phase_hint_label.visible = true
 		elif RechargedRules.usa_coal_storage_active(public_state):
-			_phase_hint_label.text = "USA Coal Storage Space: " + str(RechargedRules.coal_storage_count(public_state)) + " coal (8E each when spaces 1..8 are depleted)"
+			_phase_hint_label.text = RechargedRules.coal_storage_space_title(public_state) + ": " + str(RechargedRules.coal_storage_count(public_state)) + " coal (8E each when spaces 1..8 are depleted)"
 			_phase_hint_label.visible = true
 		var added_phase_hints = []
 		if round_robin_phase_three:
@@ -958,6 +1082,12 @@ func _rebuild_phase_actions(public_state, private_state, is_my_turn, preview = n
 				_phase_hint_label.text = india_hint_text
 			_phase_hint_label.visible = true
 		var resource_labels = ResourceLabels.for_state(public_state)
+		var phase_three_map_definition = VW.Database.get_map(str(public_state.get("map_id", ""))) if VW.Database != null else null
+		if ResourceMarket.uses_nine_space_track_for_map(phase_three_map_definition):
+			if not _phase_hint_label.visible or _phase_hint_label.text == "":
+				_phase_hint_label.text = "9-space resource track: spaces 1..9 for Coal, Oil, Garbage, and Uranium"
+				_phase_hint_label.visible = true
+			_phase_actions_box.add_child(_build_nine_space_client_track(public_state, resource_labels))
 		var discount_player = _resource_discount_player(public_state, private_state)
 		var market_ids = [KoreaRules.MARKET_NORTH, KoreaRules.MARKET_SOUTH] if dual_markets else [""]
 		for market_id in market_ids:

@@ -422,7 +422,11 @@ func apply_state(public_state, private_state):
 	var count_info = GameEngine._player_count_info(map_definition, public_state.get("players", []).size(), str(public_state.get("ruleset", "original")))
 	var role_prefix = "Spectating" if is_spectator else ("Seat " + str(client_seat + 1) if client_seat >= 0 else "Connected")
 	var recharged_status = RechargedRules.status_summary(public_state)
-	_feedback_label.text = role_prefix + " | Step 2: " + str(int(count_info.get("step_two_cities", 7))) + " | End: " + str(GameEngine.end_game_city_threshold(public_state, map_definition)) + (" | " + recharged_status if recharged_status != "" else "")
+	var swapped_phase_note = " | Swapped Phase 1/2" if map_definition != null and bool(map_definition.rule_overrides.get("swap_turn_order_and_auction_phases", false)) else ""
+	var step_two_note = " | Step 2: " + str(int(count_info.get("step_two_cities", 7)))
+	if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY and bool(map_definition.rule_overrides.get("step_two_on_first_step_three_draw", false)):
+		step_two_note = " | Step 2: 1st Step 3 card draw"
+	_feedback_label.text = role_prefix + swapped_phase_note + step_two_note + " | End: " + str(GameEngine.end_game_city_threshold(public_state, map_definition)) + (" | " + recharged_status if recharged_status != "" else "")
 	_update_client_visual_feedback(public_state, client_seat, is_spectator)
 
 func _update_client_visual_feedback(public_state, client_seat, is_spectator):

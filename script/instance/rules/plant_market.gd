@@ -4,24 +4,40 @@ const RechargedRules = preload("res://script/instance/rules/recharged_rules.gd")
 const ChinaRules = preload("res://script/instance/rules/china_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 static func _get_market_size_value(rule_overrides, key, fallback):
 	if typeof(rule_overrides) != TYPE_DICTIONARY:
 		return int(fallback)
 	return max(1, int(rule_overrides.get(str(key), int(fallback))))
 
-static func get_market_configuration(rule_overrides):
+static func get_market_configuration(rule_overrides, step = 1):
+	var futures_size = _get_market_size_value(rule_overrides, "futures_market_size", 4)
+	if int(step) >= 2 and typeof(rule_overrides) == TYPE_DICTIONARY and rule_overrides.has("step_two_futures_market_size"):
+		futures_size = _get_market_size_value(rule_overrides, "step_two_futures_market_size", futures_size)
 	return {
 		actual = _get_market_size_value(rule_overrides, "actual_market_size", 4),
-		futures = _get_market_size_value(rule_overrides, "futures_market_size", 4),
+		futures = futures_size,
 		step_three = _get_market_size_value(rule_overrides, "step_three_market_size", 6)
 	}
 
 static func get_market_configuration_for_state(state):
 	var rule_overrides = {}
+	var current_step = 1
 	if state != null and typeof(state) == TYPE_DICTIONARY:
 		rule_overrides = RechargedRules.map_rule_overrides(state)
-	return get_market_configuration(rule_overrides)
+		current_step = int(state.get("step", 1))
+	return get_market_configuration(rule_overrides, current_step)
+
+static func no_plug_card_on_draw_stack(rule_overrides):
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return false
+	return bool(rule_overrides.get("no_plug_card_on_draw_stack", false))
+
+static func step_two_remove_lowest_without_replacement(rule_overrides):
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return false
+	return bool(rule_overrides.get("step_two_remove_lowest_without_replacement", false))
 
 static func no_future_market_enabled(state):
 	return ChinaRules.no_future_market(state)
@@ -206,7 +222,8 @@ static func setup_deck_and_market(deck_id, removed_count, ruleset_id = "original
 		var recharged_top_cards = []
 		if initial_market_plants.is_empty():
 			recharged_top_cards = get_top_cards(rule_overrides, false)
-		var recharged_setup = _setup_recharged_deck(deck, plug_removal, socket_removal, removed_plants, initial_market_plants, protected_fuel_types, reserve_plants, step_three_cards_underneath, market_configuration, recharged_top_cards)
+		var no_top_plug_card = no_plug_card_on_draw_stack(rule_overrides)
+		var recharged_setup = _setup_recharged_deck(deck, plug_removal, socket_removal, removed_plants, initial_market_plants, protected_fuel_types, reserve_plants, step_three_cards_underneath, market_configuration, recharged_top_cards, no_top_plug_card)
 		recharged_setup["reserve_plants"] = reserve_plants
 		return recharged_setup
 
@@ -337,7 +354,7 @@ static func _setup_plug_socket_deck(deck, normalized_ruleset, seat_count, remove
 		draw_pile = draw_stack
 	}
 
-static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_plants = [], initial_market_plants = [], protected_fuel_types = [], reserve_plants = [], step_three_cards_underneath = 0, market_configuration = {}, top_cards = []):
+static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_plants = [], initial_market_plants = [], protected_fuel_types = [], reserve_plants = [], step_three_cards_underneath = 0, market_configuration = {}, top_cards = [], no_top_plug_card = false):
 	var actual_size = int(market_configuration.get("actual", 4))
 	var futures_size = int(market_configuration.get("futures", 4))
 	var deal_count = actual_size + futures_size
@@ -407,7 +424,7 @@ static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_pl
 		else:
 			futures.append(int(dealt_plug[dealt_index]))
 	var top_card = -1
-	if not plug_cards.is_empty():
+	if not no_top_plug_card and not plug_cards.is_empty():
 		top_card = int(plug_cards.pop_back())
 	socket_cards.shuffle()
 	for _plug_remove_index in range(min(max(0, int(removed_plug)), plug_cards.size())):
@@ -418,6 +435,16 @@ static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_pl
 	supply_stack.append_array(socket_cards)
 	supply_stack.append_array(protected_cards)
 	supply_stack.shuffle()
+	if no_top_plug_card and not supply_stack.is_empty():
+		var socket_index = -1
+		for supply_index in range(supply_stack.size()):
+			if int(supply_stack[supply_index]) >= 16:
+				socket_index = supply_index
+				break
+		if socket_index > 0:
+			var leading_card = int(supply_stack[0])
+			supply_stack[0] = int(supply_stack[socket_index])
+			supply_stack[socket_index] = leading_card
 	if step_three_present:
 		_place_step_three_card(supply_stack, step_three_cards_underneath)
 	if top_card != -1:
@@ -527,6 +554,8 @@ static func draw_replacement(state, max_cities = 0, engine = null):
 		RechargedRules.handle_lower_discount_draw(state, next_card, engine)
 		return draw_replacement(state, max_cities, engine)
 	if next_card == 0:
+		if MiddleEastRules.step_three_draw_rule_enabled(state):
+			return MiddleEastRules.handle_step_three_card_draw(state, max_cities, engine)
 		if ChinaRules.is_planned(state):
 			var china_phase = int(state.get("phase", 2))
 			if china_phase == 5:
@@ -578,11 +607,15 @@ static func draw_replacement(state, max_cities = 0, engine = null):
 		return true
 	state.futures_market.append(next_card)
 	sort_market(state, engine)
+	if MiddleEastRules.step_one_filter_enabled(state) and not bool(state.get("_middle_east_filter_active", false)):
+		MiddleEastRules.filter_step_one_current_market(state, engine)
 	if max_cities > 0:
 		remove_plants_at_or_below(state, max_cities, engine)
 	return false
 
 static func finalize_step_three_if_pending(state, engine = null):
+	if MiddleEastRules.step_three_draw_rule_enabled(state):
+		return false
 	if ManhattanRules.permanent_step_one(state):
 		state["step"] = 1
 		state["step_three_pending"] = false
@@ -688,6 +721,9 @@ static func cycle_bureaucracy_market(state, engine = null):
 		return
 	if ManhattanRules.three_stage_deck_for_state(state):
 		ManhattanRules.cycle_phase_five_market(state, engine)
+		return
+	if int(state.get("step", 1)) == 2 and MiddleEastRules.step_two_tuck_two_largest_enabled(state):
+		MiddleEastRules.cycle_phase_five_market(state, engine)
 		return
 	var combined = state.actual_market + state.futures_market
 	combined.sort()

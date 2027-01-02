@@ -192,8 +192,43 @@ static func on_plant_acquired(state, plant_number, engine, trigger_phase_out = t
 		{ plant_number = target_plant }
 	)
 
-static func usa_coal_storage_active(state):
+static func coal_storage_active(state):
+	if state == null or typeof(state) != TYPE_DICTIONARY:
+		return false
+	var overrides = map_rule_overrides(state)
+	if typeof(overrides) == TYPE_DICTIONARY and bool(overrides.get("coal_storage_enabled", false)):
+		return true
 	return is_recharged(state) and str(state.get("map_id", "")) == "united_states"
+
+static func usa_coal_storage_active(state):
+	return coal_storage_active(state)
+
+static func coal_storage_map_name(state):
+	var definition = map_definition(state)
+	if definition != null and str(definition.display_name).strip_edges() != "":
+		return str(definition.display_name).strip_edges()
+	return str(state.get("map_id", "")).replace("_", " ").capitalize() if state != null and typeof(state) == TYPE_DICTIONARY else ""
+
+static func coal_storage_space_title(state):
+	if state == null or typeof(state) != TYPE_DICTIONARY:
+		return "Coal Storage Space"
+	if str(state.get("map_id", "")) == "united_states":
+		return "USA Coal Storage Space"
+	return coal_storage_map_name(state) + " Coal Storage Space"
+
+static func coal_storage_display_label(state):
+	if state == null or typeof(state) != TYPE_DICTIONARY:
+		return "Coal Storage"
+	if str(state.get("map_id", "")) == "united_states":
+		return "USA Coal Storage"
+	return coal_storage_map_name(state) + " Coal Storage"
+
+static func coal_storage_purchase_message(state):
+	if state == null or typeof(state) != TYPE_DICTIONARY:
+		return "Bought Coal from Coal Storage Space for 8 Elektro"
+	if str(state.get("map_id", "")) == "united_states":
+		return "[USA - Recharged] Bought Coal from Coal Storage Space for 8E"
+	return "[" + coal_storage_map_name(state) + "] Bought Coal from Coal Storage Space for 8 Elektro"
 
 static func coal_storage_count(state):
 	if state == null or typeof(state) != TYPE_DICTIONARY:
@@ -214,7 +249,7 @@ static func coal_market_low_depleted(resource_market):
 	return has_low_bin
 
 static func can_buy_coal_from_storage(state, available_storage = -1, market_override = null):
-	if not usa_coal_storage_active(state):
+	if not coal_storage_active(state):
 		return false
 	var storage_count = int(available_storage) if int(available_storage) >= 0 else int(state.get("usa_coal_storage", 0))
 	if storage_count <= 0:
@@ -223,7 +258,7 @@ static func can_buy_coal_from_storage(state, available_storage = -1, market_over
 	return coal_market_low_depleted(market)
 
 static func add_coal_to_storage(state, amount):
-	if not usa_coal_storage_active(state):
+	if not coal_storage_active(state):
 		return 0
 	var added_amount = max(0, int(amount))
 	state["usa_coal_storage"] = int(state.get("usa_coal_storage", 0)) + added_amount
@@ -240,8 +275,8 @@ static func status_summary(state):
 		parts.append("Discount Token: aside")
 	if bool(state.get("uranium_restock_disabled", false)):
 		parts.append(phase_out_status_label(state) + ": Uranium halted")
-	if usa_coal_storage_active(state):
-		parts.append("USA Coal Storage: " + str(coal_storage_count(state)) + " coal (8E)")
+	if coal_storage_active(state):
+		parts.append(coal_storage_display_label(state) + ": " + str(coal_storage_count(state)) + " coal (8E)")
 	var trust_state = state.get("trust", {})
 	if typeof(trust_state) == TYPE_DICTIONARY and trust_state.has("houses_total"):
 		var trust_plants = trust_state.get("plants", [])

@@ -11,6 +11,7 @@ const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 const BUREAUCRACY_PAYOUTS = [
 	10, 22, 33, 44, 54, 64, 73, 82, 90, 98,
@@ -572,9 +573,14 @@ static func _restock_resources_and_cycle_market(state, engine):
 		var before_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
 		var storage_before = int(state.get("usa_coal_storage", 0))
 		var resource_max_supply = ResourceMarket.max_supply_for(map_rule_overrides, resource_type)
-		ResourceMarket.restock(state.resource_market, resource_type, int(rates[idx]), held, resource_max_supply)
+		ResourceMarket.restock(state.resource_market, resource_type, int(rates[idx]), held, resource_max_supply, 0, map_rule_overrides)
 		var after_stock = ResourceMarket.total_stock(state.resource_market, resource_type)
 		var added_amount = after_stock - before_stock
+		if resource_type == "oil" and MiddleEastRules.oil_relocation_enabled(state) and added_amount < int(rates[idx]):
+			var missing_oil = int(rates[idx]) - added_amount
+			var relocated_oil = MiddleEastRules.relocate_oil_tokens_to_space_one(state, missing_oil, engine)
+			if relocated_oil > 0:
+				refill_parts.append(resource_label + " relocated " + str(relocated_oil) + " -> Space 1 (unlimited)")
 		if resource_type == "coal" and RechargedRules.usa_coal_storage_active(state):
 			var from_storage = min(added_amount, storage_before)
 			state["usa_coal_storage"] = storage_before - from_storage
@@ -621,14 +627,16 @@ static func _finalize_phase_four(state, engine):
 	var max_cities = engine._max_connected_cities(state)
 	var step_two_cities = int(count_info.get("step_two_cities", 7))
 	var all_cities_occupied = false
+	var remove_lowest_without_replacement = false
 	if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY:
 		if bool(map_definition.rule_overrides.get("step_two_when_all_cities_occupied", false)):
 			all_cities_occupied = _all_active_region_cities_occupied(state, map_definition)
+		remove_lowest_without_replacement = PlantMarket.step_two_remove_lowest_without_replacement(map_definition.rule_overrides)
 	var permanent_step_one = ManhattanRules.permanent_step_one(state)
 	if permanent_step_one:
 		state["step"] = 1
 		state["step_three_pending"] = false
-	if not permanent_step_one and int(state.step) == 1 and (max_cities >= step_two_cities or all_cities_occupied):
+	if not permanent_step_one and MiddleEastRules.step_two_city_trigger_enabled(state) and int(state.step) == 1 and (max_cities >= step_two_cities or all_cities_occupied):
 		state.step = 2
 		var reserve_plants = []
 		var raw_reserve_plants = state.get("step_two_reserve_plants", [])
@@ -656,8 +664,9 @@ static func _finalize_phase_four(state, engine):
 				plant_number = int(reserve_plants[0])
 			})
 		var china_planned = ChinaRules.is_planned(state)
+		var shrink_already_applied = bool(state.get("step_two_shrink_applied", false))
 		var removed_lowest = -1
-		if not china_planned:
+		if not china_planned and not shrink_already_applied:
 			var combined = []
 			for plant_number in state.actual_market:
 				if int(plant_number) > 0:
@@ -676,13 +685,26 @@ static func _finalize_phase_four(state, engine):
 			step_two_detail = "All cities in active regions occupied (1+ house each); [" + full_map_name + "] full-map Step 2 trigger; " + step_two_detail
 		if not china_planned and removed_lowest > 0:
 			step_two_detail += "; removed lowest Plant #" + str(removed_lowest)
-		engine.record_history(state, -1, "Step 2 triggered", step_two_detail, "step_two")
 		if china_planned:
+			engine.record_history(state, -1, "Step 2 triggered", step_two_detail, "step_two")
 			ChinaRules.perform_step_two_replacement(state, engine)
-		elif removed_lowest > 0:
-			state["_triggering_step_two"] = true
-			PlantMarket.draw_replacement(state, max_cities, engine)
-			state.erase("_triggering_step_two")
+		elif remove_lowest_without_replacement:
+			if not shrink_already_applied:
+				state["step_two_shrink_applied"] = true
+				PlantMarket.sort_market(state, engine)
+				var shrink_map_name = map_definition.display_name if map_definition != null else str(state.get("map_id", "")).capitalize()
+				var shrink_configuration = PlantMarket.get_market_configuration_for_state(state)
+				var shrink_summary = "[" + shrink_map_name + "] Step 2 began: removed lowest Plant #" + str(removed_lowest) + " without replacement (market reduced to " + str(int(shrink_configuration.actual)) + " Current + " + str(int(shrink_configuration.futures)) + " Future)"
+				var shrink_detail = step_two_detail + "; removed lowest Current Market Plant without drawing a replacement; market is now " + str(int(shrink_configuration.actual)) + " Current + " + str(int(shrink_configuration.futures)) + " Future plants"
+				engine.record_history(state, -1, shrink_summary, shrink_detail, "step_two", {
+					plant_number = max(0, removed_lowest)
+				})
+		else:
+			engine.record_history(state, -1, "Step 2 triggered", step_two_detail, "step_two")
+			if removed_lowest > 0:
+				state["_triggering_step_two"] = true
+				PlantMarket.draw_replacement(state, max_cities, engine)
+				state.erase("_triggering_step_two")
 	if not ChinaRules.is_planned(state) and not permanent_step_one:
 		PlantMarket.finalize_step_three_if_pending(state, engine)
 	var end_game_cities = engine.end_game_city_threshold(state, map_definition)

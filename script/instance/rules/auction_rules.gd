@@ -11,6 +11,7 @@ const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
 const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 static func _frida_surcharge_for_human(state):
 	return PlantMarket.compute_frida_surcharge(state)
@@ -27,6 +28,39 @@ static func map_name_for_state(state):
 	if map_definition != null and str(map_definition.display_name).strip_edges() != "":
 		return str(map_definition.display_name).strip_edges()
 	return str(state.get("map_id", "")).replace("_", " ").capitalize()
+
+static func swap_turn_order_and_auction_phases_enabled(state):
+	return bool(RechargedRules.map_rule_overrides(state).get("swap_turn_order_and_auction_phases", false))
+
+static func phase_order_swap_map_label(state):
+	var map_definition = RechargedRules.map_definition(state)
+	if map_definition != null and str(map_definition.id) == "baden_wurttemberg":
+		return "Baden-Württemberg"
+	return map_name_for_state(state)
+
+static func _remove_lowest_market_plants(state, engine, remove_count):
+	var combined = []
+	for market_plant in state.actual_market:
+		if int(market_plant) > 0:
+			combined.append(int(market_plant))
+	for market_plant in state.futures_market:
+		if int(market_plant) > 0:
+			combined.append(int(market_plant))
+	combined.sort()
+	var removed_numbers = []
+	for _remove_index in range(min(int(remove_count), combined.size())):
+		var lowest_plant = int(combined.pop_front())
+		removed_numbers.append(lowest_plant)
+		state.actual_market.erase(lowest_plant)
+		state.futures_market.erase(lowest_plant)
+	if removed_numbers.is_empty():
+		return removed_numbers
+	var max_cities = 0
+	if engine != null:
+		max_cities = int(engine._max_connected_cities(state))
+	for _draw_index in range(removed_numbers.size()):
+		PlantMarket.draw_replacement(state, max_cities, engine)
+	return removed_numbers
 
 static func nuclear_allowed_regions(state):
 	var allowed_regions = []
@@ -587,24 +621,43 @@ static func _advance_phase_two_turn(state, engine):
 				state.auction["last_winner_seat"] = -1
 				state.active_turn_position = index
 				return
+	var phase_two_overrides = RechargedRules.map_rule_overrides(state)
 	if RechargedRules.is_recharged(state):
 		RechargedRules.finalize_discount_phase_two(state, engine)
-	elif not bool(state.auction.any_plant_sold_this_round) and not bool(RechargedRules.map_rule_overrides(state).get("disable_no_buy_removal", false)):
-		var combined = state.actual_market + state.futures_market
-		combined.sort()
-		if not combined.is_empty():
-			var lowest = int(combined[0])
-			state.actual_market.erase(lowest)
-			state.futures_market.erase(lowest)
-			engine.record_history(state, -1, "Removed lowest Plant #" + str(lowest), "No plants were sold in Phase 2", "market_removal", {
-				plant_number = lowest
-			})
-			PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
+	elif not bool(state.auction.any_plant_sold_this_round) and not bool(phase_two_overrides.get("disable_no_buy_removal", false)):
+		var no_buy_remove_count = max(1, int(phase_two_overrides.get("no_buy_remove_count", 1)))
+		if no_buy_remove_count > 1:
+			var removed_numbers = _remove_lowest_market_plants(state, engine, no_buy_remove_count)
+			if not removed_numbers.is_empty():
+				var removed_labels = []
+				for removed_plant in removed_numbers:
+					removed_labels.append("#" + str(int(removed_plant)))
+				var swap_map_label = phase_order_swap_map_label(state)
+				var removed_summary = "[" + swap_map_label + "] No plants sold: removed " + str(removed_numbers.size()) + " lowest plants (" + ", ".join(removed_labels) + ") and drew " + str(removed_numbers.size()) + " replacements"
+				engine.record_history(state, -1, removed_summary, "No plants were sold in Round " + str(int(state.round_number)) + " auction; removed the two lowest-numbered market plants and drew two replacements", "market_removal", {
+					plant_number = int(removed_numbers[0])
+				})
+		else:
+			var combined = state.actual_market + state.futures_market
+			combined.sort()
+			if not combined.is_empty():
+				var lowest = int(combined[0])
+				state.actual_market.erase(lowest)
+				state.futures_market.erase(lowest)
+				engine.record_history(state, -1, "Removed lowest Plant #" + str(lowest), "No plants were sold in Phase 2", "market_removal", {
+					plant_number = lowest
+				})
+				PlantMarket.draw_replacement(state, engine._max_connected_cities(state), engine)
 	if not ChinaRules.is_planned(state):
 		PlantMarket.finalize_step_three_if_pending(state, engine)
-	if int(state.round_number) == 1:
+	var swapped_phases = swap_turn_order_and_auction_phases_enabled(state)
+	if int(state.round_number) == 1 or swapped_phases:
 		engine.determine_player_order(state, true)
+	if swapped_phases:
+		var swap_map_label = phase_order_swap_map_label(state)
+		engine.record_history(state, -1, "[" + swap_map_label + "] Swapped Phase 1/2: rearranged player order after power plant auctions", "Phase 1 auctions completed; Phase 2 sets player order by connected cities and highest power plant before Phases 3-4 run in reverse order", "turn_order")
 	state.phase = 3
+	MiddleEastRules.apply_pending_phase_transitions(state, engine)
 	KoreaRules.begin_phase_three(state)
 	IndiaRules.begin_phase_three(state)
 	state.phase_done_seats = []

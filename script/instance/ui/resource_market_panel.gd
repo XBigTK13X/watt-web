@@ -486,7 +486,7 @@ func _update_coal_storage_indicator():
 	var simulation = _simulate_pending_cart()
 	var pending_storage = int(simulation.storage_bought) if bool(simulation.valid) else 0
 	var remaining_storage = int(simulation.storage_remaining) if bool(simulation.valid) else storage_total
-	var indicator_text = "USA Coal Storage Space: " + str(storage_total) + " coal (8 Elektro each when spaces 1..8 are depleted)"
+	var indicator_text = RechargedRules.coal_storage_space_title(_current_game_state) + ": " + str(storage_total) + " coal (8 Elektro each when spaces 1..8 are depleted)"
 	if pending_storage > 0:
 		indicator_text += " | In cart: " + str(pending_storage) + " (remaining " + str(remaining_storage) + ")"
 	_coal_storage_label.text = indicator_text

@@ -5,12 +5,76 @@ const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const STANDARD_PRICES = [1, 2, 3, 4, 5, 6, 7, 8]
 const CO2_TAX_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const URANIUM_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
+const NINE_SPACE_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const NINE_SPACE_CAPACITIES = {
+	coal = [4, 4, 4, 2, 2, 2, 2, 2, 2],
+	oil = [2, 2, 2, 2, 2, 2, 2, 2, 4],
+	garbage = [3, 3, 3, 3, 3, 3, 3, 3, 0],
+	uranium = [1, 1, 1, 1, 1, 1, 2, 2, 2]
+}
 const DEFAULT_MAX_SUPPLY = {
 	coal = 24,
 	oil = 24,
 	garbage = 24,
 	uranium = 12
 }
+
+static func uses_nine_space_track(rule_overrides):
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return false
+	return str(rule_overrides.get("resource_track_mode", "")).strip_edges().to_lower() == "nine_space"
+
+static func resource_min_price_for(rule_overrides, resource_type):
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return 1
+	var configured_min_prices = rule_overrides.get("resource_min_price", {})
+	if typeof(configured_min_prices) != TYPE_DICTIONARY:
+		return 1
+	return max(1, int(configured_min_prices.get(normalized_resource, 1)))
+
+static func unlimited_space_one_enabled(rule_overrides, resource_type):
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	if typeof(rule_overrides) != TYPE_DICTIONARY:
+		return false
+	var configured_resources = rule_overrides.get("unlimited_space_one_resources", [])
+	if typeof(configured_resources) != TYPE_ARRAY:
+		return false
+	for raw_resource in configured_resources:
+		if str(raw_resource).strip_edges().to_lower() == normalized_resource:
+			return true
+	return false
+
+static func is_unlimited_space_bin(rule_overrides, resource_type, price):
+	return int(price) == 1 and unlimited_space_one_enabled(rule_overrides, resource_type)
+
+static func uses_nine_space_track_for_map(map_definition):
+	if map_definition == null:
+		return false
+	return uses_nine_space_track(map_definition.rule_overrides)
+
+static func nine_space_capacities_for(resource_type):
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	if not NINE_SPACE_CAPACITIES.has(normalized_resource):
+		return []
+	return NINE_SPACE_CAPACITIES[normalized_resource].duplicate()
+
+static func nine_space_capacity_for(resource_type, price):
+	var capacities = nine_space_capacities_for(resource_type)
+	var price_value = int(price)
+	if price_value < 1 or price_value > capacities.size():
+		return 0
+	return int(capacities[price_value - 1])
+
+static func max_price_space_for(resource_type, rule_overrides = {}):
+	var normalized_resource = str(resource_type).strip_edges().to_lower()
+	if uses_nine_space_track(rule_overrides):
+		if normalized_resource == "garbage":
+			return 8
+		return 9
+	if normalized_resource == "uranium":
+		return 16
+	return 8
 
 static func default_max_supply(resource_type):
 	return int(DEFAULT_MAX_SUPPLY.get(str(resource_type).strip_edges().to_lower(), 24))
@@ -32,6 +96,13 @@ static func create_market(start_resources, rule_overrides = {}):
 	var oil_start = int(start_resources[1]) if start_resources.size() > 1 else 3
 	var garbage_start = int(start_resources[2]) if start_resources.size() > 2 else 7
 	var uranium_start = int(start_resources[3]) if start_resources.size() > 3 else 14
+	if uses_nine_space_track(rule_overrides):
+		return {
+			coal = _build_nine_space_bins("coal", coal_start, max_supply_for(rule_overrides, "coal")),
+			oil = _build_nine_space_bins("oil", oil_start, max_supply_for(rule_overrides, "oil")),
+			garbage = _build_nine_space_bins("garbage", garbage_start, max_supply_for(rule_overrides, "garbage")),
+			uranium = _build_nine_space_bins("uranium", uranium_start, max_supply_for(rule_overrides, "uranium"))
+		}
 	if AustraliaRules.step_three_co2_tax_enabled_for_overrides(rule_overrides):
 		return {
 			coal = _build_co2_bins(CO2_TAX_PRICES, 3, coal_start, max_supply_for(rule_overrides, "coal")),
@@ -40,10 +111,10 @@ static func create_market(start_resources, rule_overrides = {}):
 			uranium = _build_inactive_bins(URANIUM_PRICES, 1)
 		}
 	return {
-		coal = _build_bins(STANDARD_PRICES, 3, coal_start, max_supply_for(rule_overrides, "coal")),
-		oil = _build_bins(STANDARD_PRICES, 3, oil_start, max_supply_for(rule_overrides, "oil")),
-		garbage = _build_bins(STANDARD_PRICES, 3, garbage_start, max_supply_for(rule_overrides, "garbage")),
-		uranium = _build_bins(URANIUM_PRICES, 1, uranium_start, max_supply_for(rule_overrides, "uranium"))
+		coal = _build_bins(STANDARD_PRICES, 3, coal_start, max_supply_for(rule_overrides, "coal"), resource_min_price_for(rule_overrides, "coal")),
+		oil = _build_bins(STANDARD_PRICES, 3, oil_start, max_supply_for(rule_overrides, "oil"), resource_min_price_for(rule_overrides, "oil")),
+		garbage = _build_bins(STANDARD_PRICES, 3, garbage_start, max_supply_for(rule_overrides, "garbage"), resource_min_price_for(rule_overrides, "garbage")),
+		uranium = _build_bins(URANIUM_PRICES, 1, uranium_start, max_supply_for(rule_overrides, "uranium"), resource_min_price_for(rule_overrides, "uranium"))
 	}
 
 static func create_dual_markets(start_resources, rule_overrides = {}):
@@ -70,22 +141,43 @@ static func create_dual_markets(start_resources, rule_overrides = {}):
 		}
 	}
 
-static func _build_bins(prices, capacity, minimum_fill_price, max_supply = -1):
+static func _build_bins(prices, capacity, minimum_fill_price, max_supply = -1, minimum_allowed_price = 1):
 	var bins = []
 	var remaining_supply = int(max_supply)
 	for price in prices:
-		var eligible_bin = int(minimum_fill_price) > 0 and price >= int(minimum_fill_price)
-		var initial_amount = capacity if eligible_bin else 0
+		var bin_capacity = int(capacity) if int(price) >= int(minimum_allowed_price) else 0
+		var eligible_bin = bin_capacity > 0 and int(minimum_fill_price) > 0 and price >= int(minimum_fill_price)
+		var initial_amount = bin_capacity if eligible_bin else 0
 		if remaining_supply >= 0:
 			if not eligible_bin or remaining_supply <= 0:
 				initial_amount = 0
 			else:
-				initial_amount = min(int(capacity), remaining_supply)
+				initial_amount = min(bin_capacity, remaining_supply)
 				remaining_supply -= initial_amount
 		bins.append({
 			price = price,
-			capacity = capacity,
+			capacity = bin_capacity,
 			amount = initial_amount
+		})
+	return bins
+
+static func _build_nine_space_bins(resource_type, minimum_fill_price, max_supply = -1):
+	var bins = []
+	var capacities = nine_space_capacities_for(resource_type)
+	var remaining_supply = int(max_supply)
+	for space_index in range(NINE_SPACE_PRICES.size()):
+		var price = int(NINE_SPACE_PRICES[space_index])
+		var capacity = int(capacities[space_index]) if space_index < capacities.size() else 0
+		var amount = 0
+		if int(minimum_fill_price) > 0 and price >= int(minimum_fill_price) and capacity > 0:
+			amount = capacity
+			if remaining_supply >= 0:
+				amount = min(capacity, remaining_supply)
+				remaining_supply -= amount
+		bins.append({
+			price = price,
+			capacity = capacity,
+			amount = amount
 		})
 	return bins
 
@@ -241,7 +333,7 @@ static func apply_city_discounts(state, player, resource_type, base_price):
 static func effective_unit_price(state, player, resource_type, base_price):
 	return int(apply_city_discounts(state, player, resource_type, base_price).price)
 
-static func restock(market, resource_type, refill_amount, held_by_players, max_supply = -1, other_markets_stock = 0):
+static func restock(market, resource_type, refill_amount, held_by_players, max_supply = -1, other_markets_stock = 0, rule_overrides = {}):
 	var resolved_max_supply = -1
 	if typeof(max_supply) == TYPE_DICTIONARY:
 		resolved_max_supply = max_supply_for(max_supply, resource_type)
@@ -259,7 +351,10 @@ static func restock(market, resource_type, refill_amount, held_by_players, max_s
 		index -= 1
 		if bin_entry.has("active") and not bool(bin_entry.get("active", true)):
 			continue
-		var space = int(bin_entry.capacity) - int(bin_entry.amount)
+		var bin_capacity = int(bin_entry.capacity)
+		if is_unlimited_space_bin(rule_overrides, resource_type, int(bin_entry.get("price", 0))):
+			bin_capacity = max(bin_capacity, int(bin_entry.amount) + to_add)
+		var space = bin_capacity - int(bin_entry.amount)
 		if space > 0:
 			var added = min(space, to_add)
 			bin_entry.amount = int(bin_entry.amount) + added

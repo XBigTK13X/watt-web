@@ -17,6 +17,7 @@ const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
 const ManhattanRules = preload("res://script/instance/rules/manhattan_rules.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 const BUREAUCRACY_PAYOUTS = BureaucracyRules.BUREAUCRACY_PAYOUTS
 
@@ -527,7 +528,7 @@ static func _handle_buy_resource(state, seat_index, parameters):
 	var detail_text = "Units: " + ", ".join(unit_prices) + " = " + str(spent_total) + " elektro; Elektro: " + str(before_elektro) + " elektro -> " + str(player.elektro) + " elektro; stored: " + _format_stored_resources(player.stored_resources, resource_labels)
 	var message_text = "Bought " + summary_label + " for " + str(spent_total) + " elektro"
 	if storage_bought_count > 0:
-		var storage_message = "[USA - Recharged] Bought Coal from Coal Storage Space for 8E"
+		var storage_message = RechargedRules.coal_storage_purchase_message(state)
 		if storage_bought_count == requests.size():
 			message_text = storage_message
 		else:
@@ -695,6 +696,10 @@ static func _build_single_city_step(state, seat_index, city_id, map_definition):
 		detail_text += "; " + global_cap_note
 	if network_start_note != "":
 		detail_text += "; " + network_start_note
+	if MapGraph.is_international_flag_city(map_definition, city_id):
+		var international_message = "[" + str(map_definition.display_name) + "] Built international connection to " + city_display + " (30E flat total)"
+		summary_text = international_message
+		detail_text = international_message + "; " + detail_text
 	if mode == "automa_frida":
 		summary_text = "Built " + city_display
 		detail_text = "Frida occupies slot #" + str(occupants.size()) + " (" + str(player.built_cities.size()) + " cities)"
@@ -835,10 +840,12 @@ static func _advance_turn(state):
 			state.phase = 4
 			IndiaRules.reset_phase_four_tracking(state)
 			state.active_turn_position = state.turn_order.size() - 1
+			MiddleEastRules.apply_pending_phase_transitions(state, load("res://script/instance/rules/game_engine.gd"))
 			return
 		BureaucracyRules._finalize_phase_four(state, load("res://script/instance/rules/game_engine.gd"))
 		state.phase = 5
 		state.active_turn_position = 0
+		MiddleEastRules.apply_pending_phase_transitions(state, load("res://script/instance/rules/game_engine.gd"))
 		return
 	if phase == 5:
 		if int(state.active_turn_position) < state.turn_order.size() - 1:
@@ -862,9 +869,11 @@ static func _complete_phase_five_round(state):
 	state["uranium_sales_pending_initialized"] = false
 	BureaucracyRules._restock_resources_and_cycle_market(state, engine)
 	state.round_number = int(state.round_number) + 1
-	determine_player_order(state, true)
+	if not AuctionRules.swap_turn_order_and_auction_phases_enabled(state):
+		determine_player_order(state, true)
 	state.phase = 2
 	state.active_turn_position = 0
+	MiddleEastRules.apply_pending_phase_transitions(state, engine)
 	state.auction.bought_this_round = []
 	state.auction.round_passed_seats = []
 	state.auction["player_bids"] = {}

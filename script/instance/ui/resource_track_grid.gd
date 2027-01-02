@@ -5,6 +5,7 @@ const KoreaRules = preload("res://script/instance/rules/korea_rules.gd")
 const IndiaRules = preload("res://script/instance/rules/india_rules.gd")
 const AustraliaRules = preload("res://script/instance/rules/australia_rules.gd")
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 
 const ALL_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16]
 const CO2_TAX_PRICES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -20,8 +21,9 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 		grid_container.remove_child(child)
 		child.queue_free()
 
-	var co2_track = AustraliaRules.step_three_co2_tax_enabled_for_map(map_definition)
-	var prices = CO2_TAX_PRICES if co2_track else ALL_PRICES
+	var nine_space_track = ResourceMarket.uses_nine_space_track_for_map(map_definition)
+	var co2_track = not nine_space_track and AustraliaRules.step_three_co2_tax_enabled_for_map(map_definition)
+	var prices = ResourceMarket.NINE_SPACE_PRICES if nine_space_track else (CO2_TAX_PRICES if co2_track else ALL_PRICES)
 	var rendered_resources = ["coal", "oil", "garbage"] if co2_track else RESOURCE_TYPES
 	grid_container.columns = prices.size() + 1
 
@@ -68,6 +70,7 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 	var current_step = clamp(int(current_game_state.get("step", 1)), 1, 3)
 	var step_max_price = IndiaRules.step_max_resource_price(current_game_state)
 	var resource_labels = ResourceLabels.resolve(map_definition, current_game_state)
+	var map_rule_overrides = map_definition.rule_overrides if map_definition != null and typeof(map_definition.rule_overrides) == TYPE_DICTIONARY else {}
 
 	for resource_type in rendered_resources:
 		var resource_index = RESOURCE_TYPES.find(resource_type)
@@ -148,13 +151,20 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 					border_color = Color(0.72, 0.28, 0.28, 0.85)
 					background_color = Color(0.09, 0.09, 0.12, 0.92)
 				var space_panel = VW.Chrome.panel_container(Vector2(0, 96), background_color, border_color)
+				space_panel.name = "market_cell_" + resource_type + "_" + str(price)
 				space_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				space_panel.set_meta("price", price)
+				space_panel.set_meta("resource", resource_type)
+				space_panel.set_meta("capacity", capacity)
+				space_panel.set_meta("amount", amount)
 				space_panel.set_meta("step_locked", is_step_locked)
 				space_panel.set_meta("disabled", bin_disabled)
 				space_panel.set_meta("active", bin_active)
 				space_panel.set_meta("co2_tax_disabled", is_co2_disabled)
 				space_panel.set_meta("co2_tax_locked", is_co2_locked)
 				space_panel.set_meta("inactive", not bin_active)
+				var is_unlimited_bin = ResourceMarket.is_unlimited_space_bin(map_rule_overrides, resource_type, price)
+				space_panel.set_meta("unlimited", is_unlimited_bin)
 				if is_co2_disabled:
 					space_panel.tooltip_text = "Step 3 CO2 Tax: space " + str(price) + " is permanently disabled"
 				elif is_co2_locked:
@@ -180,32 +190,56 @@ static func rebuild_market_grid(map_definition, grid_container, current_game_sta
 					lock_label.add_theme_font_size_override("font_size", 10)
 					lock_label.add_theme_color_override("font_color", Color(0.96, 0.52, 0.48))
 					slot_box.add_child(lock_label)
+				var slot_rows = []
+				var slot_icon_size = Vector2(44, 44)
 				if capacity == 3:
-					var top_checked = 0 < amount and pending_remaining > 0
-					if top_checked:
-						pending_remaining -= 1
-					var top_row = HBoxContainer.new()
-					top_row.alignment = BoxContainer.ALIGNMENT_CENTER
-					top_row.add_child(_make_slot_icon(resource_type, Vector2(38, 38), 0 < amount, top_checked))
-					slot_box.add_child(top_row)
-					var bottom_left_checked = 1 < amount and pending_remaining > 0
-					if bottom_left_checked:
-						pending_remaining -= 1
-					var bottom_right_checked = 2 < amount and pending_remaining > 0
-					if bottom_right_checked:
-						pending_remaining -= 1
-					var bottom_row = HBoxContainer.new()
-					bottom_row.alignment = BoxContainer.ALIGNMENT_CENTER
-					bottom_row.add_theme_constant_override("separation", 2)
-					bottom_row.add_child(_make_slot_icon(resource_type, Vector2(38, 38), 1 < amount, bottom_left_checked))
-					bottom_row.add_child(_make_slot_icon(resource_type, Vector2(38, 38), 2 < amount, bottom_right_checked))
-					slot_box.add_child(bottom_row)
+					slot_rows = [[0], [1, 2]]
+					slot_icon_size = Vector2(38, 38)
+				elif capacity == 4:
+					slot_rows = [[0, 1], [2, 3]]
+					slot_icon_size = Vector2(38, 38)
+				elif capacity == 2:
+					slot_rows = [[0, 1]]
+					slot_icon_size = Vector2(38, 38)
+				elif capacity == 1:
+					slot_rows = [[0]]
+				if capacity <= 0:
+					var no_slots_label = Label.new()
+					no_slots_label.text = "-"
+					no_slots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					no_slots_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					no_slots_label.add_theme_font_size_override("font_size", 14)
+					no_slots_label.add_theme_color_override("font_color", Color(0.60, 0.66, 0.76))
+					slot_box.add_child(no_slots_label)
+				elif is_unlimited_bin and amount > 3:
+					var unlimited_count_label = Label.new()
+					unlimited_count_label.name = "unlimited_count_label_" + resource_type + "_" + str(price)
+					unlimited_count_label.text = str(amount) + " tokens"
+					unlimited_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					unlimited_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					unlimited_count_label.add_theme_font_size_override("font_size", 18)
+					unlimited_count_label.add_theme_color_override("font_color", Color(0.96, 0.80, 0.28))
+					slot_box.add_child(unlimited_count_label)
+					var unlimited_caption = Label.new()
+					unlimited_caption.text = "unlimited"
+					unlimited_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					unlimited_caption.add_theme_font_size_override("font_size", 10)
+					unlimited_caption.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
+					slot_box.add_child(unlimited_caption)
 				else:
-					for slot_index in range(capacity):
-						var is_checked = slot_index < amount and pending_remaining > 0
-						if is_checked:
-							pending_remaining -= 1
-						slot_box.add_child(_make_slot_icon(resource_type, Vector2(44, 44), slot_index < amount, is_checked))
+					var slot_index = 0
+					for row_indices in slot_rows:
+						var slot_row = HBoxContainer.new()
+						slot_row.alignment = BoxContainer.ALIGNMENT_CENTER
+						slot_row.add_theme_constant_override("separation", 2)
+						for _column_index in row_indices:
+							var is_filled = slot_index < amount
+							var is_checked = is_filled and pending_remaining > 0
+							if is_checked:
+								pending_remaining -= 1
+							slot_row.add_child(_make_slot_icon(resource_type, slot_icon_size, is_filled, is_checked))
+							slot_index += 1
+						slot_box.add_child(slot_row)
 				grid_container.add_child(space_panel)
 				bin_cells[resource_type + ":" + str(price)] = space_panel
 			else:

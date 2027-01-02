@@ -87,6 +87,16 @@ static func is_starting_city(map_definition, city_id):
 		return false
 	return bool(city_definition.get("is_starting_city", false))
 
+static func is_international_flag_city(map_definition, city_id):
+	if map_definition == null or typeof(map_definition.rule_overrides) != TYPE_DICTIONARY:
+		return false
+	var configured_flag_cities = map_definition.rule_overrides.get("international_flag_cities", [])
+	if configured_flag_cities is Array:
+		for raw_flag_city in configured_flag_cities:
+			if str(raw_flag_city) == str(city_id):
+				return true
+	return false
+
 static func get_next_open_slot_cost(map_definition, city_id, occupants_count, current_step):
 	var normalized_occupants_count = int(occupants_count)
 	if normalized_occupants_count < 0:
@@ -261,6 +271,8 @@ static func city_build_cost(map_definition, game_state, seat_index, target_city_
 	if slot_cost < 0:
 		return -1
 	var player = game_state.players[seat_index]
+	if is_international_flag_city(map_definition, target_city_id) and player.built_cities.is_empty():
+		return -1
 	var connection_cost = 0
 	if restricted_starting_cities(map_definition):
 		var network_starts = network_starts_for_player(player)
@@ -395,8 +407,9 @@ static func calculate_staged_cart(map_definition, game_state, seat_index, existi
 						candidate_path = path_result.path
 						candidate_sea_crossing = bool(path_result.get("sea_crossing", false))
 			elif combined_cities.is_empty():
-				candidate_connection_cost = 0
-				candidate_path = [candidate_city_id]
+				if not is_international_flag_city(map_definition, candidate_city_id):
+					candidate_connection_cost = 0
+					candidate_path = [candidate_city_id]
 			else:
 				var path_result = shortest_connection_path(map_definition, combined_cities, candidate_city_id, active_regions)
 				candidate_connection_cost = int(path_result.cost)

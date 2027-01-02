@@ -1,12 +1,13 @@
 {
   "id": "baden_wurttemberg",
   "display_name": "Baden-Wurttemberg",
-  "star_rating": 2,
+  "star_rating": 4,
   "editions": [
-    "original"
+    "original",
+    "recharged"
   ],
-  "rules_summary": "Regional German map with custom starting resources, market adjustments, and local connections.",
-  "enabled": false,
+  "rules_summary": "Baden-W\u00fcrttemberg swaps Phase 1 and Phase 2: players auction power plants first, then determine player order before Phases 3-4. The five transregional cities (Strasbourg, Basel, Ludwigshafen, N\u00fcrnberg, and Augsburg) open in Step 2 and accept at most two houses at 15 Elektro in Step 2 and 20 Elektro in Step 3. Step 2 begins at 9 cities (2 players), 6 cities (3-5 players), or 5 cities (6 players), and Phase 5 uses the Baden-W\u00fcrttemberg Resource Supply Table.",
+  "enabled": true,
   "start_resources": [
     1,
     3,
@@ -18,7 +19,7 @@
       "regions": 3,
       "removed_plants": 8,
       "max_plants": 4,
-      "step_two_cities": 10,
+      "step_two_cities": 9,
       "end_game_cities": 21,
       "refill": [
         [
@@ -45,7 +46,7 @@
       "regions": 3,
       "removed_plants": 8,
       "max_plants": 3,
-      "step_two_cities": 7,
+      "step_two_cities": 6,
       "end_game_cities": 17,
       "refill": [
         [
@@ -72,7 +73,7 @@
       "regions": 4,
       "removed_plants": 4,
       "max_plants": 3,
-      "step_two_cities": 7,
+      "step_two_cities": 6,
       "end_game_cities": 17,
       "refill": [
         [
@@ -99,7 +100,7 @@
       "regions": 5,
       "removed_plants": 0,
       "max_plants": 3,
-      "step_two_cities": 7,
+      "step_two_cities": 6,
       "end_game_cities": 15,
       "refill": [
         [
@@ -126,7 +127,7 @@
       "regions": 5,
       "removed_plants": 0,
       "max_plants": 3,
-      "step_two_cities": 6,
+      "step_two_cities": 5,
       "end_game_cities": 14,
       "refill": [
         [
@@ -319,7 +320,8 @@
           0.82086,
           0.35259
         ]
-      ]
+      ],
+      "display_name": "Stuttgart and East W\u00fcrttemberg"
     },
     "region_2": {
       "name": "Region 2",
@@ -493,7 +495,8 @@
           0.85011,
           0.48012
         ]
-      ]
+      ],
+      "display_name": "Upper Swabia and Lake Constance"
     },
     "region_3": {
       "name": "Region 3",
@@ -659,7 +662,8 @@
           0.36655,
           0.33258
         ]
-      ]
+      ],
+      "display_name": "Rhine-Neckar and Heilbronn-Franconia"
     },
     "region_4": {
       "name": "Region 4",
@@ -833,7 +837,8 @@
           0.15144,
           0.62266
         ]
-      ]
+      ],
+      "display_name": "Southern Black Forest and High Rhine"
     },
     "region_5": {
       "name": "Region 5",
@@ -979,7 +984,8 @@
           0.36655,
           0.33258
         ]
-      ]
+      ],
+      "display_name": "Northern Black Forest and Central Upper Rhine"
     }
   },
   "region_connections": [
@@ -1041,7 +1047,15 @@
         0.29771,
         0.22081
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "heidelberg",
@@ -1061,7 +1075,15 @@
         0.94682,
         0.29082
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "sinsheim",
@@ -1191,7 +1213,15 @@
         0.10635,
         0.49887
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "offenburg",
@@ -1231,7 +1261,15 @@
         0.94751,
         0.56539
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     },
     {
       "id": "lahr",
@@ -1361,7 +1399,15 @@
         0.05335,
         0.85146
       ],
-      "max_connections": 1
+      "max_connections": 1,
+      "slot_costs": [
+        15,
+        20
+      ],
+      "slot_min_steps": [
+        2,
+        3
+      ]
     }
   ],
   "connections": [
@@ -1790,9 +1836,32 @@
     "n": "basel",
     "ne": "basel"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "swap_turn_order_and_auction_phases": true,
+    "no_buy_remove_count": 2,
+    "disable_city_count_removal": true,
+    "custom_thresholds": true
+  },
   "render_size": [
     2616,
     3600
-  ]
+  ],
+  "start_resources_by_edition": {
+    "original": [
+      1,
+      3,
+      7,
+      14
+    ],
+    "recharged": [
+      1,
+      3,
+      6,
+      14
+    ]
+  },
+  "rules_notes_by_edition": {
+    "original": "Original: If no power plant is sold in an auction round, remove the two lowest-numbered plants from the market and draw two replacements; city-count plant obsolescence is disabled. In Round 1 the random order is rearranged after the first auction, and every later round auctions in the previous order before player order is set again for Phases 3-4.",
+    "recharged": "Recharged: Each round auctions in the previous order and then sets player order after the auction before Phases 3-4; Round 1 starts from the random order. City-count plant obsolescence is disabled by Recharged rules, and the unbought discount token is removed at the end of the auction round."
+  }
 }

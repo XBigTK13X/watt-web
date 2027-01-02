@@ -1,6 +1,7 @@
 extends RefCounted
 
 const ResourceLabels = preload("res://script/instance/rules/resource_labels.gd")
+const ResourceMarket = preload("res://script/instance/rules/resource_market.gd")
 
 const DEFAULT_RULES_SUMMARY = "Standard base game rules."
 const ORIGINAL_BASE_START_RESOURCES = [1, 3, 7, 14]
@@ -49,12 +50,23 @@ static func _format_plant_list(plant_numbers):
 		return labels[0] + " and " + labels[1]
 	return ", ".join(labels.slice(0, labels.size() - 1)) + ", and " + labels[labels.size() - 1]
 
-static func _format_start_resource_range(start_value, is_uranium):
+static func _max_start_resource_space(resource_key, overrides):
+	if ResourceMarket.uses_nine_space_track(overrides):
+		if str(resource_key) == "garbage":
+			return 8
+		return 9
+	if str(resource_key) == "uranium":
+		return 16
+	return 8
+
+static func _format_start_resource_range(start_value, maximum_space):
 	var numeric_value = int(start_value)
 	if numeric_value <= 0:
 		return "empty"
-	var max_space = 16 if is_uranium else 8
-	return str(numeric_value) + ".." + str(max_space)
+	var resolved_maximum = int(maximum_space)
+	if numeric_value == resolved_maximum:
+		return str(numeric_value)
+	return str(numeric_value) + ".." + str(resolved_maximum)
 
 static func _collect_setup_items(map_definition, overrides):
 	var items = []
@@ -63,6 +75,18 @@ static func _collect_setup_items(map_definition, overrides):
 		items.append("Single-region board with " + str(map_definition.cities.size()) + " single-house building spaces.")
 	elif bool(overrides.get("allow_non_adjacent_regions", false)):
 		items.append("5 regions (2/3/4/5/5 active for 2-6 players); chosen regions do not need to be adjacent.")
+	elif region_count == 7:
+		var active_region_counts = []
+		for seat_key in ["2", "3", "4", "5", "6"]:
+			var seat_info = map_definition.player_count_info.get(seat_key, {})
+			active_region_counts.append(str(int(seat_info.get("regions", 0))))
+		items.append("7 regions across " + str(map_definition.cities.size()) + " cities (" + "/".join(active_region_counts) + " active for 2-6 players).")
+	elif region_count == 6 and str(map_definition.id) == "middle_east":
+		var active_region_counts = []
+		for seat_key in ["2", "3", "4", "5", "6"]:
+			var seat_info = map_definition.player_count_info.get(seat_key, {})
+			active_region_counts.append(str(int(seat_info.get("regions", 0))))
+		items.append("6 regions across " + str(map_definition.cities.size()) + " cities (" + "/".join(active_region_counts) + " active for 2-6 players).")
 	elif region_count == 5:
 		if map_definition.id == "benelux":
 			items.append("5 regions (South Belgium and Luxembourg share one region).")
@@ -102,6 +126,11 @@ static func _collect_plant_items(map_definition, overrides, active_ruleset, reso
 		elif typeof(removed_plants) == TYPE_ARRAY and not removed_plants.is_empty():
 			var prefix = "Removed plant: " if removed_plants.size() == 1 else "Removed plants: "
 			items.append(prefix + _format_plant_list(removed_plants) + ".")
+
+	if bool(overrides.get("step_two_on_first_step_three_draw", false)):
+		items.append("During setup and Step 1, Garbage and Nuclear plants stay in the Future Market and are immediately removed from the Current Market with a replacement draw: plug-back plants #06, #11, and #14 go out of game and larger plants go face down beneath the draw stack.")
+	if bool(overrides.get("step_two_tuck_two_largest", false)):
+		items.append("During Step 2 Phase 5, tuck the 2 largest Future Market plants beneath the draw stack one after another, drawing a replacement between tucks.")
 
 	var protected_fuels = overrides.get("protect_fuel_types_from_removal", [])
 	if typeof(protected_fuels) == TYPE_ARRAY and not protected_fuels.is_empty():
@@ -144,9 +173,19 @@ static func _collect_plant_items(map_definition, overrides, active_ruleset, reso
 
 	var actual_size = max(1, int(overrides.get("actual_market_size", 4)))
 	var futures_size = max(1, int(overrides.get("futures_market_size", 4)))
+	var step_two_futures_size = max(1, int(overrides.get("step_two_futures_market_size", futures_size)))
 	var step_three_size = max(1, int(overrides.get("step_three_market_size", 6)))
-	if not no_future_market and (actual_size != 4 or futures_size != 4 or step_three_size != 6):
+	var remove_lowest_without_replacement = bool(overrides.get("step_two_remove_lowest_without_replacement", false))
+	if not no_future_market and remove_lowest_without_replacement and step_two_futures_size != futures_size:
+		items.append(
+			"Opening market: " + str(actual_size) + " Current and " + str(futures_size) + " Future plants (" +
+			str(actual_size + futures_size) + " total) in Step 1; at the start of Step 2 the lowest Current Market plant is removed without replacement, reducing the market to " +
+			str(actual_size) + " Current and " + str(step_two_futures_size) + " Future plants (" + str(actual_size + step_two_futures_size) + " total)."
+		)
+	elif not no_future_market and (actual_size != 4 or futures_size != 4 or step_three_size != 6):
 		items.append("Restricted market: " + str(actual_size) + " Actual and " + str(futures_size) + " Future plants in Steps 1-2, and " + str(step_three_size) + " plants in Step 3.")
+	if is_recharged and bool(overrides.get("no_plug_card_on_draw_stack", false)):
+		items.append("No plug-back card is placed on top of the draw stack; the shuffled draw stack starts directly above the Step 3 card at the bottom.")
 
 	if bool(overrides.get("promote_lowest_future_ecological", false)):
 		items.append("An Ecological plant in the lowest Future Market slot expands the Actual Market to 5 plants.")
@@ -156,8 +195,16 @@ static func _collect_plant_items(map_definition, overrides, active_ruleset, reso
 		items.append("The lowest-numbered plant is removed from the market at the end of every Step.")
 	if is_recharged and bool(overrides.get("disable_discount_token", false)):
 		items.append("The discount token is disabled on this map.")
-	if not is_recharged and (bool(overrides.get("disable_city_count_removal", false)) or bool(overrides.get("disable_no_buy_removal", false))):
-		items.append("City-count plant obsolescence and all-pass market removal are disabled.")
+	if bool(overrides.get("swap_turn_order_and_auction_phases", false)):
+		items.append("Phase 1/2 swapped: auction power plants first, then determine player order by connected cities and highest power plant before Phases 3-4 (Round 1 starts from the random order and rearranges after its first auction).")
+	if not is_recharged:
+		var no_buy_remove_count = max(1, int(overrides.get("no_buy_remove_count", 1)))
+		if bool(overrides.get("disable_no_buy_removal", false)):
+			items.append("No-purchase removal: if all players pass without buying a plant, no plant is removed from the market.")
+		elif no_buy_remove_count > 1:
+			items.append("No-purchase removal: if no power plant is sold in an auction round, remove the " + str(no_buy_remove_count) + " lowest-numbered market plants and draw " + str(no_buy_remove_count) + " replacements.")
+		if bool(overrides.get("disable_city_count_removal", false)):
+			items.append("City-count plant obsolescence is disabled: building cities never removes low-numbered plants from the market.")
 	if bool(overrides.get("remove_smallest_on_first_pass", false)):
 		items.append("From Round 2 onward, the first pass instead of opening an auction removes the lowest market plant.")
 	if is_recharged and bool(overrides.get("discounted_plant_grants_bonus_buy", false)):
@@ -186,6 +233,13 @@ static func _collect_resource_items(map_definition, overrides, active_ruleset, r
 			if alias_name != "":
 				items.append(str(resource_key).capitalize() + " is labeled " + alias_name + ".")
 
+	if ResourceMarket.uses_nine_space_track(overrides):
+		items.append(
+			"9-space resource track: spaces 1..9 for Coal, Oil, Garbage, and Uranium " +
+			"(Coal 4/4/4/2/2/2/2/2/2, Oil 2/2/2/2/2/2/2/2/4, Garbage 3/3/3/3/3/3/3/3/0, " +
+			"Uranium 1/1/1/1/1/1/2/2/2; 24/24/24/12 supply pools)."
+		)
+
 	var start_resources = map_definition.get_start_resources_for_ruleset(active_ruleset)
 	var baseline_resources = RECHARGED_BASE_START_RESOURCES if is_recharged else ORIGINAL_BASE_START_RESOURCES
 	if start_resources.size() == 4 and start_resources != baseline_resources:
@@ -195,10 +249,10 @@ static func _collect_resource_items(map_definition, overrides, active_ruleset, r
 		var uranium_name = ResourceLabels.display_name("uranium", resource_labels)
 		items.append(
 			"Starting market: " +
-			coal_name + " " + _format_start_resource_range(start_resources[0], false) + ", " +
-			oil_name + " " + _format_start_resource_range(start_resources[1], false) + ", " +
-			garbage_name + " " + _format_start_resource_range(start_resources[2], false) + ", " +
-			uranium_name + " " + _format_start_resource_range(start_resources[3], true) + "."
+			coal_name + " " + _format_start_resource_range(start_resources[0], _max_start_resource_space("coal", overrides)) + ", " +
+			oil_name + " " + _format_start_resource_range(start_resources[1], _max_start_resource_space("oil", overrides)) + ", " +
+			garbage_name + " " + _format_start_resource_range(start_resources[2], _max_start_resource_space("garbage", overrides)) + ", " +
+			uranium_name + " " + _format_start_resource_range(start_resources[3], _max_start_resource_space("uranium", overrides)) + "."
 		)
 
 	if bool(overrides.get("dual_resource_markets", false)):
@@ -213,6 +267,23 @@ static func _collect_resource_items(map_definition, overrides, active_ruleset, r
 		if not limit_parts.is_empty():
 			items.append("Resource pool cap: " + ", ".join(limit_parts) + ".")
 
+	var resource_min_prices = overrides.get("resource_min_price", {})
+	if typeof(resource_min_prices) == TYPE_DICTIONARY and not resource_min_prices.is_empty():
+		var minimum_price_parts = []
+		for resource_key in ["coal", "oil", "garbage", "uranium"]:
+			if resource_min_prices.has(resource_key):
+				minimum_price_parts.append(ResourceLabels.display_name(resource_key, resource_labels) + " minimum " + str(int(resource_min_prices[resource_key])) + " Elektro")
+		if not minimum_price_parts.is_empty():
+			items.append("Resource minimum prices: " + ", ".join(minimum_price_parts) + " (Space 1 has capacity 0 for those resources).")
+	var unlimited_space_one = overrides.get("unlimited_space_one_resources", [])
+	if typeof(unlimited_space_one) == TYPE_ARRAY and not unlimited_space_one.is_empty():
+		var unlimited_names = []
+		for raw_resource in unlimited_space_one:
+			unlimited_names.append(ResourceLabels.display_name(str(raw_resource), resource_labels))
+		items.append("Space 1 unlimited capacity: " + ", ".join(unlimited_names) + " Space 1 can hold any number of tokens.")
+	if bool(overrides.get("oil_relocate_to_space_one_on_shortage", false)):
+		items.append("Phase 5 Oil shortage relocation: when Oil supply cannot fill the full refill amount, relocate Oil tokens one by one from the most expensive occupied spaces (8..2) directly onto Space 1 (1 Elektro), stopping if all Oil tokens are already on Space 1.")
+
 	if bool(overrides.get("step_three_co2_tax", false)):
 		items.append("10-space Coal/Oil/Garbage track (spaces 9-10 locked in Steps 1-2). At Step 3, spaces 1-2 lock and the 6 cheapest tokens shift to spaces 9-10.")
 
@@ -226,6 +297,9 @@ static func _collect_resource_items(map_definition, overrides, active_ruleset, r
 	var garbage_extra = int(overrides.get("garbage_extra_firing_cost", 0))
 	if garbage_extra > 0:
 		items.append("Pure Garbage plants require +" + str(garbage_extra) + " extra Garbage token to fire (storage stays 2x printed cost).")
+
+	if bool(overrides.get("coal_storage_enabled", false)):
+		items.append("Coal Storage Space: starts empty, receives burned Coal in Phase 5, supplies Phase 5 Coal resupply, and sells Coal for 8 Elektro whenever Coal spaces 1..8 are depleted.")
 
 	var city_discounts = overrides.get("city_resource_discounts", {})
 	if typeof(city_discounts) == TYPE_DICTIONARY and not city_discounts.is_empty():
@@ -263,6 +337,14 @@ static func _collect_resource_items(map_definition, overrides, active_ruleset, r
 static func _collect_building_items(map_definition, overrides):
 	var items = []
 	var connection_mode = str(overrides.get("connection_cost_mode", "")).strip_edges().to_lower()
+
+	if map_definition.id == "south_africa":
+		items.append("4 twin metropolises: Cape Town, Durban, Johannesburg, and Pretoria each have two city spaces joined by a 0 Elektro internal connection.")
+		items.append("6 international flags: Zimbabwe, Mozambique, Botswana, Namibia, Eswatini, and Lesotho each cost a flat 30 Elektro including the single house (0 Elektro building cost + 30 Elektro connection), accept only one player, are available from Step 1, cannot be a first city, and update connected cities immediately.")
+	if map_definition.id == "baden_wurttemberg":
+		items.append("5 transregional cities: Strasbourg, Basel, Ludwigshafen, Nürnberg, and Augsburg are locked in Step 1, open in Step 2 at 15 Elektro, accept a second house at 20 Elektro in Step 3, and accept at most 2 houses total.")
+	if map_definition.id == "north_america":
+		items.append("New York and Mexico City are 0 Elektro twin metropolises: each has two city spaces joined by a 0 Elektro internal connection, with at most 1 house in each of the two spaces.")
 
 	if connection_mode == "district_cost":
 		items.append("Flat district costs replace edge costs: pay entered district costs plus the cheapest open slot (dotted river crossings are free).")
@@ -306,6 +388,9 @@ static func _collect_bureaucracy_items(map_definition, overrides):
 		items.append("Three-stage deck cycle replaces Step 3: discard 2 largest Future plants, reshuffle and tuck 1 largest after 1st depletion, then open all market plants after 2nd depletion.")
 	if deck_mode == "china_planned":
 		items.append("Step 3 activates only in Phase 5, shifting to a 4-plant market and resuming mid-auction refills.")
+	if bool(overrides.get("step_two_on_first_step_three_draw", false)):
+		items.append("Step 2 is not triggered by connected cities: the 1st Step 3 card draw queues Step 2 for the start of the next phase, reshuffles the remaining draw stack and places the Step 3 card face down underneath it, then removes the 2 lowest Current Market plants one after another with a replacement draw between them.")
+		items.append("Step 3 trigger: the 2nd Step 3 card draw triggers Step 3 at the start of the next phase.")
 	if bool(overrides.get("custom_thresholds", false)):
 		var end_values = []
 		var step_two_values = []
@@ -315,6 +400,8 @@ static func _collect_bureaucracy_items(map_definition, overrides):
 			step_two_values.append(str(int(seat_info.get("step_two_cities", 0))))
 		if permanent_step_one:
 			items.append("End game triggers at " + "/".join(end_values) + " connected spaces (for 2-6 players).")
+		elif map_definition.id == "baden_wurttemberg":
+			items.append("Step 2 begins at 9/6/5 cities (" + "/".join(step_two_values) + " for 2-6 players); end game triggers at " + "/".join(end_values) + " cities (2-6 players).")
 		else:
 			items.append("Step 2 begins at " + "/".join(step_two_values) + " cities; end game triggers at " + "/".join(end_values) + " cities (2-6 players).")
 	if bool(overrides.get("step_two_when_all_cities_occupied", false)):

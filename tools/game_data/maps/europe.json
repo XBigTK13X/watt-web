@@ -1,17 +1,18 @@
 {
   "id": "europe",
   "display_name": "Europe",
-  "star_rating": 2,
+  "star_rating": 3,
   "editions": [
+    "original",
     "recharged"
   ],
-  "rules_summary": "Pan-European map with custom resource replenishment and regional expansion rules.",
-  "enabled": false,
+  "rules_summary": "Europe spans 7 regions across 49 cities (3/3/4/5/5 active for 2-6 players). The 9-space resource track prices all four resources on spaces 1..9. Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9. The opening plant market holds 4 Current + 5 Future plants (4 Current and 5 Future, 9 total); at the start of Step 2 the lowest Current Market plant is removed without replacement, reducing the market to 4 Current + 4 Future plants (4 Current and 4 Future, 8 total). Phase 5 uses the Europe Resource Supply Table.",
+  "enabled": true,
   "start_resources": [
-    1,
+    2,
     3,
-    7,
-    14
+    3,
+    8
   ],
   "player_count_info": {
     "2": {
@@ -22,22 +23,22 @@
       "end_game_cities": 21,
       "refill": [
         [
-          3,
           2,
-          1,
-          1
-        ],
-        [
-          4,
           2,
           2,
           1
         ],
         [
-          3,
-          4,
+          6,
+          2,
           3,
           1
+        ],
+        [
+          2,
+          3,
+          5,
+          2
         ]
       ]
     },
@@ -49,22 +50,22 @@
       "end_game_cities": 17,
       "refill": [
         [
-          4,
           2,
-          1,
+          2,
+          2,
           1
         ],
         [
+          6,
+          2,
+          3,
+          1
+        ],
+        [
+          2,
+          3,
           5,
-          3,
-          2,
-          1
-        ],
-        [
-          3,
-          4,
-          3,
-          1
+          2
         ]
       ]
     },
@@ -76,21 +77,21 @@
       "end_game_cities": 17,
       "refill": [
         [
-          5,
           3,
-          2,
+          3,
+          3,
           1
         ],
         [
-          6,
-          4,
+          7,
           3,
+          4,
           2
         ],
         [
           4,
-          5,
           4,
+          5,
           2
         ]
       ]
@@ -103,22 +104,22 @@
       "end_game_cities": 15,
       "refill": [
         [
-          5,
+          3,
           4,
           3,
           2
         ],
         [
-          7,
-          5,
+          8,
           3,
+          5,
           3
         ],
         [
+          4,
           5,
-          6,
-          5,
-          2
+          7,
+          3
         ]
       ]
     },
@@ -130,22 +131,22 @@
       "end_game_cities": 14,
       "refill": [
         [
-          7,
           5,
-          3,
+          4,
+          4,
           2
         ],
         [
-          9,
-          6,
+          10,
           5,
+          6,
           3
         ],
         [
+          5,
           6,
-          7,
-          6,
-          3
+          8,
+          4
         ]
       ]
     }
@@ -323,7 +324,8 @@
           0.67578,
           0.313
         ]
-      ]
+      ],
+      "display_name": "Eastern Europe"
     },
     "region_2": {
       "name": "Region 2",
@@ -551,7 +553,8 @@
             0.33115
           ]
         ]
-      ]
+      ],
+      "display_name": "British Isles and Low Countries"
     },
     "region_3": {
       "name": "Region 3",
@@ -821,7 +824,8 @@
             0.27741
           ]
         ]
-      ]
+      ],
+      "display_name": "Northern Europe and the Baltic"
     },
     "region_4": {
       "name": "Region 4",
@@ -1023,7 +1027,8 @@
           0.34033,
           0.43791
         ]
-      ]
+      ],
+      "display_name": "France and the Iberian Peninsula"
     },
     "region_5": {
       "name": "Region 5",
@@ -1233,7 +1238,8 @@
           0.72803,
           0.58896
         ]
-      ]
+      ],
+      "display_name": "Southeastern Europe and Anatolia"
     },
     "region_6": {
       "name": "Region 6",
@@ -1539,7 +1545,8 @@
             0.88816
           ]
         ]
-      ]
+      ],
+      "display_name": "Central Europe and Italy"
     },
     "region_7": {
       "name": "Region 7",
@@ -1701,7 +1708,8 @@
           0.45898,
           0.35367
         ]
-      ]
+      ],
+      "display_name": "Germany, Czechia, and Poland"
     }
   },
   "region_connections": [
@@ -1812,8 +1820,8 @@
       "max_connections": 2
     },
     {
-      "id": "r\u012bga",
-      "name": "R\u012bga",
+      "id": "rīga",
+      "name": "Rīga",
       "region_id": "region_3",
       "position": [
         0.71265,
@@ -1832,8 +1840,8 @@
       "max_connections": 4
     },
     {
-      "id": "k\u00f8benhavn",
-      "name": "K\u00f8benhavn",
+      "id": "københavn",
+      "name": "København",
       "region_id": "region_3",
       "position": [
         0.55884,
@@ -2012,8 +2020,8 @@
       "max_connections": 5
     },
     {
-      "id": "m\u00fcnchen",
-      "name": "M\u00fcnchen",
+      "id": "münchen",
+      "name": "München",
       "region_id": "region_7",
       "position": [
         0.54272,
@@ -2052,8 +2060,8 @@
       "max_connections": 4
     },
     {
-      "id": "z\u00fcrich",
-      "name": "Z\u00fcrich",
+      "id": "zürich",
+      "name": "Zürich",
       "region_id": "region_6",
       "position": [
         0.46069,
@@ -2092,8 +2100,8 @@
       "max_connections": 5
     },
     {
-      "id": "bucure\u0219ti",
-      "name": "Bucure\u0219ti",
+      "id": "bucurești",
+      "name": "București",
       "region_id": "region_1",
       "position": [
         0.83179,
@@ -2192,8 +2200,8 @@
       "max_connections": 4
     },
     {
-      "id": "tiran\u00eb",
-      "name": "Tiran\u00eb",
+      "id": "tiranë",
+      "name": "Tiranë",
       "region_id": "region_5",
       "position": [
         0.73022,
@@ -2264,7 +2272,7 @@
     {
       "from": "sankt-peterburg",
       "direction": "sw",
-      "to": "r\u012bga",
+      "to": "rīga",
       "cost": 13
     },
     {
@@ -2282,19 +2290,19 @@
     {
       "from": "oslo",
       "direction": "s",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 17
     },
     {
       "from": "stockholm",
       "direction": "sw",
-      "to": "k\u00f8benhavn",
+      "to": "københavn",
       "cost": 18
     },
     {
       "from": "tallinn",
       "direction": "s",
-      "to": "r\u012bga",
+      "to": "rīga",
       "cost": 7
     },
     {
@@ -2310,19 +2318,19 @@
       "cost": 13
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "e",
       "to": "moskva",
       "cost": 18
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "se",
       "to": "minsk",
       "cost": 8
     },
     {
-      "from": "r\u012bga",
+      "from": "rīga",
       "direction": "s",
       "to": "warszawa",
       "cost": 12
@@ -2340,19 +2348,19 @@
       "cost": 15
     },
     {
-      "from": "k\u00f8benhavn",
+      "from": "københavn",
       "direction": "sw",
       "to": "bremen",
       "cost": 12
     },
     {
-      "from": "k\u00f8benhavn",
+      "from": "københavn",
       "direction": "se",
       "to": "warszawa",
       "cost": 25
     },
     {
-      "from": "k\u00f8benhavn",
+      "from": "københavn",
       "direction": "s",
       "to": "berlin",
       "cost": 15
@@ -2522,7 +2530,7 @@
     {
       "from": "rhein-main",
       "direction": "s",
-      "to": "m\u00fcnchen",
+      "to": "münchen",
       "cost": 6
     },
     {
@@ -2564,7 +2572,7 @@
     {
       "from": "praha",
       "direction": "sw",
-      "to": "m\u00fcnchen",
+      "to": "münchen",
       "cost": 8
     },
     {
@@ -2594,7 +2602,7 @@
     {
       "from": "paris",
       "direction": "se",
-      "to": "z\u00fcrich",
+      "to": "zürich",
       "cost": 14
     },
     {
@@ -2612,35 +2620,35 @@
     {
       "from": "stuttgart",
       "direction": "e",
-      "to": "m\u00fcnchen",
+      "to": "münchen",
       "cost": 4
     },
     {
       "from": "stuttgart",
       "direction": "s",
-      "to": "z\u00fcrich",
+      "to": "zürich",
       "cost": 5
     },
     {
-      "from": "m\u00fcnchen",
+      "from": "münchen",
       "direction": "e",
       "to": "wien",
       "cost": 9
     },
     {
-      "from": "m\u00fcnchen",
+      "from": "münchen",
       "direction": "w",
-      "to": "z\u00fcrich",
+      "to": "zürich",
       "cost": 8
     },
     {
-      "from": "m\u00fcnchen",
+      "from": "münchen",
       "direction": "se",
       "to": "zagreb",
       "cost": 14
     },
     {
-      "from": "m\u00fcnchen",
+      "from": "münchen",
       "direction": "sw",
       "to": "milano",
       "cost": 16
@@ -2672,7 +2680,7 @@
     {
       "from": "budapest",
       "direction": "se",
-      "to": "bucure\u0219ti",
+      "to": "bucurești",
       "cost": 16
     },
     {
@@ -2684,17 +2692,17 @@
     {
       "from": "odessa",
       "direction": "sw",
-      "to": "bucure\u0219ti",
+      "to": "bucurești",
       "cost": 10
     },
     {
-      "from": "z\u00fcrich",
+      "from": "zürich",
       "direction": "w",
       "to": "lyon",
       "cost": 14
     },
     {
-      "from": "z\u00fcrich",
+      "from": "zürich",
       "direction": "s",
       "to": "milano",
       "cost": 11
@@ -2748,19 +2756,19 @@
       "cost": 9
     },
     {
-      "from": "bucure\u0219ti",
+      "from": "bucurești",
       "direction": "w",
       "to": "beograd",
       "cost": 12
     },
     {
-      "from": "bucure\u0219ti",
+      "from": "bucurești",
       "direction": "sw",
       "to": "sofia",
       "cost": 9
     },
     {
-      "from": "bucure\u0219ti",
+      "from": "bucurești",
       "direction": "se",
       "to": "istanbul",
       "cost": 13
@@ -2786,7 +2794,7 @@
     {
       "from": "beograd",
       "direction": "s",
-      "to": "tiran\u00eb",
+      "to": "tiranë",
       "cost": 15
     },
     {
@@ -2822,7 +2830,7 @@
     {
       "from": "sofia",
       "direction": "sw",
-      "to": "tiran\u00eb",
+      "to": "tiranë",
       "cost": 13
     },
     {
@@ -2850,13 +2858,13 @@
       "cost": 8
     },
     {
-      "from": "tiran\u00eb",
+      "from": "tiranë",
       "direction": "w",
       "to": "napoli",
       "cost": 25
     },
     {
-      "from": "tiran\u00eb",
+      "from": "tiranë",
       "direction": "se",
       "to": "athina",
       "cost": 16
@@ -2878,9 +2886,19 @@
     "n": "izmir",
     "ne": "lisboa"
   },
-  "rule_overrides": {},
+  "rule_overrides": {
+    "resource_track_mode": "nine_space",
+    "futures_market_size": 5,
+    "step_two_futures_market_size": 4,
+    "no_plug_card_on_draw_stack": true,
+    "step_two_remove_lowest_without_replacement": true
+  },
   "render_size": [
     3600,
     2420
-  ]
+  ],
+  "rules_notes_by_edition": {
+    "original": "Original: Fill Coal 2..9, Oil 3..9, Garbage 3..8, and Uranium 8..9 on the 9-space resource track, then use the Original Europe Resource Supply Table. Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9. Deal the 9 lowest plants in ascending order into a 4 Current + 5 Future market (4 Current and 5 Future). At the start of Step 2, remove the lowest Current Market plant without drawing a replacement, leaving 4 Current + 4 Future plants (4 Current and 4 Future).",
+    "recharged": "Recharged: Fill Coal 2..9, Oil 3..9, Garbage 3..8, and Uranium 8..9 on the 9-space resource track, then use the Recharged Europe Resource Supply Table. Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9. Draw 9 plug-back plants into the opening 4 Current + 5 Future market (4 Current and 5 Future), do not place a plug-back card on top of the draw stack, and place the Step 3 card underneath. At the start of Step 2, remove the lowest Current Market plant without drawing a replacement, leaving 4 Current + 4 Future plants (4 Current and 4 Future)."
+  }
 }

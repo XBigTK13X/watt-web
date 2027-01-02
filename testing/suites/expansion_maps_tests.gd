@@ -16,14 +16,17 @@ const UndoManager = preload("res://script/instance/rules/undo_manager.gd")
 const RobotsExpansion = preload("res://script/instance/rules/robots_expansion.gd")
 const NetworkProtocol = preload("res://script/instance/network/protocol.gd")
 const RulesReferenceModal = preload("res://script/instance/ui/rules_reference_modal.gd")
+const ActionLogModal = preload("res://script/instance/ui/action_log_modal.gd")
 const SetupMapStep = preload("res://script/instance/ui/setup_map_step.gd")
 const SetupRegionsStep = preload("res://script/instance/ui/setup_regions_step.gd")
 const ResourceMarketPanel = preload("res://script/instance/ui/resource_market_panel.gd")
+const ResourceTrackGrid = preload("res://script/instance/ui/resource_track_grid.gd")
 const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd")
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const MapDefinition = preload("res://script/instance/data/map_definition.gd")
 const MapRulesSummaryBuilder = preload("res://script/instance/rules/map_rules_summary_builder.gd")
+const MiddleEastRules = preload("res://script/instance/rules/middle_east_rules.gd")
 
 const COLORS = ["red", "blue", "green", "yellow", "purple", "orange"]
 
@@ -45,6 +48,325 @@ func _create_match(map_id, ruleset_id, deck_id, seat_count):
 		preserve_initial_order = true,
 		seats = _build_seats(seat_count)
 	})
+
+func _tree_contains_text(node, fragment):
+	if node is Label and str(node.text).find(str(fragment)) >= 0:
+		return true
+	if node is Button and str(node.text).find(str(fragment)) >= 0:
+		return true
+	for child in node.get_children():
+		if _tree_contains_text(child, fragment):
+			return true
+	return false
+
+func _create_south_africa_match(ruleset_id, seat_count = 3):
+	return GameEngine.create_match({
+		map_id = "south_africa",
+		ruleset = ruleset_id,
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		active_regions = ["region_1", "region_2", "region_3", "region_4", "region_5"],
+		seats = _build_seats(seat_count)
+	})
+
+func _assert_south_africa_starting_market(runner, ruleset_id):
+	var state = _create_south_africa_match(ruleset_id, 3)
+	runner.assert_true(str(state.map_id) == "south_africa", ruleset_id.capitalize() + " South Africa match records map_id south_africa")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "coal") == 24 and ResourceMarket.next_unit_price(state.resource_market, "coal") == 1, ruleset_id.capitalize() + " South Africa Coal starts at 1..8 with 24 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "oil") == 15 and ResourceMarket.next_unit_price(state.resource_market, "oil") == 4, ruleset_id.capitalize() + " South Africa Oil starts at 4..8 with 15 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "garbage") == 12 and ResourceMarket.next_unit_price(state.resource_market, "garbage") == 5, ruleset_id.capitalize() + " South Africa Garbage starts at 5..8 with 12 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "uranium") == 3 and ResourceMarket.next_unit_price(state.resource_market, "uranium") == 12, ruleset_id.capitalize() + " South Africa Uranium starts at 12..16 with 3 tokens")
+	runner.assert_true(_market_matches_fill(state.resource_market, "coal", 1, 8), ruleset_id.capitalize() + " South Africa Coal bins fill 1..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "oil", 4, 8), ruleset_id.capitalize() + " South Africa Oil bins fill 4..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "garbage", 5, 8), ruleset_id.capitalize() + " South Africa Garbage bins fill 5..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "uranium", 12, 16), ruleset_id.capitalize() + " South Africa Uranium bins fill 12..16")
+	runner.assert_true(ResourceMarket.max_supply_for(VW.Database.get_map("south_africa").rule_overrides, "garbage") == 21 and ResourceMarket.max_supply_for(VW.Database.get_map("south_africa").rule_overrides, "uranium") == 11, ruleset_id.capitalize() + " South Africa resource pools cap Garbage at 21 and Uranium at 11")
+	var visible_cards = state.actual_market + state.futures_market + state.draw_pile
+	runner.assert_true(not visible_cards.has(7), ruleset_id.capitalize() + " South Africa setup removes Plant #07 from market and draw pile")
+	runner.assert_true(_structured_history_contains(state, "map_setup", "Plant #07 removed from the game"), ruleset_id.capitalize() + " South Africa setup log records Plant #07 removal")
+
+func _test_south_africa_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("south_africa")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "South Africa map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "South Africa map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("south_africa"), "South Africa is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("south_africa"), "South Africa is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 3, "South Africa declares 3-star rating")
+	runner.assert_true(map_definition.regions.size() == 5, "South Africa graph has 5 regions")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "South Africa labels " + region_id + " with a geographic display_name")
+	runner.assert_true(VW.Assets.get_map_base_texture("south_africa") != null, "South Africa base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("south_africa") != null, "South Africa preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("south_africa") != null, "South Africa overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("south_africa") != null, "South Africa region mask texture loads")
+	_assert_south_africa_starting_market(runner, "original")
+	_assert_south_africa_starting_market(runner, "recharged")
+	var overrides = map_definition.rule_overrides
+	runner.assert_true(overrides.get("remove_plants", []) == [7], "South Africa rule overrides remove Plant #07")
+	runner.assert_true(bool(overrides.get("coal_storage_enabled", false)), "South Africa rule overrides enable Coal Storage Space")
+	runner.assert_true(overrides.get("international_flag_cities", []) == ["zimbabwe", "mozambique", "botswana", "namibia", "eswatini", "lesotho"], "South Africa rule overrides list the six international flag cities")
+	var twin_pairs = [["cape town a", "cape town b"], ["durban a", "durban b"], ["johannesburg a", "johannesburg b"], ["pretoria a", "pretoria b"]]
+	for pair in twin_pairs:
+		var found_zero_cost = false
+		for neighbor_entry in map_definition.adjacency.get(str(pair[0]), []):
+			if str(neighbor_entry.target) == str(pair[1]) and int(neighbor_entry.cost) == 0:
+				found_zero_cost = true
+		runner.assert_true(found_zero_cost, "South Africa twin metropolis " + str(pair[0]) + " links to " + str(pair[1]) + " at 0 Elektro")
+	var flag_city_ids = ["zimbabwe", "mozambique", "botswana", "namibia", "eswatini", "lesotho"]
+	for flag_city_id in flag_city_ids:
+		var flag_city = map_definition.cities.get(flag_city_id, {})
+		runner.assert_true(MapGraph.is_international_flag_city(map_definition, flag_city_id), "South Africa marks " + flag_city_id + " as an international flag city")
+		runner.assert_true(flag_city.get("slot_costs", []) == [0] and flag_city.get("slot_min_steps", []) == [1] and int(flag_city.get("max_connections", 0)) == 1, "South Africa flag " + flag_city_id + " has one 0 Elektro slot available from Step 1")
+		var has_thirty_edge = false
+		for neighbor_entry in map_definition.adjacency.get(flag_city_id, []):
+			if int(neighbor_entry.cost) == 30:
+				has_thirty_edge = true
+		runner.assert_true(has_thirty_edge, "South Africa flag " + flag_city_id + " connects by a 30 Elektro edge")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	for summary_text in [summary_original, summary_recharged]:
+		runner.assert_true(summary_text.find("#07") >= 0 and summary_text.find("8 elektro") >= 0 and summary_text.find("30 elektro") >= 0 and summary_text.find("coal storage") >= 0 and summary_text.find("supply table") >= 0, "South Africa rules summary explains #07 removal, Coal Storage, flags, and supply table")
+		runner.assert_true(summary_text.find("trust") < 0, "South Africa rules summary omits Trust mode notes")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var ordered_text = ""
+		for section_entry in sections:
+			for item_text in section_entry.items:
+				ordered_text += str(item_text) + "\n"
+		var removed_index = ordered_text.find("#07")
+		var starting_index = ordered_text.find("Starting market: Coal 1..8, Oil 4..8, Garbage 5..8, Uranium 12..16")
+		var storage_index = ordered_text.find("Coal Storage Space")
+		var twin_index = ordered_text.find("4 twin metropolises")
+		var flags_index = ordered_text.find("6 international flags")
+		runner.assert_true(removed_index >= 0 and starting_index >= 0 and storage_index >= 0 and twin_index >= 0 and flags_index >= 0, ruleset_id.capitalize() + " South Africa canonical summary includes #07 removal, starting market, Coal Storage, twin metropolises, and international flags")
+		runner.assert_true(removed_index < starting_index and starting_index < storage_index and storage_index < twin_index and twin_index < flags_index, ruleset_id.capitalize() + " South Africa canonical summary keeps rules in canonical order")
+		var ordered_lower = ordered_text.to_lower()
+		runner.assert_true(ordered_lower.find("trust") < 0 and ordered_lower.find("original") < 0 and ordered_lower.find("recharged") < 0, ruleset_id.capitalize() + " South Africa canonical summary omits Trust and ruleset cross-talk")
+	var original_state = _create_south_africa_match("original", 3)
+	var original_modal = RulesReferenceModal.create_embedded_panel(original_state, -1)
+	var original_modal_text = str(original_modal._rules_label.text)
+	runner.assert_true(original_modal_text.find("#07") >= 0 and original_modal_text.find("Starting market") >= 0 and original_modal_text.find("Coal Storage Space") >= 0 and original_modal_text.find("4 twin metropolises") >= 0 and original_modal_text.find("6 international flags") >= 0, "South Africa Original RulesReferenceModal renders map-specific rules")
+	runner.assert_true(original_modal_text.find("8 Elektro") >= 0 and original_modal_text.find("30 Elektro") >= 0 and original_modal_text.find("Zimbabwe") >= 0 and original_modal_text.find("Cape Town") >= 0, "South Africa Original RulesReferenceModal explains Coal Storage, flags, and twin metropolises")
+	runner.assert_true(original_modal_text.find("USA") < 0 and original_modal_text.find("Recharged Rules") < 0 and original_modal_text.find("Against the Trust") < 0 and original_modal_text.find("Trust") < 0, "South Africa Original RulesReferenceModal omits USA, Recharged, and Trust cross-talk")
+	original_modal.free()
+	var recharged_state = _create_south_africa_match("recharged", 3)
+	var recharged_modal = RulesReferenceModal.create_embedded_panel(recharged_state, -1)
+	var recharged_modal_text = str(recharged_modal._rules_label.text)
+	runner.assert_true(recharged_modal_text.find("#07") >= 0 and recharged_modal_text.find("Starting market") >= 0 and recharged_modal_text.find("Coal Storage Space") >= 0 and recharged_modal_text.find("4 twin metropolises") >= 0 and recharged_modal_text.find("6 international flags") >= 0, "South Africa Recharged RulesReferenceModal renders map-specific rules")
+	runner.assert_true(recharged_modal_text.find("8 Elektro") >= 0 and recharged_modal_text.find("30 Elektro") >= 0 and recharged_modal_text.find("Zimbabwe") >= 0 and recharged_modal_text.find("Cape Town") >= 0, "South Africa Recharged RulesReferenceModal explains Coal Storage, flags, and twin metropolises")
+	runner.assert_true(recharged_modal_text.find("USA") < 0 and recharged_modal_text.find("Trust") < 0, "South Africa Recharged RulesReferenceModal omits USA and Trust cross-talk")
+	recharged_modal.free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("south_africa", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders South Africa card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("south_africa", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders South Africa card preview under Recharged")
+	map_step.queue_free()
+
+func _test_south_africa_coal_storage(runner):
+	var map_definition = VW.Database.get_map("south_africa")
+	for ruleset_id in ["original", "recharged"]:
+		var state = _create_south_africa_match(ruleset_id, 3)
+		runner.assert_true(RechargedRules.usa_coal_storage_active(state), ruleset_id.capitalize() + " South Africa activates Coal Storage Space")
+		runner.assert_true(int(state.usa_coal_storage) == 0, ruleset_id.capitalize() + " South Africa starts with empty Coal Storage Space")
+		state.phase = 5
+		state.turn_order = [0, 1, 2]
+		state.active_turn_position = 0
+		state.players[0].plants = [4]
+		state.players[0].plant_resources = { "4": ["coal", "coal"] }
+		state.players[0].stored_resources = { coal = 2, oil = 0, garbage = 0, uranium = 0 }
+		var power_result = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_POWER_PLANTS, { plants = [4] })
+		runner.assert_true(bool(power_result.get("accepted", false)) and int(state.usa_coal_storage) == 2, ruleset_id.capitalize() + " South Africa burned Coal moves to Coal Storage Space")
+		var refill_state = _create_south_africa_match(ruleset_id, 3)
+		refill_state.usa_coal_storage = 2
+		for bin_entry in refill_state.resource_market.coal:
+			bin_entry.amount = 0
+		refill_state.draw_pile = [20, 21, 22, 0]
+		refill_state.step = 1
+		BureaucracyRules._restock_resources_and_cycle_market(refill_state, GameEngine)
+		runner.assert_true(ResourceMarket.total_stock(refill_state.resource_market, "coal") == 4 and int(refill_state.usa_coal_storage) == 0, ruleset_id.capitalize() + " South Africa Phase 5 Coal resupply draws from Coal Storage Space")
+		var buy_state = _create_south_africa_match(ruleset_id, 3)
+		buy_state.phase = 3
+		buy_state.turn_order = [0, 1, 2]
+		buy_state.active_turn_position = 0
+		buy_state.usa_coal_storage = 2
+		for bin_entry in buy_state.resource_market.coal:
+			bin_entry.amount = 0
+		buy_state.players[0].plants = [4]
+		buy_state.players[0].plant_resources = { "4": [] }
+		buy_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+		buy_state.players[0].elektro = 50
+		var storage_buy = GameEngine.apply_action(buy_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 1, plant_number = 4 })
+		runner.assert_true(
+			bool(storage_buy.get("accepted", false))
+			and int(buy_state.players[0].elektro) == 42
+			and int(buy_state.usa_coal_storage) == 1
+			and int(buy_state.players[0].stored_resources.coal) == 1,
+			ruleset_id.capitalize() + " South Africa Phase 3 buys Coal from Coal Storage Space for 8 Elektro when spaces 1..8 are depleted"
+		)
+		runner.assert_true(_structured_history_contains(buy_state, NetworkProtocol.ACTION_BUY_RESOURCE, "[South Africa] Bought Coal from Coal Storage Space for 8 Elektro"), ruleset_id.capitalize() + " South Africa storage purchase logs exact message")
+		var market_buy_state = _create_south_africa_match(ruleset_id, 3)
+		market_buy_state.phase = 3
+		market_buy_state.turn_order = [0, 1, 2]
+		market_buy_state.active_turn_position = 0
+		market_buy_state.usa_coal_storage = 2
+		for bin_entry in market_buy_state.resource_market.coal:
+			bin_entry.amount = 0
+		market_buy_state.resource_market.coal[0].amount = 1
+		market_buy_state.players[0].plants = [4]
+		market_buy_state.players[0].plant_resources = { "4": [] }
+		market_buy_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+		market_buy_state.players[0].elektro = 50
+		var market_buy = GameEngine.apply_action(market_buy_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "coal", amount = 1, plant_number = 4 })
+		runner.assert_true(bool(market_buy.get("accepted", false)) and int(market_buy_state.players[0].elektro) == 49 and int(market_buy_state.usa_coal_storage) == 2, ruleset_id.capitalize() + " South Africa uses market Coal before Coal Storage Space")
+		var panel_state = _create_south_africa_match(ruleset_id, 3)
+		panel_state.phase = 3
+		panel_state.turn_order = [0, 1, 2]
+		panel_state.active_turn_position = 0
+		panel_state.usa_coal_storage = 2
+		for bin_entry in panel_state.resource_market.coal:
+			bin_entry.amount = 0
+		panel_state.players[0].plants = [4]
+		panel_state.players[0].plant_resources = { "4": [] }
+		panel_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+		panel_state.players[0].elektro = 50
+		var resource_panel = ResourceMarketPanel.new()
+		runner.add_child(resource_panel)
+		resource_panel.set_state(map_definition, panel_state)
+		runner.assert_true(resource_panel._coal_storage_label.visible and str(resource_panel._coal_storage_label.text).find("South Africa Coal Storage Space: 2 coal") >= 0, ruleset_id.capitalize() + " ResourceMarketPanel shows South Africa Coal Storage indicator")
+		runner.assert_true(resource_panel._can_add_resource("coal"), ruleset_id.capitalize() + " ResourceMarketPanel enables Coal row from Coal Storage when market depleted")
+		resource_panel._on_resource_row_activated("coal")
+		runner.assert_true(int(resource_panel._pending_cart.coal) == 1 and resource_panel._cart_total_cost() == 8, ruleset_id.capitalize() + " ResourceMarketPanel stages Coal Storage purchase at 8 Elektro")
+		resource_panel.queue_free()
+		var dashboard = ClientDashboardView.new()
+		runner.add_child(dashboard)
+		var public_state = {
+			map_id = "south_africa",
+			ruleset = ruleset_id,
+			deck_id = "base_game",
+			phase = 3,
+			round_number = 1,
+			step = 1,
+			active_seat = 0,
+			usa_coal_storage = 2,
+			resource_market = panel_state.resource_market.duplicate(true),
+			players = [
+				{ seat_index = 0, player_name = "Player 1", color = "red", control_mode = "local", elektro = 50, built_cities = [] },
+				{ seat_index = 1, player_name = "Player 2", color = "blue", control_mode = "local", elektro = 50, built_cities = [] },
+				{ seat_index = 2, player_name = "Player 3", color = "green", control_mode = "local", elektro = 50, built_cities = [] }
+			]
+		}
+		var private_state = {
+			seat_index = 0,
+			elektro = 50,
+			plants = [4],
+			plant_resources = { "4": [] },
+			stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+			built_cities = []
+		}
+		dashboard.update_state(public_state, private_state)
+		runner.assert_true(str(dashboard._resources_label.text).find("South Africa Coal Storage: 2") >= 0, ruleset_id.capitalize() + " ClientDashboardView shows South Africa Coal Storage availability")
+		runner.assert_true(_tree_contains_text(dashboard._phase_actions_box, "Buy Coal (Storage 8E)"), ruleset_id.capitalize() + " ClientDashboardView offers Coal Storage purchase at 8 Elektro")
+		dashboard.queue_free()
+
+func _test_south_africa_international_flags(runner):
+	var map_definition = VW.Database.get_map("south_africa")
+	var flag_neighbors = {
+		"zimbabwe": "musina",
+		"mozambique": "mbombela",
+		"botswana": "rustenburg",
+		"namibia": "springbok",
+		"eswatini": "germiston",
+		"lesotho": "bloemfontein"
+	}
+	for ruleset_id in ["original", "recharged"]:
+		var empty_state = _create_south_africa_match(ruleset_id, 3)
+		empty_state.phase = 4
+		empty_state.step = 1
+		empty_state.turn_order = [0, 1, 2]
+		empty_state.active_turn_position = 0
+		empty_state.players[0].elektro = 100
+		for flag_city_id in flag_neighbors.keys():
+			runner.assert_true(MapGraph.city_build_cost(map_definition, empty_state, 0, flag_city_id) == -1, ruleset_id.capitalize() + " South Africa rejects " + flag_city_id + " as a first house")
+		var rejected_first_house = GameEngine.apply_action(empty_state, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = "zimbabwe" })
+		runner.assert_true(not bool(rejected_first_house.get("accepted", true)), ruleset_id.capitalize() + " South Africa rejects building the very first house on an international flag")
+		var staged_first_flag = MapGraph.calculate_staged_cart(map_definition, empty_state, 0, [], ["zimbabwe"])
+		runner.assert_true(not bool(staged_first_flag.valid), ruleset_id.capitalize() + " South Africa staged cart rejects an international flag as the first house")
+		var build_state = _create_south_africa_match(ruleset_id, 3)
+		build_state.phase = 4
+		build_state.step = 1
+		build_state.turn_order = [0, 1, 2]
+		build_state.active_turn_position = 0
+		build_state.players[0].elektro = 100
+		build_state.players[0].built_cities = ["musina"]
+		build_state.players[0].city_score = 1
+		build_state.city_occupancy["musina"] = [0]
+		var build_result = GameEngine.apply_action(build_state, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = "zimbabwe" })
+		runner.assert_true(bool(build_result.get("accepted", false)), ruleset_id.capitalize() + " South Africa builds Zimbabwe from Musina")
+		runner.assert_true(int(build_state.players[0].elektro) == 70 and int(build_state.players[0].city_score) == 2 and build_state.players[0].built_cities.has("zimbabwe"), ruleset_id.capitalize() + " South Africa Musina to Zimbabwe costs exactly 30 Elektro and increments connected cities")
+		runner.assert_true(build_state.city_occupancy.get("zimbabwe", []) == [0], ruleset_id.capitalize() + " South Africa places the Zimbabwe flag house")
+		runner.assert_true(_structured_history_contains(build_state, NetworkProtocol.ACTION_BUILD_CITY, "[South Africa] Built international connection to Zimbabwe (30E flat total)"), ruleset_id.capitalize() + " South Africa logs exact international flag build message")
+		var second_state = _create_south_africa_match(ruleset_id, 3)
+		second_state.phase = 4
+		second_state.step = 3
+		second_state.turn_order = [1, 0, 2]
+		second_state.active_turn_position = 0
+		second_state.players[1].elektro = 100
+		second_state.players[1].built_cities = ["musina"]
+		second_state.city_occupancy["zimbabwe"] = [0]
+		runner.assert_true(MapGraph.city_build_cost(map_definition, second_state, 1, "zimbabwe") == -1, ruleset_id.capitalize() + " South Africa caps each international flag at one house across all Steps")
+		var rejected_second_player = GameEngine.apply_action(second_state, 1, NetworkProtocol.ACTION_BUILD_CITY, { city_id = "zimbabwe" })
+		runner.assert_true(not bool(rejected_second_player.get("accepted", true)), ruleset_id.capitalize() + " South Africa rejects a second player on a claimed flag even in Step 3")
+		for flag_city_id in flag_neighbors.keys():
+			var adjacency_state = _create_south_africa_match(ruleset_id, 3)
+			adjacency_state.players[0].built_cities = [str(flag_neighbors[flag_city_id])]
+			adjacency_state.city_occupancy[str(flag_neighbors[flag_city_id])] = [0]
+			runner.assert_true(MapGraph.city_build_cost(map_definition, adjacency_state, 0, flag_city_id) == 30, ruleset_id.capitalize() + " South Africa flag " + flag_city_id + " costs exactly 30 Elektro from its adjacent city")
+
+func _test_south_africa_replenishment(runner):
+	var map_definition = VW.Database.get_map("south_africa")
+	var expected_refills = {
+		"2": [[4, 1, 1, 1], [7, 2, 3, 1], [5, 1, 3, 2]],
+		"3": [[4, 1, 1, 1], [7, 2, 3, 1], [5, 1, 3, 2]],
+		"4": [[5, 2, 2, 2], [8, 3, 4, 2], [6, 2, 4, 3]],
+		"5": [[6, 2, 3, 2], [9, 4, 4, 3], [7, 3, 5, 3]],
+		"6": [[7, 4, 3, 2], [10, 5, 6, 3], [8, 4, 6, 4]]
+	}
+	for ruleset_id in ["original", "recharged"]:
+		for seat_key in expected_refills.keys():
+			var count_info = GameEngine._player_count_info(map_definition, int(seat_key), ruleset_id)
+			runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], ruleset_id.capitalize() + " South Africa " + str(seat_key) + "P refill table matches the South Africa Resource Supply Table")
+	var state = _create_south_africa_match("original", 4)
+	state.step = 2
+	state.draw_pile = [20, 21, 22, 0]
+	for _drain_index in range(8):
+		ResourceMarket.buy_one(state.resource_market, "coal")
+	for _drain_index in range(3):
+		ResourceMarket.buy_one(state.resource_market, "oil")
+	for _drain_index in range(4):
+		ResourceMarket.buy_one(state.resource_market, "garbage")
+	for _drain_index in range(2):
+		ResourceMarket.buy_one(state.resource_market, "uranium")
+	var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+	BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+	var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+	runner.assert_true(coal_after - coal_before == 8, "South Africa 4P Step 2 replenishes 8 Coal tokens")
+	runner.assert_true(oil_after - oil_before == 3, "South Africa 4P Step 2 replenishes 3 Oil tokens")
+	runner.assert_true(garbage_after - garbage_before == 4, "South Africa 4P Step 2 replenishes 4 Garbage tokens")
+	runner.assert_true(uranium_after - uranium_before == 2, "South Africa 4P Step 2 replenishes 2 Uranium tokens")
+	var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+	var refill_detail = str(refill_entry.get("detail", ""))
+	runner.assert_true(refill_detail.find("coal +8") >= 0 and refill_detail.find("oil +3") >= 0 and refill_detail.find("garbage +4") >= 0 and refill_detail.find("uranium +2") >= 0, "South Africa 4P Step 2 refill log reports South Africa supply table rates")
 
 func _structured_history_contains(state, action_type, fragment, detail_only = false):
 	for entry in state.get("structured_history", []):
@@ -173,6 +495,32 @@ func run(runner):
 	_test_quebec_ecological_protection_and_top_cards(runner)
 	_test_quebec_phase_five_market_cycle(runner)
 	_test_quebec_phase_five_refill(runner)
+	_test_south_africa_selectable_and_starting_market(runner)
+	_test_south_africa_coal_storage(runner)
+	_test_south_africa_international_flags(runner)
+	_test_south_africa_replenishment(runner)
+	_test_baden_wurttemberg_selectable_and_starting_market(runner)
+	_test_baden_wurttemberg_swapped_phase_order(runner)
+	_test_baden_wurttemberg_no_buy_removal(runner)
+	_test_baden_wurttemberg_disabled_city_count_removal(runner)
+	_test_baden_wurttemberg_transregional_cities(runner)
+	_test_baden_wurttemberg_thresholds_and_replenishment(runner)
+	_test_north_america_selectable_and_starting_market(runner)
+	_test_north_america_nine_space_market_mechanics(runner)
+	_test_north_america_ui_and_track_rendering(runner)
+	_test_north_america_replenishment(runner)
+	await _test_north_america_state_sync(runner)
+	_test_europe_selectable_and_starting_market(runner)
+	_test_europe_opening_market_and_step_two_shrink(runner)
+	_test_europe_ui_rendering(runner)
+	_test_europe_replenishment(runner)
+	_test_middle_east_selectable_and_starting_market(runner)
+	_test_middle_east_step_one_filter(runner)
+	_test_middle_east_oil_relocation_and_unlimited_space_one(runner)
+	_test_middle_east_step_triggers_and_cycle(runner)
+	_test_middle_east_replenishment(runner)
+	await _test_middle_east_state_persistence(runner)
+	await _test_round_eight_persistence_and_sync_audit(runner)
 	_test_setup_and_live_rules_reference_audit(runner)
 	_test_cross_map_e2e_smoke(runner)
 
@@ -3383,25 +3731,1633 @@ func _test_quebec_phase_five_refill(runner):
 	var refill_detail = str(refill_entry.get("detail", ""))
 	runner.assert_true(refill_detail.find("coal +4") >= 0 and refill_detail.find("oil +4") >= 0 and refill_detail.find("garbage +3") >= 0 and refill_detail.find("uranium +2") >= 0, "Quebec 4P Step 2 refill log reports Quebec supply table rates")
 
+func _create_baden_wurttemberg_match(ruleset_id, seat_count = 3, active_regions = []):
+	var resolved_regions = active_regions.duplicate()
+	if resolved_regions.is_empty():
+		resolved_regions = ["region_1", "region_2", "region_3", "region_4", "region_5"]
+	return GameEngine.create_match({
+		map_id = "baden_wurttemberg",
+		ruleset = ruleset_id,
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		active_regions = resolved_regions,
+		seats = _build_seats(seat_count)
+	})
+
+func _assert_baden_wurttemberg_starting_market(runner, ruleset_id):
+	var state = _create_baden_wurttemberg_match(ruleset_id, 3)
+	var expected_garbage_price = 6 if ruleset_id == "recharged" else 7
+	var expected_garbage_total = 9 if ruleset_id == "recharged" else 6
+	runner.assert_true(str(state.map_id) == "baden_wurttemberg", ruleset_id.capitalize() + " Baden-Württemberg match records map_id baden_wurttemberg")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "coal") == 24 and ResourceMarket.next_unit_price(state.resource_market, "coal") == 1, ruleset_id.capitalize() + " Baden-Württemberg Coal starts at 1..8 with 24 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "oil") == 18 and ResourceMarket.next_unit_price(state.resource_market, "oil") == 3, ruleset_id.capitalize() + " Baden-Württemberg Oil starts at 3..8 with 18 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "garbage") == expected_garbage_total and ResourceMarket.next_unit_price(state.resource_market, "garbage") == expected_garbage_price, ruleset_id.capitalize() + " Baden-Württemberg Garbage fills from its edition start price")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "uranium") == 2 and ResourceMarket.next_unit_price(state.resource_market, "uranium") == 14, ruleset_id.capitalize() + " Baden-Württemberg Uranium starts at 14..16 with 2 tokens")
+	runner.assert_true(_market_matches_fill(state.resource_market, "coal", 1, 8), ruleset_id.capitalize() + " Baden-Württemberg Coal bins fill 1..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "oil", 3, 8), ruleset_id.capitalize() + " Baden-Württemberg Oil bins fill 3..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "garbage", expected_garbage_price, 8), ruleset_id.capitalize() + " Baden-Württemberg Garbage bins fill from its edition start price")
+	runner.assert_true(_market_matches_fill(state.resource_market, "uranium", 14, 16), ruleset_id.capitalize() + " Baden-Württemberg Uranium bins fill 14..16")
+
+func _test_baden_wurttemberg_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("baden_wurttemberg")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "Baden-Württemberg map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "Baden-Württemberg map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("baden_wurttemberg"), "Baden-Württemberg is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("baden_wurttemberg"), "Baden-Württemberg is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 4, "Baden-Württemberg declares 4-star rating")
+	runner.assert_true(map_definition.regions.size() == 5, "Baden-Württemberg graph has 5 regions")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "Baden-Württemberg labels " + region_id + " with a geographic display_name")
+	runner.assert_true(VW.Assets.get_map_base_texture("baden_wurttemberg") != null, "Baden-Württemberg base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("baden_wurttemberg") != null, "Baden-Württemberg preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("baden_wurttemberg") != null, "Baden-Württemberg overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("baden_wurttemberg") != null, "Baden-Württemberg region mask texture loads")
+	_assert_baden_wurttemberg_starting_market(runner, "original")
+	_assert_baden_wurttemberg_starting_market(runner, "recharged")
+	var overrides = map_definition.rule_overrides
+	runner.assert_true(bool(overrides.get("swap_turn_order_and_auction_phases", false)), "Baden-Württemberg enables swapped Phase 1/2")
+	runner.assert_true(int(overrides.get("no_buy_remove_count", 0)) == 2, "Baden-Württemberg removes 2 lowest plants when no plant is sold")
+	runner.assert_true(bool(overrides.get("disable_city_count_removal", false)), "Baden-Württemberg disables city-count plant obsolescence")
+	runner.assert_true(bool(overrides.get("custom_thresholds", false)), "Baden-Württemberg enables custom Step 2 thresholds")
+	var transregional_ids = ["ludwigshafen", "nürnberg", "augsburg", "strasbourg", "basel"]
+	for city_id in transregional_ids:
+		var city_definition = map_definition.cities.get(city_id, {})
+		runner.assert_true(city_definition.get("slot_costs", []) == [15, 20] and city_definition.get("slot_min_steps", []) == [2, 3], "Baden-Württemberg transregional city " + city_id + " uses 15/20 slots locked until Steps 2 and 3")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	for summary_text in [summary_original, summary_recharged]:
+		runner.assert_true(summary_text.find("phase 1 and phase 2") >= 0 and summary_text.find("transregional") >= 0 and summary_text.find("9 cities") >= 0 and summary_text.find("supply table") >= 0, "Baden-Württemberg rules summary explains swapped phases, transregional cities, thresholds, and supply table")
+		runner.assert_true(summary_text.find("trust") < 0, "Baden-Württemberg rules summary omits Trust mode notes")
+	runner.assert_true(summary_original.find("two lowest") >= 0 and summary_original.find("obsolescence is disabled") >= 0, "Baden-Württemberg Original rules note explains 2-plant removal and disabled obsolescence")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var ordered_text = ""
+		for section_entry in sections:
+			for item_text in section_entry.items:
+				ordered_text += str(item_text) + "\n"
+		var swapped_index = ordered_text.find("Phase 1/2 swapped")
+		var no_buy_index = ordered_text.find("No-purchase removal")
+		var city_count_index = ordered_text.find("City-count plant obsolescence")
+		var transregional_index = ordered_text.find("5 transregional cities")
+		var threshold_index = ordered_text.find("Step 2 begins at 9/6/5")
+		runner.assert_true(swapped_index >= 0 and transregional_index >= 0 and threshold_index >= 0, ruleset_id.capitalize() + " Baden-Württemberg canonical summary includes swapped phases, transregional cities, and custom thresholds")
+		runner.assert_true(swapped_index < transregional_index and transregional_index < threshold_index, ruleset_id.capitalize() + " Baden-Württemberg canonical summary keeps map rules in canonical order")
+		if ruleset_id == "original":
+			runner.assert_true(no_buy_index >= 0 and city_count_index >= 0, "Original Baden-Württemberg canonical summary includes 2-plant removal and disabled obsolescence")
+			runner.assert_true(swapped_index < no_buy_index and no_buy_index < city_count_index and city_count_index < transregional_index, "Original Baden-Württemberg canonical summary orders swapped phases, no-purchase removal, obsolescence, and transregional cities")
+		else:
+			runner.assert_true(no_buy_index < 0 and city_count_index < 0, "Recharged Baden-Württemberg canonical summary omits Original-only removal rules")
+		var ordered_lower = ordered_text.to_lower()
+		runner.assert_true(ordered_lower.find("trust") < 0 and ordered_lower.find("original") < 0 and ordered_lower.find("recharged") < 0, ruleset_id.capitalize() + " Baden-Württemberg canonical summary omits Trust and ruleset cross-talk")
+	var original_state = _create_baden_wurttemberg_match("original", 3)
+	var original_modal = RulesReferenceModal.create_embedded_panel(original_state, -1)
+	var original_modal_text = str(original_modal._rules_label.text)
+	var modal_swapped_index = original_modal_text.find("Swapped Phase 1/2")
+	var modal_no_buy_index = original_modal_text.find("No-Purchase Removal")
+	var modal_city_count_index = original_modal_text.find("City-Count Plant Obsolescence")
+	var modal_transregional_index = original_modal_text.find("5 Transregional Cities")
+	var modal_threshold_index = original_modal_text.find("Custom Step 2 Thresholds")
+	runner.assert_true(modal_swapped_index >= 0 and modal_no_buy_index >= 0 and modal_city_count_index >= 0 and modal_transregional_index >= 0 and modal_threshold_index >= 0, "Baden-Württemberg Original RulesReferenceModal renders map-specific rules")
+	runner.assert_true(modal_swapped_index < modal_no_buy_index and modal_no_buy_index < modal_city_count_index and modal_city_count_index < modal_transregional_index and modal_transregional_index < modal_threshold_index, "Baden-Württemberg Original RulesReferenceModal keeps map-specific rules in canonical order")
+	runner.assert_true(original_modal_text.find("9 cities (2 players)") >= 0 and original_modal_text.find("6 cities (3-5 players)") >= 0 and original_modal_text.find("5 cities (6 players)") >= 0 and original_modal_text.find("Baden-Württemberg Resource Supply Table") >= 0, "Baden-Württemberg Original RulesReferenceModal explains thresholds and supply table")
+	runner.assert_true(original_modal_text.find("Recharged Rules") < 0 and original_modal_text.find("Trust") < 0, "Baden-Württemberg Original RulesReferenceModal omits Recharged and Trust cross-talk")
+	original_modal.free()
+	var recharged_state = _create_baden_wurttemberg_match("recharged", 3)
+	var recharged_modal = RulesReferenceModal.create_embedded_panel(recharged_state, -1)
+	var recharged_modal_text = str(recharged_modal._rules_label.text)
+	runner.assert_true(recharged_modal_text.find("Swapped Phase 1/2") >= 0 and recharged_modal_text.find("5 Transregional Cities") >= 0 and recharged_modal_text.find("Custom Step 2 Thresholds") >= 0, "Baden-Württemberg Recharged RulesReferenceModal renders swapped phases, transregional cities, and thresholds")
+	runner.assert_true(recharged_modal_text.find("No-Purchase Removal") < 0 and recharged_modal_text.find("Trust") < 0, "Baden-Württemberg Recharged RulesReferenceModal omits Original no-purchase removal and Trust notes")
+	recharged_modal.free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("baden_wurttemberg", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders Baden-Württemberg card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("baden_wurttemberg", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders Baden-Württemberg card preview under Recharged")
+	map_step.queue_free()
+
+func _drive_baden_wurttemberg_plant_purchase(state, plant_number, bid_amount):
+	var nominating_seat = GameEngine.active_seat(state)
+	var nomination_result = GameEngine.apply_action(state, nominating_seat, NetworkProtocol.ACTION_SELECT_PLANT_FOR_AUCTION, {
+		plant_number = plant_number,
+		bid = bid_amount
+	})
+	if not bool(nomination_result.get("accepted", false)):
+		return nomination_result
+	var guard_count = 0
+	while bool(state.auction.get("active", false)) and guard_count < 12:
+		guard_count += 1
+		var bidding_seat = GameEngine.active_seat(state)
+		GameEngine.apply_action(state, bidding_seat, NetworkProtocol.ACTION_PASS_AUCTION, {})
+	return nomination_result
+
+func _test_baden_wurttemberg_swapped_phase_order(runner):
+	for ruleset_id in ["original", "recharged"]:
+		var state = _create_baden_wurttemberg_match(ruleset_id, 3)
+		runner.assert_true(int(state.round_number) == 1 and int(state.phase) == 2 and state.turn_order == [0, 1, 2] and GameEngine.active_seat(state) == 0, ruleset_id.capitalize() + " Baden-Württemberg Round 1 starts directly in Auction using initial order")
+		state.actual_market = [3, 4, 5, 6]
+		state.futures_market = [7, 8, 9, 10]
+		state.draw_pile = [20, 21, 22, 23, 0]
+		for plant_number in [3, 4, 5]:
+			_drive_baden_wurttemberg_plant_purchase(state, plant_number, plant_number)
+		runner.assert_true(int(state.phase) == 3 and state.turn_order == [2, 1, 0], ruleset_id.capitalize() + " Baden-Württemberg Round 1 rearranges player order after auctions by bought plants")
+		runner.assert_true(int(state.active_turn_position) == 2 and GameEngine.active_seat(state) == 0, ruleset_id.capitalize() + " Baden-Württemberg Round 1 Phase 3 starts at last position and runs reverse of new order")
+		runner.assert_true(_structured_history_contains(state, "turn_order", "[Baden-Württemberg] Swapped Phase 1/2: rearranged player order after power plant auctions"), ruleset_id.capitalize() + " Baden-Württemberg logs exact swapped Phase 1/2 order message")
+		state.players[0].built_cities = ["mannheim", "heidelberg"]
+		state.players[0].city_score = 2
+		state.players[1].built_cities = ["ulm"]
+		state.players[1].city_score = 1
+		state.players[2].built_cities = ["karlsruhe", "freiburg"]
+		state.players[2].city_score = 2
+		state.phase = 5
+		state.draw_pile = [20, 21, 22, 23, 0]
+		GameEngine._complete_phase_five_round(state)
+		runner.assert_true(int(state.round_number) == 2 and int(state.phase) == 2 and state.turn_order == [2, 1, 0] and GameEngine.active_seat(state) == 2, ruleset_id.capitalize() + " Baden-Württemberg Round 2 auction runs in Round 1 order before rearranging")
+		state.actual_market = [8, 9, 10, 11]
+		state.futures_market = [12, 13, 14, 15]
+		state.draw_pile = [20, 21, 22, 23, 0]
+		state.market_min_costs = GameEngine.market_minimum_costs(state)
+		RechargedRules.begin_phase_two(state, GameEngine)
+		var second_round_passes = 0
+		while GameEngine.active_seat(state) != 0 and second_round_passes < 4:
+			second_round_passes += 1
+			var passing_seat = GameEngine.active_seat(state)
+			var pass_result = GameEngine.apply_action(state, passing_seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+			runner.assert_true(bool(pass_result.get("accepted", false)), ruleset_id.capitalize() + " Baden-Württemberg Round 2 early seat passes cleanly")
+		var round_two_nomination = _drive_baden_wurttemberg_plant_purchase(state, 8, 8)
+		runner.assert_true(bool(round_two_nomination.get("accepted", false)), ruleset_id.capitalize() + " Baden-Württemberg Round 2 seat 0 buys Plant #8 after the Round 1 order passes")
+		runner.assert_true(int(state.phase) == 3 and state.turn_order == [0, 2, 1], ruleset_id.capitalize() + " Baden-Württemberg Round 2 rearranges order after auctions using cities then highest plant")
+		runner.assert_true(int(state.active_turn_position) == 2 and GameEngine.active_seat(state) == 1, ruleset_id.capitalize() + " Baden-Württemberg Round 2 Phase 3 starts at last position in new order")
+		var automa_state = GameEngine.create_match({
+			map_id = "baden_wurttemberg",
+			ruleset = ruleset_id,
+			deck_id = "base_game",
+			preserve_initial_order = true,
+			seats = [
+				{ player_name = "Alice", color = "red", control_mode = "local" },
+				{ player_name = "Robo", color = "blue", control_mode = "automa_robots" },
+				{ player_name = "Frida", color = "green", control_mode = "automa_frida" }
+			]
+		})
+		var automa_round_completed = _drive_single_round_smoke(automa_state)
+		runner.assert_true(automa_round_completed and int(automa_state.round_number) >= 2, ruleset_id.capitalize() + " Baden-Württemberg completes a full swapped-phase round with Frida and Robots")
+		runner.assert_true(_structured_history_contains(automa_state, "turn_order", "Swapped Phase 1/2"), ruleset_id.capitalize() + " Baden-Württemberg automa round records swapped turn-order update")
+	var hud_state = _create_baden_wurttemberg_match("original", 3)
+	var dashboard = ClientDashboardView.new()
+	runner.add_child(dashboard)
+	var hud_public_state = {
+		map_id = "baden_wurttemberg",
+		ruleset = "original",
+		deck_id = "base_game",
+		phase = 2,
+		round_number = 1,
+		step = 1,
+		active_seat = 0,
+		turn_order = [0, 1, 2],
+		active_turn_position = 0,
+		actual_market = hud_state.actual_market.duplicate(),
+		futures_market = hud_state.futures_market.duplicate(),
+		resource_market = hud_state.resource_market.duplicate(true),
+		auction = hud_state.auction.duplicate(true),
+		players = hud_state.players.duplicate(true),
+		action_seq = 0
+	}
+	var hud_private_state = {
+		seat_index = 0,
+		player_name = "Player 1",
+		color = "red",
+		elektro = 50,
+		plants = [],
+		plant_resources = {},
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+		built_cities = []
+	}
+	dashboard.update_state(hud_public_state, hud_private_state)
+	runner.assert_true(str(dashboard._status_label.text).find("Swapped Phase 1/2") >= 0, "Baden-Württemberg Client HUD label shows Swapped Phase 1/2")
+	dashboard.queue_free()
+
+func _test_baden_wurttemberg_no_buy_removal(runner):
+	var state = _create_baden_wurttemberg_match("original", 3)
+	state.phase = 2
+	state.round_number = 2
+	state.actual_market = [3, 4, 5, 6]
+	state.futures_market = [7, 8, 9, 10]
+	state.draw_pile = [20, 21, 22, 0]
+	state.turn_order = [0, 1, 2]
+	state.active_turn_position = 0
+	state.auction = {
+		active = false,
+		plant_number = 0,
+		current_bid = 0,
+		high_bidder_seat = -1,
+		current_bidder_seat = -1,
+		auctioneer_seat = -1,
+		last_winner_seat = -1,
+		passed_seats = [],
+		awaiting_response_seats = [],
+		player_bids = {},
+		bought_this_round = [],
+		bought_discounted_seat = -1,
+		round_passed_seats = [],
+		round_purchases = [],
+		any_plant_sold_this_round = false
+	}
+	for pass_index in range(3):
+		var passing_seat = GameEngine.active_seat(state)
+		var pass_result = GameEngine.apply_action(state, passing_seat, NetworkProtocol.ACTION_PASS_PHASE, {})
+		runner.assert_true(bool(pass_result.get("accepted", false)), "Baden-Württemberg no-buy pass " + str(pass_index + 1) + " is accepted")
+	var combined_market = state.actual_market + state.futures_market
+	runner.assert_true(not combined_market.has(3) and not combined_market.has(4), "Baden-Württemberg all-pass auction removes the two lowest plants #3 and #4")
+	runner.assert_true(combined_market.has(20) and combined_market.has(21) and state.draw_pile == [22, 0], "Baden-Württemberg all-pass auction draws two replacements from the deck")
+	runner.assert_true(_structured_history_contains(state, "market_removal", "[Baden-Württemberg] No plants sold: removed 2 lowest plants (#3, #4) and drew 2 replacements"), "Baden-Württemberg logs exact two-plant removal message")
+	runner.assert_true(int(state.phase) == 3, "Baden-Württemberg all-pass auction still advances to Phase 3")
+
+func _test_baden_wurttemberg_disabled_city_count_removal(runner):
+	var map_definition = VW.Database.get_map("baden_wurttemberg")
+	var built_city_ids = ["mannheim", "heidelberg", "sinsheim", "heilbronn", "karlsruhe", "pforzheim", "rastatt", "baden-baden"]
+	for ruleset_id in ["original", "recharged"]:
+		var state = _create_baden_wurttemberg_match(ruleset_id, 3)
+		state.phase = 4
+		state.step = 1
+		state.turn_order = [0, 1, 2]
+		state.active_turn_position = 0
+		state.actual_market = [3, 4, 5, 6]
+		state.futures_market = [7, 8, 9, 10]
+		state.draw_pile = [20, 21, 22, 0]
+		state.players[0].elektro = 500
+		state.players[0].built_cities = built_city_ids.duplicate()
+		state.players[0].city_score = built_city_ids.size()
+		for built_city_id in built_city_ids:
+			state.city_occupancy[built_city_id] = [0]
+		var build_result = GameEngine.apply_action(state, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = "stuttgart" })
+		runner.assert_true(bool(build_result.get("accepted", false)), ruleset_id.capitalize() + " Baden-Württemberg builds the 9th city cleanly")
+		runner.assert_true(MapGraph.city_build_cost(map_definition, state, 0, "stuttgart") < 0 or state.players[0].built_cities.has("stuttgart"), ruleset_id.capitalize() + " Baden-Württemberg build updates connected cities")
+		runner.assert_true(state.actual_market == [3, 4, 5, 6] and state.futures_market == [7, 8, 9, 10], ruleset_id.capitalize() + " Baden-Württemberg building 9 cities never removes lower-numbered plants from the market")
+		runner.assert_true(state.draw_pile == [20, 21, 22, 0], ruleset_id.capitalize() + " Baden-Württemberg city-count removal draws no replacement plants")
+
+func _test_baden_wurttemberg_transregional_cities(runner):
+	var map_definition = VW.Database.get_map("baden_wurttemberg")
+	var transregional_ids = ["ludwigshafen", "nürnberg", "augsburg", "strasbourg", "basel"]
+	for ruleset_id in ["original", "recharged"]:
+		for city_id in transregional_ids:
+			var neighbor_entries = map_definition.adjacency.get(city_id, [])
+			runner.assert_true(neighbor_entries.size() >= 1, "Baden-Württemberg transregional city " + city_id + " has a neighbor connection")
+			var neighbor_id = str(neighbor_entries[0].target)
+			var edge_cost = int(neighbor_entries[0].cost)
+			runner.assert_true(MapGraph.get_next_open_slot_cost(map_definition, city_id, 0, 1) == -1, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " is locked in Step 1")
+			var locked_state = _create_baden_wurttemberg_match(ruleset_id, 3)
+			locked_state.phase = 4
+			locked_state.step = 1
+			locked_state.turn_order = [0, 1, 2]
+			locked_state.active_turn_position = 0
+			locked_state.players[0].elektro = 500
+			locked_state.players[0].built_cities = [neighbor_id]
+			locked_state.players[0].city_score = 1
+			locked_state.city_occupancy[neighbor_id] = [0]
+			runner.assert_true(MapGraph.city_build_cost(map_definition, locked_state, 0, city_id) == -1, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " rejects building in Step 1")
+			var locked_result = GameEngine.apply_action(locked_state, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
+			runner.assert_true(not bool(locked_result.get("accepted", true)), ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " action rejected in Step 1")
+			var step_two_state = _create_baden_wurttemberg_match(ruleset_id, 3)
+			step_two_state.phase = 4
+			step_two_state.step = 2
+			step_two_state.turn_order = [0, 1, 2]
+			step_two_state.active_turn_position = 0
+			step_two_state.players[0].elektro = 500
+			step_two_state.players[0].built_cities = [neighbor_id]
+			step_two_state.players[0].city_score = 1
+			step_two_state.city_occupancy[neighbor_id] = [0]
+			runner.assert_true(MapGraph.get_next_open_slot_cost(map_definition, city_id, 0, 2) == 15, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " opens at 15 Elektro in Step 2")
+			runner.assert_true(MapGraph.city_build_cost(map_definition, step_two_state, 0, city_id) == edge_cost + 15, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " Step 2 cost is connection plus 15 Elektro")
+			var step_two_result = GameEngine.apply_action(step_two_state, 0, NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
+			runner.assert_true(bool(step_two_result.get("accepted", false)) and int(step_two_state.players[0].elektro) == 500 - edge_cost - 15, ruleset_id.capitalize() + " Baden-Württemberg builds the first house in " + city_id + " during Step 2")
+			var step_three_state = _create_baden_wurttemberg_match(ruleset_id, 3)
+			step_three_state.phase = 4
+			step_three_state.step = 3
+			step_three_state.turn_order = [1, 0, 2]
+			step_three_state.active_turn_position = 0
+			step_three_state.players[1].elektro = 500
+			step_three_state.players[1].built_cities = [neighbor_id]
+			step_three_state.players[1].city_score = 1
+			step_three_state.city_occupancy[neighbor_id] = [0]
+			step_three_state.city_occupancy[city_id] = [0]
+			runner.assert_true(MapGraph.get_next_open_slot_cost(map_definition, city_id, 1, 3) == 20, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " second house costs 20 Elektro in Step 3")
+			var second_house_result = GameEngine.apply_action(step_three_state, 1, NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
+			runner.assert_true(bool(second_house_result.get("accepted", false)) and int(step_three_state.players[1].elektro) == 500 - edge_cost - 20, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " accepts a second house at 20 Elektro in Step 3")
+			runner.assert_true(step_three_state.city_occupancy.get(city_id, []) == [0, 1], ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " holds two houses after Step 3")
+			step_three_state.turn_order = [2, 1, 0]
+			step_three_state.active_turn_position = 0
+			step_three_state.players[2].elektro = 500
+			step_three_state.players[2].built_cities = [neighbor_id]
+			step_three_state.players[2].city_score = 1
+			runner.assert_true(MapGraph.get_next_open_slot_cost(map_definition, city_id, 2, 3) == -1 and MapGraph.city_build_cost(map_definition, step_three_state, 2, city_id) == -1, ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " rejects a third house")
+			var third_house_result = GameEngine.apply_action(step_three_state, 2, NetworkProtocol.ACTION_BUILD_CITY, { city_id = city_id })
+			runner.assert_true(not bool(third_house_result.get("accepted", true)), ruleset_id.capitalize() + " Baden-Württemberg " + city_id + " action rejected for third house")
+
+func _test_baden_wurttemberg_thresholds_and_replenishment(runner):
+	var map_definition = VW.Database.get_map("baden_wurttemberg")
+	var expected_step_two = {
+		"2": 9,
+		"3": 6,
+		"4": 6,
+		"5": 6,
+		"6": 5
+	}
+	var expected_refills = {
+		"2": [[3, 2, 1, 1], [4, 2, 2, 1], [3, 4, 3, 1]],
+		"3": [[4, 2, 1, 1], [5, 3, 2, 1], [3, 4, 3, 1]],
+		"4": [[5, 3, 2, 1], [6, 4, 3, 2], [4, 5, 4, 2]],
+		"5": [[5, 4, 3, 2], [7, 5, 3, 3], [5, 6, 5, 2]],
+		"6": [[7, 5, 3, 2], [9, 6, 5, 3], [6, 7, 6, 3]]
+	}
+	var map_city_ids = map_definition.cities.keys()
+	for ruleset_id in ["original", "recharged"]:
+		for seat_key in expected_step_two.keys():
+			var count_info = GameEngine._player_count_info(map_definition, int(seat_key), ruleset_id)
+			runner.assert_true(int(count_info.get("step_two_cities", 0)) == int(expected_step_two[seat_key]), ruleset_id.capitalize() + " Baden-Württemberg " + seat_key + "P Step 2 threshold is " + str(expected_step_two[seat_key]))
+			runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], ruleset_id.capitalize() + " Baden-Württemberg " + seat_key + "P refill table matches the Baden-Württemberg Resource Supply Table")
+			var seat_count = int(seat_key)
+			var threshold_value = int(expected_step_two[seat_key])
+			var below_state = _create_baden_wurttemberg_match(ruleset_id, seat_count)
+			below_state.phase = 4
+			below_state.step = 1
+			below_state.end_game_triggered = false
+			below_state.actual_market = [3, 4, 5, 6]
+			below_state.futures_market = [7, 8, 9, 10]
+			below_state.draw_pile = [20, 21, 22, 0]
+			below_state.players[0].built_cities = map_city_ids.slice(0, threshold_value - 1)
+			below_state.players[0].city_score = threshold_value - 1
+			BureaucracyRules._finalize_phase_four(below_state, GameEngine)
+			runner.assert_true(int(below_state.step) == 1, ruleset_id.capitalize() + " Baden-Württemberg " + seat_key + "P stays in Step 1 below " + str(threshold_value) + " cities")
+			var trigger_state = _create_baden_wurttemberg_match(ruleset_id, seat_count)
+			trigger_state.phase = 4
+			trigger_state.step = 1
+			trigger_state.end_game_triggered = false
+			trigger_state.actual_market = [3, 4, 5, 6]
+			trigger_state.futures_market = [7, 8, 9, 10]
+			trigger_state.draw_pile = [20, 21, 22, 0]
+			trigger_state.players[0].built_cities = map_city_ids.slice(0, threshold_value)
+			trigger_state.players[0].city_score = threshold_value
+			BureaucracyRules._finalize_phase_four(trigger_state, GameEngine)
+			runner.assert_true(int(trigger_state.step) == 2, ruleset_id.capitalize() + " Baden-Württemberg " + seat_key + "P triggers Step 2 at " + str(threshold_value) + " cities")
+	var state = _create_baden_wurttemberg_match("original", 4)
+	state.step = 2
+	state.draw_pile = [20, 21, 22, 0]
+	for _drain_index in range(8):
+		ResourceMarket.buy_one(state.resource_market, "coal")
+		ResourceMarket.buy_one(state.resource_market, "oil")
+	for _drain_index in range(5):
+		ResourceMarket.buy_one(state.resource_market, "garbage")
+	for _drain_index in range(2):
+		ResourceMarket.buy_one(state.resource_market, "uranium")
+	var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+	BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+	var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+	runner.assert_true(coal_after - coal_before == 6, "Baden-Württemberg 4P Step 2 replenishes 6 Coal tokens")
+	runner.assert_true(oil_after - oil_before == 4, "Baden-Württemberg 4P Step 2 replenishes 4 Oil tokens")
+	runner.assert_true(garbage_after - garbage_before == 3, "Baden-Württemberg 4P Step 2 replenishes 3 Garbage tokens")
+	runner.assert_true(uranium_after - uranium_before == 2, "Baden-Württemberg 4P Step 2 replenishes 2 Uranium tokens")
+	var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+	var refill_detail = str(refill_entry.get("detail", ""))
+	runner.assert_true(refill_detail.find("coal +6") >= 0 and refill_detail.find("oil +4") >= 0 and refill_detail.find("garbage +3") >= 0 and refill_detail.find("uranium +2") >= 0, "Baden-Württemberg 4P Step 2 refill log reports Baden-Württemberg supply table rates")
+
+func _create_north_america_match(ruleset_id, seat_count = 3, active_regions = []):
+	var resolved_regions = active_regions.duplicate()
+	if resolved_regions.is_empty():
+		resolved_regions = ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6", "region_7"]
+	return GameEngine.create_match({
+		map_id = "north_america",
+		ruleset = ruleset_id,
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		active_regions = resolved_regions,
+		seats = _build_seats(seat_count)
+	})
+
+func _market_bins_field(market, resource_type, field_name):
+	var values = []
+	for bin_entry in market.get(resource_type, []):
+		values.append(int(bin_entry.get(field_name, 0)))
+	return values
+
+func _market_bin_at_price(market, resource_type, price_value):
+	for bin_entry in market.get(resource_type, []):
+		if int(bin_entry.get("price", 0)) == int(price_value):
+			return bin_entry
+	return {}
+
+func _map_edge_cost(map_definition, source_city, target_city):
+	for neighbor_entry in map_definition.adjacency.get(str(source_city), []):
+		if str(neighbor_entry.target) == str(target_city):
+			return int(neighbor_entry.cost)
+	return -1
+
+func _assert_north_america_starting_market(runner, ruleset_id):
+	var state = _create_north_america_match(ruleset_id, 3)
+	runner.assert_true(str(state.map_id) == "north_america", ruleset_id.capitalize() + " North America match records map_id north_america")
+	var expected_prices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+	var expected_capacities = {
+		coal = [4, 4, 4, 2, 2, 2, 2, 2, 2],
+		oil = [2, 2, 2, 2, 2, 2, 2, 2, 4],
+		garbage = [3, 3, 3, 3, 3, 3, 3, 3, 0],
+		uranium = [1, 1, 1, 1, 1, 1, 2, 2, 2]
+	}
+	var expected_amounts = {
+		coal = [0, 4, 4, 2, 2, 2, 2, 2, 2],
+		oil = [0, 0, 0, 2, 2, 2, 2, 2, 4],
+		garbage = [0, 0, 3, 3, 3, 3, 3, 3, 0],
+		uranium = [0, 0, 0, 0, 0, 0, 0, 0, 2]
+	}
+	var expected_totals = { coal = 20, oil = 14, garbage = 18, uranium = 2 }
+	var expected_prices_start = { coal = 2, oil = 4, garbage = 3, uranium = 9 }
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		var market_bins = state.resource_market.get(resource_type, [])
+		runner.assert_true(market_bins.size() == 9 and _market_bins_field(state.resource_market, resource_type, "price") == expected_prices, ruleset_id.capitalize() + " North America " + resource_type + " track has exactly 9 price spaces 1..9")
+		runner.assert_true(_market_bins_field(state.resource_market, resource_type, "capacity") == expected_capacities[resource_type], ruleset_id.capitalize() + " North America " + resource_type + " per-space capacities match the Expansion 13 board")
+		runner.assert_true(_market_bins_field(state.resource_market, resource_type, "amount") == expected_amounts[resource_type], ruleset_id.capitalize() + " North America " + resource_type + " starting amounts match the Expansion 13 board")
+		runner.assert_true(ResourceMarket.total_stock(state.resource_market, resource_type) == int(expected_totals[resource_type]), ruleset_id.capitalize() + " North America " + resource_type + " starts with " + str(expected_totals[resource_type]) + " tokens")
+		runner.assert_true(ResourceMarket.next_unit_price(state.resource_market, resource_type) == int(expected_prices_start[resource_type]), ruleset_id.capitalize() + " North America " + resource_type + " cheapest price starts at " + str(expected_prices_start[resource_type]))
+	runner.assert_true(_structured_history_contains(state, "map_setup", "[North America] 9-space resource track initialized: Coal 2..9, Oil 4..9, Garbage 3..8, Uranium 9"), ruleset_id.capitalize() + " North America setup logs the 9-space starting market")
+
+func _test_north_america_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("north_america")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "North America map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "North America map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("north_america"), "North America is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("north_america"), "North America is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 2, "North America declares 2-star rating")
+	runner.assert_true(map_definition.regions.size() == 7 and map_definition.cities.size() == 49, "North America graph has 7 regions and 49 cities")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6", "region_7"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "North America labels " + region_id + " with a geographic display_name")
+	runner.assert_true(map_definition.get_start_resources_for_ruleset("original") == [2, 4, 3, 9] and map_definition.get_start_resources_for_ruleset("recharged") == [2, 4, 3, 9], "North America starts Coal 2..9, Oil 4..9, Garbage 3..8, and Uranium 9 in both rulesets")
+	runner.assert_true(ResourceMarket.uses_nine_space_track(map_definition.rule_overrides) and str(map_definition.rule_overrides.get("resource_track_mode", "")) == "nine_space", "North America configures resource_track_mode nine_space")
+	runner.assert_true(VW.Assets.get_map_base_texture("north_america") != null, "North America base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("north_america") != null, "North America preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("north_america") != null, "North America overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("north_america") != null, "North America region mask texture loads")
+	var checked_edges = {
+		"toronto|detroit": 8,
+		"toronto|pittsburgh": 11,
+		"toronto|new york a": 14,
+		"detroit|columbus": 7,
+		"columbus|pittsburgh": 6,
+		"columbus|washington": 12,
+		"pittsburgh|new york b": 11,
+		"pittsburgh|philadelphia": 9,
+		"pittsburgh|washington": 7,
+		"new york b|philadelphia": 3,
+		"philadelphia|washington": 5,
+		"washington|charlotte": 12
+	}
+	for edge_key in checked_edges.keys():
+		var edge_parts = str(edge_key).split("|")
+		runner.assert_true(_map_edge_cost(map_definition, edge_parts[0], edge_parts[1]) == int(checked_edges[edge_key]), "North America edge " + str(edge_parts[0]) + " -> " + str(edge_parts[1]) + " costs " + str(checked_edges[edge_key]))
+	var twin_pairs = [["new york a", "new york b"], ["mexico city a", "mexico city b"]]
+	for pair in twin_pairs:
+		runner.assert_true(_map_edge_cost(map_definition, pair[0], pair[1]) == 0 and _map_edge_cost(map_definition, pair[1], pair[0]) == 0, "North America twin metropolis " + str(pair[0]) + " and " + str(pair[1]) + " link at 0 Elektro")
+	_assert_north_america_starting_market(runner, "original")
+	_assert_north_america_starting_market(runner, "recharged")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	for summary_text in [summary_original, summary_recharged]:
+		runner.assert_true(summary_text.find("7 regions") >= 0 and summary_text.find("9-space") >= 0 and summary_text.find("coal 2..9") >= 0 and summary_text.find("oil 4..9") >= 0 and summary_text.find("garbage 3..8") >= 0 and summary_text.find("uranium 9") >= 0 and summary_text.find("new york") >= 0 and summary_text.find("mexico city") >= 0, "North America rules summary explains the 7-region board, 9-space starting market, and twin metropolises")
+		runner.assert_true(summary_text.find("trust") < 0, "North America rules summary omits Trust mode notes")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var ordered_text = ""
+		for section_entry in sections:
+			for item_text in section_entry.items:
+				ordered_text += str(item_text) + "\n"
+		var region_index = ordered_text.find("7 regions across 49 cities")
+		var track_index = ordered_text.find("9-space resource track")
+		var starting_index = ordered_text.find("Starting market: Coal 2..9, Oil 4..9, Garbage 3..8, Uranium 9")
+		var metropolis_index = ordered_text.find("New York and Mexico City are 0 Elektro twin metropolises")
+		runner.assert_true(region_index >= 0 and track_index >= 0 and starting_index >= 0 and metropolis_index >= 0, ruleset_id.capitalize() + " North America canonical summary includes regions, 9-space track, starting market, and twin metropolises")
+		runner.assert_true(region_index < track_index and track_index < starting_index and starting_index < metropolis_index, ruleset_id.capitalize() + " North America canonical summary keeps rules in canonical order")
+		var ordered_lower = ordered_text.to_lower()
+		runner.assert_true(ordered_lower.find("trust") < 0 and ordered_lower.find("original") < 0 and ordered_lower.find("recharged") < 0, ruleset_id.capitalize() + " North America canonical summary omits Trust and ruleset cross-talk")
+	var original_state = _create_north_america_match("original", 3)
+	var original_modal = RulesReferenceModal.create_embedded_panel(original_state, -1)
+	var original_modal_text = str(original_modal._rules_label.text)
+	runner.assert_true(original_modal_text.find("7 regions") >= 0 and original_modal_text.find("9-space resource track") >= 0 and original_modal_text.find("Starting market: Coal 2..9, Oil 4..9, Garbage 3..8, Uranium 9") >= 0 and original_modal_text.find("New York and Mexico City") >= 0 and original_modal_text.find("0 Elektro") >= 0, "North America Original RulesReferenceModal renders map-specific rules")
+	runner.assert_true(original_modal_text.find("Trust") < 0 and original_modal_text.find("USA") < 0, "North America Original RulesReferenceModal omits USA and Trust cross-talk")
+	original_modal.free()
+	var recharged_state = _create_north_america_match("recharged", 3)
+	var recharged_modal = RulesReferenceModal.create_embedded_panel(recharged_state, -1)
+	var recharged_modal_text = str(recharged_modal._rules_label.text)
+	runner.assert_true(recharged_modal_text.find("7 regions") >= 0 and recharged_modal_text.find("9-space resource track") >= 0 and recharged_modal_text.find("Starting market: Coal 2..9, Oil 4..9, Garbage 3..8, Uranium 9") >= 0 and recharged_modal_text.find("New York and Mexico City") >= 0 and recharged_modal_text.find("0 Elektro") >= 0, "North America Recharged RulesReferenceModal renders map-specific rules")
+	runner.assert_true(recharged_modal_text.find("Trust") < 0, "North America Recharged RulesReferenceModal omits Trust cross-talk")
+	recharged_modal.free()
+	var regions_step = SetupRegionsStep.new()
+	runner.add_child(regions_step)
+	var expected_region_counts = { 2: 3, 3: 3, 4: 4, 5: 5, 6: 5 }
+	for seat_count in [2, 3, 4, 5, 6]:
+		regions_step.configure(map_definition, seat_count, false, "original")
+		runner.assert_true(regions_step.required_region_count == int(expected_region_counts[seat_count]) and regions_step.region_buttons.size() == 7, "SetupRegionsStep configures " + str(seat_count) + "P North America with 7 regions")
+		regions_step.auto_select_regions()
+		runner.assert_true(regions_step.get_chosen_regions().size() == int(expected_region_counts[seat_count]) and MatchSetupRules.are_regions_connected(map_definition, regions_step.get_chosen_regions()) and regions_step.is_selection_valid(), "SetupRegionsStep auto-selects " + str(expected_region_counts[seat_count]) + " contiguous North America regions for " + str(seat_count) + "P")
+	regions_step.queue_free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("north_america", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders North America card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("north_america", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders North America card preview under Recharged")
+	map_step.queue_free()
+
+func _test_north_america_nine_space_market_mechanics(runner):
+	var buy_state = _create_north_america_match("original", 3)
+	buy_state.phase = 3
+	buy_state.turn_order = [0, 1, 2]
+	buy_state.active_turn_position = 0
+	buy_state.players[0].elektro = 100
+	buy_state.players[0].plants = [11]
+	buy_state.players[0].plant_resources = { "11": [] }
+	buy_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	var first_uranium_buy = GameEngine.apply_action(buy_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "uranium", amount = 1, plant_number = 11 })
+	runner.assert_true(bool(first_uranium_buy.get("accepted", false)) and int(buy_state.players[0].elektro) == 91 and int(_market_bin_at_price(buy_state.resource_market, "uranium", 9).get("amount", -1)) == 1, "North America buys Uranium from space 9 for 9 Elektro")
+	runner.assert_true(ResourceMarket.next_unit_price(buy_state.resource_market, "uranium") == 9, "North America Uranium stays priced at 9 while space 9 has a second token")
+	var second_uranium_buy = GameEngine.apply_action(buy_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "uranium", amount = 1, plant_number = 11 })
+	runner.assert_true(bool(second_uranium_buy.get("accepted", false)) and int(buy_state.players[0].elektro) == 82 and ResourceMarket.next_unit_price(buy_state.resource_market, "uranium") == -1, "North America second Uranium purchase empties space 9 and costs 9 Elektro")
+	var restock_state = _create_north_america_match("original", 3)
+	for bin_entry in restock_state.resource_market.uranium:
+		bin_entry.amount = 0
+	ResourceMarket.restock(restock_state.resource_market, "uranium", 12, 0, 12)
+	runner.assert_true(_market_bins_field(restock_state.resource_market, "uranium", "amount") == [1, 1, 1, 1, 1, 1, 2, 2, 2] and ResourceMarket.total_stock(restock_state.resource_market, "uranium") == 12, "North America Uranium restock fills spaces 9, 8, 7 with 2 tokens each then spaces 6..1 with 1 token each")
+	var coal_market = ResourceMarket.create_market([2, 4, 3, 9], { resource_track_mode = "nine_space" })
+	var coal_prices = []
+	for _coal_purchase in range(5):
+		coal_prices.append(ResourceMarket.buy_one(coal_market, "coal"))
+	runner.assert_true(coal_prices == [2, 2, 2, 2, 3], "North America Coal space capacity 4 is fully consumed before advancing from space 2 to space 3")
+	var oil_market = ResourceMarket.create_market([2, 4, 3, 9], { resource_track_mode = "nine_space" })
+	var oil_prices = []
+	for _oil_purchase in range(11):
+		oil_prices.append(ResourceMarket.buy_one(oil_market, "oil"))
+	runner.assert_true(oil_prices == [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9], "North America Oil advances through 2-token spaces before reaching 4-token space 9")
+	var oil_refill_market = ResourceMarket.create_market([2, 4, 3, 9], { resource_track_mode = "nine_space" })
+	for bin_entry in oil_refill_market.oil:
+		bin_entry.amount = 0
+	ResourceMarket.restock(oil_refill_market, "oil", 24, 0, 24)
+	runner.assert_true(ResourceMarket.total_stock(oil_refill_market, "oil") == 20 and _market_bins_field(oil_refill_market, "oil", "amount") == [2, 2, 2, 2, 2, 2, 2, 2, 4], "North America Oil Phase 5 refill caps at track capacity 20 with 4 tokens on space 9")
+	ResourceMarket.restock(oil_refill_market, "oil", 24, 0, 24)
+	runner.assert_true(ResourceMarket.total_stock(oil_refill_market, "oil") == 20, "North America Oil refill never overflows track capacity")
+	var save_state = _create_north_america_match("original", 3)
+	save_state.phase = 3
+	save_state.turn_order = [0, 1, 2]
+	save_state.active_turn_position = 0
+	save_state.players[0].elektro = 100
+	save_state.players[0].plants = [11]
+	save_state.players[0].plant_resources = { "11": [] }
+	save_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	GameEngine.apply_action(save_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "uranium", amount = 1, plant_number = 11 })
+	ResourceMarket.buy_one(save_state.resource_market, "coal")
+	ResourceMarket.buy_one(save_state.resource_market, "oil")
+	var serialized = JSON.stringify(save_state)
+	var restored = NetworkProtocol.normalize_json_numbers(JSON.parse_string(serialized))
+	var restored_market = restored.get("resource_market", {})
+	var slots_preserved = true
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		if _market_bins_field(save_state.resource_market, resource_type, "price") != _market_bins_field(restored_market, resource_type, "price"):
+			slots_preserved = false
+		if _market_bins_field(save_state.resource_market, resource_type, "capacity") != _market_bins_field(restored_market, resource_type, "capacity"):
+			slots_preserved = false
+		if _market_bins_field(save_state.resource_market, resource_type, "amount") != _market_bins_field(restored_market, resource_type, "amount"):
+			slots_preserved = false
+	runner.assert_true(slots_preserved, "North America 9-space market state round-trips through JSON save/load without corrupting slot arrays")
+
+func _test_north_america_ui_and_track_rendering(runner):
+	var map_definition = VW.Database.get_map("north_america")
+	var state = _create_north_america_match("original", 3)
+	state.phase = 3
+	state.turn_order = [0, 1, 2]
+	state.active_turn_position = 0
+	state.players[0].elektro = 100
+	state.players[0].plants = [11]
+	state.players[0].plant_resources = { "11": [] }
+	state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	var grid = GridContainer.new()
+	runner.add_child(grid)
+	var bin_cells = ResourceTrackGrid.rebuild_market_grid(map_definition, grid, state, {}, func(_resource_type): pass)
+	runner.assert_true(grid.columns == 10 and bin_cells.size() == 36, "North America ResourceTrackGrid renders 9 price spaces for all 4 resources")
+	runner.assert_true(not bin_cells.has("coal:10") and not bin_cells.has("uranium:10") and not bin_cells.has("uranium:16") and bin_cells.has("uranium:9"), "North America ResourceTrackGrid uses spaces 1..9 and never renders 10/12/14/16 Uranium spaces")
+	runner.assert_true(int(bin_cells["coal:2"].get_meta("capacity", -1)) == 4 and int(bin_cells["coal:2"].get_meta("amount", -1)) == 4, "North America ResourceTrackGrid shows Coal space 2 capacity 4 and amount 4")
+	runner.assert_true(int(bin_cells["oil:9"].get_meta("capacity", -1)) == 4 and int(bin_cells["oil:9"].get_meta("amount", -1)) == 4, "North America ResourceTrackGrid shows Oil space 9 capacity 4 and amount 4")
+	runner.assert_true(int(bin_cells["garbage:9"].get_meta("capacity", -1)) == 0 and int(bin_cells["garbage:9"].get_meta("amount", -1)) == 0, "North America ResourceTrackGrid shows Garbage space 9 capacity 0 and amount 0")
+	runner.assert_true(int(bin_cells["uranium:9"].get_meta("capacity", -1)) == 2 and int(bin_cells["uranium:9"].get_meta("amount", -1)) == 2, "North America ResourceTrackGrid shows Uranium space 9 capacity 2 and amount 2")
+	grid.queue_free()
+	var resource_panel = ResourceMarketPanel.new()
+	runner.add_child(resource_panel)
+	resource_panel.set_state(map_definition, state)
+	runner.assert_true(resource_panel._bin_cells.size() == 36 and resource_panel._track_grid.columns == 10, "North America ResourceMarketPanel renders the 9-space resource track")
+	resource_panel._on_resource_row_activated("uranium")
+	runner.assert_true(int(resource_panel._pending_cart.get("uranium", 0)) == 1 and resource_panel._cart_total_cost() == 9, "North America ResourceMarketPanel stages Uranium from space 9 at 9 Elektro")
+	resource_panel.queue_free()
+	var dashboard = ClientDashboardView.new()
+	runner.add_child(dashboard)
+	var public_state = {
+		map_id = "north_america",
+		ruleset = "original",
+		deck_id = "base_game",
+		phase = 3,
+		round_number = 1,
+		step = 1,
+		active_seat = 0,
+		turn_order = [0, 1, 2],
+		active_turn_position = 0,
+		actual_market = [],
+		futures_market = [],
+		resource_market = state.resource_market.duplicate(true),
+		resource_markets = {},
+		players = [
+			{ seat_index = 0, player_name = "Player 1", color = "red", control_mode = "local", elektro = 100, built_cities = [] },
+			{ seat_index = 1, player_name = "Player 2", color = "blue", control_mode = "local", elektro = 100, built_cities = [] },
+			{ seat_index = 2, player_name = "Player 3", color = "green", control_mode = "local", elektro = 100, built_cities = [] }
+		],
+		action_seq = 0
+	}
+	var private_state = {
+		seat_index = 0,
+		elektro = 100,
+		plants = [11],
+		plant_resources = { "11": [] },
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+		built_cities = []
+	}
+	var dashboard_actions = []
+	dashboard.action_requested.connect(func(action_name, parameters): dashboard_actions.append({ action_name = action_name, parameters = parameters }))
+	dashboard.update_state(public_state, private_state)
+	var client_track = dashboard.find_child("client_nine_space_resource_track", true, false)
+	runner.assert_true(client_track != null and bool(client_track.get_meta("nine_space_track", false)), "North America ClientDashboardView renders the compact 9-space track")
+	var price_header_nine = dashboard.find_child("client_track_price_9", true, false)
+	runner.assert_true(price_header_nine != null and str(price_header_nine.text) == "9", "North America ClientDashboardView displays price header 9")
+	var uranium_space_nine = dashboard.find_child("client_track_uranium_9", true, false)
+	var garbage_space_nine = dashboard.find_child("client_track_garbage_9", true, false)
+	var coal_space_two = dashboard.find_child("client_track_coal_2", true, false)
+	runner.assert_true(uranium_space_nine != null and str(uranium_space_nine.text) == "2/2" and int(uranium_space_nine.get_meta("capacity", -1)) == 2, "North America ClientDashboardView shows Uranium space 9 as 2/2")
+	runner.assert_true(garbage_space_nine != null and str(garbage_space_nine.text) == "-" and int(garbage_space_nine.get_meta("capacity", -1)) == 0, "North America ClientDashboardView shows Garbage space 9 as having no slots")
+	runner.assert_true(coal_space_two != null and str(coal_space_two.text) == "4/4" and int(coal_space_two.get_meta("capacity", -1)) == 4, "North America ClientDashboardView shows Coal space 2 as 4/4")
+	var buy_labels = ["Buy Coal (2E)", "Buy Oil (4E)", "Buy Garbage (3E)", "Buy Uranium (9E)"]
+	var uranium_button = null
+	for buy_label in buy_labels:
+		var matched_button = null
+		for action_child in dashboard._phase_actions_box.get_children():
+			if action_child is Button and str(action_child.text) == str(buy_label):
+				matched_button = action_child
+				break
+		runner.assert_true(matched_button != null, "North America ClientDashboardView displays " + str(buy_label) + " buy button")
+		if str(buy_label) == "Buy Uranium (9E)":
+			uranium_button = matched_button
+	if uranium_button != null:
+		uranium_button.pressed.emit()
+	runner.assert_true(dashboard_actions.size() == 1 and str(dashboard_actions[0].get("action_name", "")) == "buy_resource" and str(dashboard_actions[0].get("parameters", {}).get("resource", "")) == "uranium", "North America ClientDashboardView sends uranium buy_resource action at 9 Elektro")
+	dashboard.queue_free()
+
+func _test_north_america_replenishment(runner):
+	var map_definition = VW.Database.get_map("north_america")
+	var expected_refills = {
+		"2": [[2, 3, 2, 2], [5, 1, 2, 1], [2, 3, 4, 2]],
+		"3": [[2, 3, 2, 2], [5, 1, 2, 1], [2, 3, 4, 2]],
+		"4": [[3, 3, 3, 2], [6, 2, 3, 1], [3, 4, 5, 2]],
+		"5": [[4, 4, 3, 3], [7, 2, 3, 2], [4, 5, 6, 3]],
+		"6": [[5, 5, 4, 3], [8, 3, 4, 2], [5, 6, 7, 4]]
+	}
+	for ruleset_id in ["original", "recharged"]:
+		for seat_key in expected_refills.keys():
+			var count_info = GameEngine._player_count_info(map_definition, int(seat_key), ruleset_id)
+			runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], ruleset_id.capitalize() + " North America " + str(seat_key) + "P refill table matches the North America Resource Supply Table")
+	for seat_key in expected_refills.keys():
+		var state = _create_north_america_match("original", int(seat_key))
+		state.step = 2
+		state.draw_pile = [20, 21, 22, 0]
+		for _coal_drain in range(10):
+			ResourceMarket.buy_one(state.resource_market, "coal")
+		for _oil_drain in range(4):
+			ResourceMarket.buy_one(state.resource_market, "oil")
+		for _garbage_drain in range(5):
+			ResourceMarket.buy_one(state.resource_market, "garbage")
+		for _uranium_drain in range(2):
+			ResourceMarket.buy_one(state.resource_market, "uranium")
+		var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+		BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+		var expected_rates = expected_refills[seat_key][1]
+		var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+		runner.assert_true(coal_after - coal_before == int(expected_rates[0]), "North America " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[0]) + " Coal tokens")
+		runner.assert_true(oil_after - oil_before == int(expected_rates[1]), "North America " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[1]) + " Oil tokens")
+		runner.assert_true(garbage_after - garbage_before == int(expected_rates[2]), "North America " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[2]) + " Garbage tokens")
+		runner.assert_true(uranium_after - uranium_before == int(expected_rates[3]), "North America " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[3]) + " Uranium tokens")
+		var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+		var refill_detail = str(refill_entry.get("detail", ""))
+		runner.assert_true(refill_detail.find("coal +" + str(int(expected_rates[0]))) >= 0 and refill_detail.find("oil +" + str(int(expected_rates[1]))) >= 0 and refill_detail.find("garbage +" + str(int(expected_rates[2]))) >= 0 and refill_detail.find("uranium +" + str(int(expected_rates[3]))) >= 0, "North America " + str(seat_key) + "P Step 2 refill log reports North America supply table rates")
+
+func _test_north_america_state_sync(runner):
+	var previous_active_game = VW.GameLibrary.active_game
+	var host_state = _create_north_america_match("original", 3)
+	host_state.phase = 3
+	host_state.turn_order = [0, 1, 2]
+	host_state.active_turn_position = 0
+	host_state.players[0].elektro = 100
+	host_state.players[0].plants = [11]
+	host_state.players[0].plant_resources = { "11": [] }
+	host_state.players[0].stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 }
+	GameEngine.apply_action(host_state, 0, NetworkProtocol.ACTION_BUY_RESOURCE, { resource = "uranium", amount = 1, plant_number = 11 })
+	ResourceMarket.buy_one(host_state.resource_market, "coal")
+	ResourceMarket.buy_one(host_state.resource_market, "oil")
+	VW.GameLibrary.active_game = host_state
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
+	runner.add_child(board)
+	await runner.get_tree().process_frame
+	await runner.get_tree().process_frame
+	var state_payload = board._provide_network_state(0)
+	var synced_market = state_payload.get("public_state", {}).get("resource_market", {})
+	var synced_slots_match = true
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		if _market_bins_field(host_state.resource_market, resource_type, "capacity") != _market_bins_field(synced_market, resource_type, "capacity"):
+			synced_slots_match = false
+		if _market_bins_field(host_state.resource_market, resource_type, "amount") != _market_bins_field(synced_market, resource_type, "amount"):
+			synced_slots_match = false
+	runner.assert_true(synced_slots_match, "North America Host state_sync preserves 9-space resource market slot arrays")
+	var encoded_sync = NetworkProtocol.build_state_sync(state_payload.get("public_state", {}), state_payload.get("private_state", {}))
+	var restored_sync = NetworkProtocol.normalize_json_numbers(JSON.parse_string(JSON.stringify(encoded_sync)))
+	var restored_sync_market = restored_sync.get("public_state", {}).get("resource_market", {})
+	var sync_round_trip = true
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		if _market_bins_field(synced_market, resource_type, "capacity") != _market_bins_field(restored_sync_market, resource_type, "capacity"):
+			sync_round_trip = false
+		if _market_bins_field(synced_market, resource_type, "amount") != _market_bins_field(restored_sync_market, resource_type, "amount"):
+			sync_round_trip = false
+	runner.assert_true(sync_round_trip, "North America client state_sync payload round-trips 9-space market slots cleanly")
+	runner.remove_child(board)
+	board.free()
+	VW.GameLibrary.active_game = previous_active_game
+	await runner.get_tree().process_frame
+
+func _create_europe_match(ruleset_id, seat_count = 3, active_regions = []):
+	var resolved_regions = active_regions.duplicate()
+	if resolved_regions.is_empty():
+		resolved_regions = ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6", "region_7"]
+	return GameEngine.create_match({
+		map_id = "europe",
+		ruleset = ruleset_id,
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		active_regions = resolved_regions,
+		seats = _build_seats(seat_count)
+	})
+
+func _assert_europe_starting_market(runner, ruleset_id):
+	var state = _create_europe_match(ruleset_id, 3)
+	runner.assert_true(str(state.map_id) == "europe", ruleset_id.capitalize() + " Europe match records map_id europe")
+	var expected_prices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+	var expected_capacities = {
+		coal = [4, 4, 4, 2, 2, 2, 2, 2, 2],
+		oil = [2, 2, 2, 2, 2, 2, 2, 2, 4],
+		garbage = [3, 3, 3, 3, 3, 3, 3, 3, 0],
+		uranium = [1, 1, 1, 1, 1, 1, 2, 2, 2]
+	}
+	var expected_amounts = {
+		coal = [0, 4, 4, 2, 2, 2, 2, 2, 2],
+		oil = [0, 0, 2, 2, 2, 2, 2, 2, 4],
+		garbage = [0, 0, 3, 3, 3, 3, 3, 3, 0],
+		uranium = [0, 0, 0, 0, 0, 0, 0, 2, 2]
+	}
+	var expected_totals = { coal = 20, oil = 16, garbage = 18, uranium = 4 }
+	var expected_prices_start = { coal = 2, oil = 3, garbage = 3, uranium = 8 }
+	for resource_type in ["coal", "oil", "garbage", "uranium"]:
+		var market_bins = state.resource_market.get(resource_type, [])
+		runner.assert_true(market_bins.size() == 9 and _market_bins_field(state.resource_market, resource_type, "price") == expected_prices, ruleset_id.capitalize() + " Europe " + resource_type + " track has exactly 9 price spaces 1..9")
+		runner.assert_true(_market_bins_field(state.resource_market, resource_type, "capacity") == expected_capacities[resource_type], ruleset_id.capitalize() + " Europe " + resource_type + " per-space capacities match the Expansion 13 board")
+		runner.assert_true(_market_bins_field(state.resource_market, resource_type, "amount") == expected_amounts[resource_type], ruleset_id.capitalize() + " Europe " + resource_type + " starting amounts match the Expansion 13 board")
+		runner.assert_true(ResourceMarket.total_stock(state.resource_market, resource_type) == int(expected_totals[resource_type]), ruleset_id.capitalize() + " Europe " + resource_type + " starts with " + str(expected_totals[resource_type]) + " tokens")
+		runner.assert_true(ResourceMarket.next_unit_price(state.resource_market, resource_type) == int(expected_prices_start[resource_type]), ruleset_id.capitalize() + " Europe " + resource_type + " cheapest price starts at " + str(expected_prices_start[resource_type]))
+	runner.assert_true(_structured_history_contains(state, "map_setup", "[Europe] 9-space resource track initialized: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9"), ruleset_id.capitalize() + " Europe setup logs the 9-space starting market")
+
+func _test_europe_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("europe")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "Europe map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "Europe map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("europe"), "Europe is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("europe"), "Europe is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 3, "Europe declares 3-star rating")
+	runner.assert_true(map_definition.regions.size() == 7 and map_definition.cities.size() == 49, "Europe graph has 7 regions and 49 cities")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6", "region_7"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "Europe labels " + region_id + " with a geographic display_name")
+	runner.assert_true(map_definition.get_start_resources_for_ruleset("original") == [2, 3, 3, 8] and map_definition.get_start_resources_for_ruleset("recharged") == [2, 3, 3, 8], "Europe starts Coal 2..9, Oil 3..9, Garbage 3..8, and Uranium 8..9 in both rulesets")
+	var overrides = map_definition.rule_overrides
+	runner.assert_true(ResourceMarket.uses_nine_space_track(overrides) and str(overrides.get("resource_track_mode", "")) == "nine_space", "Europe configures resource_track_mode nine_space")
+	runner.assert_true(int(overrides.get("futures_market_size", 0)) == 5, "Europe configures 5 opening Future Market slots")
+	runner.assert_true(int(overrides.get("step_two_futures_market_size", 0)) == 4, "Europe configures 4 Step 2 Future Market slots")
+	runner.assert_true(bool(overrides.get("no_plug_card_on_draw_stack", false)), "Europe configures no plug card on the draw stack")
+	runner.assert_true(bool(overrides.get("step_two_remove_lowest_without_replacement", false)), "Europe configures Step 2 lowest plant removal without replacement")
+	runner.assert_true(VW.Assets.get_map_base_texture("europe") != null, "Europe base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("europe") != null, "Europe preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("europe") != null, "Europe overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("europe") != null, "Europe region mask texture loads")
+	var checked_edges = {
+		"birmingham|london": 4,
+		"london|paris": 16,
+		"paris|lyon": 11,
+		"paris|stuttgart": 14,
+		"stuttgart|münchen": 4,
+		"stuttgart|zürich": 5,
+		"zürich|münchen": 8,
+		"budapest|beograd": 10,
+		"budapest|bucurești": 16,
+		"budapest|odessa": 25,
+		"beograd|bucurești": 12,
+		"beograd|sofia": 11,
+		"bucurești|odessa": 10,
+		"bucurești|sofia": 9
+	}
+	for edge_key in checked_edges.keys():
+		var edge_parts = str(edge_key).split("|")
+		runner.assert_true(_map_edge_cost(map_definition, edge_parts[0], edge_parts[1]) == int(checked_edges[edge_key]), "Europe edge " + str(edge_parts[0]) + " -> " + str(edge_parts[1]) + " costs " + str(checked_edges[edge_key]))
+	_assert_europe_starting_market(runner, "original")
+	_assert_europe_starting_market(runner, "recharged")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	for summary_text in [summary_original, summary_recharged]:
+		runner.assert_true(summary_text.find("7 regions") >= 0 and summary_text.find("49 cities") >= 0 and summary_text.find("9-space") >= 0 and summary_text.find("coal 2..9") >= 0 and summary_text.find("oil 3..9") >= 0 and summary_text.find("garbage 3..8") >= 0 and summary_text.find("uranium 8..9") >= 0 and summary_text.find("4 current and 5 future") >= 0 and summary_text.find("4 current and 4 future") >= 0, "Europe rules summary explains the 7-region board, 4+5 opening market, Step 2 shrink, 9-space track, and starting market")
+		runner.assert_true(summary_text.find("trust") < 0, "Europe rules summary omits Trust mode notes")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var ordered_text = ""
+		for section_entry in sections:
+			for item_text in section_entry.items:
+				ordered_text += str(item_text) + "\n"
+		var ordered_lower = ordered_text.to_lower()
+		var region_index = ordered_lower.find("7 regions across 49 cities")
+		var market_index = ordered_lower.find("4 current and 5 future plants")
+		var shrink_index = ordered_lower.find("4 current and 4 future plants")
+		var track_index = ordered_lower.find("9-space resource track")
+		var starting_index = ordered_lower.find("starting market: coal 2..9, oil 3..9, garbage 3..8, uranium 8..9")
+		runner.assert_true(region_index >= 0 and market_index >= 0 and shrink_index >= 0 and track_index >= 0 and starting_index >= 0, ruleset_id.capitalize() + " Europe canonical summary includes regions, 4+5 opening market, Step 2 shrink, 9-space track, and starting market")
+		runner.assert_true(region_index < market_index and market_index < shrink_index and shrink_index < track_index and track_index < starting_index, ruleset_id.capitalize() + " Europe canonical summary keeps rules in canonical order")
+		runner.assert_true(ordered_lower.find("trust") < 0 and ordered_lower.find("original") < 0 and ordered_lower.find("recharged") < 0, ruleset_id.capitalize() + " Europe canonical summary omits Trust and ruleset cross-talk")
+	var original_state = _create_europe_match("original", 3)
+	var original_modal = RulesReferenceModal.create_embedded_panel(original_state, -1)
+	var original_modal_text = str(original_modal._rules_label.text)
+	runner.assert_true(original_modal_text.find("7 regions") >= 0 and original_modal_text.find("9-space resource track") >= 0 and original_modal_text.find("Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9") >= 0 and original_modal_text.find("4 Current and 5 Future") >= 0 and original_modal_text.find("4 Current and 4 Future") >= 0, "Europe Original RulesReferenceModal renders map-specific rules")
+	runner.assert_true(original_modal_text.find("Trust") < 0 and original_modal_text.find("No Plug Card") < 0, "Europe Original RulesReferenceModal omits Trust and Recharged plug notes")
+	original_modal.free()
+	var recharged_state = _create_europe_match("recharged", 3)
+	var recharged_modal = RulesReferenceModal.create_embedded_panel(recharged_state, -1)
+	var recharged_modal_text = str(recharged_modal._rules_label.text)
+	runner.assert_true(recharged_modal_text.find("7 regions") >= 0 and recharged_modal_text.find("9-space resource track") >= 0 and recharged_modal_text.find("Starting market: Coal 2..9, Oil 3..9, Garbage 3..8, Uranium 8..9") >= 0 and recharged_modal_text.find("4 Current and 5 Future") >= 0 and recharged_modal_text.find("4 Current and 4 Future") >= 0 and recharged_modal_text.find("No Plug Card on Draw Stack") >= 0, "Europe Recharged RulesReferenceModal renders map-specific rules")
+	runner.assert_true(recharged_modal_text.find("Trust") < 0, "Europe Recharged RulesReferenceModal omits Trust cross-talk")
+	recharged_modal.free()
+	var regions_step = SetupRegionsStep.new()
+	runner.add_child(regions_step)
+	var expected_region_counts = { 2: 3, 3: 3, 4: 4, 5: 5, 6: 5 }
+	for seat_count in [2, 3, 4, 5, 6]:
+		regions_step.configure(map_definition, seat_count, false, "original")
+		runner.assert_true(regions_step.required_region_count == int(expected_region_counts[seat_count]) and regions_step.region_buttons.size() == 7, "SetupRegionsStep configures " + str(seat_count) + "P Europe with 7 regions")
+		regions_step.auto_select_regions()
+		runner.assert_true(regions_step.get_chosen_regions().size() == int(expected_region_counts[seat_count]) and MatchSetupRules.are_regions_connected(map_definition, regions_step.get_chosen_regions()) and regions_step.is_selection_valid(), "SetupRegionsStep auto-selects " + str(expected_region_counts[seat_count]) + " contiguous Europe regions for " + str(seat_count) + "P")
+	regions_step.queue_free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("europe", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders Europe card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("europe", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders Europe card preview under Recharged")
+	map_step.queue_free()
+
+func _test_europe_opening_market_and_step_two_shrink(runner):
+	var map_definition = VW.Database.get_map("europe")
+	for ruleset_id in ["original", "recharged"]:
+		for seat_count in [2, 3, 4, 5, 6]:
+			var state = _create_europe_match(ruleset_id, seat_count)
+			runner.assert_true(state.actual_market.size() == 4 and state.futures_market.size() == 5, ruleset_id.capitalize() + " Europe " + str(seat_count) + "P opens with 4 Current and 5 Future plants")
+			var opening_market = state.actual_market + state.futures_market
+			var sorted_opening = opening_market.duplicate()
+			sorted_opening.sort()
+			runner.assert_true(opening_market.size() == 9 and opening_market == sorted_opening and state.actual_market == sorted_opening.slice(0, 4) and state.futures_market == sorted_opening.slice(4, 9), ruleset_id.capitalize() + " Europe " + str(seat_count) + "P deals 9 opening plants ascending into 4 Current + 5 Future")
+			var count_info = GameEngine._player_count_info(map_definition, seat_count, ruleset_id)
+			var visible_cards = state.actual_market + state.futures_market + state.draw_pile
+			runner.assert_true(visible_cards.size() == 43 - int(count_info.get("removed_plants", 0)), ruleset_id.capitalize() + " Europe " + str(seat_count) + "P preserves all undealt cards without loss or duplication")
+			var unique_cards = {}
+			var step_three_count = 0
+			for raw_card in visible_cards:
+				var card_number = int(raw_card)
+				if card_number == 0:
+					step_three_count += 1
+					continue
+				unique_cards[card_number] = int(unique_cards.get(card_number, 0)) + 1
+			var all_unique = step_three_count == 1 and int(state.draw_pile[state.draw_pile.size() - 1]) == 0
+			for card_number in unique_cards.keys():
+				if int(unique_cards[card_number]) != 1:
+					all_unique = false
+			runner.assert_true(all_unique, ruleset_id.capitalize() + " Europe " + str(seat_count) + "P keeps every plant card unique and one Step 3 card at the bottom of the draw stack")
+			if ruleset_id == "original":
+				runner.assert_true(state.actual_market == [3, 4, 5, 6] and state.futures_market == [7, 8, 9, 10, 11], "Original Europe " + str(seat_count) + "P deals Plants #03-#11 cleanly")
+			else:
+				var opening_are_plugs = true
+				for market_plant in opening_market:
+					if int(market_plant) < 3 or int(market_plant) > 15:
+						opening_are_plugs = false
+				runner.assert_true(opening_are_plugs, "Recharged Europe " + str(seat_count) + "P draws 9 plug-back plants into the opening market")
+				runner.assert_true(int(state.draw_pile[0]) >= 16, "Recharged Europe " + str(seat_count) + "P does not stack a plug card atop the draw deck")
+				var plug_cards_present = 0
+				for card_number in unique_cards.keys():
+					if int(card_number) >= 3 and int(card_number) <= 15:
+						plug_cards_present += 1
+				runner.assert_true(plug_cards_present == 13 - int(count_info.get("removed_plug", 0)), "Recharged Europe " + str(seat_count) + "P keeps every remaining plug-back plant")
+		var refill_state = _create_europe_match(ruleset_id, 3)
+		refill_state.draw_pile = [20, 21, 22, 0]
+		refill_state.actual_market.erase(int(refill_state.actual_market[0]))
+		PlantMarket.draw_replacement(refill_state, 0, GameEngine)
+		runner.assert_true(refill_state.actual_market.size() == 4 and refill_state.futures_market.size() == 5, ruleset_id.capitalize() + " Europe Step 1 replacement refills back to 4 Current + 5 Future")
+		var shrink_state = _create_europe_match(ruleset_id, 3)
+		shrink_state.draw_pile = [20, 21, 22, 0]
+		shrink_state.phase = 4
+		var built_cities = []
+		for city_id in map_definition.cities.keys():
+			if built_cities.size() >= 7:
+				break
+			built_cities.append(str(city_id))
+		shrink_state.players[0].built_cities = built_cities
+		var before_draw_pile = shrink_state.draw_pile.duplicate()
+		var before_actual = shrink_state.actual_market.duplicate()
+		var before_futures = shrink_state.futures_market.duplicate()
+		var expected_removed = int(before_actual[0])
+		var expected_remaining = before_actual.slice(1)
+		expected_remaining.append_array(before_futures)
+		expected_remaining.sort()
+		BureaucracyRules._finalize_phase_four(shrink_state, GameEngine)
+		runner.assert_true(int(shrink_state.step) == 2, ruleset_id.capitalize() + " Europe triggers Step 2 at 7 cities for 3 players")
+		runner.assert_true(shrink_state.actual_market == expected_remaining.slice(0, 4) and shrink_state.futures_market == expected_remaining.slice(4, 8), ruleset_id.capitalize() + " Europe removes lowest Plant #" + str(expected_removed) + " without drawing a replacement and re-sorts to 4 Current + 4 Future")
+		runner.assert_true(shrink_state.actual_market.size() == 4 and shrink_state.futures_market.size() == 4 and shrink_state.actual_market.size() + shrink_state.futures_market.size() == 8, ruleset_id.capitalize() + " Europe Step 2 market has 8 total plants")
+		runner.assert_true(shrink_state.draw_pile == before_draw_pile, ruleset_id.capitalize() + " Europe Step 2 shrink leaves the draw pile untouched")
+		runner.assert_true(not before_actual.is_empty() and not shrink_state.actual_market.has(expected_removed) and not shrink_state.futures_market.has(expected_removed), ruleset_id.capitalize() + " Europe Step 2 shrink removes the lowest Current Market plant")
+		var expected_shrink_summary = "[Europe] Step 2 began: removed lowest Plant #" + str(expected_removed) + " without replacement (market reduced to 4 Current + 4 Future)"
+		runner.assert_true(_structured_history_contains(shrink_state, "step_two", expected_shrink_summary), ruleset_id.capitalize() + " Europe logs the exact Step 2 shrink message")
+		var latest_step_two = _latest_structured_history_entry(shrink_state, "step_two")
+		runner.assert_true(str(latest_step_two.get("summary", "")) == expected_shrink_summary, ruleset_id.capitalize() + " Europe latest Step 2 entry is the shrink log")
+		var market_after_shrink = shrink_state.actual_market.duplicate()
+		var futures_after_shrink = shrink_state.futures_market.duplicate()
+		BureaucracyRules._finalize_phase_four(shrink_state, GameEngine)
+		runner.assert_true(shrink_state.actual_market == market_after_shrink and shrink_state.futures_market == futures_after_shrink and shrink_state.draw_pile == before_draw_pile, ruleset_id.capitalize() + " Europe Step 2 shrink runs only once")
+		shrink_state.actual_market.erase(int(shrink_state.actual_market[0]))
+		PlantMarket.draw_replacement(shrink_state, 0, GameEngine)
+		runner.assert_true(shrink_state.actual_market.size() == 4 and shrink_state.futures_market.size() == 4, ruleset_id.capitalize() + " Europe Step 2 replacements refill back to 4 Current + 4 Future")
+		var step_three_state = _create_europe_match(ruleset_id, 3)
+		step_three_state.step = 2
+		step_three_state.phase = 5
+		step_three_state.actual_market = [4, 5, 6, 7]
+		step_three_state.futures_market = [8, 9, 10, 11]
+		step_three_state.draw_pile = [0]
+		PlantMarket.draw_replacement(step_three_state, 0, GameEngine)
+		runner.assert_true(int(step_three_state.step) == 3 and step_three_state.actual_market.size() == 6 and step_three_state.futures_market.is_empty(), ruleset_id.capitalize() + " Europe Step 3 still switches to a 6-plant Current Market")
+
+func _test_europe_ui_rendering(runner):
+	var state = _create_europe_match("original", 3)
+	state.phase = 2
+	state.turn_order = [0, 1, 2]
+	state.active_turn_position = 0
+	var panel = PlantMarketPanel.new()
+	runner.add_child(panel)
+	panel.set_state(state)
+	runner.assert_true(panel._actual_row.get_child_count() == 4 and panel._futures_row.get_child_count() == 5, "PlantMarketPanel renders 4 Current and 5 Future Market cards for Europe in Step 1")
+	runner.assert_true(panel._market_card_size.x > 0 and panel._market_card_size.x <= 142 and panel._market_card_size.y > 0, "PlantMarketPanel applies responsive card sizing for Europe's 5-card Future Market")
+	runner.assert_true(str(panel._step_label.text).find("4 Current + 5 Future market") >= 0, "PlantMarketPanel labels Europe's 4 Current + 5 Future market")
+	panel.queue_free()
+	var shrunk_state = state.duplicate(true)
+	shrunk_state.step = 2
+	shrunk_state.actual_market = [4, 5, 6, 7]
+	shrunk_state.futures_market = [8, 9, 10, 11]
+	var shrunk_panel = PlantMarketPanel.new()
+	runner.add_child(shrunk_panel)
+	shrunk_panel.set_state(shrunk_state)
+	runner.assert_true(shrunk_panel._actual_row.get_child_count() == 4 and shrunk_panel._futures_row.get_child_count() == 4, "PlantMarketPanel renders 4 Current and 4 Future Market cards for Europe in Step 2")
+	shrunk_panel.free()
+	var dashboard = ClientDashboardView.new()
+	runner.add_child(dashboard)
+	var public_state = {
+		map_id = "europe",
+		ruleset = "original",
+		deck_id = "base_game",
+		phase = 2,
+		round_number = 1,
+		step = 1,
+		active_seat = 0,
+		turn_order = [0, 1, 2],
+		active_turn_position = 0,
+		actual_market = state.actual_market.duplicate(),
+		futures_market = state.futures_market.duplicate(),
+		auction = { active = false },
+		players = [
+			{ seat_index = 0, player_name = "Player 1", color = "red", control_mode = "local", elektro = 100, built_cities = [] },
+			{ seat_index = 1, player_name = "Player 2", color = "blue", control_mode = "local", elektro = 100, built_cities = [] },
+			{ seat_index = 2, player_name = "Player 3", color = "green", control_mode = "local", elektro = 100, built_cities = [] }
+		],
+		action_seq = 0
+	}
+	var private_state = {
+		seat_index = 0,
+		elektro = 100,
+		plants = [],
+		plant_resources = {},
+		stored_resources = { coal = 0, oil = 0, garbage = 0, uranium = 0 },
+		built_cities = []
+	}
+	dashboard.update_state(public_state, private_state)
+	var future_section = dashboard.find_child("client_future_market_section", true, false)
+	var future_row = dashboard.find_child("client_future_market_row", true, false)
+	runner.assert_true(future_section != null and int(future_section.get_meta("future_market_count", -1)) == 5, "ClientDashboardView renders Europe's 5 Future Market cards during Step 1")
+	runner.assert_true(future_row != null and future_row.get_child_count() == 5, "ClientDashboardView Future Market row contains all 5 cards")
+	var all_cards_valid = true
+	var total_future_width = 0.0
+	for future_index in range(future_row.get_child_count()):
+		var future_card = future_row.get_child(future_index)
+		if not bool(future_card.get_meta("future_market_card", false)) or int(future_card.get_meta("plant_number", 0)) != int(state.futures_market[future_index]):
+			all_cards_valid = false
+		if future_card is Control:
+			total_future_width += float(future_card.custom_minimum_size.x)
+	runner.assert_true(all_cards_valid, "ClientDashboardView names and orders Europe's 5 Future Market cards")
+	runner.assert_true(total_future_width + 6.0 * 4.0 <= 1280.0 * 0.44, "ClientDashboardView keeps 5 Future Market cards within the actions panel width without overflow")
+	runner.assert_true(_count_nominate_buttons(dashboard._phase_actions_box) == 4, "ClientDashboardView still renders only the 4 Current Market nomination cards")
+	var shrunk_public_state = public_state.duplicate(true)
+	shrunk_public_state.step = 2
+	shrunk_public_state.actual_market = [4, 5, 6, 7]
+	shrunk_public_state.futures_market = [8, 9, 10, 11]
+	dashboard.update_state(shrunk_public_state, private_state)
+	var shrunk_future_row = dashboard.find_child("client_future_market_row", true, false)
+	runner.assert_true(shrunk_future_row != null and shrunk_future_row.get_child_count() == 4, "ClientDashboardView renders 4 Future Market cards for Europe in Step 2")
+	dashboard.queue_free()
+
+func _test_europe_replenishment(runner):
+	var map_definition = VW.Database.get_map("europe")
+	var expected_refills = {
+		"2": [[2, 2, 2, 1], [6, 2, 3, 1], [2, 3, 5, 2]],
+		"3": [[2, 2, 2, 1], [6, 2, 3, 1], [2, 3, 5, 2]],
+		"4": [[3, 3, 3, 1], [7, 3, 4, 2], [4, 4, 5, 2]],
+		"5": [[3, 4, 3, 2], [8, 3, 5, 3], [4, 5, 7, 3]],
+		"6": [[5, 4, 4, 2], [10, 5, 6, 3], [5, 6, 8, 4]]
+	}
+	for ruleset_id in ["original", "recharged"]:
+		for seat_key in expected_refills.keys():
+			var count_info = GameEngine._player_count_info(map_definition, int(seat_key), ruleset_id)
+			runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], ruleset_id.capitalize() + " Europe " + str(seat_key) + "P refill table matches the Europe Resource Supply Table")
+	for seat_key in expected_refills.keys():
+		var state = _create_europe_match("original", int(seat_key))
+		state.step = 2
+		state.draw_pile = [20, 21, 22, 0]
+		for _coal_drain in range(12):
+			ResourceMarket.buy_one(state.resource_market, "coal")
+		for _oil_drain in range(8):
+			ResourceMarket.buy_one(state.resource_market, "oil")
+		for _garbage_drain in range(8):
+			ResourceMarket.buy_one(state.resource_market, "garbage")
+		for _uranium_drain in range(4):
+			ResourceMarket.buy_one(state.resource_market, "uranium")
+		var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+		BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+		var expected_rates = expected_refills[seat_key][1]
+		var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+		runner.assert_true(coal_after - coal_before == int(expected_rates[0]), "Europe " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[0]) + " Coal tokens")
+		runner.assert_true(oil_after - oil_before == int(expected_rates[1]), "Europe " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[1]) + " Oil tokens")
+		runner.assert_true(garbage_after - garbage_before == int(expected_rates[2]), "Europe " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[2]) + " Garbage tokens")
+		runner.assert_true(uranium_after - uranium_before == int(expected_rates[3]), "Europe " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[3]) + " Uranium tokens")
+		var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+		var refill_detail = str(refill_entry.get("detail", ""))
+		runner.assert_true(refill_detail.find("coal +" + str(int(expected_rates[0]))) >= 0 and refill_detail.find("oil +" + str(int(expected_rates[1]))) >= 0 and refill_detail.find("garbage +" + str(int(expected_rates[2]))) >= 0 and refill_detail.find("uranium +" + str(int(expected_rates[3]))) >= 0, "Europe " + str(seat_key) + "P Step 2 refill log reports Europe supply table rates")
+
+func _create_middle_east_match(ruleset_id, seat_count = 3, active_regions = []):
+	var resolved_regions = active_regions.duplicate()
+	if resolved_regions.is_empty():
+		resolved_regions = ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6"]
+	return GameEngine.create_match({
+		map_id = "middle_east",
+		ruleset = ruleset_id,
+		deck_id = "base_game",
+		preserve_initial_order = true,
+		active_regions = resolved_regions,
+		seats = _build_seats(seat_count)
+	})
+
+func _middle_east_oil_space_one_count(state):
+	return int(_market_bin_at_price(state.resource_market, "oil", 1).get("amount", 0))
+
+func _assert_middle_east_starting_market(runner, ruleset_id):
+	var state = _create_middle_east_match(ruleset_id, 3)
+	runner.assert_true(str(state.map_id) == "middle_east", ruleset_id.capitalize() + " Middle East match records map_id middle_east")
+	var map_definition = VW.Database.get_map("middle_east")
+	runner.assert_true(ResourceMarket.max_supply_for(map_definition.rule_overrides, "coal") == 24 and ResourceMarket.max_supply_for(map_definition.rule_overrides, "oil") == 24, ruleset_id.capitalize() + " Middle East pool limits cap Natural Gas at 24 and Oil at 24")
+	runner.assert_true(ResourceMarket.max_supply_for(map_definition.rule_overrides, "garbage") == 21 and ResourceMarket.max_supply_for(map_definition.rule_overrides, "uranium") == 11, ruleset_id.capitalize() + " Middle East pool limits cap Garbage at 21 and Uranium at 11")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "coal") == 21 and ResourceMarket.next_unit_price(state.resource_market, "coal") == 2, ruleset_id.capitalize() + " Middle East Natural Gas starts at spaces 2..8 with 21 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "oil") == 21 and ResourceMarket.next_unit_price(state.resource_market, "oil") == 2, ruleset_id.capitalize() + " Middle East Oil starts at spaces 2..8 with 21 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "garbage") == 3 and ResourceMarket.next_unit_price(state.resource_market, "garbage") == 8, ruleset_id.capitalize() + " Middle East Garbage starts at space 8 with 3 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "uranium") == 3 and ResourceMarket.next_unit_price(state.resource_market, "uranium") == 12, ruleset_id.capitalize() + " Middle East Uranium starts at spaces 12..16 with 3 tokens")
+	var garbage_space_one = _market_bin_at_price(state.resource_market, "garbage", 1)
+	var uranium_space_one = _market_bin_at_price(state.resource_market, "uranium", 1)
+	runner.assert_true(int(garbage_space_one.get("capacity", -1)) == 0 and int(garbage_space_one.get("amount", -1)) == 0, ruleset_id.capitalize() + " Middle East Garbage space 1 has capacity 0")
+	runner.assert_true(int(uranium_space_one.get("capacity", -1)) == 0 and int(uranium_space_one.get("amount", -1)) == 0, ruleset_id.capitalize() + " Middle East Uranium space 1 has capacity 0")
+	runner.assert_true(ResourceMarket.resource_min_price_for(map_definition.rule_overrides, "garbage") == 2 and ResourceMarket.resource_min_price_for(map_definition.rule_overrides, "uranium") == 2, ruleset_id.capitalize() + " Middle East Garbage and Uranium minimum price is 2 Elektro")
+	runner.assert_true(_market_matches_fill(state.resource_market, "coal", 2, 8), ruleset_id.capitalize() + " Middle East Natural Gas bins fill 2..8")
+	runner.assert_true(_market_matches_fill(state.resource_market, "oil", 2, 8), ruleset_id.capitalize() + " Middle East Oil bins fill 2..8")
+	runner.assert_true(_structured_history_contains(state, "map_setup", "[Middle East] Setup:"), ruleset_id.capitalize() + " Middle East setup logs the canonical starting market")
+
+func _test_middle_east_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("middle_east")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "Middle East map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "Middle East map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("middle_east"), "Middle East is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("middle_east"), "Middle East is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 5, "Middle East declares 5-star rating")
+	runner.assert_true(map_definition.regions.size() == 6 and map_definition.cities.size() == 42, "Middle East graph has 6 regions and 42 cities")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "Middle East labels " + region_id + " with a geographic display_name")
+	var overrides = map_definition.rule_overrides
+	runner.assert_true(overrides.get("resource_labels", {}).get("coal", "") == "Natural Gas", "Middle East labels Coal as Natural Gas")
+	var configured_pool_limits = overrides.get("resource_pool_limits", {})
+	runner.assert_true(int(configured_pool_limits.get("coal", 0)) == 24 and int(configured_pool_limits.get("oil", 0)) == 24 and int(configured_pool_limits.get("garbage", 0)) == 21 and int(configured_pool_limits.get("uranium", 0)) == 11, "Middle East configures Natural Gas 24, Oil 24, Garbage 21, and Uranium 11 pool limits")
+	var configured_min_prices = overrides.get("resource_min_price", {})
+	runner.assert_true(int(configured_min_prices.get("garbage", 0)) == 2 and int(configured_min_prices.get("uranium", 0)) == 2, "Middle East configures Garbage and Uranium minimum price 2")
+	runner.assert_true(overrides.get("unlimited_space_one_resources", []) == ["oil"], "Middle East configures unlimited Space 1 Oil")
+	runner.assert_true(bool(overrides.get("oil_relocate_to_space_one_on_shortage", false)), "Middle East configures Oil relocation on shortage")
+	runner.assert_true(overrides.get("step_one_ban_current_market_fuels", []) == ["garbage", "uranium"], "Middle East configures Step 1 Garbage and Nuclear Current Market filter")
+	runner.assert_true(bool(overrides.get("step_two_on_first_step_three_draw", false)), "Middle East configures Step 2 on 1st Step 3 card draw")
+	runner.assert_true(bool(overrides.get("step_two_tuck_two_largest", false)), "Middle East configures Step 2 two-largest Future Market tuck")
+	runner.assert_true(VW.Assets.get_map_base_texture("middle_east") != null, "Middle East base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("middle_east") != null, "Middle East preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("middle_east") != null, "Middle East overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("middle_east") != null, "Middle East region mask texture loads")
+	_assert_middle_east_starting_market(runner, "original")
+	_assert_middle_east_starting_market(runner, "recharged")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	for summary_text in [summary_original, summary_recharged]:
+		runner.assert_true(summary_text.find("natural gas") >= 0 and summary_text.find("21 garbage") >= 0 and summary_text.find("11 uranium") >= 0 and summary_text.find("2 elektro") >= 0 and summary_text.find("unlimited") >= 0 and summary_text.find("step 1") >= 0 and summary_text.find("step 2") >= 0 and summary_text.find("step 3") >= 0 and summary_text.find("supply table") >= 0, "Middle East rules summary explains Natural Gas, capped pools, minimum prices, unlimited Oil, Step 1 filter, Step 2/Step 3 triggers, and supply table")
+		runner.assert_true(summary_text.find("trust") < 0, "Middle East rules summary omits Trust mode notes")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var ordered_text = ""
+		for section_entry in sections:
+			for item_text in section_entry.items:
+				ordered_text += str(item_text) + "\n"
+		var region_index = ordered_text.find("6 regions across 42 cities")
+		var filter_index = ordered_text.find("During setup and Step 1, Garbage and Nuclear")
+		var starting_index = ordered_text.find("Starting market: Natural Gas 2..8, Oil 2..8, Garbage 8, Uranium 12..16")
+		var minimum_index = ordered_text.find("Resource minimum prices")
+		var relocation_index = ordered_text.find("Phase 5 Oil shortage relocation")
+		var step_two_index = ordered_text.find("Step 2 is not triggered by connected cities")
+		runner.assert_true(region_index >= 0 and filter_index >= 0 and starting_index >= 0 and minimum_index >= 0 and relocation_index >= 0 and step_two_index >= 0, ruleset_id.capitalize() + " Middle East canonical summary includes regions, Step 1 filter, starting market, minimum prices, Oil relocation, and Step 2 trigger")
+		runner.assert_true(region_index < filter_index and filter_index < starting_index and starting_index < minimum_index and minimum_index < relocation_index and relocation_index < step_two_index, ruleset_id.capitalize() + " Middle East canonical summary keeps rules in canonical order")
+		var ordered_lower = ordered_text.to_lower()
+		runner.assert_true(ordered_lower.find("trust") < 0 and ordered_lower.find("original") < 0 and ordered_lower.find("recharged") < 0, ruleset_id.capitalize() + " Middle East canonical summary omits Trust and ruleset cross-talk")
+	var modal_state = _create_middle_east_match("original", 3)
+	modal_state["resource_market"]["oil"][0]["amount"] = 5
+	var modal = RulesReferenceModal.create_embedded_panel(modal_state, -1)
+	runner.add_child(modal)
+	var modal_text = str(modal._rules_label.text)
+	runner.assert_true(modal_text.find("Natural Gas") >= 0 and modal_text.find("Step 1 Garbage & Nuclear filter") >= 0 and modal_text.find("Step 2 trigger") >= 0 and modal_text.find("Step 3 Card Draws: 0 / 2") >= 0 and modal_text.find("Oil Space 1: 5 Oil token(s) (unlimited)") >= 0, "Middle East RulesReferenceModal renders map-specific rules, live Step 3 draw counter, and Oil Space 1 count")
+	runner.assert_true(modal_text.find("Trust") < 0, "Middle East RulesReferenceModal omits Trust cross-talk")
+	modal_state["step_three_card_draws"] = 1
+	modal.set_state(modal_state, -1)
+	runner.assert_true(str(modal._rules_label.text).find("Step 3 Card Draws: 1 / 2") >= 0, "Middle East RulesReferenceModal updates live Step 3 card draw counter")
+	modal.queue_free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("middle_east", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders Middle East card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("middle_east", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders Middle East card preview under Recharged")
+	map_step.queue_free()
+
+func _test_middle_east_step_one_filter(runner):
+	for ruleset_id in ["original", "recharged"]:
+		var setup_state = _create_middle_east_match(ruleset_id, 3)
+		var setup_current_clean = true
+		for actual_plant in setup_state.actual_market:
+			if MiddleEastRules.is_banned_fuel_plant(setup_state, int(actual_plant)):
+				setup_current_clean = false
+		runner.assert_true(setup_current_clean, ruleset_id.capitalize() + " Middle East setup leaves no Garbage or Nuclear plants in the Current Market")
+		if ruleset_id == "original":
+			runner.assert_true(not setup_state.actual_market.has(6) and _structured_history_contains(setup_state, "map_setup", "[Middle East] Step 1 filter removed Garbage Plant #6 (out of game)"), "Middle East Original setup removes plug-back Plant #06 from the game and logs it")
+	var filter_state = _create_middle_east_match("original", 3)
+	filter_state.step = 1
+	filter_state.phase = 2
+	filter_state.actual_market = [3, 4, 6, 7]
+	filter_state.futures_market = [8, 9, 10, 11]
+	filter_state.draw_pile = [20, 21, 22, 0]
+	filter_state.structured_history = []
+	filter_state.history = []
+	filter_state.action_seq = 0
+	MiddleEastRules.filter_step_one_current_market(filter_state, GameEngine)
+	runner.assert_true(not filter_state.actual_market.has(6) and not filter_state.futures_market.has(6) and not filter_state.draw_pile.has(6), "Middle East Step 1 filter removes plug-back Garbage Plant #06 from the game")
+	runner.assert_true(filter_state.futures_market.has(11), "Middle East Step 1 filter leaves Future Market Nuclear Plant #11 untouched")
+	runner.assert_true(filter_state.actual_market.size() == 4 and filter_state.futures_market.size() == 4, "Middle East Step 1 filter draws a replacement for removed Plant #06")
+	runner.assert_true(_structured_history_contains(filter_state, "market_filter", "[Middle East] Step 1 filter removed Garbage Plant #6 (out of game)"), "Middle East Step 1 filter logs plug-back removal")
+	var uranium_filter_state = _create_middle_east_match("original", 3)
+	uranium_filter_state.step = 1
+	uranium_filter_state.actual_market = [3, 4, 11, 16]
+	uranium_filter_state.futures_market = [8, 9, 10, 12]
+	uranium_filter_state.draw_pile = [20, 21, 22, 0]
+	uranium_filter_state.structured_history = []
+	uranium_filter_state.history = []
+	uranium_filter_state.action_seq = 0
+	MiddleEastRules.filter_step_one_current_market(uranium_filter_state, GameEngine)
+	runner.assert_true(not uranium_filter_state.actual_market.has(11) and not uranium_filter_state.futures_market.has(11) and not uranium_filter_state.draw_pile.has(11), "Middle East Step 1 filter removes plug-back Nuclear Plant #11 from the game")
+	runner.assert_true(_structured_history_contains(uranium_filter_state, "market_filter", "[Middle East] Step 1 filter removed Uranium Plant #11 (out of game)"), "Middle East Step 1 filter logs Nuclear Plant #11 removal")
+	var tucked_state = _create_middle_east_match("original", 3)
+	tucked_state.step = 1
+	tucked_state.actual_market = [3, 4, 16, 19]
+	tucked_state.futures_market = [20, 21, 22, 23]
+	tucked_state.draw_pile = [25, 26, 0]
+	tucked_state.structured_history = []
+	tucked_state.history = []
+	tucked_state.action_seq = 0
+	MiddleEastRules.filter_step_one_current_market(tucked_state, GameEngine)
+	runner.assert_true(not tucked_state.actual_market.has(19) and not tucked_state.futures_market.has(19), "Middle East Step 1 filter removes larger Garbage Plant #19 from the Current Market")
+	runner.assert_true(tucked_state.draw_pile.has(19) and int(tucked_state.draw_pile[tucked_state.draw_pile.size() - 1]) == 19, "Middle East Step 1 filter places larger Plant #19 face down beneath the draw stack")
+	runner.assert_true(tucked_state.actual_market.size() == 4 and tucked_state.futures_market.size() == 4, "Middle East Step 1 filter draws a replacement after tucking Plant #19")
+	runner.assert_true(_structured_history_contains(tucked_state, "market_filter", "[Middle East] Step 1 filter removed Garbage Plant #19 (under draw stack)"), "Middle East Step 1 filter logs larger plant tuck")
+	var hybrid_state = _create_middle_east_match("original", 3)
+	hybrid_state.deck_id = "new_plants_2"
+	runner.assert_true(MiddleEastRules.is_banned_fuel_plant(hybrid_state, 8) and MiddleEastRules.is_banned_fuel_plant(hybrid_state, 22), "Middle East Step 1 filter treats Hybrid Oil/Garbage plants as banned fuel plants")
+
+func _test_middle_east_oil_relocation_and_unlimited_space_one(runner):
+	var state = _create_middle_east_match("original", 3)
+	state.step = 1
+	state.phase = 5
+	for oil_bin in state.resource_market.oil:
+		oil_bin["amount"] = int(oil_bin.get("capacity", 0))
+	state.futures_market = [18, 20, 22, 24]
+	state.draw_pile = [25, 26, 27, 0]
+	state.structured_history = []
+	state.history = []
+	state.action_seq = 0
+	BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "oil") == 24, "Middle East Oil relocation preserves the 24-token Oil pool")
+	runner.assert_true(_middle_east_oil_space_one_count(state) == 8, "Middle East Phase 5 relocates 5 Oil tokens from expensive spaces onto Space 1 (3 -> 8 tokens)")
+	runner.assert_true(int(_market_bin_at_price(state.resource_market, "oil", 8).get("amount", -1)) == 0 and int(_market_bin_at_price(state.resource_market, "oil", 7).get("amount", -1)) == 1, "Middle East Oil relocation drains the most expensive occupied spaces first (8 then 7)")
+	runner.assert_true(_structured_history_contains(state, "oil_relocation", "[Middle East] Relocated 5 Oil token(s) to 1E space"), "Middle East Oil relocation logs exact relocated count")
+	var no_creation_state = _create_middle_east_match("original", 3)
+	no_creation_state.step = 1
+	no_creation_state.phase = 5
+	for oil_bin in no_creation_state.resource_market.oil:
+		oil_bin["amount"] = 0
+	_market_bin_at_price(no_creation_state.resource_market, "oil", 1)["amount"] = 24
+	no_creation_state.futures_market = [18, 20, 22, 24]
+	no_creation_state.draw_pile = [25, 26, 27, 0]
+	no_creation_state.structured_history = []
+	no_creation_state.history = []
+	no_creation_state.action_seq = 0
+	BureaucracyRules._restock_resources_and_cycle_market(no_creation_state, GameEngine)
+	runner.assert_true(_middle_east_oil_space_one_count(no_creation_state) == 24, "Middle East Oil relocation stops when all Oil tokens are already on Space 1 and never creates tokens")
+	runner.assert_true(not _structured_history_contains(no_creation_state, "oil_relocation", "[Middle East] Relocated"), "Middle East Oil relocation does not log a relocation when no movable Oil remains")
+	var extra_state = _create_middle_east_match("original", 3)
+	_market_bin_at_price(extra_state.resource_market, "oil", 1)["amount"] = 5
+	runner.assert_true(ResourceMarket.buy_one(extra_state.resource_market, "oil") == 1, "Middle East Oil Space 1 sells a token at 1 Elektro with more than 3 tokens on the space")
+	runner.assert_true(_middle_east_oil_space_one_count(extra_state) == 4, "Middle East Oil Space 1 accepts more than 3 tokens and decrements cleanly")
+	var grid = GridContainer.new()
+	runner.add_child(grid)
+	var bin_cells = ResourceTrackGrid.rebuild_market_grid(VW.Database.get_map("middle_east"), grid, extra_state, {}, func(_resource_type): pass)
+	var oil_space_one_cell = bin_cells.get("oil:1", null)
+	var unlimited_label = oil_space_one_cell.find_child("unlimited_count_label_oil_1", true, false) if oil_space_one_cell != null else null
+	runner.assert_true(int(_market_bin_at_price(extra_state.resource_market, "garbage", 1).get("capacity", -1)) == 0 and int(bin_cells["garbage:1"].get_meta("capacity", -1)) == 0, "Middle East ResourceTrackGrid renders Garbage space 1 with capacity 0")
+	runner.assert_true(int(bin_cells["uranium:1"].get_meta("capacity", -1)) == 0, "Middle East ResourceTrackGrid renders Uranium space 1 with capacity 0")
+	runner.assert_true(oil_space_one_cell != null and bool(oil_space_one_cell.get_meta("unlimited", false)) and int(oil_space_one_cell.get_meta("amount", -1)) == 4, "Middle East ResourceTrackGrid marks Oil space 1 unlimited with actual token count")
+	runner.assert_true(unlimited_label != null and str(unlimited_label.text).find("4") >= 0, "Middle East ResourceTrackGrid shows an unlimited count badge for Oil space 1 above 3 tokens")
+	grid.queue_free()
+	var panel = ResourceMarketPanel.new()
+	runner.add_child(panel)
+	panel.set_state(VW.Database.get_map("middle_east"), extra_state)
+	runner.assert_true(panel._bin_cells["oil:1"] != null and int(panel._bin_cells["oil:1"].get_meta("amount", -1)) == 4, "Middle East ResourceMarketPanel renders unlimited Oil Space 1 count")
+	panel.queue_free()
+
+func _test_middle_east_step_triggers_and_cycle(runner):
+	var city_state = _create_middle_east_match("original", 3)
+	city_state.step = 1
+	city_state.phase = 4
+	city_state.round_number = 2
+	city_state.players[0].built_cities = ["tabriz", "gorgan", "mosul", "aleppo", "tehran", "kermanshah", "baghdad", "beirut"]
+	city_state.players[0]["city_score"] = 8
+	city_state.structured_history = []
+	city_state.history = []
+	city_state.action_seq = 0
+	BureaucracyRules._finalize_phase_four(city_state, GameEngine)
+	runner.assert_true(int(city_state.step) == 1, "Middle East connecting 8 cities does not trigger Step 2")
+	runner.assert_true(not _structured_history_contains(city_state, "step_two", "Step 2"), "Middle East city count never logs a Step 2 trigger")
+	var first_draw_state = _create_middle_east_match("original", 3)
+	first_draw_state.step = 1
+	first_draw_state.phase = 2
+	first_draw_state.actual_market = [4, 8, 12, 16]
+	first_draw_state.futures_market = [18, 20, 22]
+	first_draw_state.draw_pile = [0, 25, 31, 32, 35]
+	first_draw_state.step_three_card_draws = 0
+	first_draw_state.step_two_pending = false
+	first_draw_state.step_three_pending = false
+	first_draw_state.structured_history = []
+	first_draw_state.history = []
+	first_draw_state.action_seq = 0
+	PlantMarket.draw_replacement(first_draw_state, 0, GameEngine)
+	runner.assert_true(int(first_draw_state.step_three_card_draws) == 1 and bool(first_draw_state.get("step_two_pending", false)), "Middle East 1st Step 3 draw increments counter and queues Step 2")
+	runner.assert_true(int(first_draw_state.step) == 1 and int(first_draw_state.draw_pile[first_draw_state.draw_pile.size() - 1]) == 0 and first_draw_state.draw_pile.count(0) == 1, "Middle East 1st Step 3 draw shuffles remaining draw stack and places Step 3 card underneath")
+	runner.assert_true(first_draw_state.actual_market.size() + first_draw_state.futures_market.size() == 8, "Middle East 1st Step 3 draw continues the current phase with a replacement plant")
+	first_draw_state.phase = 3
+	MiddleEastRules.apply_pending_phase_transitions(first_draw_state, GameEngine)
+	runner.assert_true(int(first_draw_state.step) == 2 and not bool(first_draw_state.get("step_two_pending", false)), "Middle East Step 2 begins at the start of the next phase after the 1st Step 3 draw")
+	runner.assert_true(not first_draw_state.actual_market.has(4) and not first_draw_state.actual_market.has(8), "Middle East Step 2 removes the 2 lowest Current Market plants one after another")
+	runner.assert_true(first_draw_state.actual_market.size() == 4 and first_draw_state.futures_market.size() == 4, "Middle East Step 2 draws a replacement between the two lowest-plant removals")
+	runner.assert_true(_structured_history_contains(first_draw_state, "step_two", "[Middle East] 1st Step 3 draw triggered Step 2: reshuffled Step 3 under deck and removed 2 lowest plants (#4, #8)"), "Middle East logs exact Step 2 trigger message with removed plant numbers")
+	var second_draw_state = _create_middle_east_match("original", 3)
+	second_draw_state.step = 2
+	second_draw_state.phase = 2
+	second_draw_state.actual_market = [10, 12, 14, 16]
+	second_draw_state.futures_market = [18, 20, 22, 24]
+	second_draw_state.draw_pile = [0, 30, 31, 32]
+	second_draw_state.step_three_card_draws = 1
+	second_draw_state.step_two_pending = false
+	second_draw_state.step_three_pending = false
+	second_draw_state.structured_history = []
+	second_draw_state.history = []
+	second_draw_state.action_seq = 0
+	PlantMarket.draw_replacement(second_draw_state, 0, GameEngine)
+	runner.assert_true(int(second_draw_state.step_three_card_draws) == 2 and bool(second_draw_state.get("step_three_pending", false)) and int(second_draw_state.step) == 2, "Middle East 2nd Step 3 draw queues Step 3 without changing step immediately")
+	second_draw_state.phase = 3
+	MiddleEastRules.apply_pending_phase_transitions(second_draw_state, GameEngine)
+	runner.assert_true(int(second_draw_state.step) == 3 and not bool(second_draw_state.get("step_three_pending", false)), "Middle East Step 3 begins at the start of the next phase after the 2nd Step 3 draw")
+	runner.assert_true(second_draw_state.actual_market.size() == 6 and second_draw_state.futures_market.is_empty(), "Middle East Step 3 switches to a 6-plant Current Market")
+	runner.assert_true(_structured_history_contains(second_draw_state, "step_three", "[Middle East] 2nd Step 3 draw triggered Step 3"), "Middle East logs exact Step 3 trigger message")
+	var tuck_state = _create_middle_east_match("original", 3)
+	tuck_state.step = 2
+	tuck_state.phase = 5
+	tuck_state.actual_market = [3, 4, 5, 6]
+	tuck_state.futures_market = [28, 30, 32, 34]
+	tuck_state.draw_pile = [20, 21, 0]
+	tuck_state.structured_history = []
+	tuck_state.history = []
+	tuck_state.action_seq = 0
+	PlantMarket.cycle_bureaucracy_market(tuck_state, GameEngine)
+	runner.assert_true(_structured_history_contains(tuck_state, "market_cycle", "[Middle East] Step 2 Phase 5 tucked 2 largest plants (#34, #32) under draw stack"), "Middle East Step 2 Phase 5 logs the 2 sequentially tucked largest Future Market plants")
+	runner.assert_true(tuck_state.draw_pile == [0, 34, 32], "Middle East Step 2 Phase 5 tucks 2 largest Future Market plants beneath the draw stack with a draw between them")
+	runner.assert_true(not tuck_state.actual_market.has(34) and not tuck_state.actual_market.has(32) and tuck_state.actual_market == [3, 4, 5, 6], "Middle East Step 2 Phase 5 keeps the Current Market sorted after both replacements")
+	runner.assert_true(tuck_state.futures_market == [20, 21, 28, 30], "Middle East Step 2 Phase 5 draws two replacement plants into the Future Market")
+
+func _test_middle_east_replenishment(runner):
+	var map_definition = VW.Database.get_map("middle_east")
+	var expected_refills = {
+		"2": [[2, 5, 1, 0], [1, 3, 3, 2], [1, 2, 4, 2]],
+		"3": [[2, 5, 1, 0], [1, 3, 3, 2], [1, 2, 4, 2]],
+		"4": [[3, 6, 1, 0], [2, 3, 4, 3], [2, 2, 6, 3]],
+		"5": [[4, 8, 1, 0], [3, 4, 4, 3], [2, 3, 8, 4]],
+		"6": [[5, 9, 1, 0], [4, 5, 6, 4], [3, 4, 9, 5]]
+	}
+	for ruleset_id in ["original", "recharged"]:
+		for seat_key in expected_refills.keys():
+			var count_info = GameEngine._player_count_info(map_definition, int(seat_key), ruleset_id)
+			runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], ruleset_id.capitalize() + " Middle East " + str(seat_key) + "P refill table matches the Middle East Resource Supply Table")
+	for seat_key in expected_refills.keys():
+		var state = _create_middle_east_match("original", int(seat_key))
+		state.step = 2
+		state.phase = 5
+		state.draw_pile = [35, 36, 40, 0]
+		for _coal_drain in range(12):
+			ResourceMarket.buy_one(state.resource_market, "coal")
+		for _oil_drain in range(8):
+			ResourceMarket.buy_one(state.resource_market, "oil")
+		for _garbage_drain in range(8):
+			ResourceMarket.buy_one(state.resource_market, "garbage")
+		for _uranium_drain in range(4):
+			ResourceMarket.buy_one(state.resource_market, "uranium")
+		var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+		BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+		var expected_rates = expected_refills[seat_key][1]
+		var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+		var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+		var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+		var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+		runner.assert_true(coal_after - coal_before == int(expected_rates[0]), "Middle East " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[0]) + " Natural Gas tokens")
+		runner.assert_true(oil_after - oil_before == int(expected_rates[1]), "Middle East " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[1]) + " Oil tokens")
+		runner.assert_true(garbage_after - garbage_before == int(expected_rates[2]), "Middle East " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[2]) + " Garbage tokens")
+		runner.assert_true(uranium_after - uranium_before == int(expected_rates[3]), "Middle East " + str(seat_key) + "P Step 2 replenishes " + str(expected_rates[3]) + " Uranium tokens")
+		var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+		var refill_detail = str(refill_entry.get("detail", ""))
+		runner.assert_true(refill_detail.find("Natural Gas +" + str(int(expected_rates[0]))) >= 0 and refill_detail.find("oil +" + str(int(expected_rates[1]))) >= 0 and refill_detail.find("garbage +" + str(int(expected_rates[2]))) >= 0 and refill_detail.find("uranium +" + str(int(expected_rates[3]))) >= 0, "Middle East " + str(seat_key) + "P Step 2 refill log reports Middle East supply table rates")
+
+func _test_middle_east_state_persistence(runner):
+	var state = _create_middle_east_match("original", 3)
+	state.phase = 3
+	state.turn_order = [0, 1, 2]
+	state.active_turn_position = 0
+	state.step_three_card_draws = 1
+	state.step_two_pending = true
+	_market_bin_at_price(state.resource_market, "oil", 1)["amount"] = 5
+	var serialized = JSON.stringify(state)
+	var restored = NetworkProtocol.normalize_json_numbers(JSON.parse_string(serialized))
+	runner.assert_true(int(restored.get("step_three_card_draws", -1)) == 1 and bool(restored.get("step_two_pending", false)), "Middle East step_three_card_draws and step_two_pending round-trip through JSON save/load")
+	runner.assert_true(int(_market_bin_at_price(restored.get("resource_market", {}), "oil", 1).get("amount", -1)) == 5, "Middle East unlimited Space 1 Oil count round-trips through JSON save/load")
+	UndoManager.capture_snapshot(state, 0, "middle_east_persistence", "middle east persistence")
+	state.step_three_card_draws = 2
+	_market_bin_at_price(state.resource_market, "oil", 1)["amount"] = 9
+	var undo_result = UndoManager.undo_last_action(state, 0)
+	runner.assert_true(bool(undo_result.get("accepted", false)) and int(state.get("step_three_card_draws", -1)) == 1 and int(_market_bin_at_price(state.resource_market, "oil", 1).get("amount", -1)) == 5, "Middle East step_three_card_draws and Space 1 Oil count restore through UndoManager")
+	var previous_active_game = VW.GameLibrary.active_game
+	var host_state = _create_middle_east_match("original", 3)
+	host_state.phase = 3
+	host_state.turn_order = [0, 1, 2]
+	host_state.active_turn_position = 0
+	host_state.step_three_card_draws = 1
+	_market_bin_at_price(host_state.resource_market, "oil", 1)["amount"] = 5
+	VW.GameLibrary.active_game = host_state
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+	var board = HostBoard.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.size = Vector2(1280, 720)
+	runner.add_child(board)
+	await runner.get_tree().process_frame
+	await runner.get_tree().process_frame
+	var state_payload = board._provide_network_state(0)
+	var public_state = state_payload.get("public_state", {})
+	runner.assert_true(int(public_state.get("step_three_card_draws", -1)) == 1, "Middle East Host state_sync publishes step_three_card_draws")
+	runner.assert_true(int(_market_bin_at_price(public_state.get("resource_market", {}), "oil", 1).get("amount", -1)) == 5, "Middle East Host state_sync preserves unlimited Space 1 Oil count")
+	var encoded_sync = NetworkProtocol.build_state_sync(public_state, state_payload.get("private_state", {}))
+	var restored_sync = NetworkProtocol.normalize_json_numbers(JSON.parse_string(JSON.stringify(encoded_sync)))
+	var synced_public = restored_sync.get("public_state", {})
+	runner.assert_true(int(synced_public.get("step_three_card_draws", -1)) == 1 and int(_market_bin_at_price(synced_public.get("resource_market", {}), "oil", 1).get("amount", -1)) == 5, "Middle East client state_sync payload round-trips step_three_card_draws and Space 1 Oil count")
+	runner.remove_child(board)
+	board.free()
+	VW.GameLibrary.active_game = previous_active_game
+	await runner.get_tree().process_frame
+
+func _test_round_eight_persistence_and_sync_audit(runner):
+	var previous_active_game = VW.GameLibrary.active_game
+	var HostBoard = load("res://script/scene/game/host_board.gd")
+
+	var europe_state = _create_europe_match("original", 3)
+	europe_state.phase = 3
+	europe_state.turn_order = [0, 1, 2]
+	europe_state.active_turn_position = 0
+	ResourceMarket.buy_one(europe_state.resource_market, "coal")
+	VW.GameLibrary.active_game = europe_state
+	runner.assert_true(VW.GameLibrary.save_active_game(true), "GameLibrary saves Europe 9-space resource track match")
+	var resumed_europe = VW.GameLibrary.resume_game(europe_state.game_id)
+	runner.assert_true(resumed_europe != null and resumed_europe.resource_market.coal.size() == 9 and resumed_europe.resource_market.oil.size() == 9 and resumed_europe.resource_market.garbage.size() == 9 and resumed_europe.resource_market.uranium.size() == 9, "GameLibrary resume preserves Europe 9-space resource track bins")
+	UndoManager.capture_snapshot(resumed_europe, 0, "europe_track_check", "europe track check")
+	ResourceMarket.buy_one(resumed_europe.resource_market, "coal")
+	var europe_undo = UndoManager.undo_last_action(resumed_europe, 0)
+	runner.assert_true(bool(europe_undo.get("accepted", false)) and ResourceMarket.total_stock(resumed_europe.resource_market, "coal") == ResourceMarket.total_stock(europe_state.resource_market, "coal"), "UndoManager restores Europe 9-space resource track stock")
+	VW.GameLibrary.delete_saved_game(europe_state.game_id)
+
+	var south_africa_state = _create_south_africa_match("original", 3)
+	south_africa_state.phase = 3
+	south_africa_state.turn_order = [0, 1, 2]
+	south_africa_state.active_turn_position = 0
+	south_africa_state.usa_coal_storage = 4
+	VW.GameLibrary.active_game = south_africa_state
+	runner.assert_true(VW.GameLibrary.save_active_game(true), "GameLibrary saves South Africa Coal Storage match")
+	var resumed_south_africa = VW.GameLibrary.resume_game(south_africa_state.game_id)
+	runner.assert_true(resumed_south_africa != null and int(resumed_south_africa.get("usa_coal_storage", -1)) == 4, "GameLibrary resume preserves South Africa Coal Storage count")
+	UndoManager.capture_snapshot(resumed_south_africa, 0, "south_africa_storage_check", "south africa storage check")
+	resumed_south_africa["usa_coal_storage"] = 1
+	var south_africa_undo = UndoManager.undo_last_action(resumed_south_africa, 0)
+	runner.assert_true(bool(south_africa_undo.get("accepted", false)) and int(resumed_south_africa.get("usa_coal_storage", -1)) == 4, "UndoManager restores South Africa Coal Storage count")
+	var south_africa_board = HostBoard.new()
+	south_africa_board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	south_africa_board.size = Vector2(1280, 720)
+	runner.add_child(south_africa_board)
+	await runner.get_tree().process_frame
+	var south_africa_sync = south_africa_board._provide_network_state(0)
+	runner.assert_true(int(south_africa_sync.get("public_state", {}).get("usa_coal_storage", -1)) == 4, "Host state_sync publishes South Africa Coal Storage count")
+	runner.remove_child(south_africa_board)
+	south_africa_board.free()
+	VW.GameLibrary.delete_saved_game(south_africa_state.game_id)
+
+	var baden_state = _create_baden_wurttemberg_match("original", 3)
+	baden_state.round_number = 2
+	baden_state.phase = 2
+	baden_state.turn_order = [2, 1, 0]
+	baden_state.active_turn_position = 0
+	VW.GameLibrary.active_game = baden_state
+	runner.assert_true(VW.GameLibrary.save_active_game(true), "GameLibrary saves Baden-Wurttemberg swapped Phase 1/2 match")
+	var resumed_baden = VW.GameLibrary.resume_game(baden_state.game_id)
+	runner.assert_true(resumed_baden != null and int(resumed_baden.get("phase", 0)) == 2 and resumed_baden.get("turn_order", []) == [2, 1, 0], "GameLibrary resume preserves Baden-Wurttemberg swapped Phase 1/2 state")
+	UndoManager.capture_snapshot(resumed_baden, 2, "baden_phase_check", "baden phase check")
+	resumed_baden["turn_order"] = [0, 1, 2]
+	resumed_baden["phase"] = 3
+	var baden_undo = UndoManager.undo_last_action(resumed_baden, 2)
+	runner.assert_true(bool(baden_undo.get("accepted", false)) and int(resumed_baden.get("phase", 0)) == 2 and resumed_baden.get("turn_order", []) == [2, 1, 0], "UndoManager restores Baden-Wurttemberg swapped Phase 1/2 state")
+	var baden_board = HostBoard.new()
+	baden_board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	baden_board.size = Vector2(1280, 720)
+	runner.add_child(baden_board)
+	await runner.get_tree().process_frame
+	var baden_sync = baden_board._provide_network_state(0)
+	var baden_public = baden_sync.get("public_state", {})
+	runner.assert_true(str(baden_public.get("map_id", "")) == "baden_wurttemberg" and int(baden_public.get("phase", 0)) == 2 and baden_public.get("turn_order", []) == [2, 1, 0], "Host state_sync publishes Baden-Wurttemberg swapped Phase 1/2 state")
+	runner.remove_child(baden_board)
+	baden_board.free()
+	VW.GameLibrary.delete_saved_game(baden_state.game_id)
+
+	var middle_east_state = _create_middle_east_match("original", 3)
+	middle_east_state.phase = 3
+	middle_east_state.turn_order = [0, 1, 2]
+	middle_east_state.active_turn_position = 0
+	middle_east_state.step_three_card_draws = 1
+	middle_east_state.step_two_pending = true
+	_market_bin_at_price(middle_east_state.resource_market, "oil", 1)["amount"] = 6
+	VW.GameLibrary.active_game = middle_east_state
+	runner.assert_true(VW.GameLibrary.save_active_game(true), "GameLibrary saves Middle East match")
+	var resumed_middle_east = VW.GameLibrary.resume_game(middle_east_state.game_id)
+	runner.assert_true(resumed_middle_east != null and int(resumed_middle_east.get("step_three_card_draws", -1)) == 1 and bool(resumed_middle_east.get("step_two_pending", false)) and int(_market_bin_at_price(resumed_middle_east.resource_market, "oil", 1).get("amount", -1)) == 6, "GameLibrary resume preserves Middle East Step 3 draws and Space 1 Oil count")
+	VW.GameLibrary.delete_saved_game(middle_east_state.game_id)
+
+	VW.GameLibrary.active_game = previous_active_game
+	await runner.get_tree().process_frame
+
 func _test_setup_and_live_rules_reference_audit(runner):
+	var expected_all_maps = [
+		"australia", "baden_wurttemberg", "benelux", "brazil", "bremen",
+		"central_europe", "china", "europe", "france", "germany", "india",
+		"italy", "japan", "korea", "manhattan", "middle_east", "north_america",
+		"northern_europe", "quebec", "russia", "south_africa", "spain_portugal",
+		"uk_ireland", "united_states"
+	]
+	var round_eight_maps = [
+		"baden_wurttemberg", "europe", "middle_east",
+		"north_america", "quebec", "south_africa"
+	]
 	var original_maps = VW.Database.list_maps(false, false, "original")
 	var recharged_maps = VW.Database.list_maps(false, false, "recharged")
-	runner.assert_true(original_maps.size() == 18 and not original_maps.has("manhattan"), "Original ruleset lists 18 maps excluding Manhattan")
-	runner.assert_true(recharged_maps.size() == 19 and recharged_maps.has("manhattan"), "Recharged ruleset lists all 19 maps including Manhattan")
-	for map_id in recharged_maps:
-		var map_definition = VW.Database.get_map(map_id)
-		runner.assert_true(map_definition != null and bool(map_definition.enabled), "Enabled map " + map_id + " is loaded")
-		runner.assert_true(str(map_definition.rules_summary).strip_edges() != "", "Enabled map " + map_id + " has non-empty rules_summary")
-		runner.assert_true(VW.Assets.get_map_base_texture(map_id) != null, "Enabled map " + map_id + " has base texture")
-		runner.assert_true(VW.Assets.get_map_preview_texture(map_id) != null, "Enabled map " + map_id + " has preview texture")
+	runner.assert_true(original_maps.size() == 23 and not original_maps.has("manhattan"), "Original ruleset lists 23 maps excluding Manhattan")
+	runner.assert_true(recharged_maps.size() == 24 and recharged_maps.has("manhattan"), "Recharged ruleset lists all 24 maps including Manhattan")
+	for expected_map_id in expected_all_maps:
+		runner.assert_true(recharged_maps.has(expected_map_id), "Expected map " + expected_map_id + " is enabled")
+		var map_definition = VW.Database.get_map(expected_map_id)
+		runner.assert_true(map_definition != null and bool(map_definition.enabled), "Enabled map " + expected_map_id + " is loaded")
+		runner.assert_true(int(map_definition.star_rating) >= 1 and int(map_definition.star_rating) <= 5, "Enabled map " + expected_map_id + " has valid star_rating in 1..5")
+		runner.assert_true(str(map_definition.rules_summary).strip_edges() != "", "Enabled map " + expected_map_id + " has non-empty rules_summary")
+		runner.assert_true(VW.Assets.get_map_base_texture(expected_map_id) != null, "Enabled map " + expected_map_id + " has base texture")
+		runner.assert_true(VW.Assets.get_map_preview_texture(expected_map_id) != null, "Enabled map " + expected_map_id + " has preview texture")
+		runner.assert_true(VW.Assets.get_map_overlay_texture(expected_map_id) != null, "Enabled map " + expected_map_id + " has overlay texture")
+		runner.assert_true(VW.Assets.get_map_region_mask_texture(expected_map_id) != null, "Enabled map " + expected_map_id + " has region mask texture")
+		for region_id in map_definition.regions.keys():
+			var resolved_region_name = SetupRegionsStep.region_display_name(map_definition, region_id)
+			runner.assert_true(str(resolved_region_name).strip_edges() != "", "Enabled map " + expected_map_id + " region " + str(region_id) + " has non-empty display label")
+			if round_eight_maps.has(expected_map_id):
+				var explicit_display_name = str(map_definition.regions[region_id].get("display_name", "")).strip_edges()
+				runner.assert_true(explicit_display_name != "", "Round 8 map " + expected_map_id + " region " + str(region_id) + " declares explicit display_name")
 
 	var setup_step = SetupMapStep.new()
 	runner.add_child(setup_step)
 	setup_step.configure_for_ruleset("original")
-	runner.assert_true(setup_step.map_cards.size() == 18 and not setup_step.map_cards.has("manhattan"), "SetupMapStep shows 18 cards under Original ruleset")
+	runner.assert_true(setup_step.map_cards.size() == 23 and not setup_step.map_cards.has("manhattan"), "SetupMapStep shows 23 cards under Original ruleset")
+	for original_index in range(1, setup_step.ordered_map_ids.size()):
+		var previous_original_name = str(VW.Database.get_map(setup_step.ordered_map_ids[original_index - 1]).display_name).to_lower()
+		var current_original_name = str(VW.Database.get_map(setup_step.ordered_map_ids[original_index]).display_name).to_lower()
+		runner.assert_true(previous_original_name <= current_original_name, "SetupMapStep Original cards stay sorted alphabetically")
 	setup_step.configure_for_ruleset("recharged")
-	runner.assert_true(setup_step.map_cards.size() == 19 and setup_step.map_cards.has("manhattan"), "SetupMapStep shows 19 cards under Recharged ruleset")
+	runner.assert_true(setup_step.map_cards.size() == 24 and setup_step.map_cards.has("manhattan"), "SetupMapStep shows 24 cards under Recharged ruleset")
+	for recharged_index in range(1, setup_step.ordered_map_ids.size()):
+		var previous_recharged_name = str(VW.Database.get_map(setup_step.ordered_map_ids[recharged_index - 1]).display_name).to_lower()
+		var current_recharged_name = str(VW.Database.get_map(setup_step.ordered_map_ids[recharged_index]).display_name).to_lower()
+		runner.assert_true(previous_recharged_name <= current_recharged_name, "SetupMapStep Recharged cards stay sorted alphabetically")
+	runner.assert_true(int(setup_step.map_grid.columns) == 6, "SetupMapStep uses 6 columns on desktop viewports so all 24 maps fit in 6x4")
 	setup_step.queue_free()
+
+	var log_container = VBoxContainer.new()
+	runner.add_child(log_container)
+	for round_eight_map_id in round_eight_maps:
+		var round_eight_state = _create_match(round_eight_map_id, "original", "base_game", 3)
+		ActionLogModal.render_log_entries(log_container, round_eight_state, 0, "all")
+		runner.assert_true(log_container.get_child_count() > 0, "ActionLogModal renders entries for Round 8 map " + round_eight_map_id)
+	log_container.queue_free()
 
 	var spain_state = _create_match("spain_portugal", "original", "base_game", 3)
 	var spain_modal = RulesReferenceModal.create_embedded_panel(spain_state, 0, Callable(), false)
@@ -3515,7 +5471,7 @@ func _drive_single_round_smoke(state):
 
 func _test_cross_map_e2e_smoke(runner):
 	var enabled_maps = VW.Database.list_maps(false, false, "")
-	runner.assert_true(enabled_maps.size() == 19, "Cross-map E2E smoke covers all 19 enabled maps")
+	runner.assert_true(enabled_maps.size() == 24, "Cross-map E2E smoke covers all 24 enabled maps")
 	var total_combinations = 0
 	for map_id in enabled_maps:
 		var map_definition = VW.Database.get_map(map_id)
@@ -3562,4 +5518,4 @@ func _test_cross_map_e2e_smoke(runner):
 						all_readable = false
 						break
 			runner.assert_true(all_readable, label_prefix + " structured_history contains non-empty readable entries")
-	runner.assert_true(total_combinations == 37, "Cross-map E2E smoke verified all 37 map-edition combinations")
+	runner.assert_true(total_combinations == 47, "Cross-map E2E smoke verified all 47 map-edition combinations")
