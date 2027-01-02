@@ -23,6 +23,7 @@ const PlantMarketPanel = preload("res://script/instance/ui/plant_market_panel.gd
 const ClientDashboardView = preload("res://script/instance/ui/client_dashboard_view.gd")
 const OwnedPlantCard = preload("res://script/instance/ui/owned_plant_card.gd")
 const MapDefinition = preload("res://script/instance/data/map_definition.gd")
+const MapRulesSummaryBuilder = preload("res://script/instance/rules/map_rules_summary_builder.gd")
 
 const COLORS = ["red", "blue", "green", "yellow", "purple", "orange"]
 
@@ -168,6 +169,10 @@ func run(runner):
 	_test_korea_phase_five_restock(runner)
 	_test_korea_automa_single_market(runner)
 	_test_korea_ui_market_support(runner)
+	_test_quebec_selectable_and_starting_market(runner)
+	_test_quebec_ecological_protection_and_top_cards(runner)
+	_test_quebec_phase_five_market_cycle(runner)
+	_test_quebec_phase_five_refill(runner)
 	_test_setup_and_live_rules_reference_audit(runner)
 	_test_cross_map_e2e_smoke(runner)
 
@@ -3205,11 +3210,184 @@ func _test_korea_ui_market_support(runner):
 	runner.assert_true(dashboard_actions.size() == 1 and str(dashboard_actions[0].parameters.get("market_id", "")) == "north", "Korea ClientDashboardView sends market_id in buy_resource action")
 	dashboard.queue_free()
 
+func _ecological_plant_numbers(deck_id):
+	var deck = VW.Database.get_deck(deck_id)
+	var ecological_numbers = []
+	for deck_card in deck.cards:
+		if deck_card.is_step_three:
+			continue
+		if bool(deck_card.is_ecological):
+			ecological_numbers.append(int(deck_card.number))
+	return ecological_numbers
+
+func _assert_quebec_starting_market(runner, ruleset_id):
+	var state = _create_match("quebec", ruleset_id, "base_game", 3)
+	runner.assert_true(str(state.map_id) == "quebec", ruleset_id.capitalize() + " Quebec match records map_id quebec")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "coal") == 21 and ResourceMarket.next_unit_price(state.resource_market, "coal") == 2, ruleset_id.capitalize() + " Quebec Coal starts at 2..8 with 21 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "oil") == 21 and ResourceMarket.next_unit_price(state.resource_market, "oil") == 2, ruleset_id.capitalize() + " Quebec Oil starts at 2..8 with 21 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "garbage") == 6 and ResourceMarket.next_unit_price(state.resource_market, "garbage") == 7, ruleset_id.capitalize() + " Quebec Garbage starts at 7..8 with 6 tokens")
+	runner.assert_true(ResourceMarket.total_stock(state.resource_market, "uranium") == 2 and ResourceMarket.next_unit_price(state.resource_market, "uranium") == 14, ruleset_id.capitalize() + " Quebec Uranium starts at 14..16 with 2 tokens")
+	runner.assert_true(_market_matches_fill(state.resource_market, "coal", 2, 8), ruleset_id.capitalize() + " Quebec Coal bins fill 2..8 only")
+	runner.assert_true(_market_matches_fill(state.resource_market, "oil", 2, 8), ruleset_id.capitalize() + " Quebec Oil bins fill 2..8 only")
+	runner.assert_true(_market_matches_fill(state.resource_market, "garbage", 7, 8), ruleset_id.capitalize() + " Quebec Garbage bins fill 7..8 only")
+	runner.assert_true(_market_matches_fill(state.resource_market, "uranium", 14, 16), ruleset_id.capitalize() + " Quebec Uranium bins fill 14..16 only")
+
+func _test_quebec_selectable_and_starting_market(runner):
+	var map_definition = VW.Database.get_map("quebec")
+	runner.assert_true(map_definition != null and bool(map_definition.enabled), "Quebec map is enabled")
+	runner.assert_true(map_definition.supports_ruleset("original") and map_definition.supports_ruleset("recharged"), "Quebec map declares Original and Recharged editions")
+	runner.assert_true(VW.Database.list_maps(false, false, "original").has("quebec"), "Quebec is selectable under Original ruleset")
+	runner.assert_true(VW.Database.list_maps(false, false, "recharged").has("quebec"), "Quebec is selectable under Recharged ruleset")
+	runner.assert_true(int(map_definition.star_rating) == 2, "Quebec declares 2-star rating")
+	runner.assert_true(map_definition.regions.size() == 6, "Quebec graph has 6 regions")
+	for region_id in ["region_1", "region_2", "region_3", "region_4", "region_5", "region_6"]:
+		var configured_name = str(map_definition.regions.get(region_id, {}).get("display_name", "")).strip_edges()
+		runner.assert_true(configured_name != "" and configured_name != "Region " + region_id.substr(7), "Quebec labels " + region_id + " with a geographic display_name")
+	var cities = map_definition.cities
+	var zero_cost_hubs = {
+		"montréal": ["longueuil", "pointe-claire"],
+		"québec": ["charlesbourg", "beauport"]
+	}
+	for hub_city in zero_cost_hubs.keys():
+		var hub_neighbors = map_definition.adjacency.get(hub_city, [])
+		for neighbor_city in zero_cost_hubs[hub_city]:
+			var found_zero_cost = false
+			for neighbor_entry in hub_neighbors:
+				if str(neighbor_entry.target) == str(neighbor_city) and int(neighbor_entry.cost) == 0:
+					found_zero_cost = true
+			runner.assert_true(found_zero_cost, "Quebec preserves 0-cost hub connection " + str(hub_city) + " to " + str(neighbor_city))
+	runner.assert_true(VW.Assets.get_map_base_texture("quebec") != null, "Quebec base map texture loads")
+	runner.assert_true(VW.Assets.get_map_preview_texture("quebec") != null, "Quebec preview map texture loads")
+	runner.assert_true(VW.Assets.get_map_overlay_texture("quebec") != null, "Quebec overlay texture loads")
+	runner.assert_true(VW.Assets.get_map_region_mask_texture("quebec") != null, "Quebec region mask texture loads")
+	_assert_quebec_starting_market(runner, "original")
+	_assert_quebec_starting_market(runner, "recharged")
+	var summary_original = map_definition.get_rules_summary_for_ruleset("original").to_lower()
+	var summary_recharged = map_definition.get_rules_summary_for_ruleset("recharged").to_lower()
+	runner.assert_true(summary_original.find("ecological") >= 0 and summary_original.find("#13") >= 0 and summary_original.find("supply table") >= 0, "Quebec Original rules note explains ecological protection, top cards, and supply table")
+	runner.assert_true(summary_recharged.find("ecological") >= 0 and summary_recharged.find("#13") >= 0 and summary_recharged.find("supply table") >= 0, "Quebec Recharged rules note explains ecological protection, top cards, and supply table")
+	runner.assert_true(summary_original.find("trust") < 0 and summary_recharged.find("trust") < 0, "Quebec rules summary omits Trust mode notes")
+	for ruleset_id in ["original", "recharged"]:
+		var sections = MapRulesSummaryBuilder.build_sections(map_definition, ruleset_id)
+		var plant_section_items = []
+		for section_entry in sections:
+			if str(section_entry.title) == "POWER PLANTS & AUCTIONS":
+				plant_section_items = section_entry.items
+		var plant_section_text = " ".join(plant_section_items)
+		runner.assert_true(plant_section_text.find("Ecological") >= 0 and plant_section_text.find("protected from random removal") >= 0, ruleset_id.capitalize() + " Quebec canonical summary explains ecological removal protection")
+		runner.assert_true(plant_section_text.find("Plants #13, #18, and #22 start on top of the draw deck") >= 0, ruleset_id.capitalize() + " Quebec canonical summary explains top cards")
+		runner.assert_true(plant_section_text.find("never tuck an Ecological plant") >= 0, ruleset_id.capitalize() + " Quebec canonical summary explains ecological tuck skipping")
+	var original_modal_state = _create_match("quebec", "original", "base_game", 3)
+	var original_modal = RulesReferenceModal.create_embedded_panel(original_modal_state, -1)
+	var original_modal_text = str(original_modal._rules_label.text)
+	runner.assert_true(original_modal_text.find("Plant Removal Protection") >= 0 and original_modal_text.find("Top of Draw Deck") >= 0 and original_modal_text.find("Ecological Tuck Protection") >= 0, "Quebec Original RulesReferenceModal renders map-specific ecological and top-deck notes")
+	runner.assert_true(original_modal_text.find("Trust") < 0, "Quebec Original RulesReferenceModal omits Trust mode notes")
+	original_modal.free()
+	var recharged_modal_state = _create_match("quebec", "recharged", "base_game", 3)
+	var recharged_modal = RulesReferenceModal.create_embedded_panel(recharged_modal_state, -1)
+	var recharged_modal_text = str(recharged_modal._rules_label.text)
+	runner.assert_true(recharged_modal_text.find("Plant Removal Protection") >= 0 and recharged_modal_text.find("Top of Draw Deck") >= 0 and recharged_modal_text.find("Ecological Tuck Protection") >= 0, "Quebec Recharged RulesReferenceModal renders map-specific ecological and top-deck notes")
+	runner.assert_true(recharged_modal_text.find("starting Garbage at 7 Elektro") >= 0 and recharged_modal_text.find("starting Garbage at 6 Elektro") < 0, "Quebec Recharged RulesReferenceModal reports Garbage at 7 Elektro")
+	runner.assert_true(recharged_modal_text.find("Trust") < 0, "Quebec Recharged RulesReferenceModal omits Trust mode notes")
+	recharged_modal.free()
+	var map_step = SetupMapStep.new()
+	runner.add_child(map_step)
+	map_step.configure_for_ruleset("original")
+	var original_card = map_step.map_cards.get("quebec", null)
+	runner.assert_true(original_card != null and original_card.preview_rect.texture != null, "SetupMapStep renders Quebec card preview under Original")
+	map_step.configure_for_ruleset("recharged")
+	var recharged_card = map_step.map_cards.get("quebec", null)
+	runner.assert_true(recharged_card != null and recharged_card.preview_rect.texture != null, "SetupMapStep renders Quebec card preview under Recharged")
+	map_step.queue_free()
+
+func _test_quebec_ecological_protection_and_top_cards(runner):
+	var ecological_numbers = _ecological_plant_numbers("base_game")
+	runner.assert_true(ecological_numbers.size() == 8, "Base game deck lists eight Ecological plants for Quebec protection checks")
+	for ruleset_id in ["original", "recharged"]:
+		for seat_count in [2, 3, 4]:
+			for _repeat_index in range(3):
+				var state = _create_match("quebec", ruleset_id, "base_game", seat_count)
+				runner.assert_true(int(state.draw_pile[0]) == 13 and int(state.draw_pile[1]) == 18 and int(state.draw_pile[2]) == 22, ruleset_id.capitalize() + " Quebec " + str(seat_count) + "P stacks Plants #13, #18, #22 on top of draw_pile in order")
+				var present_cards = state.actual_market + state.futures_market + state.draw_pile
+				for ecological_number in ecological_numbers:
+					var occurrence_count = 0
+					for present_card in present_cards:
+						if int(present_card) == int(ecological_number):
+							occurrence_count += 1
+					runner.assert_true(occurrence_count == 1, ruleset_id.capitalize() + " Quebec " + str(seat_count) + "P keeps Ecological Plant #" + str(ecological_number) + " exactly once during setup")
+				var expected_setup_summary = "[Quebec] Stacked Plants #13, #18, #22 on top of draw deck; ecological plants protected from random removal"
+				runner.assert_true(_structured_history_contains(state, "map_setup", expected_setup_summary), ruleset_id.capitalize() + " Quebec " + str(seat_count) + "P logs exact setup summary")
+				runner.assert_true(int(state.draw_pile[state.draw_pile.size() - 1]) == 0, ruleset_id.capitalize() + " Quebec " + str(seat_count) + "P keeps Step 3 card at the bottom of draw_pile")
+
+func _test_quebec_phase_five_market_cycle(runner):
+	for ruleset_id in ["original", "recharged"]:
+		var state = _create_match("quebec", ruleset_id, "base_game", 3)
+		state.step = 2
+		state.actual_market = [3, 4, 5, 6]
+		state.futures_market = [7, 8, 9, 44]
+		state.draw_pile = [20, 21, 22, 0]
+		state.structured_history = []
+		state.history = []
+		state.action_seq = 0
+		state.discount_token = { active = false, plant_number = 0 }
+		PlantMarket.cycle_bureaucracy_market(state, GameEngine)
+		var combined_market = state.actual_market + state.futures_market
+		runner.assert_true(not combined_market.has(9), ruleset_id.capitalize() + " Quebec skips Ecological Plant #44 and tucks Plant #9 instead of keeping #9 in market")
+		runner.assert_true(combined_market.has(44), ruleset_id.capitalize() + " Quebec leaves Ecological Plant #44 in market")
+		runner.assert_true(state.draw_pile == [21, 22, 0, 9], ruleset_id.capitalize() + " Quebec tucks Plant #9 beneath draw deck and draws Plant #20")
+		runner.assert_true(combined_market.has(20), ruleset_id.capitalize() + " Quebec draws replacement Plant #20 into market")
+		runner.assert_true(_structured_history_contains(state, "market_cycle", "[Quebec] Skipped ecological Plant #44 when tucking highest plant; tucked Plant #9 under draw deck"), ruleset_id.capitalize() + " Quebec logs exact skipped ecological tuck summary")
+	var all_ecological_state = _create_match("quebec", "original", "base_game", 3)
+	all_ecological_state.step = 2
+	all_ecological_state.actual_market = [13, 18, 22, 44]
+	all_ecological_state.futures_market = [50]
+	all_ecological_state.draw_pile = [20, 21, 22, 0]
+	PlantMarket.cycle_bureaucracy_market(all_ecological_state, GameEngine)
+	runner.assert_true(all_ecological_state.actual_market == [13, 18, 22, 44] and all_ecological_state.futures_market == [50], "Quebec skips ecological tucking cleanly when every market plant is Ecological")
+	runner.assert_true(all_ecological_state.draw_pile == [20, 21, 22, 0], "Quebec leaves draw pile unchanged when every market plant is Ecological")
+
+func _test_quebec_phase_five_refill(runner):
+	var map_definition = VW.Database.get_map("quebec")
+	var expected_refills = {
+		"2": [[3, 2, 1, 1], [3, 2, 2, 1], [3, 3, 3, 1]],
+		"3": [[4, 2, 1, 1], [4, 3, 2, 1], [3, 3, 3, 1]],
+		"4": [[5, 3, 2, 1], [4, 4, 3, 2], [4, 4, 4, 2]],
+		"5": [[5, 4, 3, 2], [5, 5, 3, 3], [5, 4, 5, 2]],
+		"6": [[7, 5, 3, 2], [6, 6, 5, 3], [6, 5, 6, 3]]
+	}
+	for seat_key in expected_refills.keys():
+		var count_info = GameEngine._player_count_info(map_definition, int(seat_key), "original")
+		runner.assert_true(count_info.get("refill", []) == expected_refills[seat_key], "Quebec " + str(seat_key) + "P refill table matches Quebec Resource Supply Table")
+	var state = _create_match("quebec", "original", "base_game", 4)
+	state.step = 2
+	state.draw_pile = [20, 21, 22, 0]
+	for _drain_index in range(5):
+		ResourceMarket.buy_one(state.resource_market, "coal")
+		ResourceMarket.buy_one(state.resource_market, "oil")
+		ResourceMarket.buy_one(state.resource_market, "garbage")
+	ResourceMarket.buy_one(state.resource_market, "uranium")
+	var coal_before = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_before = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_before = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_before = ResourceMarket.total_stock(state.resource_market, "uranium")
+	BureaucracyRules._restock_resources_and_cycle_market(state, GameEngine)
+	var coal_after = ResourceMarket.total_stock(state.resource_market, "coal")
+	var oil_after = ResourceMarket.total_stock(state.resource_market, "oil")
+	var garbage_after = ResourceMarket.total_stock(state.resource_market, "garbage")
+	var uranium_after = ResourceMarket.total_stock(state.resource_market, "uranium")
+	runner.assert_true(coal_after - coal_before == 4, "Quebec 4P Step 2 replenishes 4 Coal tokens")
+	runner.assert_true(oil_after - oil_before == 4, "Quebec 4P Step 2 replenishes 4 Oil tokens")
+	runner.assert_true(garbage_after - garbage_before == 3, "Quebec 4P Step 2 replenishes 3 Garbage tokens")
+	runner.assert_true(uranium_after - uranium_before == 2, "Quebec 4P Step 2 replenishes 2 Uranium tokens")
+	var refill_entry = _latest_structured_history_entry(state, "resource_refill")
+	var refill_detail = str(refill_entry.get("detail", ""))
+	runner.assert_true(refill_detail.find("coal +4") >= 0 and refill_detail.find("oil +4") >= 0 and refill_detail.find("garbage +3") >= 0 and refill_detail.find("uranium +2") >= 0, "Quebec 4P Step 2 refill log reports Quebec supply table rates")
+
 func _test_setup_and_live_rules_reference_audit(runner):
 	var original_maps = VW.Database.list_maps(false, false, "original")
 	var recharged_maps = VW.Database.list_maps(false, false, "recharged")
-	runner.assert_true(original_maps.size() == 17 and not original_maps.has("manhattan"), "Original ruleset lists 17 maps excluding Manhattan")
-	runner.assert_true(recharged_maps.size() == 18 and recharged_maps.has("manhattan"), "Recharged ruleset lists all 18 maps including Manhattan")
+	runner.assert_true(original_maps.size() == 18 and not original_maps.has("manhattan"), "Original ruleset lists 18 maps excluding Manhattan")
+	runner.assert_true(recharged_maps.size() == 19 and recharged_maps.has("manhattan"), "Recharged ruleset lists all 19 maps including Manhattan")
 	for map_id in recharged_maps:
 		var map_definition = VW.Database.get_map(map_id)
 		runner.assert_true(map_definition != null and bool(map_definition.enabled), "Enabled map " + map_id + " is loaded")
@@ -3220,9 +3398,9 @@ func _test_setup_and_live_rules_reference_audit(runner):
 	var setup_step = SetupMapStep.new()
 	runner.add_child(setup_step)
 	setup_step.configure_for_ruleset("original")
-	runner.assert_true(setup_step.map_cards.size() == 17 and not setup_step.map_cards.has("manhattan"), "SetupMapStep shows 17 cards under Original ruleset")
+	runner.assert_true(setup_step.map_cards.size() == 18 and not setup_step.map_cards.has("manhattan"), "SetupMapStep shows 18 cards under Original ruleset")
 	setup_step.configure_for_ruleset("recharged")
-	runner.assert_true(setup_step.map_cards.size() == 18 and setup_step.map_cards.has("manhattan"), "SetupMapStep shows 18 cards under Recharged ruleset")
+	runner.assert_true(setup_step.map_cards.size() == 19 and setup_step.map_cards.has("manhattan"), "SetupMapStep shows 19 cards under Recharged ruleset")
 	setup_step.queue_free()
 
 	var spain_state = _create_match("spain_portugal", "original", "base_game", 3)
@@ -3337,7 +3515,7 @@ func _drive_single_round_smoke(state):
 
 func _test_cross_map_e2e_smoke(runner):
 	var enabled_maps = VW.Database.list_maps(false, false, "")
-	runner.assert_true(enabled_maps.size() == 18, "Cross-map E2E smoke covers all 18 enabled maps")
+	runner.assert_true(enabled_maps.size() == 19, "Cross-map E2E smoke covers all 19 enabled maps")
 	var total_combinations = 0
 	for map_id in enabled_maps:
 		var map_definition = VW.Database.get_map(map_id)
@@ -3384,4 +3562,4 @@ func _test_cross_map_e2e_smoke(runner):
 						all_readable = false
 						break
 			runner.assert_true(all_readable, label_prefix + " structured_history contains non-empty readable entries")
-	runner.assert_true(total_combinations == 35, "Cross-map E2E smoke verified all 35 map-edition combinations")
+	runner.assert_true(total_combinations == 37, "Cross-map E2E smoke verified all 37 map-edition combinations")

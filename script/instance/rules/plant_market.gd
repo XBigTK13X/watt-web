@@ -146,6 +146,8 @@ static func _get_plant_definition(deck, plant_number):
 static func _plant_matches_protected_fuel_types(plant_definition, protected_fuel_types):
 	if plant_definition == null or protected_fuel_types.is_empty():
 		return false
+	if protected_fuel_types.has("ecological") and bool(plant_definition.is_ecological):
+		return true
 	var fuel_type = str(plant_definition.fuel_type).strip_edges().to_lower()
 	if protected_fuel_types.has(fuel_type):
 		return true
@@ -167,6 +169,7 @@ static func setup_deck_and_market(deck_id, removed_count, ruleset_id = "original
 	var removed_plants = get_removed_plants(rule_overrides, normalized_ruleset, seat_count)
 	var protected_fuel_types = get_protected_fuel_types(rule_overrides)
 	var reserve_plants = get_step_two_reserve_plants(rule_overrides, deck)
+	var initial_market_plants = get_initial_market_plants(rule_overrides)
 	var step_three_cards_underneath = get_step_three_cards_underneath(rule_overrides)
 	var market_configuration = get_market_configuration(rule_overrides)
 	var deck_mode = ""
@@ -200,8 +203,10 @@ static func setup_deck_and_market(deck_id, removed_count, ruleset_id = "original
 			elif int(seat_count) == 4:
 				plug_removal = 1
 				socket_removal = 3
-		var initial_market_plants = get_initial_market_plants(rule_overrides)
-		var recharged_setup = _setup_recharged_deck(deck, plug_removal, socket_removal, removed_plants, initial_market_plants, protected_fuel_types, reserve_plants, step_three_cards_underneath, market_configuration)
+		var recharged_top_cards = []
+		if initial_market_plants.is_empty():
+			recharged_top_cards = get_top_cards(rule_overrides, false)
+		var recharged_setup = _setup_recharged_deck(deck, plug_removal, socket_removal, removed_plants, initial_market_plants, protected_fuel_types, reserve_plants, step_three_cards_underneath, market_configuration, recharged_top_cards)
 		recharged_setup["reserve_plants"] = reserve_plants
 		return recharged_setup
 
@@ -332,7 +337,7 @@ static func _setup_plug_socket_deck(deck, normalized_ruleset, seat_count, remove
 		draw_pile = draw_stack
 	}
 
-static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_plants = [], initial_market_plants = [], protected_fuel_types = [], reserve_plants = [], step_three_cards_underneath = 0, market_configuration = {}):
+static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_plants = [], initial_market_plants = [], protected_fuel_types = [], reserve_plants = [], step_three_cards_underneath = 0, market_configuration = {}, top_cards = []):
 	var actual_size = int(market_configuration.get("actual", 4))
 	var futures_size = int(market_configuration.get("futures", 4))
 	var deal_count = actual_size + futures_size
@@ -351,6 +356,15 @@ static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_pl
 			plug_cards.append(plant_number)
 		else:
 			socket_cards.append(plant_number)
+	var reserved_top_cards = []
+	for raw_top_card in top_cards:
+		var top_card_number = int(raw_top_card)
+		if plug_cards.has(top_card_number):
+			plug_cards.erase(top_card_number)
+			reserved_top_cards.append(top_card_number)
+		elif socket_cards.has(top_card_number):
+			socket_cards.erase(top_card_number)
+			reserved_top_cards.append(top_card_number)
 	plug_cards.shuffle()
 	var dealt_plug = []
 	for requested_plant in initial_market_plants:
@@ -408,6 +422,8 @@ static func _setup_recharged_deck(deck, removed_plug, removed_socket, removed_pl
 		_place_step_three_card(supply_stack, step_three_cards_underneath)
 	if top_card != -1:
 		supply_stack.push_front(top_card)
+	for top_index in range(reserved_top_cards.size() - 1, -1, -1):
+		supply_stack.push_front(int(reserved_top_cards[top_index]))
 	return {
 		actual = actual,
 		futures = futures,
@@ -637,6 +653,35 @@ static func remove_plants_at_or_below(state, threshold, engine = null):
 		engine.record_history(state, -1, "Removed obsolete plants: " + ", ".join(removed_list), "Plant number <= max built cities (" + str(threshold) + ")", "market_removal")
 	return removed_any
 
+static func _plant_is_ecological_for_state(state, plant_number):
+	if VW == null or VW.Database == null:
+		return false
+	var plant_definition = VW.Database.get_plant_for_state(state, int(plant_number))
+	if plant_definition == null:
+		return false
+	return bool(plant_definition.is_ecological)
+
+static func _choose_highest_tuck_plant(state, combined, skip_ecological):
+	var skipped_ecological = 0
+	for combined_index in range(combined.size() - 1, -1, -1):
+		var candidate_number = int(combined[combined_index])
+		if skip_ecological and _plant_is_ecological_for_state(state, candidate_number):
+			if skipped_ecological == 0:
+				skipped_ecological = candidate_number
+			continue
+		return {
+			found = true,
+			index = combined_index,
+			plant_number = candidate_number,
+			skipped_ecological = skipped_ecological
+		}
+	return {
+		found = false,
+		index = -1,
+		plant_number = 0,
+		skipped_ecological = skipped_ecological
+	}
+
 static func cycle_bureaucracy_market(state, engine = null):
 	if ChinaRules.is_planned(state):
 		ChinaRules.refill_phase_five_market(state, engine)
@@ -671,15 +716,37 @@ static func cycle_bureaucracy_market(state, engine = null):
 		draw_replacement(state, 0, engine)
 		state.erase("_cycling_market")
 	else:
-		var highest = int(combined.pop_back())
+		var skip_ecological = _rule_override_enabled(state, "skip_ecological_on_highest_tuck")
+		var tuck_choice = _choose_highest_tuck_plant(state, combined, skip_ecological)
+		if not bool(tuck_choice.found):
+			if engine != null and int(tuck_choice.skipped_ecological) > 0 and skip_ecological:
+				var all_ecological_map = VW.Database.get_map(str(state.get("map_id", "")))
+				var all_ecological_map_name = all_ecological_map.display_name if all_ecological_map != null else str(state.get("map_id", "")).capitalize()
+				var all_ecological_summary = "[" + all_ecological_map_name + "] Skipped ecological Plant #" + str(int(tuck_choice.skipped_ecological)) + " when tucking highest plant; no non-ecological plant available to tuck"
+				var all_ecological_detail = all_ecological_map_name + " Phase 5 never tucks ecological plants beneath the draw deck; every market plant is ecological, so the market is unchanged"
+				engine.record_history(state, -1, all_ecological_summary, all_ecological_detail, "market_cycle", {
+					plant_number = int(tuck_choice.skipped_ecological)
+				})
+			return
+		var tucked_plant = int(tuck_choice.plant_number)
+		combined.remove_at(int(tuck_choice.index))
 		state.actual_market = combined
 		state.futures_market.clear()
 		var was_draw_pile_empty = state.draw_pile.is_empty()
-		state.draw_pile.append(highest)
+		state.draw_pile.append(tucked_plant)
 		if engine != null:
-			engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(highest) + " to bottom of draw pile", "market_cycle", {
-				plant_number = highest
-			})
+			if int(tuck_choice.skipped_ecological) > 0:
+				var skip_map_definition = VW.Database.get_map(str(state.get("map_id", "")))
+				var skip_map_name = skip_map_definition.display_name if skip_map_definition != null else str(state.get("map_id", "")).capitalize()
+				var skip_summary = "[" + skip_map_name + "] Skipped ecological Plant #" + str(int(tuck_choice.skipped_ecological)) + " when tucking highest plant; tucked Plant #" + str(tucked_plant) + " under draw deck"
+				var skip_detail = skip_map_name + " Phase 5 never tucks ecological plants beneath the draw deck; the next highest non-ecological plant is tucked instead"
+				engine.record_history(state, -1, skip_summary, skip_detail, "market_cycle", {
+					plant_number = tucked_plant
+				})
+			else:
+				engine.record_history(state, -1, "Cycled plant market", "Moved highest Plant #" + str(tucked_plant) + " to bottom of draw pile", "market_cycle", {
+					plant_number = tucked_plant
+				})
 		if was_draw_pile_empty:
 			state["_cycling_empty_draw_pile"] = true
 		else:

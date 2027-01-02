@@ -76,6 +76,8 @@ static func _collect_setup_items(map_definition, overrides):
 		items.append("For 2-4 players, neutral houses block 28 spaces (2-3P) or 14 spaces (4P) using fixed cost quotas.")
 	if map_definition.id == "france":
 		items.append("Paris has 3 city nodes linked by 0 Elektro internal connections.")
+	if map_definition.id == "quebec":
+		items.append("6 regions across 42 cities; Montreal and Quebec City are 0-cost connection hubs.")
 	return items
 
 static func _collect_plant_items(map_definition, overrides, active_ruleset, resource_labels):
@@ -108,19 +110,19 @@ static func _collect_plant_items(map_definition, overrides, active_ruleset, reso
 			fuel_names.append(ResourceLabels.display_name(str(raw_fuel), resource_labels))
 		items.append("All " + ", ".join(fuel_names) + " plants are protected from random removal.")
 
+	var initial_market_plants = overrides.get("initial_market_plants", [])
 	if is_recharged:
-		var initial_market_plants = overrides.get("initial_market_plants", [])
 		if typeof(initial_market_plants) == TYPE_ARRAY and not initial_market_plants.is_empty():
 			var verb = " starts in the opening market." if initial_market_plants.size() == 1 else " start in the opening market."
 			var noun = "Plant " if initial_market_plants.size() == 1 else "Plants "
 			items.append(noun + _format_plant_list(initial_market_plants) + verb)
-	else:
-		var top_cards = overrides.get("top_cards", [])
-		var top_card_number = int(overrides.get("top_card_number", 0))
-		if typeof(top_cards) == TYPE_ARRAY and not top_cards.is_empty():
-			items.append("Plants " + _format_plant_list(top_cards) + " start on top of the draw deck.")
-		elif top_card_number > 0:
-			items.append("Plant #" + str(top_card_number).pad_zeros(2) + " starts on top of the draw deck.")
+	var top_cards = overrides.get("top_cards", [])
+	var top_card_number = int(overrides.get("top_card_number", 0))
+	var suppress_top_cards = is_recharged and typeof(initial_market_plants) == TYPE_ARRAY and not initial_market_plants.is_empty()
+	if not suppress_top_cards and typeof(top_cards) == TYPE_ARRAY and not top_cards.is_empty():
+		items.append("Plants " + _format_plant_list(top_cards) + " start on top of the draw deck.")
+	elif not is_recharged and top_card_number > 0:
+		items.append("Plant #" + str(top_card_number).pad_zeros(2) + " starts on top of the draw deck.")
 
 	var substitutions = overrides.get("region_plant_substitutions", {})
 	if typeof(substitutions) == TYPE_DICTIONARY and not substitutions.is_empty():
@@ -148,6 +150,8 @@ static func _collect_plant_items(map_definition, overrides, active_ruleset, reso
 
 	if bool(overrides.get("promote_lowest_future_ecological", false)):
 		items.append("An Ecological plant in the lowest Future Market slot expands the Actual Market to 5 plants.")
+	if bool(overrides.get("skip_ecological_on_highest_tuck", false)):
+		items.append("During Phase 5 Steps 1-2, never tuck an Ecological plant beneath the draw deck; the highest non-ecological market plant is tucked instead, and tucking is skipped if every market plant is Ecological.")
 	if bool(overrides.get("remove_lowest_in_all_steps", false)):
 		items.append("The lowest-numbered plant is removed from the market at the end of every Step.")
 	if is_recharged and bool(overrides.get("disable_discount_token", false)):

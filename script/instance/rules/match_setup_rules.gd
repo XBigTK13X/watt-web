@@ -351,9 +351,17 @@ static func _record_map_deck_setup_log(state, map_definition, ruleset_id):
 	var protected_fuel_types = PlantMarket.get_protected_fuel_types(overrides)
 	var reserve_plants = PlantMarket.get_step_two_reserve_plants(overrides)
 	var step_three_cards_underneath = PlantMarket.get_step_three_cards_underneath(overrides)
-	var has_top_cards = (overrides.has("top_cards") or overrides.has("top_card_number")) and normalized_ruleset != "recharged"
+	var has_top_cards = (overrides.has("top_cards") or overrides.has("top_card_number")) and (normalized_ruleset != "recharged" or initial_market_plants.is_empty())
 	var top_cards = PlantMarket.get_top_cards(overrides, false) if has_top_cards else []
 	var map_name = map_definition.display_name
+	if protected_fuel_types.has("ecological") and has_top_cards and not top_cards.is_empty():
+		var stacked_labels = []
+		for top_card_number in top_cards:
+			stacked_labels.append("#" + str(int(top_card_number)).pad_zeros(2))
+		var stacked_summary = "[" + map_name + "] Stacked Plants " + ", ".join(stacked_labels) + " on top of draw deck; ecological plants protected from random removal"
+		var stacked_detail = map_name + " places Plants " + ", ".join(stacked_labels) + " on top of the draw deck in that order and holds all ecological power plants out of random face-down removal"
+		RechargedRules.record_system_history(state, null, stacked_summary, stacked_detail, "map_setup")
+		return
 	if step_three_cards_underneath > 0:
 		var early_step_three_summary = "[" + map_name + "] Early Step 3 card placed with " + str(step_three_cards_underneath) + " plants underneath"
 		var early_step_three_detail = map_name + " deck setup inserts the Step 3 card " + str(step_three_cards_underneath) + " positions above the bottom of the draw pile; those plants are shuffled with cycled high plants when Step 3 is drawn"

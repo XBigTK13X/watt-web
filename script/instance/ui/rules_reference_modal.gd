@@ -270,6 +270,24 @@ func _refresh_rules_summary():
 	)
 	var rule_overrides = map_def.rule_overrides if map_def != null else {}
 	var map_rule_extra_lines = []
+	var protected_fuel_types = rule_overrides.get("protect_fuel_types_from_removal", [])
+	if typeof(protected_fuel_types) == TYPE_ARRAY and not protected_fuel_types.is_empty():
+		var protected_fuel_names = []
+		for raw_protected_fuel in protected_fuel_types:
+			protected_fuel_names.append(ResourceLabels.display_name(str(raw_protected_fuel), resource_labels))
+		map_rule_extra_lines.append("Plant Removal Protection: all " + ", ".join(protected_fuel_names) + " plants are protected from random removal during setup")
+	var initial_market_override = rule_overrides.get("initial_market_plants", [])
+	var top_cards_override = rule_overrides.get("top_cards", [])
+	var show_top_cards = typeof(top_cards_override) == TYPE_ARRAY and not top_cards_override.is_empty()
+	if ruleset_id == "recharged" and typeof(initial_market_override) == TYPE_ARRAY and not initial_market_override.is_empty():
+		show_top_cards = false
+	if show_top_cards:
+		var top_card_labels = []
+		for raw_top_card in top_cards_override:
+			top_card_labels.append("#" + str(int(raw_top_card)).pad_zeros(2))
+		map_rule_extra_lines.append("Top of Draw Deck: Plants " + ", ".join(top_card_labels) + " are stacked on top of the draw deck in order (" + top_card_labels[0] + " on top)")
+	if bool(rule_overrides.get("skip_ecological_on_highest_tuck", false)):
+		map_rule_extra_lines.append("Ecological Tuck Protection: during Phase 5 Steps 1-2 the highest non-ecological market plant is tucked beneath the draw deck instead of an Ecological plant; if every market plant is Ecological, no plant is tucked")
 	if dual_market_active:
 		map_rule_extra_lines.append(
 			"Divided Resource Markets: North has Coal 1..8, Oil 3..8, Garbage 7..8, and no Uranium; South has Coal 1..8, Oil 3..8, Garbage 7..8, and Uranium 14..16. "
@@ -473,8 +491,10 @@ func _refresh_rules_summary():
 			discount_text = "on Plant #" + str(int(discount_token.get("plant_number", 0))) + " (min bid 1 Elektro)"
 		var discount_disabled = RechargedRules.discount_token_disabled(_game_state)
 		var discount_note = "Discount Token: disabled on this map - no discount marker is placed" if discount_disabled else ("Discount Token: " + discount_text + " - lowest Current Market plant opens at 1 Elektro; if unbought it is removed at the end of Phase 2; city-count obsolescence is disabled")
+		var recharged_start_resources = map_def.get_start_resources_for_ruleset("recharged") if map_def != null else [1, 3, 6, 14]
+		var recharged_garbage_start = int(recharged_start_resources[2]) if recharged_start_resources.size() > 2 else 6
 		var recharged_notes = [
-			"Recharged Rules: Plug/Socket deck setup (13 plug cards 03..15, 29 socket cards 16..50); starting " + ResourceLabels.display_name("garbage", resource_labels) + " at 6 Elektro",
+			"Recharged Rules: Plug/Socket deck setup (13 plug cards 03..15, 29 socket cards 16..50); starting " + ResourceLabels.display_name("garbage", resource_labels) + " at " + str(recharged_garbage_start) + " Elektro",
 			discount_note,
 			"Max Power Plants Owned: " + str(int(info.get("max_plants", 3)))
 		]
