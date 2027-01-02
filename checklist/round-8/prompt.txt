@@ -1,0 +1,7 @@
+-> Read and execute checklist/round-8/prompt/01-expansion-quebec.md [Low] (enable Quebec ecological protection, top cards, and supply table)
+Read and execute checklist/round-8/prompt/02-expansion-south-africa.md [Low] (enable South Africa coal storage, #07 removal, and 30E international flags)
+Read and execute checklist/round-8/prompt/03-expansion-baden-wurttemberg.md [High] (enable Baden-Wurttemberg swapped Phase 1/2, Step 2 transregional cities, and supply table)
+Read and execute checklist/round-8/prompt/04-expansion-north-america.md [High] (add 9-space resource track and enable North America map)
+Read and execute checklist/round-8/prompt/05-expansion-europe.md [Low] (enable Europe 9-space track and 4+5 opening plant market)
+Read and execute checklist/round-8/prompt/06-expansion-middle-east.md [High] (enable Middle East Step 1 plant bans, oil relocation, and Step 3-card Step 2 trigger)
+Read and execute checklist/round-8/prompt/07-round8-ui-audit-sync-and-e2e-verification.md [Low] (audit all 24 maps, summaries, action logs, sync, and E2E tests)
